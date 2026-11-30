@@ -4817,10 +4817,20 @@
   }
   const itemEq = (id) => st.eq[id] || {};
   function wattsDe(eq, it) {
+    if (parseFloat(it.w) > 0) return parseFloat(it.w);   // potencia escrita a mano por el asesor
     let w = eq.w || 0;
     if (eq.tams) { const t = eq.tams.find(x => x[0] === (it.tam || eq.tam)) || eq.tams[0]; w = t[2]; }
     if (eq.inverter && it.inv) w *= 0.75;
     return w;
+  }
+  // Hora a la que se enciende cada equipo (la pone el asesor; si no, una hora típica)
+  const INICIO_DEF = { aire: 22, abanico: 21, luces: 18, tv: 19, compu: 9, lavadora: 9, plancha: 10, bomba: 8, calentador: 6.5, cafetera: 6.5, licuadora: 7, microondas: 12.5, estufa: 18, nevera: 0, freezer: 0, router: 0, camaras: 0 };
+  function iniDe(v, id) { const n = parseFloat(v); return v !== undefined && v !== "" && isFinite(n) ? ((n % 24) + 24) % 24 : (id in INICIO_DEF ? INICIO_DEF[id] : 10); }
+  const horaTxt = (h) => { let hh = Math.floor(h), mm = Math.round((h - hh) * 60); const ap = hh < 12 ? "a. m." : "p. m."; hh = hh % 12 || 12; return `${hh}:${String(mm).padStart(2, "0")} ${ap}`; };
+  function selHora(val, horas, onch) {
+    if (horas >= 24) return `<select class="fb-in" disabled title="Se usa todo el día"><option>Todo el día</option></select>`;
+    const grupos = [["Madrugada", 0, 6], ["Mañana", 6, 12], ["Tarde", 12, 18], ["Noche", 18, 24]];
+    return `<select class="fb-in" onchange="${onch}" title="A qué hora se enciende">${grupos.map(([g, a, b]) => `<optgroup label="${g}">${Array.from({ length: (b - a) * 2 }, (_, i) => a + i / 2).map(h => `<option value="${h}" ${Math.abs(h - val) < .01 ? "selected" : ""}>${horaTxt(h)}</option>`).join("")}</optgroup>`).join("")}</select>`;
   }
   function lista() {
     const out = [];
@@ -4828,9 +4838,9 @@
       const it = itemEq(eq.id); if (!(it.qty > 0)) return;
       const horas = it.horas === undefined || it.horas === "" ? eq.horas : Math.max(0, Math.min(24, parseFloat(it.horas) || 0));
       const t = eq.tams ? (eq.tams.find(x => x[0] === (it.tam || eq.tam)) || eq.tams[0])[1] + (eq.inverter && it.inv ? " inverter" : "") : "";
-      out.push({ key: eq.id, nombre: eq.nombre, detalle: t, icono: eq.id, qty: it.qty, horas, w: wattsDe(eq, it), ciclo: eq.ciclo || 1 });
+      out.push({ key: eq.id, nombre: eq.nombre, detalle: t, icono: eq.id, qty: it.qty, horas, w: wattsDe(eq, it), ciclo: eq.ciclo || 1, ini: iniDe(it.ini, eq.id) });
     });
-    st.otros.forEach((x, i) => { if (x.qty > 0 && x.w > 0) out.push({ key: "o" + i, nombre: x.nombre || "Otro equipo", detalle: "", icono: "otro", qty: x.qty, horas: Math.max(0, Math.min(24, parseFloat(x.horas) || 0)), w: Number(x.w), ciclo: 1 }); });
+    st.otros.forEach((x, i) => { if (x.qty > 0 && x.w > 0) out.push({ key: "o" + i, nombre: x.nombre || "Otro equipo", detalle: "", icono: "otro", qty: x.qty, horas: Math.max(0, Math.min(24, parseFloat(x.horas) || 0)), w: Number(x.w), ciclo: 1, ini: iniDe(x.ini, "") }); });
     out.forEach(e => { e.kw = e.w * e.qty / 1000; e.kwhDia = e.kw * e.horas * e.ciclo; e.kwProm = e.kw * e.ciclo; });
     return out;
   }
@@ -4878,12 +4888,18 @@ html[data-tema="oscuro"] #fbOverlay{--fb-bg:#121212;--fb-card:#1c1c1c;--fb-line:
 .fb-total .s{font-size:13px;color:rgba(255,255,255,.75);margin-top:10px;line-height:1.6}.fb-total .s b{color:#fff}
 .fb-grupo{margin-bottom:14px}.fb-grupo h3{font-family:Montserrat,Inter,sans-serif;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8a8a86;margin:0 0 8px 4px}
 .fb-tabla{background:#fff;border:1px solid #ececea;border-radius:16px;overflow:hidden}
-.fb-fila{display:grid;grid-template-columns:minmax(0,1.6fr) 150px 120px 120px 92px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #f1f1ef;transition:background-color 150ms var(--e)}
+.fb-fila{display:grid;grid-template-columns:minmax(0,1.4fr) 140px 112px 132px 112px 86px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #f1f1ef;transition:background-color 150ms var(--e)}
 .fb-fila:first-child{border-top:0}.fb-fila.on{background:#fffbf1}
 .fb-fila.cab{background:#fafaf8;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9a9a96;padding:8px 14px}
 .fb-eq{display:flex;align-items:center;gap:10px;min-width:0}.fb-eq .i{width:36px;height:36px;border-radius:11px;background:#f5f5f3;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#77756f}
 .fb-fila.on .fb-eq .i{background:#ffab00;color:#2b2b2b}.fb-eq b{font-size:13.5px;font-weight:700}.fb-eq label{display:flex;align-items:center;gap:4px;font-size:11px;color:#8a8a86;margin-top:2px}
 .fb-fila select.fb-in,.fb-fila input.fb-in{height:36px;font-size:13px;padding:0 10px}
+.fb-hor-l{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;font-weight:600;color:var(--fb-mut)}
+#fbOverlay.fb-noche .fb-hor-l{color:rgba(255,255,255,.6)}
+.fb-pot{display:flex;flex-direction:column;gap:6px}.fb-in.man{border-color:#ffcf4d;background:#fffbf1}
+.fb-eqc-d input.fb-potin{width:100%;min-width:0;border:0;background:transparent;padding:0;margin-top:2px;font-family:Montserrat,Inter,sans-serif;font-size:15px;font-weight:800;color:inherit;outline:none;border-bottom:1.5px dashed rgba(0,0,0,.18);-moz-appearance:textfield}
+.fb-eqc-d input.fb-potin::-webkit-inner-spin-button{display:none}.fb-eqc-d input.fb-potin:focus{border-bottom-color:#ffab00}
+#fbOverlay.fb-noche .fb-eqc-d input.fb-potin,html[data-tema="oscuro"] .fb-eqc-d input.fb-potin{border-bottom-color:rgba(255,255,255,.25)}
 .fb-horas{display:flex;align-items:center;gap:6px}.fb-horas input{text-align:center}.fb-horas span{font-size:11.5px;color:#8a8a86;white-space:nowrap}
 .fb-kwh{text-align:right;font-weight:800;font-size:13px}.fb-kwh small{display:block;font-weight:500;color:#9a9a96;font-size:10.5px}
 .fb-fila:not(.on) .fb-kwh{color:#c4c4bf}
@@ -5013,6 +5029,13 @@ html[data-tema="oscuro"] #fbOverlay.fb-noche .fb-centro{background:rgba(24,24,24
 #fbOverlay .fb-centro .fb-cadena .n,#fbOverlay .fb-centro .fb-linea{background:rgba(255,255,255,.55)}
 html[data-tema="oscuro"] #fbOverlay .fb-centro .fb-cadena .n,html[data-tema="oscuro"] #fbOverlay .fb-centro .fb-linea{background:rgba(255,255,255,.06)}
 #fbOverlay .fb-centro .fb-bh .cuerpo{background:rgba(255,255,255,.45)}
+.fb-pausa-btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;background:#2b2b2b;color:#fff;transition:transform 120ms var(--e)}
+.fb-pausa-btn:active{transform:scale(.96)}
+#fbOverlay.fb-pausado .fb-pausa-btn{background:#ffab00;color:#2b2b2b}
+#fbOverlay .fb-eqc,#fbOverlay .fb-centro,#fbOverlay .fb-m,#fbOverlay .fb-cielo{transition:filter 450ms var(--e)}
+#fbOverlay.fb-pausado .fb-eqc,#fbOverlay.fb-pausado .fb-centro,#fbOverlay.fb-pausado .fb-m,#fbOverlay.fb-pausado .fb-cielo{filter:grayscale(1)}
+#fbOverlay.fb-pausado .fb-eqc,#fbOverlay.fb-pausado .fb-m{opacity:.85}
+#fbOverlay.fb-pausado .fb-cielo *,#fbOverlay.fb-pausado .fb-bh *{animation-play-state:paused!important}
 /* Paso 3: todas las tarjetas de cristal sobre el cielo */
 #fbOverlay.fb-p3 .fb-eqc,#fbOverlay.fb-p3 .fb-m,#fbOverlay.fb-p3 .fb-paso,#fbOverlay.fb-p3 .fb-chip,#fbOverlay.fb-p3 .fb-reloj,#fbOverlay.fb-p3 .fb-pie{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-color:rgba(255,255,255,.6)}
 #fbOverlay.fb-p3 .fb-eqc.on{border-color:rgba(255,171,0,.75);background:rgba(255,255,255,.58)}
@@ -5094,20 +5117,23 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       const w = wattsDe(eq, it), kwh = on ? w * it.qty / 1000 * (parseFloat(horas) || 0) * (eq.ciclo || 1) : 0;
       return `<div class="fb-fila ${on ? "on" : ""}">
         <div class="fb-eq"><span class="i">${ic(eq.id)}</span><div><b>${eq.nombre}</b>${eq.inverter ? `<label><input type="checkbox" ${it.inv ? "checked" : ""} onchange="FEGFlujo.eq('${eq.id}','inv',this.checked)"> Es inverter</label>` : ""}</div></div>
-        <div>${eq.tams ? `<select class="fb-in" onchange="FEGFlujo.eq('${eq.id}','tam',this.value)">${eq.tams.map(t => `<option value="${t[0]}" ${(it.tam || eq.tam) === t[0] ? "selected" : ""}>${t[1]}</option>`).join("")}</select>` : `<span style="font-size:12px;color:#9a9a96">${w} W</span>`}</div>
+        <div class="fb-pot">${eq.tams ? `<select class="fb-in" onchange="FEGFlujo.eq('${eq.id}','tam',this.value)">${eq.tams.map(t => `<option value="${t[0]}" ${(it.tam || eq.tam) === t[0] ? "selected" : ""}>${t[1]}</option>`).join("")}</select>` : ""}
+          <div class="fb-horas"><input class="fb-in ${parseFloat(it.w) > 0 ? "man" : ""}" type="number" min="0" step="1" value="${Math.round(w)}" title="Potencia de cada equipo. Puedes cambiarla si el equipo del cliente es diferente." onchange="FEGFlujo.eq('${eq.id}','w',this.value)"><span>W</span></div></div>
         <div><div class="fb-cant"><button type="button" onclick="FEGFlujo.qty('${eq.id}',-1)">−</button><span>${it.qty || 0}</span><button type="button" class="mas" onclick="FEGFlujo.qty('${eq.id}',1)">+</button></div></div>
+        <div>${selHora(iniDe(it.ini, eq.id), parseFloat(horas) || 0, `FEGFlujo.eq('${eq.id}','ini',this.value)`)}</div>
         <div class="fb-horas"><input class="fb-in" type="number" min="0" max="24" step="0.25" value="${horas}" onchange="FEGFlujo.eq('${eq.id}','horas',this.value)"><span>h/día</span></div>
         <div class="fb-kwh">${on ? n2(kwh) : "0"} kWh<small>al día</small></div></div>`;
     };
-    const cab = `<div class="fb-fila cab"><div>Equipo</div><div>Tamaño</div><div>Cantidad</div><div>Uso al día</div><div style="text-align:right">Consumo</div></div>`;
+    const cab = `<div class="fb-fila cab"><div>Equipo</div><div>Tamaño / potencia</div><div>Cantidad</div><div>Se enciende a las</div><div>Horas al día</div><div style="text-align:right">Consumo</div></div>`;
     const otros = st.otros.map((x, i) => `<div class="fb-fila ${x.qty > 0 && x.w > 0 ? "on" : ""}">
         <div class="fb-eq"><span class="i">${ic("otro")}</span><input class="fb-in" value="${esc(x.nombre)}" placeholder="¿Qué equipo es?" onchange="FEGFlujo.otro(${i},'nombre',this.value)"></div>
         <div class="fb-horas"><input class="fb-in" type="number" min="0" value="${esc(x.w)}" placeholder="Potencia" onchange="FEGFlujo.otro(${i},'w',this.value)"><span>W</span></div>
         <div><div class="fb-cant"><button type="button" onclick="FEGFlujo.otro(${i},'qty',${(x.qty || 0) - 1})">−</button><span>${x.qty || 0}</span><button type="button" class="mas" onclick="FEGFlujo.otro(${i},'qty',${(x.qty || 0) + 1})">+</button></div></div>
+        <div>${selHora(iniDe(x.ini, ""), parseFloat(x.horas) || 0, `FEGFlujo.otro(${i},'ini',this.value)`)}</div>
         <div class="fb-horas"><input class="fb-in" type="number" min="0" max="24" step="0.25" value="${esc(x.horas)}" onchange="FEGFlujo.otro(${i},'horas',this.value)"><span>h/día</span></div>
         <div class="fb-kwh">${n2((Number(x.w) || 0) * (x.qty || 0) / 1000 * (parseFloat(x.horas) || 0))} kWh<small>al día</small></div></div>`).join("");
     return `${pasos()}<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h2 class="fb-h">Equipos del cliente</h2><button type="button" class="fb-chip" onclick="FEGFlujo.nuevoCliente()">Empezar con otro cliente</button></div>
-      <p class="fb-sub">Pon cuántos tiene de cada uno y cuántas horas al día los usa (puedes escribir el tiempo, por ejemplo 0.5 = media hora).</p>
+      <p class="fb-sub">Pon cuántos tiene de cada uno, a qué hora se encienden y cuántas horas al día los usa (por ejemplo 0.5 = media hora). La potencia se puede cambiar si el equipo del cliente es diferente.</p>
       ${GRUPOS.map(([g, l]) => `<div class="fb-grupo"><h3>${g}</h3><div class="fb-tabla">${cab}${l.map(fila).join("")}</div></div>`).join("")}
       <div class="fb-grupo"><h3>Otros equipos</h3><div class="fb-tabla">${otros}
         <div class="fb-fila" style="grid-template-columns:1fr"><button type="button" class="fb-btn cla" onclick="FEGFlujo.otroNuevo()">+ Agregar otro equipo</button></div></div></div>`;
@@ -5127,7 +5153,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
   function tocaEncender(e, h) {
     if (e.horas >= 24) return true;
     if (e.horas <= 0) return false;
-    let ini = INICIO[e.key]; if (ini === undefined) ini = 10;
+    const ini = e.ini;
     const fin = ini + e.horas;
     return (h >= ini && h < fin) || (fin > 24 && h < fin - 24);
   }
@@ -5141,10 +5167,11 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       <div class="fb-eqc-top"><span class="i">${ic(e.icono, 22)}</span>
         <div class="t"><b>${e.qty > 1 ? e.qty + " × " : ""}${esc(e.nombre)}</b><small><i></i><span class="est">${on ? "Encendido" : "Apagado"}</span>${e.detalle ? " • " + esc(e.detalle) : ""}</small></div>
         <button type="button" class="fb-pow" title="Encender / apagar" onclick="FEGFlujo.toggle('${e.key}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></button></div>
-      <div class="fb-eqc-d"><div><span>Potencia</span><b>${(e.w * e.qty).toLocaleString("en-US", { maximumFractionDigits: 0 })} W</b></div>
+      <div class="fb-eqc-d"><div><span>Potencia${e.qty > 1 ? " de cada uno" : ""} (W)</span><input class="fb-potin" type="number" min="0" value="${Math.round(e.w)}" title="Toca para cambiar la potencia" onchange="FEGFlujo.potencia('${e.key}', this.value)"></div>
         <div><span>Energía consumida</span><b class="nar" id="fbE_${e.key}">${n2(horasEq(e.key) * e.kwProm)} kWh</b></div></div>
       <div class="fb-uso"><div><span>Tiempo de uso</span><b id="fbH_${e.key}">${hUso(horasEq(e.key))}</b></div>
-        <div class="fb-cant"><button type="button" title="Quitar media hora" onclick="FEGFlujo.horas('${e.key}',-0.5)">−</button><button type="button" class="mas" title="Sumar media hora" onclick="FEGFlujo.horas('${e.key}',0.5)">+</button></div></div></div>`;
+        <div class="fb-cant"><button type="button" title="Quitar media hora" onclick="FEGFlujo.horas('${e.key}',-0.5)">−</button><button type="button" class="mas" title="Sumar media hora" onclick="FEGFlujo.horas('${e.key}',0.5)">+</button></div></div>
+      <div class="fb-hor-l">${ic("reloj", 13)}<span>${e.horas >= 24 ? "Todo el día" : e.horas > 0 ? `Horario: ${horaTxt(e.ini)} – ${horaTxt((e.ini + e.horas) % 24)}` : "Sin horario"}</span></div></div>`;
   }
   // Cielo de fondo de toda la pantalla del diagrama: el sol cruza de un lado a otro y de noche sale la luna
   function htmlCielo() {
@@ -5159,7 +5186,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const izq = r.L.filter((e, i) => i % 2 === 0), der = r.L.filter((e, i) => i % 2 === 1);
     return `${pasos()}<div class="fb-cab3"><div><h2 class="fb-h">Diagrama de flujo</h2>
         <p class="fb-sub" style="margin:0">El día pasa solo: los equipos se encienden y se apagan a su hora. También puedes encenderlos o apagarlos tú.</p></div>
-        <div class="fb-ctrl" style="margin:0"><span class="fb-reloj"><b id="fbReloj">6:00 a. m.</b><span id="fbFase">Amanecer</span></span>${[[0.25, "15 min/seg"], [0.5, "30 min/seg"], [1, "1 hora/seg"]].map(([v, t]) => `<button type="button" class="fb-chip ${sim.vel === v ? "on" : ""}" onclick="FEGFlujo.vel(${v})">${t}</button>`).join("")}</div></div>
+        <div class="fb-ctrl" style="margin:0"><button type="button" class="fb-pausa-btn" id="fbPausa" onclick="FEGFlujo.pausa()"></button><span class="fb-reloj"><b id="fbReloj">6:00 a. m.</b><span id="fbFase">Amanecer</span></span>${[[0.25, "15 min/seg"], [0.5, "30 min/seg"], [1, "1 hora/seg"]].map(([v, t]) => `<button type="button" class="fb-chip ${sim.vel === v ? "on" : ""}" onclick="FEGFlujo.vel(${v})">${t}</button>`).join("")}</div></div>
       <div class="fb-sim3">
         <div class="fb-col">${izq.map(tarjetaEq).join("")}</div>
         <div class="fb-centro">
@@ -5205,6 +5232,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const ci = $("fbCielo"); if (ci) ci.hidden = !(paso === 3 && sim);
     if (paso !== 3) $("fbOverlay").classList.remove("fb-noche");
     $("fbOverlay").classList.toggle("fb-p3", paso === 3 && !!sim);
+    pintarPausa();
     if (paso === 3) pintarSim();
   }
   // Simulación (motor del día)
@@ -5252,6 +5280,11 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     $("fbReloj").textContent = relojTxt(h);
     $("fbFase").textContent = faseTxt(h) + " • Día " + (Math.floor(sim.reloj / 24) + 1);
   }
+  function pintarPausa() {
+    const o = $("fbOverlay"), b = $("fbPausa"), p = !!(sim && sim.pausa && paso === 3);
+    if (o) o.classList.toggle("fb-pausado", p);
+    if (b) b.innerHTML = p ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Reanudar` : `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>Pausar`;
+  }
   function pintarSim() {
     if (!sim || paso !== 3 || !$("fbPct")) return;
     const r = resumen(), h = horaDia();
@@ -5265,12 +5298,12 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     $("fbKw").textContent = n2(kw) + " kW"; $("fbUsada").textContent = n2(r.L.reduce((a, e) => a + horasEq(e.key) * e.kwProm, 0)) + " kWh"; $("fbT").textContent = String(nOn);
     $("fbRest").textContent = carga <= 0.001 ? "0 h" : neto > 0.01 ? hTxt(carga / neto) : "—";
     $("fbRestBat").textContent = sim.corte ? "Sin carga" : cargando ? "Cargando con el sol" : neto > 0.01 ? "Quedan " + hTxt(carga / neto) : kw > 0 ? "El sol cubre el consumo" : "Enciende un equipo";
-    $("fbEstado").textContent = sim.corte ? "Baterías descargadas: los equipos vuelven cuando el sol las cargue."
+    $("fbEstado").textContent = sim.pausa ? "Diagrama en pausa. Toca “Reanudar” o “Encender todo” para que vuelva a fluir." : sim.corte ? "Baterías descargadas: los equipos vuelven cuando el sol las cargue."
       : kw <= 0 ? "Flujo inactivo: no hay equipos encendidos."
       : solar > 0.01 ? `Flujo activo: ${n2(kw)} kW a ${nOn} equipo${nOn === 1 ? "" : "s"}, con ayuda del sol (${n1(solar)} kW).`
       : `Flujo activo: entregando ${n2(kw)} kW a ${nOn} equipo${nOn === 1 ? "" : "s"}.`;
     r.L.forEach(e => { const el = $("fbE_" + e.key); if (el) el.textContent = n2(horasEq(e.key) * e.kwProm) + " kWh"; const hh = $("fbH_" + e.key); if (hh) hh.textContent = hUso(horasEq(e.key)); });
-    const vivo = kw > 0 && (carga > 0 || solar > 0), d = Math.max(0.25, 1.6 - kw * 0.2) + "s";
+    const vivo = !sim.pausa && kw > 0 && (carga > 0 || solar > 0), d = Math.max(0.25, 1.6 - kw * 0.2) + "s";
     ["fbL1", "fbL2"].forEach(id => { const l = $(id); l.classList.toggle("on", vivo); l.style.setProperty("--d", d); });
     const pico = r.L.filter(e => sim.on[e.key]).reduce((a, e) => a + e.kw, 0);
     const al = pico > r.invKw ? `<div class="fb-alerta">Con todo esto encendido a la vez (${n1(pico)} kW) se pasa del inversor sugerido de ${r.invKw} kW.</div>` : sim.corte ? `<div class="fb-alerta">Las baterías se descargaron. Toca “Recargar baterías” para empezar otra vez.</div>` : "";
@@ -5298,7 +5331,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     raf = requestAnimationFrame(tick);
     if (!sim || paso !== 3 || !$("fbCielo")) { ultimo = ts; return; }
     const dt = ultimo ? Math.min(0.25, (ts - ultimo) / 1000) : 0; ultimo = ts;
-    if (dt > 0) avanzar(dt * sim.vel);
+    if (dt > 0 && !sim.pausa) avanzar(dt * sim.vel);
     pintarTarjetas(); pintarSim();
   }
 
@@ -5316,10 +5349,16 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     batSet(k, v) { st.bat[k] = v; if (k === "modelo" && v) st.bat.kwh = ""; sim = null; guardar(); render(); },
     batQty(d) { st.bat.qty = Math.max(1, Math.min(30, (parseInt(st.bat.qty, 10) || 1) + d)); sim = null; guardar(); render(); },
     qty(id, d) { const it = st.eq[id] || {}; it.qty = Math.max(0, Math.min(99, (it.qty || 0) + d)); st.eq[id] = it; guardar(); render(); },
-    eq(id, k, v) { const it = st.eq[id] || {}; it[k] = k === "horas" ? Math.max(0, Math.min(24, parseFloat(v) || 0)) : v; if (k !== "inv" && !(it.qty > 0) && k !== "horas") it.qty = 1; st.eq[id] = it; guardar(); render(); },
+    eq(id, k, v) { const it = st.eq[id] || {};
+      if (k === "w") { const w = parseFloat(v); it.w = w > 0 ? w : ""; if (!(it.qty > 0) && w > 0) it.qty = 1; st.eq[id] = it; guardar(); render(); return; }
+      if (k === "tam" || k === "inv") it.w = "";
+      if ((k === "ini" || k === "horas") && sim) sim.prev = {};   // al cambiar el tamaño vuelve a la potencia sugerida
+      it[k] = k === "horas" ? Math.max(0, Math.min(24, parseFloat(v) || 0)) : v; if (k !== "inv" && !(it.qty > 0) && k !== "horas") it.qty = 1; st.eq[id] = it; guardar(); render(); },
     otroNuevo() { st.otros.push({ nombre: "", w: "", qty: 1, horas: 2 }); guardar(); render(); },
-    otro(i, k, v) { const x = st.otros[i]; if (!x) return; if (k === "qty") { x.qty = Math.max(0, v); if (!x.qty) { st.otros.splice(i, 1); } } else x[k] = k === "nombre" ? v : (parseFloat(v) || 0); guardar(); render(); },
+    otro(i, k, v) { const x = st.otros[i]; if (!x) return; if ((k === "ini" || k === "horas") && sim) sim.prev = {}; if (k === "qty") { x.qty = Math.max(0, v); if (!x.qty) { st.otros.splice(i, 1); } } else x[k] = k === "nombre" ? v : (parseFloat(v) || 0); guardar(); render(); },
     vel(v) { if (sim) sim.vel = v; render(); },
+    potencia(k, v) { if (/^o\d+$/.test(k)) this.otro(Number(k.slice(1)), "w", v); else this.eq(k, "w", v); },
+    pausa(v) { if (!sim) return; sim.pausa = v === undefined ? !sim.pausa : !!v; pintarPausa(); pintarSim(); },
     recargar() { if (sim) { sim.h = {}; sim.reloj = 6; sim.carga = resumen().b.util; sim.corte = false; sim.prev = {}; sim.on = {}; } pintarSim(); },
     pv(v) { st.pv = v === "" ? "" : Math.max(0, parseFloat(v) || 0); sim = null; guardar(); render(); },
     hora(h) { if (!sim) return; sim.reloj = Math.floor(sim.reloj / 24) * 24 + h; aplicarHorario(); pintarTarjetas(); pintarSim(); },
@@ -5337,7 +5376,8 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       if (!sim.on[k] && sim.carga <= 0.001 && pvKw() * solDe(horaDia()) <= 0) { showToast("Las baterías están descargadas. Toca recargar para empezar otra vez.", "error"); return; }
       sim.on[k] = !sim.on[k]; pintarTarjetas(); pintarSim();
     },
-    todos(v) { if (!sim) return; lista().forEach(e => sim.on[e.key] = v); pintarTarjetas(); pintarSim(); },
+    // Apagar todo: los equipos se apagan y el diagrama se detiene en gris. Encender todo: se encienden y el diagrama vuelve a fluir.
+    todos(v) { if (!sim) return; lista().forEach(e => sim.on[e.key] = v); sim.pausa = !v; pintarPausa(); pintarTarjetas(); pintarSim(); },
     nuevoCliente() { st.eq = {}; st.otros = []; guardar(); render(true); },
     aCotizacion() {
       const r = resumen(); this.cerrar();
