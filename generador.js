@@ -272,7 +272,8 @@
     const plazoAnios = (r.plazoMeses || 60) / 12;
 
     const v = {
-      contrato: datos.contrato || "",
+      // Varios contratos (uno por factura): salen uno debajo del otro
+      contrato: [datos.contrato].concat((datos.facturasExtra || []).map(x => x && x.contrato)).map(x => String(x || "").trim()).filter(Boolean).join("\n"),
       cliente: (prop.clientName || "").trim(),
       ubicacion: (datos.ubicacion || "").trim() || r.province || "",
       fecha: datos.fecha || hoyTexto(),
@@ -414,6 +415,15 @@
         return;
       }
       const p = Object.assign(base, { inst: rol });
+      if (rol === "factura" && (ctx.datos.facturasExtra || []).length) {
+        // Una página por factura, con la misma plantilla
+        p.nombre = base.nombre + " 1";
+        const extras = ctx.datos.facturasExtra.map((x, i) => Object.assign({}, base, { inst: "factura#" + (i + 2), facturaId: x.facturaId || "", nombre: base.nombre + " " + (i + 2),
+          vacia: !x.facturaId, nota: x.facturaId ? "" : "Sube la factura " + (i + 2) }));
+        if (!ctx.datos.facturaId) { p.vacia = true; p.nota = "Sube la factura 1"; }
+        out.push(p); extras.forEach(e => out.push(e));
+        return;
+      }
       if (rol === "factura" && !ctx.datos.facturaId) { p.vacia = true; p.nota = "Sube la factura del cliente"; }
       else if (rol === "factura" && !String(ctx.v.contrato || "").trim()) { p.defOff = true; p.nota = "Sin contrato"; }
       if (rol === "alternativas" && !ctx.otras.length) { p.vacia = true; p.nota = "Solo hay una opción en esta propuesta"; }
@@ -626,7 +636,7 @@
     let extra = "", filtro = null;
     const objCambios = {};
     if (p.rol === "factura") {
-      const a = await getArchivo(ctx.datos.facturaId);
+      const a = await getArchivo(p.facturaId || ctx.datos.facturaId);
       extra += `<div style="position:absolute;${rect(z.tapar, `background:${z.color || "#fba81c"}`)}"></div>`;
       if (a && a.paginas && a.paginas[0]) {
         // Pila de facturas: la del cliente al frente y otra hoja detrás, como en la plantilla
@@ -1013,15 +1023,17 @@
             <label class="pp-lab" style="flex:1">Energía (RD$ por kWh)<input class="pp-in" value="${esc(d.tarEnergia || "")}" placeholder="9.83" onchange="FEGPropuesta.setDato('tarEnergia', this.value)"></label>
             <label class="pp-lab" style="flex:1">Potencia (RD$ por kW)<input class="pp-in" value="${esc(d.tarPotencia || "")}" placeholder="10.560" onchange="FEGPropuesta.setDato('tarPotencia', this.value)"></label>
           </div></div>` : ""}
-        <label class="pp-lab">Contrato (NIC)<input class="pp-in" value="${esc(d.contrato || "")}" onchange="FEGPropuesta.setDato('contrato', this.value)"></label>
         <label class="pp-lab">Consumo máximo mensual (kWh)<input class="pp-in" inputmode="decimal" value="${esc(d.consumo || "")}" placeholder="Ej. 1773" onchange="FEGPropuesta.setDato('consumo', this.value)"></label>
         <label class="pp-lab">Ubicación<input class="pp-in" value="${esc(d.ubicacion || "")}" placeholder="${esc(ctx.r.province || "")}" onchange="FEGPropuesta.setDato('ubicacion', this.value)"></label>
         <label class="pp-lab">Fecha<input class="pp-in" value="${esc(d.fecha || "")}" placeholder="${hoyTexto()}" onchange="FEGPropuesta.setDato('fecha', this.value)"></label>
-        <div class="pp-lab">Factura de luz del cliente
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
-            <label class="pp-btn light" style="flex:1">${d.facturaId ? "Cambiar factura" : "Subir factura (foto o PDF)"}<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGPropuesta.subirFactura(this)"></label>
-            ${d.facturaId ? `<button type="button" class="pp-link" onclick="FEGPropuesta.quitarFactura()">Quitar</button>` : ""}
-          </div></div>
+        ${[{ contrato: d.contrato, facturaId: d.facturaId }].concat(d.facturasExtra || []).map((x, i) => `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 10px 4px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#334155;margin-bottom:6px">Factura ${i + 1}${i ? `<button type="button" class="pp-link" onclick="FEGPropuesta.quitarOtraFactura(${i - 1})">Quitar</button>` : ""}</div>
+          <label class="pp-lab">Contrato (NIC)<input class="pp-in" value="${esc(x.contrato || "")}" onchange="${i ? `FEGPropuesta.setFacturaExtra(${i - 1}, this.value)` : `FEGPropuesta.setDato('contrato', this.value)`}"></label>
+          <div style="display:flex;gap:8px;align-items:center;margin:-2px 0 6px">
+            <label class="pp-btn light" style="flex:1">${x.facturaId ? "Cambiar factura" : "Subir factura (foto o PDF)"}<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGPropuesta.subirFactura(this${i ? ", " + (i - 1) : ""})"></label>
+            ${x.facturaId ? `<button type="button" class="pp-link" onclick="FEGPropuesta.quitarFactura(${i ? i - 1 : ""})">Quitar archivo</button>` : ""}
+          </div></div>`).join("")}
+        <button type="button" class="pp-btn light" style="width:100%;margin-bottom:10px" onclick="FEGPropuesta.agregarOtraFactura()">+ Agregar otra factura</button>
         <p style="font-size:10.5px;color:#94a3b8;line-height:1.4">Estos datos son del cliente y sirven para todas sus opciones. Los precios, potencias y ahorros salen solos del cotizador.</p>
       </div>
       <div class="pp-sec"><h4>Páginas</h4>${filasPag}</div>
@@ -1117,7 +1129,9 @@
     const t = document.title;
     const ctx = ultimoCtx;
     // Nombre del PDF al guardar: CPQ-NOMBRE DEL CLIENTE (si la propuesta tiene varias opciones, se agrega la opción)
-    if (ctx) document.title = ("CPQ-" + ((ctx.prop.clientName || "").trim() || "PROPUESTA") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : "") + (estado && estado.preliminar ? " - PRELIMINAR" : ""))
+    // Nombre del PDF: "Propuesta híbrida de NOMBRE DEL CLIENTE"
+    const tipoP = { hibrido: "híbrida", ongrid: "de inyección", integracion: "de integración" }[ctx && ctx.modalidad] || "híbrida";
+    if (ctx) document.title = ("Propuesta " + (estado && estado.preliminar ? "preliminar " : "") + tipoP + " de " + ((ctx.prop.clientName || "").trim() || "cliente") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : ""))
       .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }
@@ -1146,23 +1160,41 @@
     showToast(msg, "info");
     try { await fn(); } catch (e) { showToast(String(e.message || e), "error"); }
   }
-  function subirFactura(input) {
+  const datosProp = () => (readQuotes().find(p => p.id === estado.propId) || {}).datos || {};
+  // Avisa al formulario del cotizador para que muestre los mismos contratos
+  const avisarCotizador = () => { if (typeof window.pintarNicsExtra === "function") window.pintarNicsExtra(datosProp()); };
+  function agregarOtraFactura() { cambiarDatos(d => { d.facturasExtra = (d.facturasExtra || []).concat([{ contrato: "", facturaId: "" }]); }); avisarCotizador(); dibujar(); }
+  function setFacturaExtra(i, v) { cambiarDatos(d => { if (d.facturasExtra && d.facturasExtra[i]) d.facturasExtra[i].contrato = String(v || "").trim(); }); avisarCotizador(); dibujar(); }
+  function quitarOtraFactura(i) {
+    const x = (datosProp().facturasExtra || [])[i]; if (!x) return;
+    if ((x.contrato || x.facturaId) && !confirm(`¿Quitar la factura ${i + 2}?`)) return;
+    cambiarDatos(d => { d.facturasExtra.splice(i, 1); });
+    if (x.facturaId) delArchivo(x.facturaId);
+    avisarCotizador(); dibujar();
+  }
+  function subirFactura(input, extra) {
     const file = input.files && input.files[0]; input.value = "";
     if (!file) return;
+    const esExtra = typeof extra === "number";
     conEspera("Subiendo la factura…", async () => {
       const imgs = await archivoAImagenes(file, 1400, 1);
       const id = "factura_" + estado.propId + "_" + Date.now();
-      const viejo = (readQuotes().find(p => p.id === estado.propId) || {}).datos?.facturaId;
+      const dp = datosProp(), viejo = esExtra ? ((dp.facturasExtra || [])[extra] || {}).facturaId : dp.facturaId;
       await putArchivo(id, { tipo: "factura", nombre: file.name, paginas: imgs });
-      cambiarDatos(d => { d.facturaId = id; });
-      cambiarDoc(doc => { delete doc.pag.factura; });
+      cambiarDatos(d => { if (esExtra) { if (d.facturasExtra && d.facturasExtra[extra]) d.facturasExtra[extra].facturaId = id; } else d.facturaId = id; });
+      cambiarDoc(doc => { delete doc.pag[esExtra ? "factura#" + (extra + 2) : "factura"]; });
       if (viejo) delArchivo(viejo);
       showToast("Factura agregada", "success");
       await dibujar();
     });
   }
-  function quitarFactura() {
-    const viejo = (readQuotes().find(p => p.id === estado.propId) || {}).datos?.facturaId;
+  function quitarFactura(extra) {
+    if (typeof extra === "number") {
+      const v = ((datosProp().facturasExtra || [])[extra] || {}).facturaId;
+      cambiarDatos(d => { if (d.facturasExtra && d.facturasExtra[extra]) d.facturasExtra[extra].facturaId = ""; });
+      if (v) delArchivo(v); dibujar(); return;
+    }
+    const viejo = datosProp().facturaId;
     cambiarDatos(d => { delete d.facturaId; });
     if (viejo) delArchivo(viejo);
     dibujar();
@@ -1298,6 +1330,7 @@
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto,
+    agregarOtraFactura, setFacturaExtra, quitarOtraFactura,
     renombrarFicha(i, v) { settings.fichas[i].nombre = String(v).trim() || settings.fichas[i].nombre; trasCambioFicha(); },
     setFichaCampo(i, k, v) { const f = settings.fichas[i]; f[k] = k === "marca" ? v : (parseFloat(v) || 0); if (k === "marca" && !f.cat) f.cat = 1; trasCambioFicha(); },
     setSiempre(i, v) { const f = settings.fichas[i]; f.siempre = v; if (v === "panel" && !f.marca) { f.marca = MARCAS_PANEL[0]; f.wMin = 0; f.wMax = 9999; f.cat = 1; } trasCambioFicha(); },

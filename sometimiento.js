@@ -967,6 +967,7 @@
 .sol-subir{width:76px;height:76px;border-radius:10px;border:1.5px dashed #d6d6d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#77756f;cursor:pointer;text-align:center;transition:border-color 150ms var(--e),background-color 150ms var(--e)}
 .sol-subir span{font-size:20px;line-height:1;color:#ffab00}
 .sol-eq{border:1px solid #ececea;border-radius:10px;padding:10px;margin-bottom:8px}.sol-eq>b{display:block;font-size:12px;margin-bottom:6px}
+.sol-fac-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sol-fac-t b{font-size:12px}.sol-fac .sol-adj{margin-top:6px}
 .sol-eqfila{display:grid;grid-template-columns:1fr 70px 24px;gap:6px;align-items:center;margin-bottom:6px}.sol-eqfila .som-in{margin:0}
 .sol-lista{margin:0;padding-left:18px;font-size:13px;line-height:1.8}
 .sol-mapa{display:inline-block;font-size:12px;font-weight:700;color:#8a5a00;text-decoration:none;margin:2px 10px 4px 0}
@@ -1479,6 +1480,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     direccion: "Ubicación del proyecto", ubicacion: "Imágenes de la ubicación", programacion: "Programación del sistema",
     registro: "Registro mercantil", acta: "Acta de la última asamblea", equipos: "Equipos", fichas: "Especificaciones de equipos", trafo: "Transformador", trafoubic: "Ubicación del transformador", adicionales: "Documentos adicionales"
   };
+  const nomTipoSol = (t) => TIPOS_SOL[t] || (/^factura(\d+)$/.test(t) ? "Factura eléctrica " + t.slice(7) : "Archivo");
   const conSel = (html, sel) => sel ? html.replace(`value="${sel}"`, `value="${sel}" selected`) : html;
   let modo = "som";          // "som" = equipo de sometimientos, "vend" = vendedor
   let pestana = "solicitudes";
@@ -1495,7 +1497,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       data: {
         borrador: true, enviado: null, cotizacion: "",
         cliente: { nombre: "", cedula: "", celular: "", email: "" },
-        nic: "", numeroCliente: "",
+        nic: "", numeroCliente: "", facturasExtra: [],
         ubicacion: { calle: "", sector: "", municipio: "", provincia: "", mapa: "" },
         programa: "cero", programacion: "",
         eq: { paneles: { qty: 0, w: 650, marca: "JINKO Solar" }, inversores: [], baterias: [] },
@@ -1513,6 +1515,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     ["cliente", "ubicacion", "trafo", "eq"].forEach(k => r.data[k] = Object.assign({}, b.data[k], r.data[k] || {}));
     r.data.eq.paneles = Object.assign({}, b.data.eq.paneles, r.data.eq.paneles || {});
     if (!Array.isArray(r.data.archivos)) r.data.archivos = [];
+    if (!Array.isArray(r.data.facturasExtra)) r.data.facturasExtra = [];
     return r;
   }
   const fechaCortaDe = (t) => t ? new Date(t).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -1608,6 +1611,16 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     return `<label class="som-lab">${etiqueta}<textarea class="som-in" rows="3" placeholder="${esc(ph || "")}" oninput="FEGSometimiento.solEscribir('${ruta}', this.value)">${esc(val)}</textarea></label>`;
   }
   const enlaceMapa = (u) => u ? `<a class="sol-mapa" href="${esc(/^https?:/i.test(u) ? u : "https://www.google.com/maps/search/" + encodeURIComponent(u))}" target="_blank" rel="noopener">Abrir en el mapa ↗</a>` : "";
+  // Una o varias facturas: cada una con su NIC y su foto/archivo, una debajo de la otra
+  function htmlFacturasSol(editable) {
+    const d = solActual.data, extra = d.facturasExtra || [];
+    const bloque = (n, ruta, val, tipo, quitar) => `<div class="sol-eq sol-fac"><div class="sol-fac-t"><b>Factura ${n}</b>${quitar && editable ? `<button type="button" class="som-x" style="position:static" title="Quitar esta factura" onclick="FEGSometimiento.solQuitarFactura(${n - 2})">×</button>` : ""}</div>
+        ${solCampo(ruta, "NIC (contrato)", val, 'inputmode="numeric"', editable)}
+        <div class="sol-adj">${editable ? `<span class="sol-adj-t">o sube una foto / archivo de la factura:</span>` : ""}${htmlArchSol(tipo, "", editable)}</div></div>`;
+    return bloque(1, "nic", d.nic, "factura", false)
+      + extra.map((x, i) => bloque(i + 2, `facturasExtra.${i}.nic`, x.nic, "factura" + (i + 2), true)).join("")
+      + (editable ? `<button type="button" class="som-btn cla" onclick="FEGSometimiento.solAgregarFactura()">+ Agregar otra factura</button>` : "");
+  }
   function htmlFormSol(editable) {
     const r = solActual, d = r.data, e = d.eq;
     const optsInv = (sel) => conSel(typeof buildGroupedOptions === "function" ? buildGroupedOptions(settings.inverters, "") : "", sel);
@@ -1648,7 +1661,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       <div class="sol-tipo"><span>Tipo de sometimiento</span>${editable ? `<div class="som-seg">${[["residencial", "Residencial"], ["comercial", "Comercial (empresa)"]].map(([v, t]) => `<button type="button" class="${(d.tipo || "residencial") === v ? "on" : ""}" onclick="FEGSometimiento.solSet('tipo', '${v}')">${t}</button>`).join("")}</div>` : `<b>${esComercial(d) ? "Comercial (empresa)" : "Residencial"}</b>`}</div>
       ${item("01", esComercial(d) ? "Cédula del representante y datos de la empresa" : "Cédula del cliente", `<div class="som-2">${solCampo("cliente.nombre", esComercial(d) ? "Nombre de la empresa" : "Nombre completo", d.cliente.nombre, 'style="text-transform:uppercase"', editable)}${solCampo("cliente.cedula", esComercial(d) ? "RNC" : "Número de cédula", d.cliente.cedula, esComercial(d) ? 'placeholder="0-00-00000-0"' : 'placeholder="000-0000000-0"', editable)}</div>
         ${solCampo("cliente.celular", "Teléfono / celular", d.cliente.celular, 'placeholder="809-000-0000"', editable)}`, "cedula")}
-      ${item("02", "Factura eléctrica o NIC", solCampo("nic", "NIC (contrato)", d.nic, 'inputmode="numeric"', editable), "factura")}
+      ${item("02", "Factura eléctrica o NIC", htmlFacturasSol(editable))}
       ${item("03", "Número de cliente", solCampo("numeroCliente", "Número de cliente", d.numeroCliente, 'inputmode="numeric"', editable), "numero")}
       ${item("04", "Correo electrónico asociado", solCampo("cliente.email", "Correo", d.cliente.email, 'type="email" placeholder="cliente@correo.com"', editable), "correo")}
       ${item("05", "Ubicación del proyecto", `<div class="som-2">${solCampo("ubicacion.calle", "Calle y número", d.ubicacion.calle, "", editable)}${solCampo("ubicacion.sector", "Sector", d.ubicacion.sector, "", editable)}</div>
@@ -1818,13 +1831,14 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     const destino = { cedula: "cedula", factura: "factura", ubicacion: "fotos", registro: "empresa", acta: "empresa" };
     for (const a of d.archivos) {
       const pags = solArch[a.id]; if (!pags || !pags.length) continue;
-      const k = destino[a.tipo] || "otros";
+      const k = destino[a.tipo] || (/^factura\d+$/.test(a.tipo) ? "factura" : "otros");
       const id = `somf_${s.id}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
       await A.put(id, { tipo: k, nombre: a.nombre, paginas: pags });
-      s.archivos[k].push({ id, nombre: (destino[a.tipo] && k !== "empresa" ? "" : (TIPOS_SOL[a.tipo] || "Archivo") + " - ") + a.nombre, paginas: pags.length });
+      s.archivos[k].push({ id, nombre: (destino[a.tipo] && k !== "empresa" ? (a.tipo === "factura" && (d.facturasExtra || []).length ? "Factura 1 - " : "") : nomTipoSol(a.tipo) + " - ") + a.nombre, paginas: pags.length });
     }
     s.solicitudId = r.id; s.vendedor = r.creado_nombre || ""; s.estado = "proceso";
-    s.deSolicitud = { programacion: d.programacion, especificaciones: d.especificaciones, trafo: d.trafo, adicionales: d.adicionales, mapa: d.ubicacion.mapa, numeroCliente: d.numeroCliente };
+    s.deSolicitud = { programacion: d.programacion, especificaciones: d.especificaciones, trafo: d.trafo, adicionales: d.adicionales, mapa: d.ubicacion.mapa, numeroCliente: d.numeroCliente,
+      nics: [d.nic].concat((d.facturasExtra || []).map(x => x.nic)).filter(Boolean) };
     actual = s; autoModelos(s); guardar(true);
     r.estado = "proceso"; r.som_id = s.id;
     await guardarSol(r, { estado: r.estado, som_id: r.som_id, actualizado: new Date().toISOString() });
@@ -1863,6 +1877,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   function htmlDeSolicitud(s) {
     const x = s.deSolicitud; if (!x) return "";
     const l = [];
+    if (x.nics && x.nics.length > 1) l.push(["NIC de las facturas", x.nics.map((n, i) => `Factura ${i + 1}: ${n}`).join("\n")]);
     if (x.numeroCliente) l.push(["Número de cliente", x.numeroCliente]);
     if (x.programacion) l.push(["Programación", x.programacion]);
     if (x.especificaciones) l.push(["Equipos incluidos / excluidos", x.especificaciones]);
@@ -2107,6 +2122,15 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     },
     solEscribir(ruta, v) { if (!solActual || !solEditable(solActual)) return; solSetRuta(solActual, ruta, ruta === "cliente.nombre" ? v.toUpperCase() : v); solGuardarPronto(); marcarPuntos(); },
     solSet(ruta, v) { if (!solActual || !solEditable(solActual)) return; solSetRuta(solActual, ruta, v); solGuardarPronto(); pintarSolForm(); },
+    solAgregarFactura() { if (!solActual || !solEditable(solActual)) return; solActual.data.facturasExtra.push({ nic: "" }); solGuardarPronto(); pintarSolForm(); },
+    solQuitarFactura(i) {
+      if (!solActual || !solEditable(solActual)) return; const d = solActual.data, n = i + 2;
+      const suyos = d.archivos.filter(a => a.tipo === "factura" + n);
+      if (suyos.length && !confirm(`¿Quitar la factura ${n} y ${suyos.length === 1 ? "su archivo" : "sus " + suyos.length + " archivos"}?`)) return;
+      suyos.forEach(a => FEGSometimiento.solQuitar(a.id, true));
+      d.archivos.forEach(a => { const m = /^factura(\d+)$/.exec(a.tipo); if (m && Number(m[1]) > n) a.tipo = "factura" + (Number(m[1]) - 1); });
+      d.facturasExtra.splice(i, 1); solGuardarPronto(); pintarSolForm();
+    },
     solAgregarEq(k) {
       if (!solActual) return; const e = solActual.data.eq;
       if (k === "inversores") e.inversores.push({ invId: (settings.inverters[0] || {}).id || "", qty: 1 });
@@ -2147,7 +2171,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       const r = solActual; if (!r) return; const a = r.data.archivos.find(x => x.id === id); if (!a) return;
       if (!solArch[id]) await cargarArchivosSol(r);
       if (!solArch[id]) { showToast("No encuentro el archivo", "error"); return; }
-      verPaginas(solArch[id], (TIPOS_SOL[a.tipo] || "Archivo") + " • " + a.nombre);
+      verPaginas(solArch[id], nomTipoSol(a.tipo) + " • " + a.nombre);
     },
     async solEnviar() {
       const r = solActual; if (!r) return;
