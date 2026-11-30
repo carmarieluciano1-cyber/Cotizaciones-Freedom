@@ -5013,6 +5013,30 @@ html[data-tema="oscuro"] #fbOverlay.fb-noche .fb-centro{background:rgba(24,24,24
 #fbOverlay .fb-centro .fb-cadena .n,#fbOverlay .fb-centro .fb-linea{background:rgba(255,255,255,.55)}
 html[data-tema="oscuro"] #fbOverlay .fb-centro .fb-cadena .n,html[data-tema="oscuro"] #fbOverlay .fb-centro .fb-linea{background:rgba(255,255,255,.06)}
 #fbOverlay .fb-centro .fb-bh .cuerpo{background:rgba(255,255,255,.45)}
+/* Paso 3: todas las tarjetas de cristal sobre el cielo */
+#fbOverlay.fb-p3 .fb-eqc,#fbOverlay.fb-p3 .fb-m,#fbOverlay.fb-p3 .fb-paso,#fbOverlay.fb-p3 .fb-chip,#fbOverlay.fb-p3 .fb-reloj,#fbOverlay.fb-p3 .fb-pie{background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-color:rgba(255,255,255,.6)}
+#fbOverlay.fb-p3 .fb-eqc.on{border-color:rgba(255,171,0,.75);background:rgba(255,255,255,.58)}
+#fbOverlay.fb-p3 .fb-eqc-d div,#fbOverlay.fb-p3 .fb-eqc-top .i,#fbOverlay.fb-p3 .fb-pow,#fbOverlay.fb-p3 .fb-cant button:not(.mas){background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.7)}
+#fbOverlay.fb-p3 .fb-eqc.on .fb-eqc-top .i,#fbOverlay.fb-p3 .fb-eqc.on .fb-pow{background:#ffab00;border-color:#ffab00}
+#fbOverlay.fb-p3 .fb-uso{border-color:rgba(0,0,0,.08)}#fbOverlay.fb-p3 .fb-eqc.on .fb-uso{border-color:rgba(255,171,0,.6)}
+#fbOverlay.fb-p3 .fb-chip.on,#fbOverlay.fb-p3 .fb-paso.on{background:rgba(255,244,214,.75);border-color:#ffcf4d}
+#fbOverlay.fb-p3 .fb-pie{border-top-color:rgba(255,255,255,.5)}
+#fbOverlay.fb-p3 .fb-pie .fb-btn.cla{background:rgba(255,255,255,.55)}
+#fbOverlay.fb-p3 .fb-m.nar b{color:#c77d00}
+/* De noche y en tema oscuro: cristal oscuro con letras claras */
+#fbOverlay.fb-p3.fb-noche .fb-reloj,#fbOverlay.fb-p3.fb-noche .fb-eqc,#fbOverlay.fb-p3.fb-noche .fb-m,#fbOverlay.fb-p3.fb-noche .fb-paso,#fbOverlay.fb-p3.fb-noche .fb-chip,#fbOverlay.fb-p3.fb-noche .fb-pie,
+html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-m,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-paso,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-chip,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-pie,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-reloj{background:rgba(18,24,52,.42);border-color:rgba(255,255,255,.14);color:#fff}
+#fbOverlay.fb-p3.fb-noche .fb-eqc.on,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc.on{border-color:rgba(255,171,0,.7);background:rgba(40,34,30,.45)}
+#fbOverlay.fb-p3.fb-noche .fb-eqc-d div,#fbOverlay.fb-p3.fb-noche .fb-eqc-top .i,#fbOverlay.fb-p3.fb-noche .fb-pow,#fbOverlay.fb-p3.fb-noche .fb-cant button:not(.mas),#fbOverlay.fb-p3.fb-noche .fb-pie .fb-btn.cla,
+html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc-d div,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc-top .i,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-pow,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-cant button:not(.mas),html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-pie .fb-btn.cla{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#fff}
+#fbOverlay.fb-p3.fb-noche .fb-eqc.on .fb-eqc-top .i,#fbOverlay.fb-p3.fb-noche .fb-eqc.on .fb-pow,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc.on .fb-eqc-top .i,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc.on .fb-pow{background:#ffab00;border-color:#ffab00;color:#2b2b2b}
+#fbOverlay.fb-p3.fb-noche .fb-eqc-d span,#fbOverlay.fb-p3.fb-noche .fb-uso span,#fbOverlay.fb-p3.fb-noche .fb-eqc-top small,#fbOverlay.fb-p3.fb-noche .fb-m span,#fbOverlay.fb-p3.fb-noche .fb-paso,#fbOverlay.fb-p3.fb-noche .fb-chip,
+html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc-d span,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-uso span,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-eqc-top small{color:rgba(255,255,255,.62)}
+#fbOverlay.fb-p3.fb-noche .fb-eqc.on .fb-eqc-top small{color:#ffc24d}
+#fbOverlay.fb-p3.fb-noche .fb-paso.on,#fbOverlay.fb-p3.fb-noche .fb-chip.on{background:rgba(255,171,0,.22);border-color:#ffab00;color:#fff}
+#fbOverlay.fb-p3.fb-noche .fb-uso{border-color:rgba(255,255,255,.14)}#fbOverlay.fb-p3.fb-noche .fb-eqc.on .fb-uso{border-color:rgba(255,171,0,.5)}
+#fbOverlay.fb-p3.fb-noche .fb-m.nar b,html[data-tema="oscuro"] #fbOverlay.fb-p3 .fb-m.nar b{color:#ffb31a}
+#fbOverlay.fb-p3.fb-noche .fb-pie-in .fb-btn.cla{color:#fff}
 html[data-tema="oscuro"] #fbOverlay .fb-centro .fb-bh .cuerpo{background:rgba(255,255,255,.06)}
 html[data-tema="oscuro"] #fbOverlay{color:#f1f1ee}
 html[data-tema="oscuro"] #fbOverlay .fb-card,html[data-tema="oscuro"] #fbOverlay .fb-tabla,html[data-tema="oscuro"] #fbOverlay .fb-eqc,html[data-tema="oscuro"] #fbOverlay .fb-m:not(.osc),html[data-tema="oscuro"] #fbOverlay .fb-paso,html[data-tema="oscuro"] #fbOverlay .fb-chip{background:#1c1c1c;border-color:#2c2c2c;color:#f1f1ee}
@@ -5180,6 +5204,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     body.scrollTop = arriba ? 0 : y;
     const ci = $("fbCielo"); if (ci) ci.hidden = !(paso === 3 && sim);
     if (paso !== 3) $("fbOverlay").classList.remove("fb-noche");
+    $("fbOverlay").classList.toggle("fb-p3", paso === 3 && !!sim);
     if (paso === 3) pintarSim();
   }
   // Simulación (motor del día)
