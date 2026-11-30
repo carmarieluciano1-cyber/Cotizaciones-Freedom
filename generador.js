@@ -426,6 +426,15 @@
       const elegido = ctx.doc.pag[id];
       p.on = !p.vacia && (elegido === undefined ? !p.defOff : !!elegido);
     });
+    // Propuesta preliminar: portada, resumen de una hoja y contraportada
+    if (estado && estado.preliminar) {
+      const de = (rol) => out.find(p => p.rol === rol);
+      const propia = (rol, nombre) => ({ rol, id: rol, key: rol, nombre });
+      return [de("portada"), de("somos"), propia("resumen", "Tu proyecto solar"), propia("equiposPre", "Tus equipos"),
+        ctx.almKwh > 0 ? propia("autonomia", "Autonomía de las baterías") : null,
+        propia("inversionPre", "Tu inversión"),
+        de("compromiso"), de("contraportada")].filter(Boolean).map(p => Object.assign(p, { on: true }));
+    }
     return out;
   }
 
@@ -471,7 +480,133 @@
   const sinLey = (ctx) => { const l = (ctx.paginas || []).find(x => x.rol === "ley"); return !!l && !l.on; };
   const rect = (r, extra) => `left:${r[0]}pt;top:${r[1]}pt;width:${r[2] - r[0]}pt;height:${r[3] - r[1]}pt;${extra || ""}`;
 
+  // ---------------------------------------------------------------------
+  // Propuesta preliminar: páginas propias con el estilo de la propuesta
+  // (fondo con el logo, títulos Montserrat, pastillas naranja y negras)
+  // ---------------------------------------------------------------------
+  const PM = "font-family:'Montserrat',sans-serif;";
+  const pAt = (x, y, w, extra) => `position:absolute;left:${x}pt;top:${y}pt;${w ? `width:${w}pt;` : ""}${extra || ""}`;
+  function hojaPre(p, ctx, t1, t2, intro, cuerpo, nota) {
+    const v = ctx.v;
+    const num = ((document.getElementById("hojaNumero") || {}).textContent || "").trim();
+    return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${BASE}bg/d-01.jpg" alt="">
+      <div style="${pAt(214, 92, 342)}${PM}text-align:right">
+        <div style="font-size:8pt;font-weight:700;letter-spacing:.18em;color:#8a8a8a">PROPUESTA PRELIMINAR</div>
+        <div style="font-size:8.5pt;font-weight:400;color:#8a8a8a;margin-top:2pt">${esc(v.fecha)}${num && !/nueva|proceso/.test(num) ? " • " + esc(num) : ""}</div></div>
+      <div style="${pAt(56, 160, 500)}${PM}">
+        <div style="font-size:26pt;font-weight:700;color:#2b2b2b;line-height:1.08">${t1} <span style="color:#ffab00">${t2}</span></div>
+        <div style="width:120pt;height:4pt;background:#2b2b2b;margin-top:10pt"></div>
+        ${intro ? `<div style="font-size:10.5pt;font-weight:400;color:#555;margin-top:14pt;line-height:1.5;max-width:440pt">${intro}</div>` : ""}</div>
+      ${cuerpo}
+      ${nota ? `<div style="${pAt(56, 736, 500)}${PM}font-size:7.5pt;font-weight:400;color:#8a8a8a;line-height:1.45;border-left:2.5pt solid #ffab00;padding-left:9pt">${nota}</div>` : ""}
+    </div>`;
+  }
+  // Tarjeta de dato: naranja o negra
+  const tarjetaPre = (x, y, w, h, osc, lbl, val, sub, tam) => `<div style="${pAt(x, y, w)}height:${h}pt;border-radius:20pt;background:${osc ? "#2b2b2b" : "#ffab00"};${PM}display:flex;flex-direction:column;justify-content:center;padding:0 20pt;box-sizing:border-box">
+      <div style="font-size:8.5pt;font-weight:600;color:${osc ? "rgba(255,255,255,.7)" : "rgba(43,43,43,.8)"}">${lbl}</div>
+      <div style="font-size:${tam || 19}pt;font-weight:900;color:${osc ? "#ffab00" : "#2b2b2b"};line-height:1.2;margin-top:2pt;white-space:nowrap">${val}</div>
+      ${sub ? `<div style="font-size:8pt;font-weight:400;color:${osc ? "rgba(255,255,255,.6)" : "rgba(43,43,43,.7)"}">${sub}</div>` : ""}</div>`;
+  const filaPre = (y, lbl, val, fuerte) => `<div style="${pAt(56, y, 500)}${PM}display:flex;justify-content:space-between;align-items:baseline;padding:10pt 0;border-bottom:1pt solid #ececea">
+      <span style="font-size:10pt;font-weight:400;color:#555">${lbl}</span><span style="font-size:${fuerte ? 14 : 11}pt;font-weight:${fuerte ? 900 : 700};color:${fuerte ? "#ffab00" : "#2b2b2b"}">${val}</span></div>`;
+
+  // 1) Tu proyecto: qué es el sistema y sus números principales (sin lista de equipos ni precio)
+  function htmlResumen(p, ctx) {
+    const v = ctx.v, r = ctx.r || {};
+    const datos = [["Potencia del sistema", esc(v.kwpSp), r.sinGeneracion ? "" : `${r.panelQty} paneles solares`]];
+    if (!r.sinGeneracion) datos.push(["Producción estimada", esc(n2(r.kwhMes)) + " kWh", "al mes"]);
+    if (ctx.almKwh > 0) datos.push(["Almacenamiento", esc(v.almKwhSp), "en baterías de litio"]);
+    datos.push(["Salida del inversor", esc(v.salidaKwSp), "potencia disponible"]);
+    const cuerpo = datos.slice(0, 4).map(([a, b, c], i) => tarjetaPre(56 + (i % 2) * 256, 312 + Math.floor(i / 2) * 112, 244, 96, i === 1 || i === 2, a, b, c)).join("")
+      + `<div style="${pAt(56, 560, 500)}${PM}">
+          <div style="font-size:11pt;font-weight:700;color:#2b2b2b;margin-bottom:8pt">Pensado para ti</div>
+          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc(v.descL1)} ${esc(v.descL2 || "")} Diseñado según tu consumo${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.</div></div>`;
+    return hojaPre(p, ctx, "Tu proyecto", "solar",
+      `Preparado para <b style="font-weight:700;color:#2b2b2b">${esc(v.cliente || "el cliente")}</b>${v.ubicacion ? " • " + esc(v.ubicacion) : ""}`, cuerpo,
+      "La producción solar es un estimado y puede variar según el clima y las condiciones del lugar de la instalación.");
+  }
+
+  // 2) Autonomía de las baterías
+  function htmlAutonomia(p, ctx) {
+    const batId = $("quickBatterySelect").value, bat = batId === "none" ? null : getBattery(batId);
+    const batQty = bat ? (parseInt($("quickBatteryQty").value, 10) || 0) : 0;
+    const bc = getBatteryCalc();
+    const dod = Math.min(100, Math.max(0, parseFloat(bc.dod) || 0));
+    const cap = ctx.almKwh, util = cap * dod / 100;
+    const cons = (bc.consumos || []).map(c => parseFloat(c) || 0).filter(c => c > 0).slice(0, 4);
+    const hTxt = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm === 60 ? `${hh + 1} h` : mm ? `${hh} h ${mm} min` : `${hh} h`; };
+    const maxH = Math.max(...cons.map(c => util / c), 0.0001);
+    const ejemplo = (c) => c <= 2 ? "Nevera, luces, TV, abanicos e internet"
+      : c <= 4 ? "Lo anterior + un aire acondicionado pequeño"
+      : c <= 6 ? "Casa completa con un aire acondicionado"
+      : "Varios aires acondicionados o equipos grandes";
+    const cuerpo = tarjetaPre(56, 300, 244, 86, false, "Capacidad total", `${nt(cap)} kWh`, `${batQty} batería${batQty === 1 ? "" : "s"} de ${nt(bat ? bat.kwh : 0)} kWh`)
+      + tarjetaPre(312, 300, 244, 86, true, "Energía disponible", `${nt(util)} kWh`, `se usa el ${nt(dod)}% de la batería`)
+      + `<div style="${pAt(56, 420, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">¿Cuánto te dura sin luz y sin sol?</div>`
+      + cons.map((c, i) => {
+        const h = util / c, w = Math.max(8, h / maxH * 100);
+        return `<div style="${pAt(56, 452 + i * 66, 500)}${PM}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:10pt;font-weight:700;color:#2b2b2b">Consumiendo ${nt(c)} kW <span style="font-weight:400;color:#8a8a8a;font-size:8.5pt">• ${ejemplo(c)}</span></span>
+            <span style="font-size:13pt;font-weight:900;color:${i === 0 ? "#ffab00" : "#2b2b2b"}">${hTxt(h)}</span></div>
+          <div style="height:9pt;border-radius:5pt;background:#f1f1ef;margin-top:7pt;overflow:hidden"><div style="height:100%;width:${w}%;border-radius:5pt;background:${i === 0 ? "#ffab00" : "#2b2b2b"}"></div></div></div>`;
+      }).join("");
+    return hojaPre(p, ctx, "Autonomía de tus", "baterías",
+      "Cuando se va la luz, tu casa sigue funcionando con la energía guardada. De día, los paneles vuelven a cargar las baterías.", cuerpo,
+      "Tiempos aproximados con las baterías llenas y un consumo constante. Los equipos de ejemplo son orientativos; el consumo real depende de cada casa.");
+  }
+
+  // 3) Tus equipos
+  function htmlEquiposPre(p, ctx) {
+    const r = ctx.r || {};
+    const filas = [];
+    if ((r.panelQty || 0) > 0) filas.push([r.panelQty, "Paneles solares", `${ctx.marcaPanel || ""} de ${r.panelW} W`, "Generación"]);
+    getInverterCombo().forEach(c => filas.push([c.qty, c.qty === 1 ? "Inversor" : "Inversores", `${marcaEquipo(c.inv.name).toUpperCase()} de ${nt(c.inv.kw)} kW${c.inv.type === "hibrido" ? " • híbrido" : " • de inyección"}`, "Conversión"]));
+    const batId = $("quickBatterySelect").value, bat = batId === "none" ? null : getBattery(batId);
+    const batQty = bat ? (parseInt($("quickBatteryQty").value, 10) || 0) : 0;
+    if (bat && batQty > 0) filas.push([batQty, batQty === 1 ? "Batería de litio" : "Baterías de litio", `${String(bat.name).replace(/\s+de\s+(?=\d)/i, " ")} • ${nt(bat.kwh)} kWh cada una`, "Respaldo"]);
+    if ((r.panelQty || 0) > 0) filas.push([1, "Estructura de montaje", "ANTAI certificada", "Soporte"]);
+    filas.push([1, "Cablería y protecciones eléctricas", "Certificadas", "Seguridad"]);
+    filas.push([1, "Instalación completa", "Transporte, montaje y puesta en funcionamiento", "Servicio"]);
+    const alto = 62;
+    const cuerpo = filas.slice(0, 7).map(([q, a, b, c], i) => `<div style="${pAt(56, 280 + i * alto, 500)}${PM}display:flex;align-items:center;gap:16pt;height:${alto - 10}pt;border-bottom:1pt solid #ececea">
+        <div style="width:40pt;height:40pt;border-radius:12pt;background:${i % 2 ? "#ffab00" : "#2b2b2b"};color:${i % 2 ? "#2b2b2b" : "#ffab00"};font-size:15pt;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(String(q))}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:12pt;font-weight:700;color:#2b2b2b">${esc(a)}</div><div style="font-size:9.5pt;font-weight:400;color:#6b6b6b;margin-top:2pt">${esc(b)}</div></div>
+        <div style="font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a5a5a0">${esc(c)}</div></div>`).join("");
+    return hojaPre(p, ctx, "Tus", "equipos", "Equipos certificados de marcas reconocidas, con garantía oficial del fabricante.", cuerpo,
+      "Los equipos pueden cambiar por otros de igual o mejor calidad según la disponibilidad al momento de la instalación.");
+  }
+
+  // 4) Tu inversión: precio, ahorro, retorno, Ley 57-07 y formas de pago, todo en una hoja
+  function htmlInversionPre(p, ctx) {
+    const v = ctx.v, r = ctx.r || {};
+    const vend = ((document.getElementById("hojaVendedor") || {}).textContent || v.vendedor || "").trim();
+    let cuerpo = `<div style="${pAt(56, 262, 500)}height:104pt;border-radius:24pt;background:#ffab00;${PM}display:flex;align-items:center;justify-content:space-between;padding:0 28pt;box-sizing:border-box">
+          <div><div style="font-size:9.5pt;font-weight:600;color:#2b2b2b">Inversión total llave en mano</div>
+            <div style="font-size:32pt;font-weight:900;color:#2b2b2b;line-height:1.1;margin-top:2pt">${esc(v.inversion)}</div></div>
+          <div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">Después de la Ley 57-07</div>
+            <div style="font-size:16pt;font-weight:900;color:#2b2b2b;margin-top:2pt">${esc(v.inversionNeta)}</div>
+            <div style="font-size:8pt;font-weight:400;color:#2b2b2b">recuperas ${esc(v.credito)} (40%)</div></div></div>`;
+    const sinCent = (x) => String(x).replace(/\.\d+$/, "");
+    if (!r.sinGeneracion) cuerpo += tarjetaPre(56, 384, 160, 78, true, "Retorno", esc(v.roiNum) + " años", "con la Ley 57-07", 15)
+      + tarjetaPre(226, 384, 160, 78, false, "Ahorro mensual", esc(sinCent(v.ahorroMes)), "en tu factura", 15)
+      + tarjetaPre(396, 384, 160, 78, false, "Ahorro anual", esc(sinCent(v.ahorroAnual)), "aproximado", 15);
+    const yP = r.sinGeneracion ? 384 : 486;
+    cuerpo += `<div style="${pAt(56, yP, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">Formas de pago</div>`
+      + filaPre(yP + 18, `Financiado al 70% • inicial de ${esc(rd((r.totalDop || 0) * 0.3))} • ${esc(v.plazoAnios)} años`, esc(v.cuota70) + " /mes", true)
+      + filaPre(yP + 56, `Financiado al 100% • sin inicial • ${esc(v.plazoAnios)} años`, esc(rd(r.cuota100)) + " /mes")
+      + filaPre(yP + 94, "Al contado", esc(v.inversion))
+      + `<div style="${pAt(56, yP + 142, 500)}${PM}font-size:8.5pt;font-weight:400;color:#8a8a8a">Cuotas aproximadas con una tasa de ${esc(v.tasaInteres)} anual, sujetas a la aprobación de la entidad financiera.</div>`
+      + `<div style="${pAt(56, yP + 170, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
+          <b style="font-weight:700;color:#2b2b2b">Siguiente paso:</b> agendamos una visita técnica para confirmar el diseño y te entregamos la propuesta final.${vend && vend !== "—" ? ` Tu asesor: <b style="font-weight:700;color:#2b2b2b">${esc(vend)}</b>.` : ""}</div>`;
+    return hojaPre(p, ctx, "Tu", "inversión", "Lo que inviertes, lo que ahorras y cómo lo puedes pagar.", cuerpo,
+      "Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica. Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades. Válido por 15 días.");
+  }
+
   async function htmlPagina(p, ctx) {
+    if (p.rol === "resumen") return htmlResumen(p, ctx);
+    if (p.rol === "autonomia") return htmlAutonomia(p, ctx);
+    if (p.rol === "equiposPre") return htmlEquiposPre(p, ctx);
+    if (p.rol === "inversionPre") return htmlInversionPre(p, ctx);
     if (p.rol === "fichas") {
       const f = p.ficha;
       let src;
@@ -643,6 +778,11 @@
 .pp-wrap{margin:0 auto 22px;position:relative}
 .pp-page{position:absolute;left:0;top:0;width:612pt;height:792pt;overflow:hidden;background:#fff;transform-origin:0 0;box-shadow:0 4px 24px rgba(15,23,42,.14)}
 .pp-page .pp-bg{position:absolute;left:0;top:0;width:612pt;height:792pt;display:block}
+.pp-marca{position:absolute;left:50%;top:50%;z-index:30;pointer-events:none;transform:translate(-50%,-50%) rotate(-38deg);font-family:Montserrat,Inter,sans-serif;font-weight:900;font-size:92pt;letter-spacing:.05em;white-space:nowrap;color:rgba(140,140,140,.17)}
+.pp-pre .pp-t{cursor:default}
+.pp-pre-info{font-size:12.5px;color:#475569;line-height:1.5}.pp-pre-info>b{display:block;font-size:14px;color:#0f172a;margin-bottom:6px}.pp-pre-info p{margin:0 0 10px}
+.pp-pre-lista{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pp-pre-lista span{display:flex;align-items:center;gap:8px;font-weight:600;color:#1f2937}
+.pp-pre-lista i{font-style:normal;width:20px;height:20px;border-radius:6px;background:#ffab00;color:#2b2b2b;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .pp-page .pp-bg[style*="height:80pt"]{height:80pt}
 .pp-t{position:absolute;outline:none;border-radius:2px;cursor:text;min-width:4pt;-webkit-font-smoothing:antialiased;font-kerning:normal;transition:box-shadow 140ms var(--pp-ease)}
 @media (hover:hover) and (pointer:fine){.pp-t:hover{box-shadow:0 0 0 1px rgba(249,115,22,.55)}}
@@ -833,6 +973,12 @@
   // ---------------------------------------------------------------------
   // Panel lateral
   // ---------------------------------------------------------------------
+  function htmlLateralPre(ctx) {
+    return `<div class="pp-pre-info"><b>Propuesta preliminar</b>
+      <p>Versión corta de la propuesta para presentarle al cliente, con el mismo estilo de la propuesta completa. Cada página lleva la marca <b>PRELIMINAR</b>.</p>
+      <p>Los números salen de la cotización. Si cambias algo en la cotización, vuelve a abrirla.</p>
+      <div class="pp-pre-lista">${ctx.paginas.filter(p => p.on).map((p, i) => `<span><i>${i + 1}</i>${esc(p.nombre)}</span>`).join("")}</div></div>`;
+  }
   function htmlLateral(ctx) {
     const d = ctx.datos;
     const pags = ctx.paginas;
@@ -909,13 +1055,17 @@
     ctx.paginas = listaPaginas(ctx);
     ultimoCtx = ctx;
     const scroll = $("ppSide").scrollTop;
-    $("ppSideBody").innerHTML = htmlLateral(ctx);
+    $("ppSideBody").innerHTML = (estado && estado.preliminar) ? htmlLateralPre(ctx) : htmlLateral(ctx);
     $("ppSide").scrollTop = scroll;
     pintarFotosPropias();
-    $("ppTitulo").textContent = `Propuesta • ${ctx.prop.clientName || "Cliente"} • ${ctx.opt.name || ""}`;
+    const pre = !!(estado && estado.preliminar);
+    $("ppOverlay").classList.toggle("pp-pre", pre);
+    $("ppTitulo").textContent = `${pre ? "Propuesta preliminar" : "Propuesta"} • ${ctx.prop.clientName || "Cliente"} • ${ctx.opt.name || ""}`;
     const activas = ctx.paginas.filter(p => p.on);
-    $("ppSub").textContent = `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
-    const html = await Promise.all(activas.map(p => htmlPagina(p, ctx)));
+    $("ppSub").textContent = pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
+    let html = await Promise.all(activas.map(p => htmlPagina(p, ctx)));
+    // En la preliminar no se cambian textos y cada página lleva la marca de agua
+    if (pre) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, "").replace(/<\/div>\s*$/, `<div class="pp-marca">PRELIMINAR</div></div>`));
     if (turno !== dibujando) return;
     const cont = $("ppPages");
     const y = cont.scrollTop;
@@ -938,13 +1088,14 @@
   // ---------------------------------------------------------------------
   // Acciones
   // ---------------------------------------------------------------------
-  async function abrir() {
+  async function abrir(opc) {
     if (typeof flushSave === "function") flushSave();
     if (!currentQuoteId || !currentOptionId) { showToast("Escribe el nombre del cliente para guardar la cotización primero", "error"); return; }
     try { await cargarPlantillas(); } catch (e) { showToast("Falta la carpeta \"propuesta\" en la página (plantillas)", "error"); return; }
     biblio();
     crearPantalla();
-    estado = { propId: currentQuoteId, optId: currentOptionId };
+    estado = { propId: currentQuoteId, optId: currentOptionId, preliminar: !!(opc && opc.preliminar) };
+    if (estado.preliminar && typeof pintarHojaCotizacion === "function") pintarHojaCotizacion();
     $("ppOverlay").style.display = "flex";
     $("ppOverlay").classList.remove("pp-anim"); void $("ppOverlay").offsetWidth; $("ppOverlay").classList.add("pp-anim");
     primeraVez = true;
@@ -965,7 +1116,7 @@
     const t = document.title;
     const ctx = ultimoCtx;
     // Nombre del PDF al guardar: CPQ-NOMBRE DEL CLIENTE (si la propuesta tiene varias opciones, se agrega la opción)
-    if (ctx) document.title = ("CPQ-" + ((ctx.prop.clientName || "").trim() || "PROPUESTA") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : ""))
+    if (ctx) document.title = ("CPQ-" + ((ctx.prop.clientName || "").trim() || "PROPUESTA") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : "") + (estado && estado.preliminar ? " - PRELIMINAR" : ""))
       .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }

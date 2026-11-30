@@ -975,6 +975,18 @@
 .sol-completo{background:#e8f7ee;border:1px solid #c5ead3;color:#1d6b3c;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:10px}
 .sol-estado{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #ececea;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .sol-sel{min-width:190px;font-weight:600}
+.bib-hoja{max-width:1100px;margin:0 auto}
+.bib-grupo{margin-bottom:18px}.bib-grupo h3{font-family:Montserrat,Inter,sans-serif;font-size:15px;font-weight:800;margin:0 0 10px}
+.bib-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.bib-doc{background:#fff;border:1px solid #ececea;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.bib-doc b{font-size:13px;line-height:1.3}.bib-doc small{font-size:11.5px;color:#888;line-height:1.4}.bib-doc .bib-quien{color:#a5a5a0}
+.bib-doc-top{display:flex;align-items:center;gap:6px}.bib-reg{font-size:10.5px;font-weight:700;color:#77756f;margin-left:auto}
+.bib-acc{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}.bib-acc .som-btn{padding:5px 10px;font-size:11.5px}
+.bib-eq{display:grid;grid-template-columns:96px 1fr 80px 1.2fr 22px;gap:6px;align-items:center;margin-bottom:6px}.bib-eq .som-in{margin:0}
+.bib-checks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-bottom:10px}.bib-checks input{accent-color:#ffab00}
+.sol-abib{all:unset;cursor:pointer;font-size:10.5px;font-weight:700;color:#8a5a00;padding:4px 2px;align-self:center}
+@media (max-width:600px){.bib-eq{grid-template-columns:1fr 1fr}.bib-eq .som-x{grid-column:2;justify-self:end}}
+html[data-tema="oscuro"] #somOverlay .bib-doc{background:#1c1c1c;border-color:#2c2c2c}
 .sol-dos{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
 .sol-col-datos{background:#fff;border:1px solid #ececea;border-radius:18px;padding:14px 14px 6px;position:sticky;top:0}
 .sol-col-datos .sol-tareas{grid-template-columns:1fr}
@@ -1051,6 +1063,8 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       if (actual) {
         const a = document.activeElement; if (a && a.closest && a.closest("#somOverlay") && a.blur) a.blur();   // guarda lo que se estaba escribiendo
         clearTimeout(tEscribir); guardar(true); actual = null; vista = "datos"; pintarLista();
+      } else if (bibAbierta) {
+        bibAbierta = false; const m = $("bibModal"); if (m) m.remove(); pintarLista();
       } else if (solActual) {
         const a = document.activeElement; if (a && a.blur) a.blur();
         if (tSol) { clearTimeout(tSol); tSol = null; guardarSol(solActual); }
@@ -1063,12 +1077,13 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   }
 
   function pintarLista() {
-    docActivo = null; solActual = null;
+    docActivo = null; solActual = null; bibAbierta = false;
     if (modo === "vend") { pintarSolVend(); return; }
     $("somVolver").textContent = "← Inicio";
     $("somTitulo").textContent = "Sometimientos";
     $("somSub").textContent = "Documentos para la distribuidora";
-    $("somAcciones").innerHTML = puedeEditar() ? `<button type="button" class="som-btn nar" onclick="FEGSometimiento.nuevo()">+ Nuevo sometimiento</button>` : `<span class="som-chipp">Solo lectura</span>`;
+    $("somAcciones").innerHTML = `<button type="button" class="som-btn top" onclick="FEGSometimiento.bibAbrir()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5zM4 19.5A2 2 0 0 0 6 21h13"/><path d="M9 7h6M9 11h6"/></svg>Biblioteca</button>`
+      + (puedeEditar() ? `<button type="button" class="som-btn nar" onclick="FEGSometimiento.nuevo()">+ Nuevo sometimiento</button>` : `<span class="som-chipp">Solo lectura</span>`);
     const nuevas = sols.filter(r => !r.data.borrador && r.estado === "enviado").length;
     $("somBody").innerHTML = `<div class="som-main"><div class="sol-dos">
       <section class="sol-col-som">
@@ -1208,6 +1223,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     </div></details>
 
     <details class="som-sec"><summary>8. Documentos de Freedom (para todos)</summary><div class="in">
+      <button type="button" class="som-btn osc" style="width:100%;margin-bottom:12px" onclick="FEGSometimiento.bibAbrir()">Abrir la biblioteca del sistema</button>
       <div class="som-lab" style="margin-bottom:4px">Certificación del CODIA del ingeniero</div>
       ${biblio().codia ? `<div class="som-arch"><span>${esc(biblio().codia.nombre)} · ${esc(new Date(biblio().codia.fecha).toLocaleDateString("es-DO"))}</span></div>` : `<p class="som-nota">Sin subir: mientras tanto sale el carnet del CODIA.</p>`}
       <label class="som-btn cla" style="width:100%;margin:4px 0 12px">${biblio().codia ? "Reemplazar por la nueva" : "+ Subir certificación"}<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGSometimiento.subirCodia(this)"></label>
@@ -1561,7 +1577,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
         <div style="flex:1;min-width:0"><b>${esc(r.data.cliente.nombre || "Sin nombre")}</b>
         <small>${r.data.nic ? "NIC " + esc(r.data.nic) + " • " : ""}${r.data.borrador ? "Sin enviar" : "Enviada el " + fechaCortaDe(r.data.enviado || r.creado)}${r.actualizado && !r.data.borrador ? " • Actualizada " + fechaCortaDe(r.actualizado) : ""}</small>
         ${r.estado === "falta" && r.nota ? `<small style="color:#b4321f;font-weight:600">Te piden: ${esc(r.nota)}</small>` : ""}
-        ${(() => { const f = faltantesSol(r); return f.length && ["enviado", "falta", "recibido", "proceso"].includes(r.estado) ? `<small style="color:#b45309">Falta: ${esc(f.join(", "))}</small>` : ""; })()}</div>
+        ${(() => { const f = faltantesSol(r); return f.length && !r.data.cerrado && ["enviado", "falta", "recibido", "proceso"].includes(r.estado) ? `<small style="color:#b45309">Falta: ${esc(f.join(", "))}</small>` : ""; })()}</div>
         ${chipEstado(r.estado, r.data.borrador)}
         ${r.data.borrador ? `<button type="button" class="som-x" style="position:static" title="Eliminar" onclick="event.stopPropagation();FEGSometimiento.solBorrar('${esc(r.id)}')">×</button>` : ""}</div>`).join("");
     $("somBody").innerHTML = `<div class="som-main"><div class="som-lista-s">
@@ -1577,7 +1593,8 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     const mini = (a) => {
       const p = solArch[a.id];
       return `<div class="sol-mini" title="${esc(a.nombre)}" onclick="FEGSometimiento.solVer('${esc(a.id)}')">${p && p[0] ? `<img src="${p[0]}" alt="">` : `<span>${esc((a.nombre.split(".").pop() || "").toUpperCase())}</span>`}
-        ${editable ? `<button type="button" class="sol-quitar" title="Quitar" onclick="event.stopPropagation();FEGSometimiento.solQuitar('${esc(a.id)}')">×</button>` : ""}</div>`;
+        ${editable ? `<button type="button" class="sol-quitar" title="Quitar" onclick="event.stopPropagation();FEGSometimiento.solQuitar('${esc(a.id)}')">×</button>` : ""}</div>`
+        + (!editable && modo === "som" && puedeEditar() && ["fichas", "adicionales", "equipos"].includes(tipo) ? `<button type="button" class="sol-abib" onclick="FEGSometimiento.solABib('${esc(a.id)}')">Guardar en la biblioteca</button>` : "");
     };
     return `<div class="sol-archs">${l.map(mini).join("")}
       ${editable ? `<label class="sol-subir"><span>+</span>Subir foto o archivo<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="FEGSometimiento.solSubir('${tipo}', this)"></label>` : (l.length ? "" : `<span class="sol-nada">Sin archivos</span>`)}</div>`;
@@ -1649,7 +1666,15 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       ${esComercial(d) ? item("13", "Registro mercantil", htmlArchSol("registro", "", editable)) + item("14", "Acta de la última asamblea", htmlArchSol("acta", "", editable)) : ""}`;
   }
   async function pintarSolForm() {
-    const r = solActual, ed = solEditable(r);
+    const r = solActual, ed = solEditable(r) && !r.data.cerrado;
+    if (r.data.cerrado) {
+      $("somVolver").textContent = modo === "vend" ? "← Mis solicitudes" : "← Sometimientos";
+      $("somTitulo").textContent = "Datos para el sometimiento • " + (r.data.cliente.nombre || "");
+      $("somSub").textContent = "Estado: " + estadoTxt(r.estado); $("somAcciones").innerHTML = "";
+      $("somBody").innerHTML = `<div class="som-main"><div class="sol-hoja"><div class="sol-cab"><h2 class="som-h2">${esc(r.data.cliente.nombre || "")}</h2>${chipEstado(r.estado)}</div>
+        <div class="sol-completo">¡Listo! Este sometimiento ya está ${r.estado === "aprobado" ? "aprobado" : "sometido"}. Los datos y archivos que enviaste se borraron de aquí; el equipo de sometimientos los tiene guardados.</div></div></div>`;
+      return;
+    }
     $("somVolver").textContent = modo === "vend" ? "← Mis solicitudes" : "← Sometimientos";
     $("somTitulo").textContent = "Datos para el sometimiento • " + (r.data.cliente.nombre || "Nuevo cliente");
     $("somSub").textContent = r.data.borrador ? "Sin enviar • se guarda solo mientras escribes" : "Estado: " + estadoTxt(r.estado);
@@ -1702,6 +1727,11 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     const d = Math.round(h / 24); return d === 1 ? "ayer" : d < 7 ? `hace ${d} días` : fechaCortaDe(t);
   }
   function tarjetaSol(r) {
+    if (r.data.cerrado) return `<button type="button" class="sol-tarea" onclick="FEGSometimiento.solAbrir('${esc(r.id)}')">
+      <div class="sol-tarea-top">${chipEstado(r.estado)}<span class="sol-cuando">${esc(haceCuanto(r.actualizado))}</span></div>
+      <b class="sol-tarea-nom">${esc(r.data.cliente.nombre || "Sin nombre")}</b>
+      <div class="sol-tarea-sub">${r.data.nic ? "NIC " + esc(r.data.nic) + " • " : ""}Cerrado • los datos están en el sometimiento</div>
+      <div class="sol-tarea-pie"><span class="sol-av">${esc(inicialesDe(r.creado_nombre))}</span><span>${esc(r.creado_nombre || "—")}</span></div></button>`;
     const P = puntosSol(r), tot = Object.keys(P).length, ok = Object.values(P).filter(Boolean).length, f = faltantesSol(r);
     const nueva = r.estado === "enviado" && !r.data.borrador;
     return `<button type="button" class="sol-tarea ${nueva ? "nueva" : ""}" onclick="FEGSometimiento.solAbrir('${esc(r.id)}')">
@@ -1741,6 +1771,11 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       : `<button type="button" class="som-btn nar" onclick="FEGSometimiento.solCrearSom()">Crear sometimiento con estos datos</button>`) : "";
     if (solEditable(r)) $("somAcciones").insertAdjacentHTML("afterbegin", `<button type="button" class="som-btn top" onclick="FEGSometimiento.solEditar()">Editar datos</button>`);
     const f = faltantesSol(r);
+    if (r.data.cerrado) {
+      $("somBody").innerHTML = `<div class="som-main"><div class="sol-hoja"><div class="sol-estado"><div><div class="som-lab" style="margin:0 0 4px">Estado</div>${chipEstado(r.estado)}</div></div>
+        <div class="sol-completo">Este sometimiento ya se cerró. Los datos y archivos que subió ${esc(r.creado_nombre || "el vendedor")} se borraron de aquí y quedaron guardados en el sometimiento.</div></div></div>`;
+      return;
+    }
     $("somBody").innerHTML = `<div class="som-main"><div class="sol-hoja">
       <div class="sol-estado">
         <div><div class="som-lab" style="margin:0 0 4px">Estado</div>
@@ -1797,12 +1832,31 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     showToast("Sometimiento creado con los datos del vendedor", "success");
   }
   // El estado del sometimiento también lo ve el vendedor
+  // Cuando el sometimiento se cierra (sometido o aprobado), se borran los datos y archivos que subió el vendedor.
+  // Todo queda guardado en el sometimiento; al vendedor solo le queda el nombre y el estado.
+  const CERRADOS = ["sometido", "aprobado"];
+  async function limpiarSolicitud(r) {
+    if (!r || !r.som_id || r.data.cerrado || !nubeOk()) return;
+    try {
+      await cloudFetch("solicitudes_som_archivos?solicitud_id=eq." + encodeURIComponent(r.id), { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      r.data.archivos.forEach(a => delete solArch[a.id]);
+      r.data = { borrador: false, cerrado: true, cerradoEl: new Date().toISOString(), enviado: r.data.enviado, tipo: r.data.tipo,
+        cliente: { nombre: r.data.cliente.nombre }, nic: r.data.nic, programa: r.data.programa, archivos: [] };
+      r.data = solNorm(r).data; r.data.cerrado = true;
+      await guardarSol(r, { data: r.data, actualizado: new Date().toISOString() });
+    } catch (e) { showToast("No se pudieron borrar los datos del vendedor: " + (e.message || e), "error"); }
+  }
   async function ponerEstadoSom(v) {
     if (!actual || !puedeEditar()) return;
     actual.estado = v; guardar(true);
     if (actual.solicitudId && nubeOk()) {
       const r = sols.find(x => x.id === actual.solicitudId); if (r) r.estado = v;
       try { await cloudFetch("solicitudes_som?id=eq." + encodeURIComponent(actual.solicitudId), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ estado: v, actualizado: new Date().toISOString() }) }); } catch (e) { }
+      if (CERRADOS.includes(v)) {
+        let rr = r;
+        if (!rr) { try { const rows = await cloudFetch("solicitudes_som?id=eq." + encodeURIComponent(actual.solicitudId) + "&select=id,creado_por,creado_nombre,estado,nota,som_id,data,creado,actualizado"); rr = rows && rows[0] ? solNorm(rows[0]) : null; } catch (e) { } }
+        if (rr) { await limpiarSolicitud(rr); showToast("Estado: " + estadoTxt(v) + ". Se borraron los datos que subió el vendedor (quedan guardados en este sometimiento).", "success"); return; }
+      }
     }
     showToast("Estado: " + estadoTxt(v), "success");
   }
@@ -1872,6 +1926,132 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       <div class="som-imp-cuerpo" style="text-align:center;background:#f5f5f3">${pags.map(p => `<img src="${p}" alt="" style="max-width:100%;margin:10px auto;display:block;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.1)">`).join("")}</div></div>`;
     m.onclick = (e) => { if (e.target === m) m.remove(); };
     $("somOverlay").appendChild(m);
+  }
+
+  // =====================================================================
+  // Biblioteca del sistema: certificados de la CNE, cartas de distribuidores,
+  // garantías y datasheets que sirven para TODOS los sometimientos.
+  // =====================================================================
+  let bibAbierta = false, bibForm = null;
+  const TIPOS_BIB = [["cne", "Certificado de la CNE"], ["distribuidor", "Carta del distribuidor"], ["garantiaFab", "Garantía del fabricante"], ["ficha", "Datasheet (ficha técnica)"]];
+  const tipoBibTxt = (t) => (TIPOS_BIB.find(x => x[0] === t) || ["", t])[1];
+  const capTxt = (e) => e.t === "panel" ? nt(e.cap) + " W" : nt(e.cap) + " kW";
+  function cubreTxt(d) {
+    if (d.equipos && d.equipos.length) return d.equipos.map(e => `${e.t === "panel" ? "Panel" : "Inversor"} ${e.marca} ${capTxt(e)}${e.modelo ? " (" + e.modelo + ")" : ""}`).join(" • ");
+    if (d.tipo === "distribuidor" && d.de && d.de.length) { const l = bibliotecaCompleta(); return "Acompaña a: " + d.de.map(id => (l.find(x => x.id === id) || {}).registro || id).join(", "); }
+    return d.claves ? "Equipos: " + d.claves : "Sin equipos asignados";
+  }
+  async function paginasDeBib(d) {
+    if (d.src) return d.src.map(f => (d.fijo ? L : "") + f);
+    const data = await arch().get((d.tipo === "codia" ? "codia_" : "cert_") + d.id);
+    return (data && data.paginas) || [];
+  }
+  function pintarBiblioteca() {
+    bibAbierta = true; actual = null; solActual = null;
+    const ed = puedeEditar();
+    $("somVolver").textContent = "← Sometimientos";
+    $("somTitulo").textContent = "Biblioteca del sistema";
+    $("somSub").textContent = "Documentos que se usan solos en todos los sometimientos";
+    $("somAcciones").innerHTML = ed ? `<button type="button" class="som-btn nar" onclick="FEGSometimiento.bibNuevo()">+ Agregar documento</button>` : `<span class="som-chipp">Solo lectura</span>`;
+    const lib = bibliotecaCompleta();
+    const tarjeta = (d) => `<div class="bib-doc">
+        <div class="bib-doc-top"><span class="som-est ${d.fijo ? "e-ninguno" : "e-aprobado"}">${d.fijo ? "Incluido" : "Agregado"}</span>${d.registro ? `<span class="bib-reg">${esc(d.registro)}</span>` : ""}</div>
+        <b>${esc(d.nombre)}</b>
+        <small>${esc(cubreTxt(d))}</small>
+        ${d.subidoPor ? `<small class="bib-quien">Agregado por ${esc(d.subidoPor)}${d.fecha ? " • " + fechaCortaDe(d.fecha) : ""}</small>` : ""}
+        <div class="bib-acc"><button type="button" class="som-btn cla" onclick="FEGSometimiento.bibVer('${esc(d.id)}')">Ver</button>
+          ${ed ? `${d.fijo ? "" : `<button type="button" class="som-btn cla" onclick="FEGSometimiento.bibEditar('${esc(d.id)}')">Editar</button>`}
+          <button type="button" class="som-btn cla" style="color:#a3271a" onclick="FEGSometimiento.borrarCert('${esc(d.id)}')">Quitar</button>` : ""}</div></div>`;
+    const grupos = TIPOS_BIB.map(([t, txt]) => {
+      const l = lib.filter(d => d.tipo === t).sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
+      const plural = { cne: "Certificados de la CNE", distribuidor: "Cartas de distribuidores", garantiaFab: "Garantías de fábrica", ficha: "Datasheets (fichas técnicas)" }[t] || txt;
+      return `<section class="bib-grupo"><h3>${plural} <span class="sol-cuenta">${l.length}</span></h3>
+        ${l.length ? `<div class="bib-docs">${l.map(tarjeta).join("")}</div>` : `<div class="som-vacio" style="padding:14px">Todavía no hay.</div>`}</section>`;
+    }).join("");
+    const cod = biblio().codia;
+    $("somBody").innerHTML = `<div class="som-main"><div class="bib-hoja">
+      <h2 class="som-h2">Biblioteca del sistema</h2>
+      <p class="som-intro">Todo lo que se agrega aquí queda guardado para siempre y sale solo en los sometimientos cuando la marca y la capacidad del equipo coinciden. Si les llega un certificado de la CNE o un datasheet nuevo, agréguenlo aquí una sola vez.</p>
+      ${grupos}
+      <section class="bib-grupo"><h3>Certificación del CODIA del ingeniero</h3>
+        <div class="bib-docs"><div class="bib-doc"><b>${cod ? esc(cod.nombre) : "Carnet del CODIA (incluido)"}</b><small>${cod ? "Subida el " + new Date(cod.fecha).toLocaleDateString("es-DO") : "Mientras no se suba la certificación, sale el carnet."}</small>
+          <div class="bib-acc">${cod ? `<button type="button" class="som-btn cla" onclick="FEGSometimiento.bibVer('codia')">Ver</button>` : ""}
+          ${ed ? `<label class="som-btn cla">${cod ? "Reemplazar" : "+ Subir certificación"}<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGSometimiento.subirCodia(this)"></label>` : ""}</div></div></div></section>
+    </div></div>`;
+  }
+  // Formulario para agregar o editar un documento de la biblioteca
+  function htmlBibForm() {
+    const f = bibForm, certs = bibliotecaCompleta().filter(d => d.tipo === "cne");
+    const fila = (e, i) => `<div class="bib-eq">
+        <select class="som-in" onchange="FEGSometimiento.bibCampo('equipos.${i}.t', this.value)"><option value="panel" ${e.t === "panel" ? "selected" : ""}>Panel</option><option value="inv" ${e.t === "inv" ? "selected" : ""}>Inversor</option></select>
+        <input class="som-in" placeholder="Marca" value="${esc(e.marca)}" oninput="FEGSometimiento.bibCampo('equipos.${i}.marca', this.value)">
+        <input class="som-in" type="number" step="any" placeholder="${e.t === "panel" ? "W" : "kW"}" value="${esc(e.cap || "")}" oninput="FEGSometimiento.bibCampo('equipos.${i}.cap', this.value)">
+        <input class="som-in" placeholder="Modelo (opcional)" value="${esc(e.modelo || "")}" oninput="FEGSometimiento.bibCampo('equipos.${i}.modelo', this.value)">
+        <button type="button" class="som-x" style="position:static" onclick="FEGSometimiento.bibQuitarEq(${i})">×</button></div>`;
+    return `<div class="som-imp-caja" style="max-width:720px"><div class="som-imp-cab"><div><b>${f.id ? "Editar documento" : "Agregar a la biblioteca"}</b><small>Queda guardado para todos los sometimientos</small></div>
+        <button type="button" class="som-btn cla" onclick="FEGSometimiento.bibCerrar()">Cancelar</button></div>
+      <div class="som-imp-cuerpo" style="padding:14px 18px">
+        ${f.id ? "" : `<div class="som-lab">Tipo de documento<div class="som-seg" style="margin-top:4px;flex-wrap:wrap">${TIPOS_BIB.map(([v, t]) => `<button type="button" class="${f.tipo === v ? "on" : ""}" onclick="FEGSometimiento.bibCampo('tipo', '${v}')">${t.replace(" (ficha técnica)", "")}</button>`).join("")}</div></div>`}
+        ${f.id || f.paginas ? `<div class="som-lab">Archivo<div class="sol-val">${esc(f.archivo || "Ya subido")} ${f.paginas ? `(${f.paginas.length} pág.)` : ""}</div></div>`
+          : `<label class="som-lab">Archivo (foto o PDF)<input type="file" class="som-in" accept="image/*,application/pdf" onchange="FEGSometimiento.bibArchivo(this)"></label>`}
+        ${f.leyendo ? `<p class="som-nota">Leyendo el archivo…</p>` : ""}
+        <label class="som-lab">Nombre<input class="som-in" value="${esc(f.nombre)}" placeholder="Ej.: CNE-GE-CMN-201-2026 (Huawei)" oninput="FEGSometimiento.bibCampo('nombre', this.value)"></label>
+        ${f.tipo === "cne" ? `<label class="som-lab">Número del certificado<input class="som-in" value="${esc(f.registro)}" placeholder="CNE-GE-CMN-000-2026" oninput="FEGSometimiento.bibCampo('registro', this.value)"></label>
+          <div class="som-lab" style="margin-bottom:4px">Equipos que cubre (marca y capacidad; así el sistema lo encuentra solo)</div>
+          ${f.equipos.map(fila).join("")}
+          <button type="button" class="som-btn cla" onclick="FEGSometimiento.bibAgregarEq()">+ Agregar equipo</button>` : ""}
+        ${f.tipo === "distribuidor" ? `<div class="som-lab" style="margin-bottom:4px">¿Con qué certificados de la CNE va esta carta?</div>
+          <div class="bib-checks">${certs.map(c => `<label><input type="checkbox" ${f.de.includes(c.id) ? "checked" : ""} onchange="FEGSometimiento.bibDe('${esc(c.id)}', this.checked)"> ${esc(c.registro || c.nombre)}</label>`).join("") || `<span class="som-nota">Primero agrega el certificado de la CNE.</span>`}</div>
+          <label class="som-lab">O marcas que cubre (si no va con un certificado)<input class="som-in" value="${esc(f.claves)}" placeholder="Ej.: Huawei" oninput="FEGSometimiento.bibCampo('claves', this.value)"></label>` : ""}
+        ${f.tipo === "garantiaFab" ? `<label class="som-lab">Marca (sale con todos los equipos de esa marca)<input class="som-in" value="${esc(f.claves)}" placeholder="Ej.: Huawei" oninput="FEGSometimiento.bibCampo('claves', this.value)"></label>` : ""}
+        ${f.tipo === "ficha" ? `<label class="som-lab">Modelo exacto del equipo<input class="som-in" value="${esc(f.claves)}" placeholder="Ej.: SUN2000-12KTL-M5" oninput="FEGSometimiento.bibCampo('claves', this.value)"></label>
+          <p class="som-nota">Sale en las fichas técnicas cuando el sometimiento tiene ese modelo (lo pone solo el certificado de la CNE o se escribe en Equipos).</p>` : ""}
+      </div>
+      <div class="som-imp-pie"><span class="som-imp-cuenta"></span><button type="button" class="som-btn nar" onclick="FEGSometimiento.bibGuardar()">${f.id ? "Guardar cambios" : "Guardar en la biblioteca"}</button></div></div>`;
+  }
+  function abrirBibForm(f) {
+    bibForm = Object.assign({ id: null, tipo: "cne", nombre: "", registro: "", equipos: [{ t: "panel", marca: "", cap: "", modelo: "" }], de: [], claves: "", paginas: null, archivo: "" }, f || {});
+    let m = $("bibModal");
+    if (!m) { m = document.createElement("div"); m.className = "som-imp"; m.id = "bibModal"; $("somOverlay").appendChild(m); }
+    m.innerHTML = htmlBibForm();
+  }
+  const repintarBibForm = () => { const m = $("bibModal"); if (m && bibForm) { const y = (m.querySelector(".som-imp-cuerpo") || {}).scrollTop || 0; m.innerHTML = htmlBibForm(); const c = m.querySelector(".som-imp-cuerpo"); if (c) c.scrollTop = y; } };
+  // Lee el texto del archivo (si es PDF digital) para sugerir el número del certificado y las marcas
+  function sugerirDeTexto(t) {
+    const f = bibForm; if (!f || !t) return;
+    const reg = t.match(/CNE[\s-]*[A-Z]{2}[\s-]*[A-Z]{3}[\s-]*\d{2,4}[\s-]*\d{4}/i);
+    if (reg && !f.registro) f.registro = reg[0].toUpperCase().replace(/\s+/g, "-").replace(/-+/g, "-");
+    const marcas = [...new Set((t.match(/jinko|ja ?solar|longi|trina|canadian|deye|solis|huawei|growatt|ion|pytes|must|goodwe|sungrow|yc ?solar/gi) || []).map(x => x.toUpperCase()))];
+    if (!f.nombre) f.nombre = (f.tipo === "cne" && f.registro ? f.registro : f.archivo.replace(/\.[^.]+$/, "")) + (marcas.length ? " (" + marcas.slice(0, 3).join(", ") + ")" : "");
+    if ((f.tipo === "garantiaFab" || f.tipo === "distribuidor") && !f.claves && marcas.length) f.claves = marcas.join(", ");
+  }
+  async function guardarEnBiblioteca() {
+    const f = bibForm; if (!f) return;
+    if (!f.id && !f.paginas) { showToast("Sube el archivo primero", "error"); return; }
+    if (!f.nombre.trim()) { showToast("Escribe un nombre", "error"); return; }
+    const equipos = f.tipo === "cne" ? f.equipos.filter(e => e.marca && Number(e.cap) > 0).map(e => ({ t: e.t, marca: e.marca.toUpperCase().trim(), cap: Number(e.cap), modelo: (e.modelo || "").trim() })) : null;
+    if (f.tipo === "cne" && !equipos.length) { showToast("Agrega por lo menos un equipo (marca y capacidad)", "error"); return; }
+    const claves = f.tipo === "cne" ? [...new Set(equipos.map(e => e.marca))].concat(equipos.map(e => e.modelo).filter(Boolean)).join(", ") : f.claves.trim();
+    const hoy = new Date();
+    const datos = { tipo: f.tipo, nombre: f.nombre.trim(), claves };
+    if (f.tipo === "cne") Object.assign(datos, { registro: f.registro.trim(), equipos, prioridad: hoy.getFullYear() + (hoy.getMonth() + 1) / 100 + 0.001 });
+    if (f.tipo === "distribuidor") datos.de = f.de.length ? f.de.slice() : undefined;
+    if (f.id) {
+      const fijo = BIBLIO_FIJA.find(x => x.id === f.id);
+      if (fijo) { biblio().biblioClaves = Object.assign({}, biblio().biblioClaves, { [f.id]: claves }); }
+      else { const c = biblio().certificados.find(x => x.id === f.id); if (c) { Object.assign(c, datos); if (f.tipo === "distribuidor" && !f.de.length) delete c.de; } }
+    } else {
+      showToast("Guardando en la biblioteca…", "info");
+      const id = String(Date.now());
+      await arch().put("cert_" + id, { tipo: f.tipo, nombre: f.archivo, paginas: f.paginas });
+      biblio().certificados.push(Object.assign({ id, paginas: f.paginas.length, subidoPor: yo() ? yo().nombre : "", fecha: hoy.toISOString() }, datos));
+    }
+    guardarBiblio();
+    const m = $("bibModal"); if (m) m.remove(); bibForm = null;
+    showToast("Guardado en la biblioteca del sistema. Ya sale solo en los sometimientos.", "success");
+    if (actual) { autoModelos(actual) && guardar(); pintarEditor(true); }
+    else if (solActual) pintarSolDetalle();
+    else if (bibAbierta) pintarBiblioteca();
   }
 
   window.FEGSometimiento = {
@@ -1981,10 +2161,18 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     },
     async solEstado(v) {
       const r = solActual; if (!r || !puedeEditar()) return;
+      if (CERRADOS.includes(v) && !r.som_id) {
+        if (!confirm("Al cerrarlo se borran los datos que subió el vendedor.\n\nPrimero se va a crear el sometimiento con estos datos para que queden guardados. ¿Continuar?")) { pintarSolDetalle(); return; }
+        await crearSomDesdeSol(r);
+        await ponerEstadoSom(v); pintarEditor(true);
+        return;
+      }
       r.estado = v; await guardarSol(r, { estado: v, actualizado: new Date().toISOString() });
       const s = r.som_id && lista.find(x => x.id === r.som_id);
       if (s && v !== "enviado") { s.estado = v; s.actualizado = new Date().toISOString(); escribirLocal(); subirNube(s); }
-      showToast("Estado: " + estadoTxt(v), "success"); pintarSolDetalle();
+      if (CERRADOS.includes(v)) { await limpiarSolicitud(r); showToast("Estado: " + estadoTxt(v) + ". Se borraron los datos que subió el vendedor (quedan guardados en el sometimiento).", "success"); }
+      else showToast("Estado: " + estadoTxt(v), "success");
+      pintarSolDetalle();
     },
     async solNota(v) { const r = solActual; if (!r || !puedeEditar()) return; r.nota = v.trim(); await guardarSol(r, { nota: r.nota, actualizado: new Date().toISOString() }); showToast("Nota guardada", "success"); },
     solEditar() { if (solActual && solEditable(solActual)) pintarSolForm(); },
@@ -2092,7 +2280,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       guardarBiblio();
       if (viejo && viejo.id) arch().del("codia_" + viejo.id);   // se elimina la anterior
       showToast("Certificación del CODIA actualizada", "success");
-      pintarEditor(true);
+      if (bibAbierta) pintarBiblioteca(); else pintarEditor(true);
     },
     async subirFicha(cual, i, input) {
       const f = input.files && input.files[0]; input.value = ""; if (!f) return;
@@ -2134,7 +2322,54 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       if (!c || !confirm(`¿Quitar “${c.nombre}” de la biblioteca?`)) return;
       if (c.fijo) biblio().biblioOcultos = [...new Set([...(biblio().biblioOcultos || []), id])];
       else { biblio().certificados = biblio().certificados.filter(x => x.id !== id); arch().del("cert_" + id); }
-      guardarBiblio(); pintarEditor(true);
+      guardarBiblio(); if (bibAbierta) pintarBiblioteca(); else pintarEditor(true);
+    },
+    bibAbrir() {
+      if (actual) { const a = document.activeElement; if (a && a.blur) a.blur(); clearTimeout(tEscribir); guardar(true); actual = null; }
+      pintarBiblioteca();
+    },
+    bibNuevo() { if (puedeEditar()) abrirBibForm(); },
+    bibEditar(id) {
+      const d = bibliotecaCompleta().find(x => x.id === id); if (!d || !puedeEditar()) return;
+      abrirBibForm({ id: d.id, tipo: d.tipo, nombre: d.nombre, registro: d.registro || "", equipos: (d.equipos || []).map(e => Object.assign({}, e)), de: (d.de || []).slice(), claves: d.claves || "", archivo: d.nombre });
+      if (!bibForm.equipos.length) bibForm.equipos.push({ t: "panel", marca: "", cap: "", modelo: "" });
+      repintarBibForm();
+    },
+    bibCerrar() { const m = $("bibModal"); if (m) m.remove(); bibForm = null; },
+    bibCampo(ruta, v) {
+      if (!bibForm) return; const k = ruta.split("."); let o = bibForm;
+      for (let i = 0; i < k.length - 1; i++) o = o[k[i]];
+      o[k[k.length - 1]] = v;
+      if (ruta === "tipo" || /\.t$/.test(ruta)) repintarBibForm();
+    },
+    bibAgregarEq() { if (!bibForm) return; const u = bibForm.equipos[bibForm.equipos.length - 1] || {}; bibForm.equipos.push({ t: u.t || "panel", marca: u.marca || "", cap: "", modelo: "" }); repintarBibForm(); },
+    bibQuitarEq(i) { if (!bibForm) return; bibForm.equipos.splice(i, 1); repintarBibForm(); },
+    bibDe(id, on) { if (!bibForm) return; bibForm.de = bibForm.de.filter(x => x !== id); if (on) bibForm.de.push(id); },
+    async bibArchivo(input) {
+      const file = input.files && input.files[0]; if (!file || !bibForm) return;
+      bibForm.archivo = file.name; bibForm.leyendo = true; repintarBibForm();
+      try {
+        bibForm.paginas = await arch().aImagenes(file, 1700, 10);
+        if (/pdf$/i.test(file.type || file.name)) sugerirDeTexto(await textoPDF(file));
+        else sugerirDeTexto(file.name);
+      } catch (e) { showToast("No se pudo leer el archivo: " + (e.message || e), "error"); }
+      if (bibForm) { bibForm.leyendo = false; repintarBibForm(); }
+    },
+    bibGuardar() { guardarEnBiblioteca().catch(e => showToast("No se pudo guardar: " + (e.message || e), "error")); },
+    async bibVer(id) {
+      let pags = [], titulo = "";
+      if (id === "codia") { const c = biblio().codia; const d = c && await arch().get("codia_" + c.id); pags = (d && d.paginas) || []; titulo = "Certificación del CODIA"; }
+      else { const d = bibliotecaCompleta().find(x => x.id === id); if (!d) return; pags = await paginasDeBib(d); titulo = d.nombre; }
+      if (!pags.length) { showToast("No encuentro el archivo", "error"); return; }
+      verPaginas(pags, titulo);
+    },
+    async solABib(id) {
+      const r = solActual; if (!r || !puedeEditar()) return;
+      if (!solArch[id]) await cargarArchivosSol(r);
+      const a = r.data.archivos.find(x => x.id === id), pags = solArch[id];
+      if (!a || !pags) { showToast("No encuentro el archivo", "error"); return; }
+      abrirBibForm({ tipo: "ficha", archivo: a.nombre, paginas: pags });
+      sugerirDeTexto(a.nombre); repintarBibForm();
     },
     // Para pruebas
     _analizar: { texto: analizarTexto, cedula: analizarCedula, factura: analizarFactura, pdf: textoPDF }
