@@ -4868,13 +4868,29 @@
 .fb-pie-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .fb-pie-d{display:flex;gap:22px;flex-wrap:wrap;flex:1}.fb-pie-d div{font-size:11px;color:#8a8a86;font-weight:600}.fb-pie-d b{display:block;font-size:16px;color:#2b2b2b;font-family:Montserrat,Inter,sans-serif;font-weight:800}
 .fb-otro{grid-column:1/-1}
-.fb-diag{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.2fr 1fr;align-items:center;background:#fff;border:1px solid #ececea;border-radius:20px;padding:22px 18px}
+.fb-diag{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;align-items:center;background:#fff;border:1px solid #ececea;border-radius:20px;padding:22px 18px}
 .fb-nodo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .fb-nodo .c{width:84px;height:84px;border-radius:24px;background:#2b2b2b;color:#ffab00;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .fb-nodo .c.bat{background:#f1f1ef;color:#2b2b2b;border:2px solid #2b2b2b}
 .fb-nodo .c.bat i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffc233,#ffab00);transition:height 300ms linear}
 .fb-nodo .c.bat svg{position:relative}
 .fb-nodo b{font-size:13px}.fb-nodo span{font-size:11.5px;color:#8a8a86}
+.fb-batv{position:relative;width:118px;height:178px;margin-top:14px;border-radius:24px;background:linear-gradient(145deg,#3a3a3a,#232323);padding:8px;box-sizing:border-box;box-shadow:0 22px 44px -18px rgba(255,171,0,.6),inset 0 0 0 1.5px rgba(255,255,255,.08)}
+.fb-batv::before{content:"";position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:46px;height:15px;border-radius:7px 7px 2px 2px;background:linear-gradient(#444,#2b2b2b)}
+.fb-batv .in{position:relative;width:100%;height:100%;border-radius:17px;background:#161616;overflow:hidden}
+.fb-batv .liq{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffd36b 0%,#ffab00 55%,#f28c00 100%);transition:height 350ms linear,background 300ms}
+.fb-batv .liq::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.55);filter:blur(1px)}
+.fb-batv .liq::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.32),transparent 30%,transparent 72%,rgba(255,255,255,.14))}
+.fb-batv .seg{position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0 calc(20% - 3px),rgba(22,22,22,.55) calc(20% - 3px) 20%);pointer-events:none}
+.fb-batv .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45);z-index:2}
+.fb-batv .pct>*{background:rgba(22,22,22,.38);padding:2px 8px;border-radius:8px}.fb-batv .pct small{margin-top:4px}
+.fb-batv .pct b{font-family:Montserrat,Inter,sans-serif;font-size:30px;font-weight:900;line-height:1}.fb-batv .pct small{font-size:11.5px;font-weight:700;opacity:.9;margin-top:4px}
+.fb-batv .bur{position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);opacity:0}
+.fb-batv .bur:nth-child(1){left:22%}.fb-batv .bur:nth-child(2){left:52%;width:4px;height:4px}.fb-batv .bur:nth-child(3){left:76%}
+.fb-batv.vivo .bur{animation:fb-bur 2.4s ease-in infinite}.fb-batv.vivo .bur:nth-child(2){animation-delay:.8s}.fb-batv.vivo .bur:nth-child(3){animation-delay:1.6s}
+@keyframes fb-bur{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-120px);opacity:0}}
+.fb-batv.bajo .liq{background:linear-gradient(180deg,#ff8a6b 0%,#e5482d 60%,#c2341c 100%)}
+.fb-batv.bajo{box-shadow:0 22px 44px -18px rgba(229,72,45,.6),inset 0 0 0 1.5px rgba(255,255,255,.08)}
 .fb-linea{height:8px;border-radius:4px;background:#f1f1ef;position:relative;overflow:hidden}
 .fb-linea i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffab00 0 14px,transparent 14px 26px);animation:fb-corre var(--d,1s) linear infinite;opacity:0;transition:opacity 200ms}
 .fb-linea.on i{opacity:1}
@@ -4922,8 +4938,9 @@
           <div><span class="fb-lab">Cantidad de baterías</span><div class="fb-cant"><button type="button" onclick="FEGFlujo.batQty(-1)">−</button><span>${b.qty}</span><button type="button" class="mas" onclick="FEGFlujo.batQty(1)">+</button></div></div>
           <label><span class="fb-lab">Uso de la batería (%)</span><input class="fb-in" type="number" min="10" max="100" value="${b.dod}" onchange="FEGFlujo.batSet('dod', this.value)"></label>
         </div>
-        <div class="fb-total"><div class="k">Capacidad total</div><div class="big">${n1(b.total)}<small>kWh</small></div>
+        <div class="fb-total" style="flex-direction:row;align-items:center;gap:24px"><div style="flex:1;min-width:0"><div class="k">Capacidad total</div><div class="big">${n1(b.total)}<small>kWh</small></div>
           <div class="s">${b.qty} × ${b.unit > 0 ? n1(b.unit) + " kWh" : "—"}${b.nombre ? " • " + esc(b.nombre) : ""}<br>Energía que se puede usar: <b>${n1(b.util)} kWh</b> (${b.dod}%)</div></div>
+          <div class="fb-batv" style="flex-shrink:0;width:96px;height:146px"><div class="in"><div class="liq" style="height:${b.total > 0 ? b.dod : 0}%"></div><div class="seg"></div><div class="pct"><b style="font-size:22px">${b.qty}×</b><small>${b.unit > 0 ? n1(b.unit) + " kWh" : "—"}</small></div></div></div></div>
       </div>`;
   }
   // Paso 2: equipos del cliente, por grupos, con el tiempo de uso escrito a mano
@@ -4960,7 +4977,9 @@
     return `${pasos()}<h2 class="fb-h">Diagrama de flujo</h2>
       <p class="fb-sub">Así viaja la energía de las baterías a la casa. Enciende o apaga los equipos y mira cuánto dura.</p>
       <div class="fb-diag">
-        <div class="fb-nodo"><div class="c bat"><i id="fbNivel" style="height:100%"></i>${ic("bateria", 34)}</div><b id="fbPct">100%</b><span>${r.b.qty} × ${n1(r.b.unit)} kWh</span></div>
+        <div class="fb-nodo"><div class="fb-batv" id="fbBatv"><div class="in"><div class="liq" id="fbNivel" style="height:100%"><span class="bur"></span><span class="bur"></span><span class="bur"></span></div><div class="seg"></div>
+            <div class="pct"><b id="fbPct">100%</b><small>${n1(r.b.total)} kWh</small></div></div></div>
+          <b>Baterías</b><span>${r.b.qty} × ${n1(r.b.unit)} kWh${r.b.nombre ? " • " + esc(r.b.nombre) : ""}</span></div>
         <div class="fb-linea" id="fbL1"><i></i></div>
         <div class="fb-nodo"><div class="c">${ic("rayo", 34)}</div><b>Inversor</b><span>sugerido ${r.invKw} kW</span></div>
         <div class="fb-linea" id="fbL2"><i></i></div>
@@ -5008,6 +5027,7 @@
     const r = resumen(), kw = kwAhora(), resta = Math.max(0, r.b.util - sim.usada);
     const pct = r.b.total > 0 ? Math.max(0, (r.b.total - sim.usada) / r.b.total * 100) : 0;
     $("fbNivel").style.height = pct + "%"; $("fbPct").textContent = Math.round(pct) + "%";
+    const bv = $("fbBatv"); if (bv) { bv.classList.toggle("bajo", pct <= 20); bv.classList.toggle("vivo", kw > 0 && resta > 0); }
     $("fbKw").textContent = n2(kw) + " kW"; $("fbUsada").textContent = n2(sim.usada) + " kWh"; $("fbT").textContent = hTxt(sim.t) === "—" ? "0 h" : hTxt(sim.t);
     $("fbRest").textContent = resta <= 0 ? "Sin carga" : kw > 0 ? hTxt(resta / kw) : "—";
     $("fbEqOn").textContent = `${r.L.filter(e => sim.on[e.key]).length} equipos encendidos`;

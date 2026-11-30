@@ -512,15 +512,16 @@
   // 1) Tu proyecto: qué es el sistema y sus números principales (sin lista de equipos ni precio)
   function htmlResumen(p, ctx) {
     const v = ctx.v, r = ctx.r || {};
-    const datos = [["Potencia del sistema", esc(v.kwpSp), r.sinGeneracion ? "" : `${r.panelQty} paneles solares`]];
-    if (!r.sinGeneracion) datos.push(["Producción estimada", esc(n2(r.kwhMes)) + " kWh", "al mes"]);
+    const datos = [];
+    if (!r.sinGeneracion) datos.push(["Potencia del sistema", esc(v.kwpSp), `${r.panelQty} paneles solares`], ["Producción estimada", esc(n2(r.kwhMes)) + " kWh", "al mes"]);
     if (ctx.almKwh > 0) datos.push(["Almacenamiento", esc(v.almKwhSp), "en baterías de litio"]);
     datos.push(["Salida del inversor", esc(v.salidaKwSp), "potencia disponible"]);
+    if (r.sinGeneracion && ctx.almKwh > 0) datos.push(["Energía disponible", esc(v.descMax), `se usa el ${esc(v.dod)}% de la batería`]);
     const cuerpo = datos.slice(0, 4).map(([a, b, c], i) => tarjetaPre(56 + (i % 2) * 256, 312 + Math.floor(i / 2) * 112, 244, 96, i === 1 || i === 2, a, b, c)).join("")
       + `<div style="${pAt(56, 560, 500)}${PM}">
           <div style="font-size:11pt;font-weight:700;color:#2b2b2b;margin-bottom:8pt">Pensado para ti</div>
-          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc(v.descL1)} ${esc(v.descL2 || "")} Diseñado según tu consumo${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.</div></div>`;
-    return hojaPre(p, ctx, "Tu proyecto", "solar",
+          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc((v.descL1 + " " + (v.descL2 || "")).trim().replace(/\.?$/, "."))} ${r.sinGeneracion ? "Pensado para que tu casa siga funcionando cuando se va la luz, con energía guardada en baterías de litio." : `Diseñado según tu consumo${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.`}</div></div>`;
+    return hojaPre(p, ctx, "Tu proyecto", r.sinGeneracion ? "de respaldo" : "solar",
       `Preparado para <b style="font-weight:700;color:#2b2b2b">${esc(v.cliente || "el cliente")}</b>${v.ubicacion ? " • " + esc(v.ubicacion) : ""}`, cuerpo,
       "La producción solar es un estimado y puede variar según el clima y las condiciones del lugar de la instalación.");
   }
