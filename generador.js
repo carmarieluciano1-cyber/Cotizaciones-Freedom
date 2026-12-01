@@ -428,6 +428,7 @@
       else if (rol === "factura" && !String(ctx.v.contrato || "").trim()) { p.defOff = true; p.nota = "Sin contrato"; }
       if (rol === "alternativas" && !ctx.otras.length) { p.vacia = true; p.nota = "Solo hay una opción en esta propuesta"; }
       if (rol === "capacidad" && !(ctx.almKwh > 0)) { p.defOff = true; p.nota = "Sin baterías"; }
+      if (rol === "descripcion") p.defOff = true;   // la página de los dibujos no sale si no la eligen
       out.push(p);
     });
     out.forEach(p => {
@@ -435,6 +436,8 @@
       p.id = id;
       const elegido = ctx.doc.pag[id];
       p.on = !p.vacia && (elegido === undefined ? !p.defOff : !!elegido);
+      // Ley 57-07: se decide en el cotizador (casilla “Incluir el incentivo de la Ley 57-07”)
+      if (p.rol === "ley") { p.on = !p.vacia && !ctx.datos.sinLey; if (ctx.datos.sinLey) p.nota = "Quitada en el cotizador"; }
     });
     // Propuesta preliminar: portada, resumen de una hoja y contraportada
     if (estado && estado.preliminar) {
@@ -594,11 +597,11 @@
     let cuerpo = `<div style="${pAt(56, 262, 500)}height:104pt;border-radius:24pt;background:#ffab00;${PM}display:flex;align-items:center;justify-content:space-between;padding:0 28pt;box-sizing:border-box">
           <div><div style="font-size:9.5pt;font-weight:600;color:#2b2b2b">Inversión total llave en mano</div>
             <div style="font-size:32pt;font-weight:900;color:#2b2b2b;line-height:1.1;margin-top:2pt">${esc(v.inversion)}</div></div>
-          <div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">Después de la Ley 57-07</div>
+          ${ctx.datos.sinLey ? `<div style="text-align:right;font-size:9pt;font-weight:600;color:#2b2b2b">≈ ${esc(rd(r.totalDop))}</div>` : `<div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">Después de la Ley 57-07</div>
             <div style="font-size:16pt;font-weight:900;color:#2b2b2b;margin-top:2pt">${esc(v.inversionNeta)}</div>
-            <div style="font-size:8pt;font-weight:400;color:#2b2b2b">recuperas ${esc(v.credito)} (40%)</div></div></div>`;
+            <div style="font-size:8pt;font-weight:400;color:#2b2b2b">recuperas ${esc(v.credito)} (40%)</div></div>`}</div>`;
     const sinCent = (x) => String(x).replace(/\.\d+$/, "");
-    if (!r.sinGeneracion) cuerpo += tarjetaPre(56, 384, 160, 78, true, "Retorno", esc(v.roiNum) + " años", "con la Ley 57-07", 15)
+    if (!r.sinGeneracion) cuerpo += (ctx.datos.sinLey ? tarjetaPre(56, 384, 160, 78, true, "Retorno", (r.roiContado > 0 ? fx(r.roiContado, 1) : "—") + " años", "de tu inversión", 15) : tarjetaPre(56, 384, 160, 78, true, "Retorno", esc(v.roiNum) + " años", "con la Ley 57-07", 15))
       + tarjetaPre(226, 384, 160, 78, false, "Ahorro mensual", esc(sinCent(v.ahorroMes)), "en tu factura", 15)
       + tarjetaPre(396, 384, 160, 78, false, "Ahorro anual", esc(sinCent(v.ahorroAnual)), "aproximado", 15);
     const yP = r.sinGeneracion ? 384 : 486;
@@ -610,7 +613,7 @@
       + `<div style="${pAt(56, yP + 170, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
           <b style="font-weight:700;color:#2b2b2b">Siguiente paso:</b> agendamos una visita técnica para confirmar el diseño y te entregamos la propuesta final.${vend && vend !== "—" ? ` Tu asesor: <b style="font-weight:700;color:#2b2b2b">${esc(vend)}</b>.` : ""}</div>`;
     return hojaPre(p, ctx, "Tu", "inversión", "Lo que inviertes, lo que ahorras y cómo lo puedes pagar.", cuerpo,
-      "Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica. Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades. Válido por 15 días.");
+      `Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica.${ctx.datos.sinLey ? "" : " Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades."} Válido por 15 días.`);
   }
 
   async function htmlPagina(p, ctx) {
@@ -1135,7 +1138,14 @@
       .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }
-  function togglePagina(id, on) { cambiarDoc(doc => { doc.pag[id] = !!on; }); dibujar(); }
+  function togglePagina(id, on) {
+    if (id === "ley") {   // la Ley 57-07 va con la casilla del cotizador
+      cambiarDatos(d => { d.sinLey = !on; });
+      const c = document.getElementById("conLey57"); if (c) { c.checked = !!on; if (window.aplicarLey57) window.aplicarLey57(); }
+      dibujar(); return;
+    }
+    cambiarDoc(doc => { doc.pag[id] = !!on; }); dibujar();
+  }
   function toggleFicha(id, on) { cambiarDoc(doc => { doc.fichas[id] = !!on; }); dibujar(); }
   function toggleFoto(id) {
     const ctx = ultimoCtx; if (!ctx) return;
