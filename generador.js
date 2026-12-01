@@ -1105,6 +1105,7 @@
   // Acciones
   // ---------------------------------------------------------------------
   async function abrir(opc) {
+    if (window.fegBloqueoVend && window.fegBloqueoVend()) return;   // vendedor con sistema muy grande: precio de ingeniería
     if (typeof flushSave === "function") flushSave();
     if (!currentQuoteId || !currentOptionId) { showToast("Escribe el nombre del cliente para guardar la cotización primero", "error"); return; }
     try { await cargarPlantillas(); } catch (e) { showToast("Falta la carpeta \"propuesta\" en la página (plantillas)", "error"); return; }
@@ -1159,6 +1160,7 @@
     cambiarDatos(d => { d[k] = String(v || "").trim(); });
     const campo = { contrato: "contratoNic", consumo: "consumoMax", tipo: "tipoPropuesta" }[k];
     if (campo && $(campo)) $(campo).value = String(v || "").trim();
+    if (["tarifa", "tarEnergia", "tarPotencia", "tipo"].includes(k) && window.syncTarifaCom) window.syncTarifaCom((readQuotes().find(p => p.id === estado.propId) || {}).datos);
     dibujar();
   }
   function restaurarTodo() {

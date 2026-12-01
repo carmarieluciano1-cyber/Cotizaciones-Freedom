@@ -553,6 +553,12 @@
     .pre-precio span { font-size: 12px; font-weight: 600; color: #8a8a86; }
     .pre-precio > div:first-child b { display: block; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 38px; letter-spacing: -.02em; margin: 2px 0; }
     .pre-precio small { font-size: 13px; color: #8a8a86; }
+    .feg-aviso-ing { display: none; gap: 14px; align-items: flex-start; background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 16px; padding: 16px 18px; color: #7c2d12; }
+    .feg-aviso-ing .ico { width: 34px; height: 34px; border-radius: 50%; background: #f97316; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+    .feg-aviso-ing b { display: block; font-size: 15px; } .feg-aviso-ing span { display: block; font-size: 13px; margin-top: 2px; } .feg-aviso-ing small { display: block; font-size: 12px; margin-top: 6px; color: #9a3412; }
+    body.feg-precio-ing .feg-aviso-ing { display: flex; }
+    body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc), body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey, body.feg-precio-ing #optionsComparison, body.feg-precio-ing #optionsBar { filter: blur(9px); pointer-events: none; user-select: none; }
+    @media print { body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc) { visibility: hidden !important; } }
     body.feg-sin-ley #cardLey57, body.feg-sin-ley #comRoiLey, body.feg-sin-ley .feg-ley { display: none !important; }
     .pre-ley { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: #2b2b2b; color: #fff; }
     .pre-ley > b { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 40px; color: #ffab00; }
@@ -1085,10 +1091,15 @@
                 <div id="nicsExtra"></div>
                 <button type="button" onclick="agregarNicExtra()" class="mt-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900">+ Agregar otra factura (otro NIC)</button>
                 <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Tipo de propuesta</label>
-                <select id="tipoPropuesta" onchange="scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+                <select id="tipoPropuesta" onchange="pintarTarifaCom();recalculateAll();scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
                   <option value="">Residencial</option>
                   <option value="comercial">Comercial / industrial</option>
                 </select>
+                <div id="boxTarifaCom" class="mt-3 hidden">
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Tarifa de Edenorte del cliente</label>
+                  <select id="tarifaCom" onchange="elegirTarifaCom(this.value)" class="w-full px-3 py-2 text-sm bg-orange-50 border border-orange-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"></select>
+                  <p id="tarifaComNota" class="text-[11px] text-slate-500 mt-1">El ahorro y el retorno (ROI) se calculan con esta tarifa.</p>
+                </div>
                 <label class="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" title="Si lo quitas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
                   <input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" class="w-4 h-4 accent-orange-500">
                   Incluir el incentivo de la Ley 57-07 (40%)
@@ -1296,6 +1307,8 @@
         <!-- PESTAÑA A: PROPUESTA COMERCIAL (VISTA CLIENTE)                        -->
         <!-- ===================================================================== -->
         <div id="viewComercial" class="space-y-5">
+          <div id="fegAvisoIng" class="feg-aviso-ing"><div class="ico">!</div><div><b>Consultar con ingeniería</b><span id="fegAvisoIngTxt"></span>
+            <small>Los vendedores pueden cotizar hasta 16 kW de inversor (en cualquier combinación) y hasta 3 baterías. Para sistemas más grandes, el precio lo da ingeniería.</small></div></div>
           <!-- Encabezado de la hoja de cotización: fecha, número y quién la trabajó -->
           <div id="hojaCotEnc" class="feg-hoja-enc">
             <div class="feg-logo logo" aria-label="Freedom Energy Group"></div>
@@ -2008,6 +2021,11 @@
         { kw: 10, price: 700 }
       ],
 
+      // Tarifas de Edenorte para propuestas comerciales (RD$). Se cambian en Precios y Reglas.
+      tarifasCom: [
+        { id: "BTS-1", energia: 14.04, potencia: 0 }, { id: "BTS-2", energia: 0, potencia: 0 }, { id: "BTD", energia: 0, potencia: 0 },
+        { id: "BTH", energia: 0, potencia: 0 }, { id: "MTD-1", energia: 0, potencia: 0 }, { id: "MTD-2", energia: 0, potencia: 0 }, { id: "MTH", energia: 0, potencia: 0 }
+      ],
       rules: {
         hibDescDesde: 3,        // Híbridos: a partir de este equipo se usa el precio de Integración
         inyDescPct: 10,         // Inyección: % de descuento por cada inversor adicional
@@ -2117,6 +2135,7 @@
           settings.structuresVer = EXCEL_SETTINGS.structuresVer;
           setTimeout(saveSettings, 0);
         }
+        if (!Array.isArray(settings.tarifasCom)) settings.tarifasCom = JSON.parse(JSON.stringify(EXCEL_SETTINGS.tarifasCom));
         if (!settings.estructura) settings.estructura = JSON.parse(JSON.stringify(EXCEL_SETTINGS.estructura));
         settings.provinces.forEach(p => { if (p.indexIntegracion === undefined || p.indexIntegracion === null) p.indexIntegracion = calcIndexIntegracion(p.indexHibrido); });
         // Capacidad (kWh) de cada batería: si falta, se toma del nombre (ej. "PYTES 16K" = 16 kWh)
@@ -2158,6 +2177,7 @@
     }
 
     function refreshSelects() {
+      setTimeout(() => { if (typeof pintarTarifaCom === "function") pintarTarifaCom(); }, 0);
       const prov = document.getElementById("provinceSelect");
       const provVal = prov.value;
       // Solo el nombre de la ciudad, en orden alfabético (la zona y las horas de sol se ven en Precios y Reglas)
@@ -3171,6 +3191,7 @@
       if (window.FEGFlujo) FEGFlujo.abrir(); else showToast("No se pudo abrir el flujo de batería", "error");
     }
     function abrirPreliminar() {
+      if (window.fegBloqueoVend && window.fegBloqueoVend()) return;
       if (window.FEGPropuesta) { FEGPropuesta.abrir({ preliminar: true }); return; }
       abrirPreliminarSimple();
     }
@@ -3435,7 +3456,8 @@
         facturasExtra: leerNicsExtra((prop.datos || {}).facturasExtra),
         consumo: document.getElementById("consumoMax").value.trim(),
         tipo: document.getElementById("tipoPropuesta").value,
-        sinLey: !document.getElementById("conLey57").checked
+        sinLey: !document.getElementById("conLey57").checked,
+        tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
       });
       let opt = currentOptionId ? prop.options.find(o => o.id === currentOptionId) : null;
       if (!opt) {
@@ -3512,6 +3534,49 @@
     function leerNicsExtra(viejas) { return nicsExtraTmp.map((x, i) => ({ contrato: x.contrato, facturaId: x.facturaId || "" })); }
     function agregarNicExtra() { nicsExtraTmp.push({ contrato: "", facturaId: "" }); pintarNicsExtra({ facturasExtra: nicsExtraTmp }); scheduleAutosave(); const l = document.querySelectorAll("#nicsExtra input"); if (l.length) l[l.length - 1].focus(); }
     function quitarNicExtra(i) { nicsExtraTmp.splice(i, 1); pintarNicsExtra({ facturasExtra: nicsExtraTmp }); scheduleAutosave(); }
+    // Tarifa comercial (Edenorte): el vendedor la elige y con ella se calcula el ahorro y el ROI
+    let tarifaComTmp = { tarifa: "", tarEnergia: "", tarPotencia: "" };
+    const esComercialProp = () => document.getElementById("tipoPropuesta").value === "comercial";
+    function pintarTarifaCom() {
+      const box = document.getElementById("boxTarifaCom"), sel = document.getElementById("tarifaCom"); if (!box || !sel) return;
+      box.classList.toggle("hidden", !esComercialProp());
+      const L = settings.tarifasCom || [], t = tarifaComTmp.tarifa;
+      const enTabla = L.some(x => x.id === t);
+      sel.innerHTML = `<option value="">Elegir tarifa…</option>` + L.map(x => `<option value="${x.id}">${x.id}${Number(x.energia) > 0 ? " • RD$" + Number(x.energia).toFixed(2) + "/kWh" : " • sin precio"}</option>`).join("")
+        + (t && !enTabla ? `<option value="${t.replace(/"/g, "&quot;")}">${t.replace(/</g, "&lt;")} (escrita a mano)</option>` : "");
+      sel.value = t || "";
+      const e = parseFloat(tarifaComTmp.tarEnergia), nota = document.getElementById("tarifaComNota");
+      if (nota) nota.textContent = !t ? "Elige la tarifa: con ella se calcula el ahorro y el retorno (ROI)."
+        : e > 0 ? `Energía RD$${e.toFixed(2)}/kWh${parseFloat(tarifaComTmp.tarPotencia) > 0 ? " • potencia RD$" + parseFloat(tarifaComTmp.tarPotencia).toFixed(2) + "/kW" : ""}. El ahorro y el ROI se calculan con esta tarifa.`
+        : "Esta tarifa todavía no tiene precio en Precios y Reglas: se usa la tarifa general.";
+    }
+    window.syncTarifaCom = (d) => { if (d) tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom(); recalculateAll(); };
+    function elegirTarifaCom(id) {
+      const x = (settings.tarifasCom || []).find(t => t.id === id);
+      tarifaComTmp = x ? { tarifa: x.id, tarEnergia: Number(x.energia) > 0 ? String(x.energia) : "", tarPotencia: Number(x.potencia) > 0 ? String(x.potencia) : "" } : { tarifa: id, tarEnergia: id ? tarifaComTmp.tarEnergia : "", tarPotencia: id ? tarifaComTmp.tarPotencia : "" };
+      pintarTarifaCom(); recalculateAll(); scheduleAutosave();
+    }
+    function tarifaParaCalculo(general) {
+      const e = parseFloat(tarifaComTmp.tarEnergia);
+      return esComercialProp() && e > 0 ? e : general;
+    }
+    // Vendedores: si el sistema pasa de 16 kW de inversor o de 3 baterías, el precio lo da ingeniería
+    const VEND_MAX_INV_KW = 16, VEND_MAX_BAT = 3;
+    function vendFueraDeRango() {
+      if (!document.body.classList.contains("feg-sin-costos")) return "";
+      const kw = getInverterCombo().reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
+      const bs = document.getElementById("quickBatterySelect"), bat = !bs || bs.value === "none" ? 0 : (parseInt(document.getElementById("quickBatteryQty").value, 10) || 0);
+      const m = [];
+      if (kw > VEND_MAX_INV_KW) m.push(`${Math.round(kw * 100) / 100} kW de inversor (el máximo es ${VEND_MAX_INV_KW} kW)`);
+      if (bat > VEND_MAX_BAT) m.push(`${bat} baterías (el máximo es ${VEND_MAX_BAT})`);
+      return m.join(" y ");
+    }
+    function aplicarBloqueoVend() {
+      const r = vendFueraDeRango();
+      document.body.classList.toggle("feg-precio-ing", !!r);
+      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Este sistema lleva ${r}.` : "";
+    }
+    window.fegBloqueoVend = () => { const r = vendFueraDeRango(); if (r) { showToast(`Este sistema lleva ${r}. Para el precio, consulta con ingeniería.`, "error"); return true; } return false; };
     // Incentivo Ley 57-07: cada propuesta puede llevarlo o no
     function aplicarLey57() { document.body.classList.toggle("feg-sin-ley", !document.getElementById("conLey57").checked); }
     window.aplicarLey57 = aplicarLey57;
@@ -3522,6 +3587,7 @@
       document.getElementById("consumoMax").value = d.consumo || "";
       document.getElementById("tipoPropuesta").value = d.tipo === "comercial" ? "comercial" : "";
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
+      tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
     }
     function abrirCotizacion(id) {
       const prop = readQuotes().find(x => x.id === id);
@@ -3757,6 +3823,7 @@
       } catch (e) { } finally { numerando.delete(id); }
     }
     function imprimirHojaCotizacion() {
+      if (window.fegBloqueoVend && window.fegBloqueoVend()) return;
       flushSave();
       switchTab("comercial");
       pintarHojaCotizacion();
@@ -3986,7 +4053,7 @@
       const margenPresupuestoPct = parseFloat(document.getElementById("margenPresupuesto").value) || 0;
       const tasaVenta = parseFloat(document.getElementById("tasaVenta").value) || 61.45;
       const tasaCompra = parseFloat(document.getElementById("tasaCompra").value) || 58.00;
-      const tarifaKwh = parseFloat(document.getElementById("tarifaKwh").value) || 14.04;
+      const tarifaKwh = tarifaParaCalculo(parseFloat(document.getElementById("tarifaKwh").value) || 14.04);
       const omPct = parseFloat(document.getElementById("omPct").value) || 0;
       const tasaAnual = parseFloat(document.getElementById("tasaAnual").value) || 0;
       const plazoMeses = parseInt(document.getElementById("plazoMeses").value, 10) || 60;
@@ -4072,6 +4139,7 @@
         roiContado, roiConLey, costoPorWp,
         montoFinanciado100, cuota100, montoFinanciado70, cuota70
       };
+      aplicarBloqueoVend();
 
       document.getElementById("indiceInfo").textContent =
         `Índice de ${province} (${({ hibrido: "híbrido", ongrid: "inyección", integracion: "integración" })[modalidad]}). Se multiplica por la potencia (${potenciaW.toLocaleString()} W) dentro de la fórmula del precio. El detalle está en el Informe Interno.`;
@@ -4355,6 +4423,11 @@
 
       const ruleRow = (label, path, val, step = "0.01", warn = false) =>
         `<label class="flex items-center justify-between gap-3 py-1 ${warn ? "text-amber-800 font-semibold" : ""}"><span>${label}</span><span class="w-28">${numIn(path, val, step, warn ? "bg-amber-100 border-amber-400" : "")}</span></label>`;
+      html += card("Tarifas de Edenorte (propuestas comerciales)", "El vendedor elige la tarifa en la propuesta comercial; el ahorro y el ROI se calculan con la energía (RD$/kWh).",
+        `<table class="text-xs w-full max-w-lg"><thead><tr class="text-slate-500"><th class="text-left py-1">Tarifa</th><th class="text-right py-1">Energía (RD$/kWh)</th><th class="text-right py-1">Potencia (RD$/kW)</th></tr></thead><tbody>` +
+        (settings.tarifasCom || []).map((t, i) => `<tr class="border-t border-slate-100"><td class="py-1.5 font-semibold">${escapeHtml(t.id)}</td>
+          <td class="py-1.5"><div class="w-28 ml-auto">${numIn(`tarifasCom.${i}.energia`, t.energia, "0.01", Number(t.energia) > 0 ? "" : "bg-amber-100 border-amber-400")}</div></td>
+          <td class="py-1.5"><div class="w-28 ml-auto">${numIn(`tarifasCom.${i}.potencia`, t.potencia, "0.01")}</div></td></tr>`).join("") + `</tbody></table>`);
       html += card("Reglas eléctricas", "",
         `<div class="text-xs max-w-lg divide-y divide-slate-100">` +
         ruleRow("Híbridos: precio de Integración a partir del equipo #", "rules.hibDescDesde", R.hibDescDesde, "1") +
