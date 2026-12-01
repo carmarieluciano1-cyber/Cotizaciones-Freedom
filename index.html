@@ -1242,6 +1242,10 @@
                 class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
                 + Ítem
               </button>
+              <button type="button" onclick="addCtSolis()" title="Agrega un CT Solis 100 AMP/5A a esta cotización"
+                class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                + CT Solis
+              </button>
             </div>
           </div>
 
@@ -1909,10 +1913,12 @@
         { id: "inv_sol40",  group: "Inyección Solis", name: "Solis de 40K a 480V",  type: "inyeccion", kw: 40,  price: 2525 },
         { id: "inv_sol60a", group: "Inyección Solis", name: "Solis de 60K a 208V",  type: "inyeccion", kw: 60,  price: 4075 },
         { id: "inv_sol60b", group: "Inyección Solis", name: "Solis 60K 480V",       type: "inyeccion", kw: 60,  price: 2590 },
+        { id: "inv_sol80",  group: "Inyección Solis", name: "Solis 80K 208V",       type: "inyeccion", kw: 80,  price: 4480 },
+        { id: "inv_sol100a", group: "Inyección Solis", name: "Solis 100K 208V",     type: "inyeccion", kw: 100, price: 5600 },
         { id: "inv_sol100", group: "Inyección Solis", name: "Solis 100K 480V",      type: "inyeccion", kw: 100, price: 3900 },
         { id: "inv_sol125", group: "Inyección Solis", name: "Solis 125K 480V",      type: "inyeccion", kw: 125, price: 4025 },
         { id: "inv_solh30", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 30K 208V", type: "hibrido", kw: 30, price: 5265 },
-        { id: "inv_solh60", group: "Híbrido Trifásico", name: "Híbrido Trifásico 60K 480V",       type: "hibrido", kw: 60, price: 6970 }
+        { id: "inv_solh60", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 60K 480V", type: "hibrido", kw: 60, price: 6970 }
       ],
 
       // Baterías (Excel: "Precios de Baterias"). Soluna ya incluye el 5% de descuento del Excel.
@@ -2015,7 +2021,8 @@
         embSumaMax: 15,         // ...y este máximo (si pasa, el precio se escribe a mano)
         embP4a5: 250, embP6a7: 350, embP8a11: 500, embP12a15: 650,   // Barras de batería (US$) según inversores + baterías
         cableriaPorDif: 80,     // US$ por cada batería que exceda la cantidad de inversores
-        emporiaPrecio: 200      // Inyección: medidor Emporia V3 (US$)
+        emporiaPrecio: 200,     // Inyección: medidor Emporia V3 (US$)
+        ctSolisPrecio: 67.20    // CT Solis 100 AMP/5A (US$)
       },
 
       logistics: {
@@ -2087,6 +2094,20 @@
             settings.logistics.viaticosVer = EXCEL_SETTINGS.logistics.viaticosVer;
             setTimeout(saveSettings, 0);
           }
+        }
+        // Inversores Solis (lista de Yinet Supply, jul 2026): se agregan los nuevos y se actualizan los precios una sola vez
+        if ((settings.invSolisVer || 1) < 2 && Array.isArray(settings.inverters)) {
+          EXCEL_SETTINGS.inverters.filter(x => /^inv_sol/.test(x.id)).forEach(def => {
+            const i = settings.inverters.findIndex(x => x.id === def.id);
+            if (i >= 0) Object.assign(settings.inverters[i], { name: def.name, price: def.price, kw: def.kw, type: def.type });
+            else {
+              const ref = EXCEL_SETTINGS.inverters.findIndex(x => x.id === def.id);
+              const ant = ref > 0 ? settings.inverters.findIndex(x => x.id === EXCEL_SETTINGS.inverters[ref - 1].id) : -1;
+              settings.inverters.splice(ant >= 0 ? ant + 1 : settings.inverters.length, 0, JSON.parse(JSON.stringify(def)));
+            }
+          });
+          settings.invSolisVer = 2;
+          setTimeout(saveSettings, 0);
         }
         // Estructura calculada por materiales (como el Excel "Molde Estructura"): se carga una sola vez
         if ((settings.structuresVer || 1) < EXCEL_SETTINGS.structuresVer) {
@@ -2544,6 +2565,13 @@
       if (el && latestCalculationResult) el.textContent = fmtUSD(latestCalculationResult.gastoTotal);
     }
 
+    function addCtSolis() {
+      const ya = lineItems.find(x => x.role === "custom" && /^CT Solis/.test(x.concepto || ""));
+      if (ya) { ya.cant = (Number(ya.cant) || 0) + 1; }
+      else lineItems.push({ id: Date.now(), role: "custom", concepto: "CT Solis 100 AMP/5A", pu: Number(settings.rules.ctSolisPrecio) || 67.2, cant: 1, grupo: "equipos_materiales" });
+      renderItemsTable(); renderWarnings(); recalculateAll();
+      showToast("CT Solis agregado a la cotización", "success");
+    }
     function addNewLineItem() {
       lineItems.push({ id: Date.now(), role: "custom", concepto: "Nuevo Ítem / Material", pu: 0, cant: 1, grupo: "adicionales", pending: true });
       renderItemsTable();
@@ -4345,6 +4373,7 @@
         `</div>` +
         ruleRow("Cablería por cada batería de más vs. inversores (US$)", "rules.cableriaPorDif", R.cableriaPorDif) +
         ruleRow("Inyección: medidor Emporia V3 (US$)", "rules.emporiaPrecio", R.emporiaPrecio) +
+        ruleRow("CT Solis 100 AMP/5A (US$)", "rules.ctSolisPrecio", R.ctSolisPrecio) +
         `</div>`);
 
       html += card("Transporte, viáticos y sometimiento (US$)", "",
