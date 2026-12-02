@@ -5155,18 +5155,89 @@ html[data-tema="oscuro"] #fbOverlay{--fb-bg:#121212;--fb-card:#1c1c1c;--fb-line:
 .fb-centro .fb-alerta{margin:12px 0 0}
 .fb-todos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #fbOverlay>.fb-top,#fbOverlay>.fb-body{position:relative;z-index:1}
-.fb-cielo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#a9d1f5,#eef5fb);--noche:0;transition:opacity 500ms}
+.fb-cielo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#0a0f22;transition:opacity 600ms cubic-bezier(.23,1,.32,1)}
 .fb-cielo[hidden]{display:block!important;opacity:0}
-.fb-cielo .ci-est{position:absolute;inset:0 0 35% 0;opacity:calc(var(--noche)*.85)}
-.fb-cielo .ci-est i{position:absolute;border-radius:50%;background:#fff;animation:ci-titila 4s ease-in-out infinite}
-@keyframes ci-titila{0%,100%{opacity:.3}50%{opacity:.9}}
-.fb-cielo .ci-sol{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;--baja:0;
-  background:radial-gradient(circle,rgba(255,252,235,1) 0 26%,rgba(255,226,140,.85) 34%,rgba(255,200,90,.35) 52%,rgba(255,190,80,0) 70%);
-  box-shadow:0 0 160px 90px rgba(255,214,130,calc(.28 + var(--baja)*.12))}
-.fb-cielo .ci-luna{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;opacity:0;
-  background:radial-gradient(circle at 38% 34%,#ffffff 0%,#eef1f7 55%,#d5dbe7 100%);box-shadow:0 0 30px 6px rgba(220,228,255,.35),0 0 140px 60px rgba(150,170,230,.14)}
-.fb-cielo .ci-bruma{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,transparent,rgba(255,255,255,calc(.35 - var(--noche)*.3)))}
-html[data-tema="oscuro"] .fb-cielo{filter:brightness(.78) saturate(.9)}
+.fb-cielo .ci-capa{position:absolute;inset:0;opacity:0;will-change:opacity}
+.fb-cielo .ci-noche{background:radial-gradient(120% 80% at 50% 110%,#1b2347 0%,#0d1330 45%,#070a18 100%);opacity:1}
+.fb-cielo .ci-alba{background:linear-gradient(180deg,#26305e 0%,#6b5f8f 45%,#f0a27e 82%,#f8c9a0 100%)}
+.fb-cielo .ci-dia{background:linear-gradient(180deg,#7fb6ea 0%,#b9d8f3 55%,#eef4fa 100%)}
+.fb-cielo .ci-ocaso{background:linear-gradient(180deg,#232a55 0%,#5a4a86 40%,#d9786a 78%,#f3b07c 100%)}
+.fb-cielo .ci-est{position:absolute;inset:0 0 30% 0;opacity:0;will-change:opacity}
+.fb-cielo .ci-est i{position:absolute;width:1.5px;height:1.5px;border-radius:50%;background:#fff;opacity:.55}
+.fb-cielo .ci-est i:nth-child(5n){width:2px;height:2px;opacity:.9;animation:ci-titila 5s ease-in-out infinite}
+.fb-cielo .ci-est i:nth-child(7n){animation:ci-titila 7s ease-in-out infinite;animation-delay:-2s}
+@keyframes ci-titila{0%,100%{opacity:.25}50%{opacity:.95}}
+.fb-cielo .ci-arco{position:absolute;border-radius:50%;border:1px dashed rgba(255,255,255,.32);will-change:opacity;transition:opacity 600ms}
+.fb-cielo .ci-orbita{position:absolute;left:50%;width:0;height:0;will-change:transform}
+.fb-cielo .ci-astro{position:absolute;left:0;top:0;transform:translate(-50%,-50%);will-change:opacity}
+.fb-cielo .ci-sol{width:20px;height:20px;border-radius:50%;background:#fffdf3;
+  box-shadow:0 0 0 5px rgba(255,240,190,.28),0 0 36px 10px rgba(255,214,120,.6),0 0 180px 80px rgba(255,196,110,.22)}
+.fb-cielo .ci-luna{width:18px;height:18px;border-radius:50%;box-shadow:inset -5px 2px 0 0 #eef1f8,0 0 26px 4px rgba(200,214,255,.18)}
+.fb-cielo .ci-luz{position:absolute;left:0;top:0;width:900px;height:900px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,160,.32),rgba(255,226,160,0));will-change:opacity}
+.fb-cielo .ci-vina{position:absolute;inset:0;background:radial-gradient(140% 100% at 50% 0%,transparent 55%,rgba(0,0,0,.18) 100%)}
+html[data-tema="oscuro"] .fb-cielo .ci-dia{background:linear-gradient(180deg,#4f7fb0 0%,#7ea4c6 55%,#a9bccd 100%)}
+@media (prefers-reduced-motion:reduce){.fb-cielo .ci-est i{animation:none!important}}
+.fb-trazo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;--tinta:rgba(43,43,43,.62);--tinta-2:rgba(43,43,43,.3);--tinta-suave:rgba(43,43,43,.18);--nar:#ffab00;--ease:cubic-bezier(.23,1,.32,1);transition:opacity 600ms var(--ease)}
+html[data-tema="oscuro"] .fb-trazo{--tinta:rgba(241,241,238,.58);--tinta-2:rgba(241,241,238,.28);--tinta-suave:rgba(241,241,238,.16)}
+.fb-trazo[hidden]{display:block!important;opacity:0}
+.fb-trazo svg{position:absolute;left:0;top:0;overflow:visible}
+.fb-trazo .ln{fill:none;stroke:var(--tinta);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.fb-trazo .ln2{fill:none;stroke:var(--tinta-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.fb-trazo .ln-nar{fill:none;stroke:var(--nar);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fb-trazo .ln-arco{fill:none;stroke:var(--tinta-suave);stroke-width:1.2;stroke-dasharray:1 8;stroke-linecap:round}
+.fb-trazo .txt{font:600 10px Inter,system-ui,sans-serif;fill:var(--tinta-2);letter-spacing:.06em}
+/* Entrada: la línea se traza sola y luego aparecen los detalles en cascada */
+.fb-trazo .dibuja{stroke-dasharray:var(--largo);stroke-dashoffset:var(--largo)}
+.fb-trazo.entra .dibuja{animation:ci-dibuja 1700ms var(--ease) forwards}
+.fb-trazo.entra .dibuja.d1{animation-delay:300ms;animation-duration:1500ms}
+.fb-trazo.entra .dibuja.d2{animation-delay:650ms;animation-duration:1100ms}
+.fb-trazo.entra .dibuja.d3{animation-delay:900ms;animation-duration:1000ms}
+@keyframes ci-dibuja{to{stroke-dashoffset:0}}
+.fb-trazo .aparece{opacity:0;transform:translateY(4px) scale(.96);transform-box:fill-box;transform-origin:50% 100%}
+.fb-trazo.entra .aparece{animation:ci-aparece 600ms var(--ease) forwards;animation-delay:calc(900ms + var(--i,0) * 70ms)}
+@keyframes ci-aparece{to{opacity:1;transform:none}}
+/* Energía: del sol a los paneles, de los paneles a la batería y, de noche, de la batería a la casa */
+.fb-trazo .flujo{stroke-dasharray:2 7;animation:ci-flujo 1.2s linear infinite;opacity:0;transition:opacity 700ms var(--ease)}
+@keyframes ci-flujo{to{stroke-dashoffset:-18}}
+.fb-trazo.con-sol .f-pan{opacity:1}
+.fb-trazo.cargando .f-bin{opacity:1}
+.fb-trazo.casa-bat .f-bout{opacity:1}
+.fb-trazo.casa-on .f-casa{opacity:1}
+.fb-trazo .bat-mod{fill:var(--nar);transform-box:fill-box;transform-origin:50% 100%;transition:transform 500ms var(--ease),opacity 500ms var(--ease)}
+.fb-trazo .rayo{stroke-dasharray:1 6;opacity:0;transition:opacity 900ms var(--ease);animation:ci-flujo 1.6s linear infinite}
+.fb-trazo.con-sol .rayo{opacity:.55}
+/* Casa de noche y nivel de la batería */
+.fb-trazo .vent{fill:var(--nar);opacity:0;transition:opacity 900ms var(--ease)}
+.fb-trazo.de-noche .vent{opacity:.9}
+.fb-trazo .bat-niv{fill:var(--nar);transform-box:fill-box;transform-origin:50% 100%;transition:transform 400ms var(--ease)}
+/* Sol con anillos que respiran, nubes de una línea y estrellas */
+.fb-trazo .ci-sol-g{transform-origin:28px 28px;animation:ci-gira 80s linear infinite}
+@keyframes ci-gira{to{transform:rotate(360deg)}}
+.fb-trazo .halo{fill:none;stroke:var(--nar);stroke-width:1;transform-origin:28px 28px;animation:ci-halo 3.6s var(--ease) infinite;opacity:0}
+.fb-trazo .halo.h2{animation-delay:1.8s}
+@keyframes ci-halo{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.3);opacity:0}}
+.fb-trazo .nube{opacity:0;transition:opacity 1200ms var(--ease)}
+.fb-trazo.de-dia .nube{opacity:1}
+.fb-trazo .nube path{animation:ci-nube 90s linear infinite}
+.fb-trazo .nube.n2 path{animation-duration:130s;animation-delay:-60s}
+@keyframes ci-nube{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.fb-trazo .ci-est{opacity:0;transition:opacity 1200ms var(--ease)}
+.fb-trazo.de-noche .ci-est{opacity:1}
+.fb-trazo .ci-est path{animation:ci-titila 6s ease-in-out infinite}
+.fb-trazo .ci-est path:nth-child(2n){animation-delay:-2s}.fb-trazo .ci-est path:nth-child(3n){animation-delay:-4s}
+@keyframes ci-titila{0%,100%{opacity:.3}50%{opacity:1}}
+.fb-trazo .ci-orbita{position:absolute;left:50%;width:0;height:0;will-change:transform}
+.fb-trazo .ci-astro{position:absolute;left:0;top:0;width:0;height:0;will-change:opacity}
+.fb-trazo .ci-astro svg{left:-28px;top:-28px}
+@media (prefers-reduced-motion:reduce){.fb-trazo *{animation:none!important}.fb-trazo .dibuja{stroke-dashoffset:0}.fb-trazo .aparece{opacity:1;transform:none}}
+/* Interruptor del fondo (abajo, en la barra del diagrama) */
+.fb-fondo-sw{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--fb-mut)}
+.fb-fondo-sw .seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--fb-suave);border:1px solid var(--fb-line)}
+.fb-fondo-sw button{border:0;background:transparent;color:var(--fb-mut);font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color 160ms cubic-bezier(.23,1,.32,1),color 160ms cubic-bezier(.23,1,.32,1),transform 120ms cubic-bezier(.23,1,.32,1)}
+.fb-fondo-sw button.on{background:#ffab00;color:#2b2b2b}
+.fb-fondo-sw button:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.fb-fondo-sw button:not(.on):hover{color:var(--fb-txt)}}
+@media (max-width:640px){.fb-fondo-sw>span:first-child{display:none}}
 .fb-reloj{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:12px;font-weight:600;color:#555;border:1px solid rgba(0,0,0,.05)}
 .fb-reloj b{font-family:Montserrat,Inter,sans-serif;font-size:13px;font-weight:800;color:#2b2b2b;font-variant-numeric:tabular-nums}
 #fbOverlay.fb-noche .fb-cab3 .fb-h{color:#fff}#fbOverlay.fb-noche .fb-cab3 .fb-sub{color:rgba(255,255,255,.75)}
@@ -5233,7 +5304,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
 `;
     document.head.appendChild(css);
     const d = document.createElement("div"); d.id = "fbOverlay"; d.style.display = "none";
-    d.innerHTML = `${htmlCielo()}<div class="fb-top"><button type="button" class="fb-btn top" onclick="FEGFlujo.cerrar()">← Volver</button>
+    d.innerHTML = `${htmlCielo()}${htmlLinea()}<div class="fb-top"><button type="button" class="fb-btn top" onclick="FEGFlujo.cerrar()">← Volver</button>
         <div class="feg-logo" style="width:112px;height:32px;flex-shrink:0" aria-hidden="true"></div>
         <div style="margin-left:auto;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px">${ic("bateria", 18)} Flujo de batería</div></div>
       <div class="fb-body" id="fbBody"></div><div id="fbPie"></div>`;
@@ -5327,9 +5398,27 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       <div class="fb-hor-l">${ic("reloj", 13)}<span>${e.horas >= 24 ? "Todo el día" : e.horas > 0 ? `Horario: ${horaTxt(e.ini)} – ${horaTxt((e.ini + e.horas) % 24)}` : "Sin horario"}</span></div></div>`;
   }
   // Cielo de fondo de toda la pantalla del diagrama: el sol cruza de un lado a otro y de noche sale la luna
+  // Cielo de fondo: capas de color que se funden según la hora, y el sol y la luna recorren un arco fino
   function htmlCielo() {
-    const est = Array.from({ length: 60 }, (_, i) => { const x = (i * 37 + 11) % 99, y = (i * 53 + 7) % 97, sz = i % 7 === 0 ? 2 : 1.2, d = (i % 9) * .5; return `<i style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;animation-delay:${d}s"></i>`; }).join("");
-    return `<div class="fb-cielo" id="fbCielo" aria-hidden="true" hidden><div class="ci-est">${est}</div><div class="ci-sol" id="fbSol"></div><div class="ci-luna" id="fbLuna"></div><div class="ci-bruma"></div></div>`;
+    const est = Array.from({ length: 70 }, (_, i) => `<i style="left:${(i * 37 + 11) % 99}%;top:${(i * 53 + 7) % 97}%"></i>`).join("");
+    return `<div class="fb-cielo" id="fbCielo" aria-hidden="true" hidden>
+      <div class="ci-capa ci-noche" id="ciNoche"></div><div class="ci-capa ci-alba" id="ciAlba"></div><div class="ci-capa ci-dia" id="ciDia"></div><div class="ci-capa ci-ocaso" id="ciOcaso"></div>
+      <div class="ci-est" id="ciEst">${est}</div>
+      <div class="ci-arco" id="ciArco"></div>
+      <div class="ci-orbita" id="ciOrbSol"><div class="ci-astro" style="top:0"><div class="ci-luz" id="ciLuz"></div></div><div class="ci-astro" id="fbSol"><div class="ci-sol"></div></div></div>
+      <div class="ci-orbita" id="ciOrbLuna"><div class="ci-astro" id="fbLuna"><div class="ci-luna"></div></div></div>
+      <div class="ci-vina"></div></div>`;
+  }
+  // Fondo del diagrama: un dibujo de una sola línea sobre el fondo de la app (blanco o negro).
+  // Cuenta la historia de Freedom: el sol carga los paneles, los paneles cargan la batería y de noche la batería alimenta la casa.
+  function htmlLinea() {
+    const rayos = Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return `<path class="ln-nar" d="M${(28 + c * 14).toFixed(1)} ${(28 + s * 14).toFixed(1)}L${(28 + c * 19).toFixed(1)} ${(28 + s * 19).toFixed(1)}"/>`; }).join("");
+    const sol = `<svg width="56" height="56" viewBox="0 0 56 56"><circle class="halo" cx="28" cy="28" r="9"/><circle class="halo h2" cx="28" cy="28" r="9"/><g class="ci-sol-g"><circle class="ln-nar" cx="28" cy="28" r="9"/>${rayos}</g></svg>`;
+    const luna = `<svg width="56" height="56" viewBox="0 0 56 56"><path class="ln-nar" d="M33 17a12 12 0 1 0 7 18a10 10 0 1 1 -7 -18z"/><path class="ln-nar" style="stroke-width:1.2" d="M42 14h5M44.5 11.5v5M15 40h3M16.5 38.5v3"/></svg>`;
+    return `<div class="fb-trazo" id="fbLinea" aria-hidden="true" hidden>
+      <svg id="lnDibujo"></svg>
+      <div class="ci-orbita" id="lnOrbSol"><div class="ci-astro" id="lnSol">${sol}</div></div>
+      <div class="ci-orbita" id="lnOrbLuna"><div class="ci-astro" id="lnLuna">${luna}</div></div></div>`;
   }
   function htmlPaso3() {
     const r = resumen();
@@ -5369,7 +5458,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
   }
   function pie() {
     const r = resumen();
-    if (paso === 3) return `<div class="fb-pie"><div class="fb-pie-in"><button type="button" class="fb-btn cla" onclick="FEGFlujo.ir(2)">← Equipos del cliente</button><span style="flex:1"></span><button type="button" class="fb-btn cla" onclick="FEGFlujo.ir(1)">Cambiar baterías</button></div></div>`;
+    if (paso === 3) return `<div class="fb-pie"><div class="fb-pie-in"><button type="button" class="fb-btn cla" onclick="FEGFlujo.ir(2)">← Equipos del cliente</button><span style="flex:1"></span>${htmlFondoSw()}<span style="flex:1"></span><button type="button" class="fb-btn cla" onclick="FEGFlujo.ir(1)">Cambiar baterías</button></div></div>`;
     const datos = paso === 1
       ? `<div>Capacidad total<b>${n1(r.b.total)} kWh</b></div><div>Energía disponible<b>${n1(r.b.util)} kWh</b></div>`
       : `<div>Batería<b>${n1(r.b.total)} kWh</b></div><div>Equipos<b>${r.L.reduce((a, e) => a + e.qty, 0)}</b></div><div>Consumo al día<b>${n1(r.kwhDia)} kWh</b></div><div>Con uso diario<b>${hTxt(r.autDia)}</b></div>`;
@@ -5382,8 +5471,8 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     body.innerHTML = `<div class="fb-wrap">${paso === 1 ? htmlPaso1() : paso === 2 ? htmlPaso2() : htmlPaso3()}</div>`;
     $("fbPie").innerHTML = pie();
     body.scrollTop = arriba ? 0 : y;
-    const ci = $("fbCielo"); if (ci) ci.hidden = !(paso === 3 && sim);
-    if (paso !== 3) $("fbOverlay").classList.remove("fb-noche");
+    aplicarFondo();
+    if (paso === 3 && arriba) geoL = null;   // al entrar al diagrama, el dibujo se traza otra vez
     $("fbOverlay").classList.toggle("fb-p3", paso === 3 && !!sim);
     pintarPausa();
     if (paso === 3) pintarSim();
@@ -5417,22 +5506,162 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       if (c.classList.contains("on") !== on) { c.classList.toggle("on", on); c.querySelector(".est").textContent = on ? "Encendido" : "Apagado"; }
     });
   }
+  // Geometría del arco: sale por la izquierda cerca del borde de abajo, pasa alto por el centro y se pone a la derecha.
+  // Solo se mueven transform y opacity (lo más fluido para el navegador).
+  let geo = null;
+  function geometria() {
+    const c = $("fbCielo"); if (!c) return null;
+    const W = c.clientWidth || innerWidth, H = c.clientHeight || innerHeight;
+    if (geo && geo.W === W && geo.H === H) return geo;
+    const yA = H * 0.07, yH = H * 0.66, x = W * 0.52;             // punto más alto, horizonte y media anchura
+    const cy = (x * x + yH * yH - yA * yA) / (2 * (yH - yA));    // centro del círculo que pasa por los tres puntos
+    const R = cy - yA, a0 = Math.asin(Math.min(1, x / R)) * 180 / Math.PI;
+    geo = { W, H, cy, R, a0 };
+    const arco = $("ciArco"); Object.assign(arco.style, { width: 2 * R + "px", height: 2 * R + "px", left: W / 2 - R + "px", top: cy - R + "px" });
+    ["fbSol", "fbLuna"].forEach(id => { $(id).style.top = -R + "px"; });
+    const luz = $("ciLuz").parentNode; luz.style.top = -R + "px";
+    ["ciOrbSol", "ciOrbLuna"].forEach(id => { $(id).style.top = cy + "px"; });
+    return geo;
+  }
+  const suave = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function pintarCielo() {
-    const h = horaDia(), cielo = $("fbCielo"); if (!cielo) return;
-    const [arriba, abajo] = colorCielo(h);
-    cielo.style.background = `linear-gradient(180deg,${arriba} 0%,${abajo} 100%)`;
-    const noche = h < 5.6 || h > 18.6 ? 1 : h < 6.6 ? 1 - (h - 5.6) : h > 17.6 ? (h - 17.6) : 0;
-    cielo.style.setProperty("--noche", noche.toFixed(3));
-    $("fbOverlay").classList.toggle("fb-noche", noche > .5);
-    const sol = $("fbSol"), ts = (h - 5.7) / 12.6;
-    if (ts > -0.03 && ts < 1.03) { const a = Math.sin(Math.PI * Math.min(1, Math.max(0, ts))); sol.style.opacity = "1"; sol.style.left = (3 + ts * 94) + "%"; sol.style.top = (92 - a * 78) + "%"; sol.style.setProperty("--baja", (1 - a).toFixed(3)); }
-    else sol.style.opacity = "0";
-    const luna = $("fbLuna"), tl = (((h - 18.2) + 24) % 24) / 11.6;
-    if (tl >= 0 && tl <= 1) { const a = Math.sin(Math.PI * tl); luna.style.opacity = String(Math.min(1, a * 4)); luna.style.left = (3 + tl * 94) + "%"; luna.style.top = (90 - a * 76) + "%"; }
-    else luna.style.opacity = "0";
+    const h = horaDia(), g = geometria(); if (!g) return;
+    // Mezcla de capas: alba (5–7:30), día (6:30–17:30), ocaso (16:30–19:30), noche debajo de todo
+    const alba = suave(4.8, 6.2, h) * (1 - suave(6.6, 8, h)), ocaso = suave(16.4, 17.8, h) * (1 - suave(18.4, 19.6, h));
+    const dia = suave(5.9, 7.6, h) * (1 - suave(16.8, 18.6, h));
+    $("ciAlba").style.opacity = alba.toFixed(3); $("ciDia").style.opacity = dia.toFixed(3); $("ciOcaso").style.opacity = ocaso.toFixed(3);
+    const noche = 1 - Math.max(dia, alba * .8, ocaso * .8);
+    $("ciEst").style.opacity = Math.max(0, noche * 1.1 - .1).toFixed(3);
+    $("ciArco").style.opacity = (0.25 + noche * 0.25).toFixed(3);
+    $("fbOverlay").classList.toggle("fb-noche", dia < .6);   // amanecer, atardecer y noche: letras claras
+    // Sol: de -a0 (6:00) a +a0 (18:00); la luna hace lo mismo de 18:00 a 6:00
+    const ang = (t) => -g.a0 + 2 * g.a0 * t;
+    const ts = (h - 6) / 12, tl = (((h - 18) + 24) % 24) / 12;
+    $("ciOrbSol").style.transform = `rotate(${ang(ts).toFixed(3)}deg)`;
+    $("ciOrbLuna").style.transform = `rotate(${ang(tl).toFixed(3)}deg)`;
+    const vis = (t) => suave(-0.03, 0.04, t) * (1 - suave(0.96, 1.03, t));
+    $("fbSol").style.opacity = vis(ts).toFixed(3); $("ciLuz").style.opacity = (vis(ts) * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, Math.max(0, ts))))).toFixed(3);
+    $("fbLuna").style.opacity = (h >= 18 || h < 6 ? vis(tl) : 0).toFixed(3);
     $("fbReloj").textContent = relojTxt(h);
     $("fbFase").textContent = faseTxt(h) + " • Día " + (Math.floor(sim.reloj / 24) + 1);
   }
+  addEventListener("resize", () => { geo = null; });
+  // Geometría: el horizonte va justo encima de las tarjetas; el sol sale y se pone en ese horizonte
+  let geoL = null;
+  function geoLinea() {
+    const c = $("fbLinea"), sim3 = document.querySelector(".fb-sim3"); if (!c || !sim3) return null;
+    const W = c.clientWidth || innerWidth, top = sim3.getBoundingClientRect().top - c.getBoundingClientRect().top + ($("fbBody") ? $("fbBody").scrollTop : 0);
+    const hY = Math.max(170, Math.round(top - 5));
+    if (geoL && geoL.W === W && geoL.hY === hY) return geoL;
+    const yA = Math.max(84, hY - 250), x = W * 0.47;
+    const cy = (x * x + hY * hY - yA * yA) / (2 * (hY - yA)), R = cy - yA, a0 = Math.asin(Math.min(1, x / R)) * 180 / Math.PI;
+    const y = hY, f = (n) => n.toFixed(1);
+    // Casa realista en línea: techo a dos aguas con alero, paneles con rieles en la cara derecha,
+    // ventanas con marco, puerta con escalón; al lado, cuarto técnico con inversor y baterías en rack.
+    const hw = 196, x0 = Math.min(W - hw - 150, Math.max(W * 0.72, W - 380)), x1 = x0 + hw, pk = x0 + hw / 2;
+    const alero = y - 70, cima = y - 132, ov = 16;
+    const casa = `M${x0} ${y} V${alero}`                                                    // pared izquierda
+      + ` M${x0 - ov} ${alero + 4} L${pk} ${cima} L${x1 + ov} ${alero + 4} L${x1 + ov - 4} ${alero + 9} L${pk} ${cima + 8} L${x0 - ov + 4} ${alero + 9} Z`   // techo con espesor
+      + ` M${x1} ${alero + 8} V${y}`                                                       // pared derecha
+      + ` M${x0 - 6} ${y} H${x1 + 6}`;                                                      // base
+    const vent = (vx, vy, w, h) => `M${vx} ${vy} h${w} v${h} h${-w} Z M${vx + w / 2} ${vy} v${h} M${vx} ${vy + h / 2} h${w} M${vx - 3} ${vy + h} h${w + 6}`;
+    const puerta = (dx) => `M${dx} ${y} V${y - 50} H${dx + 26} V${y} M${dx + 20} ${y - 25} h0.1 M${dx - 6} ${y} v-3 h38 v3`;
+    const detalles = vent(x0 + 20, y - 54, 38, 28) + " " + puerta(x0 + 86) + " " + vent(x0 + 134, y - 54, 40, 28);
+    // Paneles en las dos caras del techo: 3 módulos por lado, con rieles y celdas (el sol les da en la mañana y en la tarde)
+    const caraDer = (t) => [pk + (x1 + ov - pk) * t, cima + (alero + 4 - cima) * t];
+    const caraIzq = (t) => [pk - (pk - (x0 - ov)) * t, cima + (alero + 4 - cima) * t];
+    const fila = (L) => { let d = ""; for (let k = 0; k < 3; k++) {
+      const t0 = 0.12 + k * 0.27, t1 = t0 + 0.24, [ax, ay] = L(t0), [bx, by] = L(t1), up = 5, h = 14;
+      d += ` M${f(ax)} ${f(ay - up)} L${f(bx)} ${f(by - up)} L${f(bx)} ${f(by - up - h)} L${f(ax)} ${f(ay - up - h)} Z`
+        + ` M${f(ax)} ${f(ay - up - h / 2)} L${f(bx)} ${f(by - up - h / 2)}`
+        + ` M${f((ax + bx) / 2)} ${f((ay + by) / 2 - up)} L${f((ax + bx) / 2)} ${f((ay + by) / 2 - up - h)}`
+        + ` M${f(ax + (bx > ax ? 4 : -4))} ${f(ay - 1)} v${-up + 1} M${f(bx - (bx > ax ? 4 : -4))} ${f(by - 1)} v${-up + 1}`;
+    } return d; };
+    const paneles = fila(caraDer) + fila(caraIzq);
+    const [pdx, pdy] = caraDer(0.5), [pix, piy] = caraIzq(0.5);
+    // Cuarto técnico pegado a la casa: techo plano; el inversor va fijo en la pared y las baterías en el piso
+    const aw = 116, ah = 78, ax2 = x1 + aw;
+    const ix = x1 + 16, iy = y - ah + 14, iw = 30, ih = 40, rx = x1 + 62, rw = 32, mh = 18;
+    const tecnico = `M${x1} ${y - ah} H${ax2 + 6} M${x1} ${y - ah + 5} H${ax2} V${y} M${ax2 + 6} ${y - ah} v5 h-6`   // techo plano y pared
+      + ` M${ix} ${iy} h${iw} v${ih} h${-iw} Z M${ix + 7} ${iy + 7} h${iw - 14} v8 h${-(iw - 14)} Z M${ix + 16} ${iy + 20} l-4 7 h5 l-4 7`
+      + ` M${ix + 6} ${iy} v-4 M${ix + iw - 6} ${iy} v-4`                                           // soportes a la pared
+      + ` M${rx} ${y} V${y - 3 * mh - 4} H${rx + rw} V${y} M${rx} ${y - mh - 1} H${rx + rw} M${rx} ${y - 2 * mh - 2} H${rx + rw}`;
+    const nivel = [0, 1, 2].map(k => `<rect class="bat-mod" id="lnMod${k}" x="${rx + 4}" y="${y - (k + 1) * (mh + 1) + 2}" width="${rw - 8}" height="${mh - 5}" rx="1.5"/>`).join("");
+    // Cables: de los paneles baja por la pared de la casa al inversor; del inversor a las baterías y a la casa
+    const cPan = `M${x1 + ov - 8} ${alero + 3} L${x1 + 4} ${alero + 10} V${iy - 10} H${ix + iw / 2} V${iy}`;
+    const cBat = `M${ix + iw} ${iy + ih - 8} H${rx + rw / 2} V${y - 3 * mh - 4}`;
+    const cBatOut = `M${rx + rw / 2} ${y - 3 * mh - 4} V${iy + ih - 8} H${ix + iw}`;
+    const cCasa = `M${ix} ${iy + ih - 8} H${x1 + 1}`;
+    // Árbol redondo (como antes) y arbustos
+    const px = x0 - 70;
+    const palma = `M${px} ${y} V${y - 26} C${px - 20} ${y - 26} ${px - 24} ${y - 54} ${px - 6} ${y - 60} C${px - 4} ${y - 80} ${px + 22} ${y - 80} ${px + 22} ${y - 60} C${px + 38} ${y - 54} ${px + 32} ${y - 26} ${px} ${y - 26}`;
+    const arbusto = (bx0) => `M${bx0} ${y} c-2 -10 8 -16 14 -10 c4 -8 16 -6 16 2 c8 -2 12 6 8 8`;
+    // Horizonte: una línea continua con una colina suave a la izquierda
+    const linea = `M0 ${y} C${f(W * .04)} ${y} ${f(W * .07)} ${y - 30} ${f(W * .11)} ${y - 30} C${f(W * .15)} ${y - 30} ${f(W * .18)} ${y} ${f(W * .23)} ${y} L${W} ${y}`;
+    geoL = { W, hY, cy, R, a0, panel: [pdx, pdy - 12], panelIzq: [pix, piy - 12] };
+    const est = Array.from({ length: 18 }, (_, i) => { const sx = ((i * 263 + 40) % 97) / 100 * W, sy = 18 + ((i * 137) % 100) / 100 * (hY - 110), r = i % 3 ? 2.2 : 3.5; return `<path class="ln2" d="M${f(sx - r)} ${f(sy)}H${f(sx + r)}M${f(sx)} ${f(sy - r)}V${f(sy + r)}"/>`; }).join("");
+    const nube = (y0) => `M0 ${y0} h18 a7 7 0 0 1 12 -6 a10 10 0 0 1 19 3 a6 6 0 0 1 9 3 h14`;
+    const svg = $("lnDibujo"); svg.setAttribute("width", W); svg.setAttribute("height", hY + 4);
+    svg.innerHTML = `<g class="ci-est">${est}</g>
+      <g class="nube"><path class="ln2" d="${nube(hY - 170)}"/></g><g class="nube n2"><path class="ln2" d="${nube(hY - 120)}"/></g>
+      <path class="ln-arco" d="M${f(W / 2 - x)} ${hY} A${f(R)} ${f(R)} 0 0 1 ${f(W / 2 + x)} ${hY}"/>
+      <line class="ln-nar rayo" id="lnRayo" x1="0" y1="0" x2="${f(geoL.panel[0])}" y2="${f(geoL.panel[1])}"/>
+      <path class="ln dibuja" d="${linea}"/>
+      <path class="ln dibuja d1" d="${casa}"/><path class="ln dibuja d1" d="${palma}"/>
+      <path class="ln2 dibuja d2" d="${arbusto(x0 + 64)} ${arbusto(x1 - 20)}"/>
+      <rect class="vent" x="${x0 + 20}" y="${y - 54}" width="38" height="28"/><rect class="vent" x="${x0 + 134}" y="${y - 54}" width="40" height="28"/>
+      <path class="ln dibuja d2" d="${detalles}"/>
+      <path class="ln-nar dibuja d2" d="${paneles}"/>
+      <path class="ln dibuja d3" d="${tecnico}"/>${nivel}
+      <path class="ln2 dibuja d3" d="${cPan} ${cBat} ${cCasa}"/>
+      <path class="ln-nar flujo f-pan" d="${cPan}"/><path class="ln-nar flujo f-bin" d="${cBat}"/><path class="ln-nar flujo f-bout" d="${cBatOut}"/><path class="ln-nar flujo f-casa" d="${cCasa}"/>`;
+    svg.querySelectorAll(".dibuja").forEach(el => el.style.setProperty("--largo", Math.ceil(el.getTotalLength ? el.getTotalLength() + 4 : 5000)));
+    c.classList.remove("entra"); void c.offsetWidth; c.classList.add("entra");
+    ["lnSol", "lnLuna"].forEach(id => { $(id).style.top = -R + "px"; });
+    ["lnOrbSol", "lnOrbLuna"].forEach(id => { $(id).style.top = cy + "px"; });
+    return geoL;
+  }
+  function pintarLinea(pctBat, kwCasa, solar) {
+    const h = horaDia(), g = geoLinea(); if (!g) return;
+    const c = $("fbLinea");
+    c.classList.toggle("de-noche", h >= 18.6 || h < 5.6);
+    c.classList.toggle("de-dia", h >= 6.5 && h < 18);
+    c.classList.toggle("con-sol", (solar || 0) > 0.05 && h > 6.8 && h < 17.4);
+    c.classList.toggle("casa-bat", (kwCasa || 0) > (solar || 0) + 0.01 && (pctBat || 0) > 0.5);
+    c.classList.toggle("casa-on", (kwCasa || 0) > 0.01);
+    c.classList.toggle("cargando", (solar || 0) > (kwCasa || 0) + 0.01 && (pctBat || 0) < 99.5);
+    $("fbOverlay").classList.remove("fb-noche");
+    const ang = (t) => -g.a0 + 2 * g.a0 * t;
+    const ts = (h - 6) / 12, tl = (((h - 18) + 24) % 24) / 12;
+    $("lnOrbSol").style.transform = `rotate(${ang(ts).toFixed(3)}deg)`;
+    $("lnOrbLuna").style.transform = `rotate(${ang(tl).toFixed(3)}deg)`;
+    const vis = (t) => suave(-0.02, 0.05, t) * (1 - suave(0.95, 1.02, t));
+    $("lnSol").style.opacity = (h >= 5.5 && h <= 18.5 ? vis(ts) : 0).toFixed(3);
+    $("lnLuna").style.opacity = (h >= 17.5 || h < 6.5 ? vis(tl) : 0).toFixed(3);
+    // El rayo va del sol a los paneles del techo
+    const rad = ang(ts) * Math.PI / 180, sx = g.W / 2 + g.R * Math.sin(rad), sy = g.cy - g.R * Math.cos(rad), ry = $("lnRayo");
+    if (ry) { const dst = ts < 0.5 ? g.panelIzq : g.panel; ry.setAttribute("x1", sx.toFixed(1)); ry.setAttribute("y1", (sy + 12).toFixed(1)); ry.setAttribute("x2", dst[0].toFixed(1)); ry.setAttribute("y2", dst[1].toFixed(1)); }
+    // La batería del dibujo sigue el nivel real de la simulación
+    if (pctBat !== undefined) [0, 1, 2].forEach(k => { const m = $("lnMod" + k); if (m) { const v = Math.max(0, Math.min(1, pctBat / 100 * 3 - k)); m.style.transform = `scaleY(${Math.max(0.001, v).toFixed(3)})`; m.style.opacity = v > 0 ? "1" : "0"; } });
+    $("fbReloj").textContent = relojTxt(h);
+    $("fbFase").textContent = faseTxt(h) + " • Día " + (Math.floor(sim.reloj / 24) + 1);
+  }
+  addEventListener("resize", () => { geoL = null; });
+  // Fondo elegido por cada usuario: "cielo" (colores) o "linea" (dibujo de una línea). Se guarda en este navegador.
+  const fondoKey = () => "feg_flujo_fondo_" + ((window.FEG_USUARIO && window.FEG_USUARIO.id) || "anon");
+  function fondoModo() { try { return localStorage.getItem(fondoKey()) === "linea" ? "linea" : "cielo"; } catch (e) { return "cielo"; } }
+  function htmlFondoSw() {
+    const m = fondoModo(), b = (v, ic, t) => `<button type="button" class="${m === v ? "on" : ""}" onclick="FEGFlujo.fondo('${v}')" aria-pressed="${m === v}">${ic}${t}</button>`;
+    return `<div class="fb-fondo-sw"><span>Fondo</span><div class="seg" role="group" aria-label="Fondo del diagrama">${b("cielo", `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`, "Cielo")}${b("linea", `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20v-8l7-6 7 6v8"/></svg>`, "Dibujo")}</div></div>`;
+  }
+  function aplicarFondo() {
+    const m = fondoModo(), p3 = paso === 3 && !!sim;
+    const ci = $("fbCielo"), ln = $("fbLinea");
+    if (ci) ci.hidden = !(p3 && m === "cielo");
+    if (ln) ln.hidden = !(p3 && m === "linea");
+    if (m === "linea" || !p3) $("fbOverlay").classList.remove("fb-noche");
+  }
+
   function pintarPausa() {
     const o = $("fbOverlay"), b = $("fbPausa"), p = !!(sim && sim.pausa && paso === 3);
     if (o) o.classList.toggle("fb-pausado", p);
@@ -5441,8 +5670,8 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
   function pintarSim() {
     if (!sim || paso !== 3 || !$("fbPct")) return;
     const r = resumen(), h = horaDia();
-    pintarCielo();
     const kw = kwAhora(), solar = pvKw() * solDe(h) * 0.8, carga = Math.max(0, Math.min(r.b.util, sim.carga));
+    if (fondoModo() === "linea") pintarLinea(r.b.total > 0 ? (r.b.total - r.b.util + carga) / r.b.total * 100 : 0, kw, solar); else pintarCielo();
     const pct = r.b.total > 0 ? Math.max(0, (r.b.total - r.b.util + carga) / r.b.total * 100) : 0;
     $("fbNivel").style.width = pct + "%"; $("fbPct").textContent = Math.round(pct) + "%";
     const neto = kw - solar, cargando = solar > kw + 0.01 && carga < r.b.util - 0.001;
@@ -5510,6 +5739,13 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     otroNuevo() { st.otros.push({ nombre: "", w: "", qty: 1, horas: 2 }); guardar(); render(); },
     otro(i, k, v) { const x = st.otros[i]; if (!x) return; if ((k === "ini" || k === "horas") && sim) sim.prev = {}; if (k === "qty") { x.qty = Math.max(0, v); if (!x.qty) { st.otros.splice(i, 1); } } else x[k] = k === "nombre" ? v : (parseFloat(v) || 0); guardar(); render(); },
     vel(v) { if (sim) sim.vel = v; render(); },
+    fondo(m) {
+      try { localStorage.setItem(fondoKey(), m === "linea" ? "linea" : "cielo"); } catch (e) { }
+      geoL = null; geo = null; aplicarFondo();
+      if ($("fbPie")) $("fbPie").innerHTML = pie();
+      pintarSim();
+    },
+    avanzarHoras(dh) { if (!sim) return; avanzar(dh); pintarTarjetas(); pintarSim(); },
     potencia(k, v) { if (/^o\d+$/.test(k)) this.otro(Number(k.slice(1)), "w", v); else this.eq(k, "w", v); },
     pausa(v) { if (!sim) return; sim.pausa = v === undefined ? !sim.pausa : !!v; pintarPausa(); pintarSim(); },
     recargar() { if (sim) { sim.h = {}; sim.reloj = 6; sim.carga = resumen().b.util; sim.corte = false; sim.prev = {}; sim.on = {}; } pintarSim(); },
