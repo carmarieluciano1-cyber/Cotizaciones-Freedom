@@ -410,8 +410,10 @@
         return;
       }
       if (rol === "galeria") {
-        const fotos = galeriaElegida(ctx);
-        if (!fotos.length) { out.push(Object.assign(base, { inst: "galeria", nota: "Sin fotos elegidas", fija: false, vacia: true })); return; }
+        // Galería: solo las imágenes 3D que se suben con este proyecto (no hay galería guardada)
+        const fotos = (ctx.datos.renders || []).map(x => x.id);
+        if (!fotos.length) { out.push(Object.assign(base, { inst: "galeria", nombre: "Imagen 3D del proyecto", nota: "Sube la imagen 3D del proyecto", fija: false, vacia: true })); return; }
+        base.nombre = "Imagen 3D del proyecto";
         for (let i = 0; i < fotos.length; i += 2) out.push(Object.assign({}, base, { inst: `galeria#${i / 2}`, fotos: fotos.slice(i, i + 2), nombre: base.nombre + (fotos.length > 2 ? ` ${i / 2 + 1}` : "") }));
         return;
       }
@@ -656,6 +658,7 @@
     }
     if (p.rol === "galeria" && p.fotos) {
       const srcs = await Promise.all(p.fotos.map(async id => {
+        if (/^render_/.test(id)) { const a = await getArchivo(id); return a && a.paginas && a.paginas[0]; }
         const g = settings.galeria.find(x => x.id === id);
         if (g && esPropia(g)) { const a = await getArchivo("foto_" + id); return a && a.paginas && a.paginas[0]; }
         return `${BASE}galeria/${id}.jpg`;
@@ -1044,16 +1047,47 @@
       <div class="pp-sec"><h4>Fichas técnicas</h4>${filasFicha}
         <label class="pp-btn light" style="width:100%;margin-top:8px">+ Agregar otra ficha (PDF o imagen)<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGPropuesta.subirFicha(this)"></label>
         <p style="font-size:10.5px;color:#94a3b8;margin-top:6px">En <strong>Precios y Reglas</strong> eliges con qué equipos sale cada ficha sola.</p></div>
-      <div class="pp-sec"><h4>Fotos de proyectos</h4>
-        <div class="pp-thumbs">${thumbs}</div>
-        <label class="pp-btn light" style="width:100%;margin-top:8px">+ Subir fotos de proyectos<input type="file" accept="image/*" multiple style="display:none" onchange="FEGPropuesta.subirFotos(this)"></label>
-        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px">Van de 2 en 2 por página, en el orden en que las marques.</p></div>
+      <div class="pp-sec"><h4>Imagen 3D del proyecto</h4>
+        <div class="pp-thumbs">${(d.renders || []).map(x => `<div class="pp-thumb sel" title="${esc(x.nombre || "")}"><img data-render="${esc(x.id)}" alt="">
+          <span class="del" onclick="event.stopPropagation();FEGPropuesta.quitarRender('${esc(x.id)}')" title="Quitar imagen">×</span></div>`).join("")}</div>
+        <label class="pp-btn light" style="width:100%;margin-top:8px">${(d.renders || []).length ? "+ Agregar otra imagen 3D" : "+ Subir la imagen 3D del proyecto"}<input type="file" accept="image/*" multiple style="display:none" onchange="FEGPropuesta.subirRender(this)"></label>
+        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px">Se guarda solo en este proyecto. Van de 2 en 2 por página; si es una sola, ocupa la página completa.</p></div>
       <div class="pp-sec"><h4>Textos</h4>
         <p id="ppEditCount" style="font-size:11.5px;color:#475569;line-height:1.5"></p>
         <p style="font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.4">Toca cualquier texto de las páginas y escríbelo como quieras. Si después cambias algo en el cotizador, los textos que no tocaste se actualizan solos.</p></div>`;
   }
 
+  async function pintarRenders() {
+    for (const img of document.querySelectorAll("#ppSide img[data-render]:not([src])")) {
+      const a = await getArchivo(img.dataset.render);
+      if (a && a.paginas && a.paginas[0]) img.src = a.paginas[0];
+    }
+  }
+  function subirRender(input) {
+    const files = [...(input.files || [])]; input.value = "";
+    if (!files.length) return;
+    conEspera(files.length > 1 ? `Subiendo ${files.length} imágenes…` : "Subiendo la imagen 3D…", async () => {
+      const nuevos = [];
+      for (const file of files) {
+        const imgs = await archivoAImagenes(file, 1800, 1);
+        const id = "render_" + estado.propId + "_" + Date.now() + Math.floor(Math.random() * 1000);
+        await putArchivo(id, { tipo: "render", nombre: file.name, paginas: imgs });
+        nuevos.push({ id, nombre: file.name });
+      }
+      cambiarDatos(d => { d.renders = (d.renders || []).concat(nuevos); });
+      cambiarDoc(doc => { Object.keys(doc.pag).filter(k => /^galeria/.test(k)).forEach(k => delete doc.pag[k]); });
+      showToast(nuevos.length > 1 ? "Imágenes agregadas" : "Imagen 3D agregada", "success");
+      await dibujar();
+    });
+  }
+  function quitarRender(id) {
+    if (!confirm("¿Quitar esta imagen 3D del proyecto?")) return;
+    cambiarDatos(d => { d.renders = (d.renders || []).filter(x => x.id !== id); });
+    delArchivo(id);
+    dibujar();
+  }
   async function pintarFotosPropias() {
+    pintarRenders();
     for (const img of document.querySelectorAll("#ppSide img[data-foto]:not([src])")) {
       const a = await getArchivo("foto_" + img.dataset.foto);
       if (a && a.paginas && a.paginas[0]) img.src = a.paginas[0];
@@ -1315,14 +1349,6 @@
         <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 whitespace-nowrap cursor-pointer">+ Ficha (PDF o imagen)<input type="file" accept="image/*,application/pdf" class="hidden" onchange="FEGPropuesta.subirFichaAjustes(this)"></label>
       </div>
       <div class="max-w-2xl">${filas}</div>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-      <div class="flex items-center justify-between mb-3 gap-2">
-        <div><h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Fotos de proyectos</h3>
-        <p class="text-[11px] text-slate-500 mt-0.5">Fotos para la página de galería. En cada propuesta eliges cuáles van.</p></div>
-        <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 whitespace-nowrap cursor-pointer">+ Fotos<input type="file" accept="image/*" multiple class="hidden" onchange="FEGPropuesta.subirFotosAjustes(this)"></label>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${fotos}</div>
     </div>`;
   }
   async function pintarFotosAjustes() {
@@ -1342,7 +1368,7 @@
   window.FEGPropuesta = {
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
-    subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto,
+    subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
     agregarOtraFactura, setFacturaExtra, quitarOtraFactura,
     renombrarFicha(i, v) { settings.fichas[i].nombre = String(v).trim() || settings.fichas[i].nombre; trasCambioFicha(); },
     setFichaCampo(i, k, v) { const f = settings.fichas[i]; f[k] = k === "marca" ? v : (parseFloat(v) || 0); if (k === "marca" && !f.cat) f.cat = 1; trasCambioFicha(); },
