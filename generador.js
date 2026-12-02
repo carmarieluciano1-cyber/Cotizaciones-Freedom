@@ -392,7 +392,8 @@
   // Lista de páginas en el orden de la plantilla
   function listaPaginas(ctx) {
     let orden = TPL.orden[ctx.modalidad] || TPL.orden.hibrido;
-    if (ctx.datos.tipo === "comercial") {
+    // BTS-1 y BTS-2 son tarifas sin demanda: aunque el cliente sea comercial, se usa la plantilla residencial
+    if (ctx.datos.tipo === "comercial" && !/^BTS-?[12]$/i.test(String(ctx.datos.tarifa || "").trim())) {
       // Propuesta comercial / industrial: otro orden, objetivo con tarifa y página de cotización; sin notas ni alternativas
       const por = {}; orden.forEach(e => { por[e[2]] = e; });
       por.objetivo = ["k", 6, "objetivo"]; por.cotizacion = ["k", 11, "cotizacion"];

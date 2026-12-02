@@ -3554,13 +3554,13 @@
       box.classList.toggle("hidden", !esComercialProp());
       const L = settings.tarifasCom || [], t = tarifaComTmp.tarifa;
       const enTabla = L.some(x => x.id === t);
-      sel.innerHTML = `<option value="">Elegir tarifa…</option>` + L.map(x => `<option value="${x.id}">${x.id}${x.nombre ? " – " + x.nombre : ""}${Number(x.energia) > 0 ? " • RD$" + Number(x.energia).toFixed(2) + "/kWh" : " • sin precio"}</option>`).join("")
+      sel.innerHTML = `<option value="">Elegir tarifa…</option>` + L.map(x => `<option value="${x.id}">${x.id}  —  ${Number(x.energia) > 0 ? "RD$" + Number(x.energia).toFixed(2) : "sin precio"}</option>`).join("")
         + (t && !enTabla ? `<option value="${t.replace(/"/g, "&quot;")}">${t.replace(/</g, "&lt;")} (escrita a mano)</option>` : "");
       sel.value = t || "";
       const e = parseFloat(tarifaComTmp.tarEnergia), nota = document.getElementById("tarifaComNota");
       if (nota) nota.textContent = !t ? "Elige la tarifa: con ella se calcula el ahorro y el retorno (ROI)."
         : e > 0 ? (() => { const x = (settings.tarifasCom || []).find(y => y.id === t) || {}; const f = (v) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            return `Energía RD$${e.toFixed(2)}/kWh${Number(x.fijo) > 0 ? " • cargo fijo RD$" + f(x.fijo) + "/mes" : ""}${Number(x.potenciaFP) > 0 ? ` • potencia RD$${f(x.potencia)}/kW en punta y RD$${f(x.potenciaFP)}/kW fuera de punta` : parseFloat(tarifaComTmp.tarPotencia) > 0 ? " • potencia RD$" + f(tarifaComTmp.tarPotencia) + "/kW" : ""}. El ahorro y el ROI se calculan con la energía.`; })()
+            return `Energía RD$${e.toFixed(2)}/kWh${Number(x.fijo) > 0 ? " • cargo fijo RD$" + f(x.fijo) + "/mes" : ""}${Number(x.potenciaFP) > 0 ? ` • potencia RD$${f(x.potencia)}/kW en punta y RD$${f(x.potenciaFP)}/kW fuera de punta` : parseFloat(tarifaComTmp.tarPotencia) > 0 ? " • potencia RD$" + f(tarifaComTmp.tarPotencia) + "/kW" : ""}. El ahorro y el ROI se calculan con la energía.${/^BTS-?[12]$/i.test(t) ? " Con esta tarifa la propuesta sale con la plantilla residencial." : ""}`; })()
         : "Esta tarifa todavía no tiene precio en Precios y Reglas: se usa la tarifa general.";
     }
     window.syncTarifaCom = (d) => { if (d) tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom(); recalculateAll(); };
