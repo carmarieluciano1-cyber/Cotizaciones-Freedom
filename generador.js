@@ -390,6 +390,26 @@
   const galeriaElegida = (ctx) => Array.isArray(ctx.doc.galeria) ? ctx.doc.galeria.filter(id => settings.galeria.some(g => g.id === id)) : GALERIA_DEF.map(g => g.id);
 
   // Lista de páginas en el orden de la plantilla
+  // Orden de las páginas: cada página es un bloque y cada ficha técnica (con todas sus hojas) es otro bloque.
+  // El orden que elija el usuario se guarda en la opción (doc.orden); lo nuevo se acomoda después de lo que tenía antes.
+  const bloqueDe = (p) => p.rol === "fichas" && p.ficha ? "ficha:" + p.ficha.id : p.id;
+  function bloques(out) {
+    const L = [];
+    out.forEach(p => { const b = bloqueDe(p), u = L[L.length - 1]; if (u && u.id === b) u.pags.push(p); else L.push({ id: b, pags: [p] }); });
+    return L;
+  }
+  function ordenar(out, ctx) {
+    const orden = Array.isArray(ctx.doc.orden) ? ctx.doc.orden : null;
+    if (!orden || !orden.length) return out;
+    const def = bloques(out), porId = {}; def.forEach(b => porId[b.id] = b);
+    const res = orden.filter(id => porId[id]).map(id => porId[id]);
+    def.forEach((b, i) => {
+      if (res.includes(b)) return;
+      const antes = def.slice(0, i).reverse().find(x => res.includes(x));   // va después del bloque que lo precedía
+      res.splice(antes ? res.indexOf(antes) + 1 : 0, 0, b);
+    });
+    return res.flatMap(b => b.pags);
+  }
   function listaPaginas(ctx) {
     let orden = TPL.orden[ctx.modalidad] || TPL.orden.hibrido;
     // BTS-1 y BTS-2 son tarifas sin demanda: aunque el cliente sea comercial, se usa la plantilla residencial
@@ -443,6 +463,7 @@
       if (p.rol === "ley") { p.on = !p.vacia && !ctx.datos.sinLey; if (ctx.datos.sinLey) p.nota = "Quitada en el cotizador"; }
     });
     // Propuesta preliminar: portada, resumen de una hoja y contraportada
+    if (!(estado && estado.preliminar)) return ordenar(out, ctx);
     if (estado && estado.preliminar) {
       const de = (rol) => out.find(p => p.rol === rol);
       const propia = (rol, nombre) => ({ rol, id: rol, key: rol, nombre });
@@ -818,6 +839,17 @@
 @media (hover:hover) and (pointer:fine){.pp-row:hover{background:#f8fafc}}
 .pp-row input{accent-color:#ffab00;width:15px;height:15px;flex-shrink:0}
 .pp-row.off{color:#94a3b8}
+.pp-row>span:not(.pp-nota):not(.pp-mover){flex:1;min-width:0}
+.pp-row .pp-sub{display:block;font-size:10.5px;color:#94a3b8;font-weight:400;margin-top:1px}
+.pp-row-ficha span small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#d98a00}
+.pp-row-ficha span em{font-style:normal;color:#94a3b8;font-size:11px}
+.pp-mover{display:inline-flex;gap:2px;margin-left:auto;flex-shrink:0;opacity:.55;transition:opacity 140ms var(--pp-ease)}
+.pp-row:hover .pp-mover,.pp-row:focus-within .pp-mover{opacity:1}
+.pp-mover button{width:22px;height:22px;border:1px solid #e2e8f0;background:#fff;border-radius:6px;font-size:12px;line-height:1;color:#475569;cursor:pointer;transition:transform 120ms var(--pp-ease),background-color 140ms var(--pp-ease)}
+.pp-mover button:active{transform:scale(.94)}
+.pp-mover button:disabled{opacity:.3;cursor:default}
+@media (hover:hover) and (pointer:fine){.pp-mover button:not(:disabled):hover{background:#fff7e6;border-color:#ffcf4d}}
+@media (hover:none){.pp-mover{opacity:1}}
 .pp-nota{font-size:10px;color:#94a3b8;margin-left:auto;text-align:right}
 .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:0;transition:background-color 150ms var(--pp-ease),transform 160ms var(--pp-ease),box-shadow 150ms var(--pp-ease);-webkit-tap-highlight-color:transparent}
 .pp-btn:active{transform:scale(.97)}
@@ -1000,9 +1032,17 @@
   function htmlLateral(ctx) {
     const d = ctx.datos;
     const pags = ctx.paginas;
-    const filasPag = pags.filter(p => p.rol !== "fichas").map(p => `
-      <label class="pp-row ${p.vacia ? "off" : ""}"><input type="checkbox" ${p.on ? "checked" : ""} ${p.vacia ? "disabled" : ""} onchange="FEGPropuesta.togglePagina('${esc(p.id)}', this.checked)">
-        <span>${esc(p.nombre)}</span>${p.nota ? `<span class="pp-nota">${esc(p.nota)}</span>` : ""}</label>`).join("");
+    const bl = bloques(pags), nB = bl.length;
+    const flechas = (b, i) => `<span class="pp-mover"><button type="button" title="Subir" ${i === 0 ? "disabled" : ""} onclick="event.preventDefault();event.stopPropagation();FEGPropuesta.moverPagina('${esc(b.id)}', -1)">↑</button><button type="button" title="Bajar" ${i === nB - 1 ? "disabled" : ""} onclick="event.preventDefault();event.stopPropagation();FEGPropuesta.moverPagina('${esc(b.id)}', 1)">↓</button></span>`;
+    const filasPag = bl.map((b, i) => {
+      const p = b.pags[0];
+      if (p.rol === "fichas") return `<label class="pp-row pp-row-ficha"><input type="checkbox" checked onchange="FEGPropuesta.toggleFicha('${esc(p.ficha.id)}', this.checked)">
+        <span><small>Ficha técnica</small>${esc(p.ficha.nombre)}${b.pags.length > 1 ? ` <em>(${b.pags.length} hojas)</em>` : ""}</span>${flechas(b, i)}</label>`;
+      return `<label class="pp-row ${p.vacia ? "off" : ""}"><input type="checkbox" ${p.on ? "checked" : ""} ${p.vacia ? "disabled" : ""} onchange="FEGPropuesta.togglePagina('${esc(p.id)}', this.checked)">
+        <span>${esc(p.nombre)}${p.nota ? `<small class="pp-sub">${esc(p.nota)}</small>` : ""}</span>${flechas(b, i)}</label>`;
+    }).join("");
+    const opcFichas = bl.filter(b => b.pags[0].rol !== "fichas").map(b => `<option value="${esc(b.id)}">${esc(b.pags[0].nombre)}</option>`).join("");
+    const hayFichas = bl.some(b => b.pags[0].rol === "fichas");
     const fichas = biblio().fichas.slice().sort((a, b) => (a.cat || 6) - (b.cat || 6));
     const filasFicha = fichas.map(f => {
       const on = fichaElegida(f, ctx), auto = fichaAuto(f, ctx);
@@ -1043,7 +1083,10 @@
         <button type="button" class="pp-btn light" style="width:100%;margin-bottom:10px" onclick="FEGPropuesta.agregarOtraFactura()">+ Agregar otra factura</button>
         <p style="font-size:10.5px;color:#94a3b8;line-height:1.4">Estos datos son del cliente y sirven para todas sus opciones. Los precios, potencias y ahorros salen solos del cotizador.</p>
       </div>
-      <div class="pp-sec"><h4>Páginas</h4>${filasPag}</div>
+      <div class="pp-sec"><h4 style="display:flex;justify-content:space-between;align-items:center">Páginas${Array.isArray(ctx.doc.orden) && ctx.doc.orden.length ? `<button type="button" class="pp-link" onclick="FEGPropuesta.ordenOriginal()">Orden original</button>` : ""}</h4>
+        <p style="font-size:10.5px;color:#94a3b8;margin:-2px 0 6px">Con las flechas ↑ ↓ mueves cualquier página o ficha técnica al lugar que quieras.</p>
+        ${filasPag}
+        ${hayFichas ? `<label class="pp-lab" style="margin-top:10px">Mover todas las fichas técnicas después de<select class="pp-in" onchange="if(this.value){FEGPropuesta.fichasDespues(this.value);this.value=''}"><option value="">Elegir página…</option>${opcFichas}</select></label>` : ""}</div>
       <div class="pp-sec"><h4>Fichas técnicas</h4>${filasFicha}
         <label class="pp-btn light" style="width:100%;margin-top:8px">+ Agregar otra ficha (PDF o imagen)<input type="file" accept="image/*,application/pdf" style="display:none" onchange="FEGPropuesta.subirFicha(this)"></label>
         <p style="font-size:10.5px;color:#94a3b8;margin-top:6px">En <strong>Precios y Reglas</strong> eliges con qué equipos sale cada ficha sola.</p></div>
@@ -1174,6 +1217,22 @@
       .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }
+  // Mover páginas y fichas técnicas
+  function ordenActual() { return bloques(ultimoCtx.paginas).map(b => b.id); }
+  function moverPagina(id, dir) {
+    const o = ordenActual(), i = o.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= o.length) return;
+    [o[i], o[j]] = [o[j], o[i]];
+    cambiarDoc(doc => { doc.orden = o; }); dibujar();
+  }
+  function fichasDespues(id) {
+    const o = ordenActual(), fichas = o.filter(x => x.startsWith("ficha:")), resto = o.filter(x => !x.startsWith("ficha:"));
+    const i = resto.indexOf(id); if (i < 0) return;
+    resto.splice(i + 1, 0, ...fichas);
+    cambiarDoc(doc => { doc.orden = resto; }); dibujar();
+    showToast("Fichas técnicas movidas", "success");
+  }
+  function ordenOriginal() { cambiarDoc(doc => { delete doc.orden; }); dibujar(); }
   function togglePagina(id, on) {
     if (id === "ley") {   // la Ley 57-07 va con la casilla del cotizador
       cambiarDatos(d => { d.sinLey = !on; });
@@ -1369,7 +1428,7 @@
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
-    agregarOtraFactura, setFacturaExtra, quitarOtraFactura,
+    agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal,
     renombrarFicha(i, v) { settings.fichas[i].nombre = String(v).trim() || settings.fichas[i].nombre; trasCambioFicha(); },
     setFichaCampo(i, k, v) { const f = settings.fichas[i]; f[k] = k === "marca" ? v : (parseFloat(v) || 0); if (k === "marca" && !f.cat) f.cat = 1; trasCambioFicha(); },
     setSiempre(i, v) { const f = settings.fichas[i]; f.siempre = v; if (v === "panel" && !f.marca) { f.marca = MARCAS_PANEL[0]; f.wMin = 0; f.wMax = 9999; f.cat = 1; } trasCambioFicha(); },

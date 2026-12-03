@@ -5221,6 +5221,9 @@ html[data-tema="oscuro"] .fb-trazo{--tinta:rgba(241,241,238,.58);--tinta-2:rgba(
 .fb-trazo .nube path{animation:ci-nube 90s linear infinite}
 .fb-trazo .nube.n2 path{animation-duration:130s;animation-delay:-60s}
 @keyframes ci-nube{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+.fb-trazo .nube path{animation-name:ci-nube-der}
+@keyframes ci-nube-der{from{transform:translateX(66vw)}to{transform:translateX(104vw)}}
+.fb-trazo.sin-espacio svg,.fb-trazo.sin-espacio .ci-orbita{display:none}
 .fb-trazo .ci-est{opacity:0;transition:opacity 1200ms var(--ease)}
 .fb-trazo.de-noche .ci-est{opacity:1}
 .fb-trazo .ci-est path{animation:ci-titila 6s ease-in-out infinite}
@@ -5552,13 +5555,19 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const c = $("fbLinea"), sim3 = document.querySelector(".fb-sim3"); if (!c || !sim3) return null;
     const W = c.clientWidth || innerWidth, top = sim3.getBoundingClientRect().top - c.getBoundingClientRect().top + ($("fbBody") ? $("fbBody").scrollTop : 0);
     const hY = Math.max(170, Math.round(top - 5));
-    if (geoL && geoL.W === W && geoL.hY === hY) return geoL;
-    const yA = Math.max(84, hY - 250), x = W * 0.47;
+    // El dibujo vive solo en el espacio libre de la derecha, para no cruzarse con títulos ni botones
+    const sub = document.querySelector(".fb-cab3 .fb-sub"), cr = c.getBoundingClientRect();
+    const finTexto = sub ? Math.min(sub.getBoundingClientRect().left - cr.left + Math.min(sub.scrollWidth, sub.getBoundingClientRect().width), W) : W * .5;
+    const xs = Math.max(W * .5, Math.min(W * .66, finTexto + 40));
+    if (geoL && geoL.W === W && geoL.hY === hY && geoL.xs === xs) return geoL;
+    c.classList.toggle("sin-espacio", W - xs < 470);   // pantalla angosta: fondo limpio, sin dibujo
+    const xa = xs + 30, xb = W - 34, xc = (xa + xb) / 2;
+    const yA = Math.max(84, hY - 215), x = (xb - xa) / 2;
     const cy = (x * x + hY * hY - yA * yA) / (2 * (hY - yA)), R = cy - yA, a0 = Math.asin(Math.min(1, x / R)) * 180 / Math.PI;
     const y = hY, f = (n) => n.toFixed(1);
     // Casa realista en línea: techo a dos aguas con alero, paneles con rieles en la cara derecha,
     // ventanas con marco, puerta con escalón; al lado, cuarto técnico con inversor y baterías en rack.
-    const hw = 196, x0 = Math.min(W - hw - 150, Math.max(W * 0.72, W - 380)), x1 = x0 + hw, pk = x0 + hw / 2;
+    const hw = 196, x0 = Math.max(xs + 100, W - hw - 116 - 64), x1 = x0 + hw, pk = x0 + hw / 2;   // deja aire a la derecha del cuarto técnico
     const alero = y - 70, cima = y - 132, ov = 16;
     const casa = `M${x0} ${y} V${alero}`                                                    // pared izquierda
       + ` M${x0 - ov} ${alero + 4} L${pk} ${cima} L${x1 + ov} ${alero + 4} L${x1 + ov - 4} ${alero + 9} L${pk} ${cima + 8} L${x0 - ov + 4} ${alero + 9} Z`   // techo con espesor
@@ -5597,16 +5606,18 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const palma = `M${px} ${y} V${y - 26} C${px - 20} ${y - 26} ${px - 24} ${y - 54} ${px - 6} ${y - 60} C${px - 4} ${y - 80} ${px + 22} ${y - 80} ${px + 22} ${y - 60} C${px + 38} ${y - 54} ${px + 32} ${y - 26} ${px} ${y - 26}`;
     const arbusto = (bx0) => `M${bx0} ${y} c-2 -10 8 -16 14 -10 c4 -8 16 -6 16 2 c8 -2 12 6 8 8`;
     // Horizonte: una línea continua con una colina suave a la izquierda
-    const linea = `M0 ${y} C${f(W * .04)} ${y} ${f(W * .07)} ${y - 30} ${f(W * .11)} ${y - 30} C${f(W * .15)} ${y - 30} ${f(W * .18)} ${y} ${f(W * .23)} ${y} L${W} ${y}`;
-    geoL = { W, hY, cy, R, a0, panel: [pdx, pdy - 12], panelIzq: [pix, piy - 12] };
-    const est = Array.from({ length: 18 }, (_, i) => { const sx = ((i * 263 + 40) % 97) / 100 * W, sy = 18 + ((i * 137) % 100) / 100 * (hY - 110), r = i % 3 ? 2.2 : 3.5; return `<path class="ln2" d="M${f(sx - r)} ${f(sy)}H${f(sx + r)}M${f(sx)} ${f(sy - r)}V${f(sy + r)}"/>`; }).join("");
+    const linea = `M${f(xs)} ${y} L${W} ${y}`;   // horizonte limpio, se desvanece a la izquierda
+    geoL = { W, hY, xs, xc, cy, R, a0, panel: [pdx, pdy - 12], panelIzq: [pix, piy - 12] };
+    const est = Array.from({ length: 12 }, (_, i) => { const sx = xs + 20 + ((i * 263 + 40) % 97) / 100 * (W - xs - 40), sy = 18 + ((i * 137) % 100) / 100 * (hY - 110), r = i % 3 ? 2.2 : 3.5; return `<path class="ln2" d="M${f(sx - r)} ${f(sy)}H${f(sx + r)}M${f(sx)} ${f(sy - r)}V${f(sy + r)}"/>`; }).join("");
     const nube = (y0) => `M0 ${y0} h18 a7 7 0 0 1 12 -6 a10 10 0 0 1 19 3 a6 6 0 0 1 9 3 h14`;
     const svg = $("lnDibujo"); svg.setAttribute("width", W); svg.setAttribute("height", hY + 4);
     svg.innerHTML = `<g class="ci-est">${est}</g>
       <g class="nube"><path class="ln2" d="${nube(hY - 170)}"/></g><g class="nube n2"><path class="ln2" d="${nube(hY - 120)}"/></g>
-      <path class="ln-arco" d="M${f(W / 2 - x)} ${hY} A${f(R)} ${f(R)} 0 0 1 ${f(W / 2 + x)} ${hY}"/>
+      <defs><linearGradient id="lnFade" gradientUnits="userSpaceOnUse" x1="${f(xs)}" y1="0" x2="${f(xs + 160)}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <mask id="lnMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${hY + 10}"><rect x="0" y="0" width="${W}" height="${hY + 10}" fill="url(#lnFade)"/></mask></defs>
+      <path class="ln-arco" d="M${f(xa)} ${hY} A${f(R)} ${f(R)} 0 0 1 ${f(xb)} ${hY}"/>
       <line class="ln-nar rayo" id="lnRayo" x1="0" y1="0" x2="${f(geoL.panel[0])}" y2="${f(geoL.panel[1])}"/>
-      <path class="ln dibuja" d="${linea}"/>
+      <path class="ln dibuja" mask="url(#lnMask)" d="${linea}"/>
       <path class="ln dibuja d1" d="${casa}"/><path class="ln dibuja d1" d="${palma}"/>
       <path class="ln2 dibuja d2" d="${arbusto(x0 + 64)} ${arbusto(x1 - 20)}"/>
       <rect class="vent" x="${x0 + 20}" y="${y - 54}" width="38" height="28"/><rect class="vent" x="${x0 + 134}" y="${y - 54}" width="40" height="28"/>
@@ -5618,7 +5629,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     svg.querySelectorAll(".dibuja").forEach(el => el.style.setProperty("--largo", Math.ceil(el.getTotalLength ? el.getTotalLength() + 4 : 5000)));
     c.classList.remove("entra"); void c.offsetWidth; c.classList.add("entra");
     ["lnSol", "lnLuna"].forEach(id => { $(id).style.top = -R + "px"; });
-    ["lnOrbSol", "lnOrbLuna"].forEach(id => { $(id).style.top = cy + "px"; });
+    ["lnOrbSol", "lnOrbLuna"].forEach(id => { $(id).style.top = cy + "px"; $(id).style.left = xc + "px"; });
     return geoL;
   }
   function pintarLinea(pctBat, kwCasa, solar) {
@@ -5639,7 +5650,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     $("lnSol").style.opacity = (h >= 5.5 && h <= 18.5 ? vis(ts) : 0).toFixed(3);
     $("lnLuna").style.opacity = (h >= 17.5 || h < 6.5 ? vis(tl) : 0).toFixed(3);
     // El rayo va del sol a los paneles del techo
-    const rad = ang(ts) * Math.PI / 180, sx = g.W / 2 + g.R * Math.sin(rad), sy = g.cy - g.R * Math.cos(rad), ry = $("lnRayo");
+    const rad = ang(ts) * Math.PI / 180, sx = g.xc + g.R * Math.sin(rad), sy = g.cy - g.R * Math.cos(rad), ry = $("lnRayo");
     if (ry) { const dst = ts < 0.5 ? g.panelIzq : g.panel; ry.setAttribute("x1", sx.toFixed(1)); ry.setAttribute("y1", (sy + 12).toFixed(1)); ry.setAttribute("x2", dst[0].toFixed(1)); ry.setAttribute("y2", dst[1].toFixed(1)); }
     // La batería del dibujo sigue el nivel real de la simulación
     if (pctBat !== undefined) [0, 1, 2].forEach(k => { const m = $("lnMod" + k); if (m) { const v = Math.max(0, Math.min(1, pctBat / 100 * 3 - k)); m.style.transform = `scaleY(${Math.max(0.001, v).toFixed(3)})`; m.style.opacity = v > 0 ? "1" : "0"; } });
