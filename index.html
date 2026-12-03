@@ -2597,6 +2597,29 @@
       if (el && latestCalculationResult) el.textContent = fmtUSD(latestCalculationResult.gastoTotal);
     }
 
+    // Al abrir una cotización guardada, la línea del embarrado se pone al día con las reglas de barras de batería.
+    // Si alguien escribió a mano el precio de esa misma combinación, se respeta.
+    function refrescarEmbarrado() {
+      try {
+        const combo = getInverterCombo(), bs = document.getElementById("quickBatterySelect");
+        const bat = !bs || bs.value === "none" ? null : getBattery(bs.value);
+        const batQty = bat ? (parseInt(document.getElementById("quickBatteryQty").value, 10) || 0) : 0;
+        const nuevas = computeElectrical(combo, batQty, document.getElementById("modalidadSelect").value).lines.filter(l => l.role === "elec_emb");
+        const viejas = lineItems.filter(i => i.role === "elec_emb");
+        const igual = viejas.length === nuevas.length && viejas.every((v, k) => v.concepto === nuevas[k].concepto && (v.puManual || Number(v.pu) === Number(nuevas[k].pu)));
+        if (igual) return false;
+        const pos = lineItems.findIndex(i => i.role === "elec_emb"), ref = pos >= 0 ? pos : lineItems.map(i => /^elec_/.test(i.role)).lastIndexOf(true) + 1;
+        const grupo = (viejas[0] || lineItems.find(i => /^elec_/.test(i.role)) || {}).grupo || "equipos_materiales";
+        let id = lineItems.reduce((a, i) => Math.max(a, Number(i.id) || 0), 0) + 1;
+        const add = nuevas.map(n => {
+          const v = viejas.find(x => x.puManual && x.concepto === n.concepto);
+          return Object.assign({ id: id++, grupo }, n, v ? { pu: v.pu, puManual: true, pending: false } : {});
+        });
+        lineItems = lineItems.filter(i => i.role !== "elec_emb");
+        lineItems.splice(Math.max(0, Math.min(ref, lineItems.length)), 0, ...add);
+        return true;
+      } catch (e) { return false; }
+    }
     function addCtSolis() {
       const ya = lineItems.find(x => x.role === "custom" && /^CT Solis/.test(x.concepto || ""));
       if (ya) { ya.cant = (Number(ya.cant) || 0) + 1; }
@@ -3526,6 +3549,7 @@
       setBatteryCalc(q.bateriaCalc);
       lineItems = JSON.parse(JSON.stringify(q.lineItems || []));
       currentWarnings = [];
+      refrescarEmbarrado();   // cotizaciones viejas: el embarrado se recalcula con las reglas actuales
       document.getElementById("panelOver100Alert").classList.toggle("hidden", !computeLogisticsByRules(document.getElementById("provinceSelect").value, parseInt(q.panelQty, 10) || 0).over100);
       renderItemsTable();
       renderWarnings();
@@ -4603,6 +4627,28 @@
     // NOTIFICACIONES
     // =========================================================================
     let toastTimeout;
+    // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
+    // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
+    const APP_VER = "2026-12-03-emb";
+    let avisoVersion = false;
+    async function revisarVersion() {
+      if (avisoVersion || !/^https?:/.test(location.protocol)) return;
+      try {
+        const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
+        const m = t.match(/const APP_VER = "([^"]+)"/);
+        if (m && m[1] !== APP_VER) {
+          avisoVersion = true;
+          const d = document.createElement("div"); d.id = "fegNuevaVersion";
+          d.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#2b2b2b;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;font:600 13px Inter,system-ui,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)";
+          d.innerHTML = `<span>Hay una versión nueva de la página.</span><button type="button" style="border:0;border-radius:10px;padding:7px 12px;background:#ffab00;color:#2b2b2b;font:inherit;font-weight:800;cursor:pointer">Actualizar</button>`;
+          d.querySelector("button").onclick = () => { try { if (typeof flushSave === "function") flushSave(); } catch (e) { } setTimeout(() => location.reload(), 150); };
+          document.body.appendChild(d);
+        }
+      } catch (e) { }
+    }
+    setTimeout(revisarVersion, 60000);
+    setInterval(revisarVersion, 10 * 60000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisarVersion(); });
     function showToast(message, type = "info") {
       const box = document.getElementById("toastBox");
       const content = document.getElementById("toastContent");

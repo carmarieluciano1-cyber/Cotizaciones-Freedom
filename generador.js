@@ -424,7 +424,7 @@
       const key = t + n;
       const base = { rol, key, nombre: TPL.nombres[rol] || rol };
       if (rol === "fichas") {
-        biblio().fichas.filter(f => fichaElegida(f, ctx)).sort((a, b) => (a.cat || 6) - (b.cat || 6)).forEach(f => {
+        fichasOrdenadas().filter(f => fichaElegida(f, ctx)).forEach(f => {
           for (let p = 1; p <= (f.paginas || 1); p++) out.push({ rol, key: `ficha:${f.id}:${p}`, ficha: f, pagina: p, nombre: `Ficha: ${f.nombre}${f.paginas > 1 ? ` (${p}/${f.paginas})` : ""}`, grupo: "fichas" });
         });
         return;
@@ -840,6 +840,10 @@
 .pp-row input{accent-color:#ffab00;width:15px;height:15px;flex-shrink:0}
 .pp-row.off{color:#94a3b8}
 .pp-row>span:not(.pp-nota):not(.pp-mover){flex:1;min-width:0}
+.pp-asa{color:#cbd5e1;font-size:11px;letter-spacing:-2px;cursor:grab;flex-shrink:0;width:10px;user-select:none}
+.pp-arrastra.arrastrando{opacity:.45}
+.pp-arrastra.destino{box-shadow:inset 0 2px 0 #ffab00;background:#fffaf0}
+@media (hover:hover) and (pointer:fine){.pp-arrastra:hover .pp-asa{color:#94a3b8}}
 .pp-row .pp-sub{display:block;font-size:10.5px;color:#94a3b8;font-weight:400;margin-top:1px}
 .pp-row-ficha span small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#d98a00}
 .pp-row-ficha span em{font-style:normal;color:#94a3b8;font-size:11px}
@@ -1043,11 +1047,13 @@
     }).join("");
     const opcFichas = bl.filter(b => b.pags[0].rol !== "fichas").map(b => `<option value="${esc(b.id)}">${esc(b.pags[0].nombre)}</option>`).join("");
     const hayFichas = bl.some(b => b.pags[0].rol === "fichas");
-    const fichas = biblio().fichas.slice().sort((a, b) => (a.cat || 6) - (b.cat || 6));
-    const filasFicha = fichas.map(f => {
+    const fichas = fichasOrdenadas();
+    const filasFicha = fichas.map((f, i) => {
       const on = fichaElegida(f, ctx), auto = fichaAuto(f, ctx);
-      return `<label class="pp-row"><input type="checkbox" ${on ? "checked" : ""} onchange="FEGPropuesta.toggleFicha('${esc(f.id)}', this.checked)">
-        <span>${esc(f.nombre)}</span><span class="pp-nota">${auto ? "según equipos" : ""}</span></label>`;
+      return `<label class="pp-row pp-arrastra" draggable="true" data-ficha="${esc(f.id)}" ondragstart="FEGPropuesta.arrastre(event, 'ini')" ondragover="FEGPropuesta.arrastre(event, 'sobre')" ondragleave="FEGPropuesta.arrastre(event, 'sale')" ondrop="FEGPropuesta.arrastre(event, 'suelta')" ondragend="FEGPropuesta.arrastre(event, 'fin')">
+        <span class="pp-asa" title="Arrastra para mover">⋮⋮</span><input type="checkbox" ${on ? "checked" : ""} onchange="FEGPropuesta.toggleFicha('${esc(f.id)}', this.checked)">
+        <span>${esc(f.nombre)}${auto ? `<small class="pp-sub">según equipos</small>` : ""}</span>
+        <span class="pp-mover"><button type="button" title="Subir" ${i === 0 ? "disabled" : ""} onclick="event.preventDefault();event.stopPropagation();FEGPropuesta.moverFicha('${esc(f.id)}', -1)">↑</button><button type="button" title="Bajar" ${i === fichas.length - 1 ? "disabled" : ""} onclick="event.preventDefault();event.stopPropagation();FEGPropuesta.moverFicha('${esc(f.id)}', 1)">↓</button></span></label>`;
     }).join("");
     const fotosSel = galeriaElegida(ctx);
     const thumbs = settings.galeria.map(g => {
@@ -1217,6 +1223,31 @@
       .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }
+  // Orden de la lista de fichas técnicas: el que el usuario arme con las flechas (si no, por tipo de equipo)
+  function fichasOrdenadas() {
+    const L = biblio().fichas.slice(), pos = (f) => typeof f.orden === "number" ? f.orden : (f.cat || 6) * 1000 + L.indexOf(f);
+    return L.sort((a, b) => pos(a) - pos(b));
+  }
+  function moverFicha(id, dir, destino) {
+    const L = fichasOrdenadas(), i = L.findIndex(f => f.id === id);
+    let j = destino !== undefined ? L.findIndex(f => f.id === destino) : i + dir;
+    if (i < 0 || j < 0 || j >= L.length || i === j) return;
+    const [f0] = L.splice(i, 1); L.splice(j, 0, f0);
+    L.forEach((f, k) => { f.orden = k; });
+    // En esta propuesta, las fichas también siguen el nuevo orden
+    cambiarDoc(doc => { if (Array.isArray(doc.orden)) { const fx = L.map(f => "ficha:" + f.id).filter(x => doc.orden.includes(x)); let k = 0; doc.orden = doc.orden.map(x => x.startsWith("ficha:") ? fx[k++] : x); } });
+    saveSettings(); dibujar();
+  }
+  // Arrastrar y soltar en la lista de fichas
+  let arrastrando = null;
+  function arrastre(ev, paso) {
+    const fila = ev.currentTarget, id = fila.dataset.ficha;
+    if (paso === "ini") { arrastrando = id; ev.dataTransfer.effectAllowed = "move"; try { ev.dataTransfer.setData("text/plain", id); } catch (e) { } fila.classList.add("arrastrando"); return; }
+    if (paso === "sobre") { if (!arrastrando || arrastrando === id) return; ev.preventDefault(); fila.classList.add("destino"); return; }
+    if (paso === "sale") { fila.classList.remove("destino"); return; }
+    if (paso === "suelta") { ev.preventDefault(); fila.classList.remove("destino"); if (arrastrando && arrastrando !== id) moverFicha(arrastrando, 0, id); arrastrando = null; return; }
+    if (paso === "fin") { fila.classList.remove("arrastrando"); arrastrando = null; }
+  }
   // Mover páginas y fichas técnicas
   function ordenActual() { return bloques(ultimoCtx.paginas).map(b => b.id); }
   function moverPagina(id, dir) {
@@ -1367,7 +1398,7 @@
       ...settings.batteries.map(b => ({ id: b.id, nombre: b.name, grupo: "Baterías" }))
     ];
     const chip = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-orange-50 text-orange-800 border border-orange-200";
-    const filas = settings.fichas.slice().sort((a, b) => (a.cat || 6) - (b.cat || 6)).map(f => {
+    const filas = fichasOrdenadas().map(f => {
       const idx = settings.fichas.indexOf(f);
       const eq = (f.equipos || []).map(id => { const e = equiposOpts.find(x => x.id === id); return e ? `<span class="${chip}">${esc(e.nombre)}<button type="button" onclick="FEGPropuesta.quitarEquipo(${idx}, '${esc(id)}')" class="font-bold text-orange-400 hover:text-rose-600">&times;</button></span>` : ""; }).join(" ");
       const regla = f.siempre === "todos" ? "Siempre" : f.siempre === "paneles" ? "Siempre que haya paneles" : f.siempre === "panel" ? "panel" : "";
@@ -1428,7 +1459,7 @@
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
-    agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal,
+    agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal, moverFicha, arrastre,
     renombrarFicha(i, v) { settings.fichas[i].nombre = String(v).trim() || settings.fichas[i].nombre; trasCambioFicha(); },
     setFichaCampo(i, k, v) { const f = settings.fichas[i]; f[k] = k === "marca" ? v : (parseFloat(v) || 0); if (k === "marca" && !f.cat) f.cat = 1; trasCambioFicha(); },
     setSiempre(i, v) { const f = settings.fichas[i]; f.siempre = v; if (v === "panel" && !f.marca) { f.marca = MARCAS_PANEL[0]; f.wMin = 0; f.wMax = 9999; f.cat = 1; } trasCambioFicha(); },
