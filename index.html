@@ -1462,8 +1462,8 @@
 
           </div>
 
-          <!-- 4 Tarjetas de Métricas Clave para el Cliente (cuadro aparte) -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
+          <!-- 4 Tarjetas de Métricas Clave para el Cliente (cuadro aparte; se oculta si el sistema no lleva potencia) -->
+          <div id="cardMetricas" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <p class="text-[11px] font-medium text-slate-500">Potencia Instalada</p>
@@ -4450,6 +4450,8 @@
       document.getElementById("comTotalUsd").textContent = fmtUSD(r.totalEjecucion);
       document.getElementById("comTotalDop").textContent = `≈ ${fmtDOP(r.totalDop)}`;
       document.getElementById("comPotenciaKw").textContent = `${fmtKwp(r.potenciaKw)} kWp`;
+      // Sin potencia instalada (0 kWp) no tiene sentido la fila de métricas: se quita completa
+      document.getElementById("cardMetricas").style.display = (Number(r.potenciaKw) || 0) > 0 ? "" : "none";
       document.getElementById("comPanelCountText").textContent = potenciaDetalle(r);
       renderDetalleEquipos(r);
       setShown("comKwhMes", !r.sinGeneracion);
