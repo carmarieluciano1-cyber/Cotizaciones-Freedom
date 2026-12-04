@@ -280,10 +280,7 @@
   }
   // Textos que en inglés quedan más cortos o más largos: se corren un poco (pt)
   const EN_MOVER = {
-    "c5.p5b2": -47, "i5.p5b2": -47, "r4.p4b2": -47,
-    "c12.p12b1": -26, "i10.p10b1": -26, "r8.p8b1": -26,
-    "k11.k11b3": 8,
-    "c6.p6b1": -62, "i6.p6b1": -62
+    "k11.k11b3": 8
   };
   const hay = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   // Traduce un texto de la plantilla (si no está en la lista, queda igual)
@@ -758,13 +755,94 @@
       if (b.align === "center") left = b.x + b.w / 2 - width / 2;
       if (b.align === "justify") ws = "normal";
     }
-    if (b.wFijo) { width = b.wFijo; left = b.x; align = b.align; }
+    if (b.wFijo) { width = b.wFijo; left = b.x; align = b.align; if (!String(texto).includes("\n")) ws = "normal"; }
+    if (align === "justify") align = "left";   // nunca justificado: deja huecos entre palabras
     const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${width}pt;` : ""}font-family:'${b.family}';font-weight:${b.weight};font-size:${b.size}pt;line-height:${lh}pt;color:${b.color};text-align:${align};white-space:${ws}${b.ls ? `;letter-spacing:${b.ls}` : ""}`;
-    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}" contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
+    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}"${b.pegar ? ` data-pegar="${b.pegar}"${b.linea ? ` data-linea="${b.linea}"` : ""}` : ""} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
   }
 
   // Bloque de la plantilla en el idioma de la propuesta
-  const bloqueIdioma = (tplKey, b) => EN_ON ? Object.assign({}, b, enPlantilla(b, tplKey)) : b;
+  const bloqueIdioma = (tplKey, b) => ajustarBloque(tplKey, EN_ON ? Object.assign({}, b, enPlantilla(b, tplKey)) : b);
+
+  // ---------------------------------------------------------------------
+  // SIMETRÍA: textos centrados en su columna, sin justificado (sin huecos entre palabras)
+  // y los signos "!" / "40%" pegados al final de su frase. Aplica en español y en inglés.
+  // ---------------------------------------------------------------------
+  const C = (centro, ancho, extra) => Object.assign({ x: centro - ancho / 2, wFijo: ancho, align: "center" }, extra || {});
+  const R = (derecha, ancho, extra) => Object.assign({ x: derecha - ancho, wFijo: ancho, align: "right" }, extra || {});
+  const AJUSTES = (() => {
+    const cab5 = (n) => ({ [n + "b0"]: C(306, 520), [n + "b1"]: C(306, 520), [n + "b2"]: { pegar: n + "b1" } });
+    const pie6 = () => ({
+      p6b8: C(129.6, 170, { y: 562.55 }), p6b6: C(308.9, 170), p6b7: C(488.4, 170),
+      p6b10: C(129.6, 175, { y: 617 }), p6b11: C(308.9, 100, { y: 617 }), p6b9: C(488.4, 175, { y: 617, f: () => L("{distribAnual}/año", "{distribAnual}/year") }),
+      p6b12: C(129.6, 168, { y: 640, lh: 16.8, text: () => L("Proyecto de energía\nsolar diseñado para\nreducir el consumo\neléctrico y fomentar\nel retorno de\ninversión.", "Solar energy project\ndesigned to reduce\nelectricity use and\nimprove your return\non investment.") }),
+      p6b16: { text: "" },
+      p6b13: C(308.9, 168, { y: 640, lh: 16.8, text: () => L("Monto aplicable\ncomo incentivo\nfiscal, sujeto a\naprobación y\ncumplimiento de\nlos requisitos\ncorrespondientes.", "Amount eligible\nas a tax incentive,\nsubject to approval\nand compliance with\nthe applicable\nrequirements.") }),
+      p6b15: { text: "" },
+      p6b14: C(488.4, 168, { y: 640, lh: 16.8 }),
+      p6b1: { pegar: "p6b0", linea: 1 }
+    });
+    const amort = (monto, cuota, tasa) => ({ [monto]: R(490, 230, { y: 322.8 }), [cuota]: R(490, 230, { y: 395.8 }), [tasa]: R(490, 230, { y: 468.4 }) });
+    const arco = (id, centro) => ({ [id]: C(centro, 400), "Nota:": C(centro, 400) });
+    // "Esto permitirá reducir..." en un solo párrafo (ya no se corta en un renglón suelto)
+    const reducir = () => ({
+      p3b3: { text: () => L("Esto permitirá reducir significativamente su dependencia de la red eléctrica y disminuir el costo de su factura mensual.",
+        "This will significantly reduce your dependence on the power grid and lower the cost of your monthly bill.") },
+      p3b4: { text: "" }
+    });
+    return {
+      c5: Object.assign(cab5("p5"), { p5b3: C(306, 420), p5b4: C(306, 520),
+        p5b8: C(128.4, 170), p5b11: C(128.4, 120), p5b14: C(128.4, 175), p5b16: C(128.4, 175), p5b17: C(128.4, 150),
+        p5b9: C(325.2, 150), p5b13: C(325.2, 175), p5b15: C(325.2, 150),
+        p5b10: C(505.7, 150), p5b12: C(505.7, 150) }),
+      i5: Object.assign(cab5("p5"), { p5b3: C(306, 420), p5b4: C(306, 520),
+        p5b8: C(128.4, 170), p5b13: C(128.4, 175), p5b15: C(128.4, 175), p5b16: C(128.4, 150),
+        p5b9: C(325.2, 150), p5b12: C(325.2, 175), p5b14: C(325.2, 150),
+        p5b10: C(505.7, 150), p5b11: C(505.7, 150) }),
+      r4: Object.assign(cab5("p4"), { p4b5: C(302.2, 200), p4b6: C(302.2, 260), p4b7: C(302.2, 200) }),
+      c6: pie6(), i6: pie6(),
+      c7: amort("p7b0", "p7b2", "p7b4"), i7: amort("p7b1", "p7b3", "p7b4"), r5: amort("p5b1", "p5b3", "p5b4"),
+      c12: { p12b1: { pegar: "p12b0" } }, i10: { p10b1: { pegar: "p10b0" } }, r8: { p8b1: { pegar: "p8b0" } },
+      // Portada: cada etiqueta (Cliente, Ubicación, Fecha, Contrato) centrada con su dato
+      c1: { p1b4: C(56.5, 100), p1b8: C(56.5, 100), p1b5: C(156.8, 95), p1b10: C(156.8, 95), p1b6: C(251.3, 85), p1b9: C(251.3, 85), p1b2: C(340.1, 85) },
+      i1: { p1b2: C(56.5, 100), p1b7: C(56.5, 100), p1b3: C(156.8, 95), p1b9: C(156.8, 95), p1b4: C(251.3, 85), p1b8: C(251.3, 85), p1b6: C(343, 85) },
+      r1: { p1b3: C(54.5, 100), p1b7: C(54.5, 100), p1b4: C(156.8, 95), p1b9: C(156.8, 95), p1b5: C(251.3, 85), p1b8: C(251.3, 85), p1b2: C(340.2, 85) },
+      c3: Object.assign(arco("p3b14", 318), reducir()), i3: Object.assign(arco("p3b13", 318), reducir()), r3: Object.assign(arco("p3b12", 318), reducir()), k6: arco("k6b17", 318.5)
+    };
+  })();
+  // Alternativas: ROI, crédito e inversión centrados debajo de su etiqueta y en la misma línea
+  const ETQ_ALT = { roi: /^ROI$/, ley: /^Acreditación/, inv: /^Inversión total$/ };
+  function ajusteAlternativa(tplKey, b) {
+    // Títulos de cada alternativa centrados sobre su tarjeta
+    if (/\{a\d_titulo\}/.test(b.f || "") || (!b.f && b.text === "PROPUESTA DE SISTEMA" && TPL && TPL.paginas[tplKey] && TPL.paginas[tplKey].blocks.some(x => /\{a\d_titulo\}/.test(x.f || ""))))
+      return C(300, 440);
+    const m = /\{a\d_(roi|ley|inv)\}/.exec(b.f || ""); if (!m || !TPL || !TPL.paginas[tplKey]) return null;
+    const et = TPL.paginas[tplKey].blocks.filter(x => !x.f && ETQ_ALT[m[1]].test(x.text) && b.y - x.y > 10 && b.y - x.y < 50)[0];
+    return et ? C(et.x + et.w / 2, 130, { y: et.y + 27 }) : null;
+  }
+  function ajustarBloque(tplKey, b) {
+    const alt = ajusteAlternativa(tplKey, b);
+    if (alt) return Object.assign({}, b, alt);
+    const A = AJUSTES[tplKey];
+    const a = A && (A[b.id] || ((b.text === "Nota:" || b.text === "Note:") && A["Nota:"]));
+    if (!a) return b;
+    const o = Object.assign({}, b);
+    Object.keys(a).forEach(k => { o[k] = typeof a[k] === "function" ? a[k]() : a[k]; });
+    return o;
+  }
+  // Pega "!" y "40%" justo al final de la frase que acompañan (se mide ya dibujado)
+  function pegarSignos(root) {
+    root.querySelectorAll(".pp-t[data-pegar]").forEach(el => {
+      const pag = el.closest(".pp-page"); if (!pag) return;
+      const t = pag.querySelector(`.pp-t[data-b="${el.dataset.pegar}"]`); if (!t || !t.firstChild) return;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const lineas = Array.from(rg.getClientRects()).filter(r => r.width > 0); if (!lineas.length) return;
+      const ln = el.dataset.linea ? lineas[Math.min(lineas.length, +el.dataset.linea) - 1] : lineas[lineas.length - 1];
+      const pr = pag.getBoundingClientRect(), k = pr.width / 612; if (!k) return;
+      const sep = el.dataset.linea ? parseFloat(el.style.fontSize) * 0.28 : 1;
+      el.style.left = ((ln.right - pr.left) / k + sep) + "pt";
+    });
+  }
   function bloquesPagina(tplKey, pagId, ctx, filtro, cambios) {
     const pg = TPL.paginas[tplKey];
     const ed = ctx.doc.edits[pagId] || {};
@@ -1519,6 +1597,7 @@
     } catch (e) { }
     if (turno !== dibujando) return;
     alinearBases(cont);
+    pegarSignos(cont);
     if (ctx.en) cont.querySelectorAll("img[data-en-ficha]").forEach(taparFichaEN);
     cont.scrollTop = y;
     contarEditados();
