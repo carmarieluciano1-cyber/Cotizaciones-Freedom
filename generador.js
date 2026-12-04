@@ -79,8 +79,8 @@
     "El sistema solar propuesto ha sido diseñado para cubrir el\npromedio mensual de energía, basado en el análisis del\nhistorial de consumo eléctrico.":
       "The proposed solar system has been designed to cover your\naverage monthly energy use, based on an analysis of\nyour electricity consumption history.",
     "Esto permitirá reducir significativamente su dependencia de la red eléctrica y disminuir el costo de":
-      "This will significantly reduce your dependence on the power grid and lower the cost of",
-    "su factura mensual.": "your monthly bill.",
+      "This will significantly reduce your dependence on the power grid and lower the cost of your monthly bill.",
+    "su factura mensual.": "",
     "Consumo máximo mensual": "Peak monthly consumption",
     "Capacidad de producción estimada": "Estimated production capacity",
     "Producción solar estimada": "Estimated solar production",
@@ -88,7 +88,7 @@
     "Salida de potencia": "Power output",
     "Beneficio principal": "Main benefit",
     "Reducción significativa de la dependencia de la red\neléctrica y disminución del costo mensual de\nenergía.":
-      "A significant reduction in your dependence on the\npower grid and a lower monthly energy\ncost.",
+      "A significant reduction in your dependence\non the power grid and lower monthly\nenergy costs.",
     "Nota:": "Note:",
     "La producción solar está sujeta a condiciones climáticas e interrupciones por parte de la distribuidora de energía u otro factor":
       "Solar production is subject to weather conditions and to outages by the power distribution company or other factors.",
@@ -181,12 +181,12 @@
     "Notas y\nobservaciones": "Notes and\nremarks",
     "1. Cliente deberá disponer de internet por cable en el punto donde": "1. The client must have a wired internet connection where the",
     "se encuentran los inversores para garantizar monitoreo remoto; de\nno contar con el cable, se aplicarán cargos adicionales por\nreconexión.":
-      "inverters are located to ensure remote monitoring; if no\ncable is available, additional reconnection charges will\napply.",
+      "inverters are located to ensure remote monitoring;\nif no cable is available, additional charges will\napply for reconnection.",
     "1. Cliente deberá disponer de internet para garantizar monitoreo.": "1. The client must have internet access to ensure monitoring.",
     "2. Cliente deberá disponer de una acometida verificada por ingeniería.": "2. The client must have a service entrance verified by engineering.",
     "3. Si esta propuesta va dirigida a un usuario cuya tarifa es de": "3. If this proposal is addressed to a customer whose rate is",
     "naturaleza comercial, Edenorte podría exigir al cliente una póliza de responsabilidad civil a su nombre para poder habilitar la interconexión.":
-      "commercial, Edenorte may require the client to hold a civil liability insurance policy in their name before enabling the interconnection.",
+      "commercial in nature, Edenorte may require the client to hold a civil liability insurance policy in their own name before it can enable the interconnection.",
     "4. Las EDEs cobran un 25% de penalización por energía mensual": "4. The distribution companies (EDEs) charge a 25% penalty on",
     "inyectada": "monthly energy injected into the grid.",
     "5. Los acuerdos de pagos serán adaptados al tipo de proyecto:": "5. Payment terms will be adapted to the type of project:",
@@ -971,11 +971,16 @@
       filtro = (b) => b.y < y0;
     }
     if (tplKey === "d1") extra += filasDescripcion(ctx, p.id);
-    // Preliminar: una nota más debajo de las formas de pago
-    if (p.rol === "notas" && estado && estado.preliminar) {
-      const yNota = { c14: 655 }[tplKey] || 592;
-      const tNota = L("6. Las condiciones pueden variar según la visita técnica.", "6. Terms may vary depending on the technical site visit.");
-      extra += htmlBloque({ id: "notaPre", x: 29.86, y: yNota, w: 540, size: 16, family: "Montserrat", weight: 400, color: "#000000", align: "left", lh: 19.2, text: tNota }, tNota, false, false, p.id);
+    // Preliminar: nota 5 nueva ("Las condiciones pueden variar...") y la de formas de pago pasa a ser la 6.
+    // Las notas 1 a 4 suben un poco para que todo quepe sin mover los botones de pago del fondo.
+    let cambiosNotas = null;
+    if (p.rol === "notas" && estado && estado.preliminar && NOTAS_PRE[tplKey]) {
+      const N = NOTAS_PRE[tplKey];
+      cambiosNotas = {};
+      Object.keys(N.y).forEach(id => { cambiosNotas[id] = { y: N.y[id] }; });
+      cambiosNotas[N.pagos] = { text: L("6. Los acuerdos de pagos serán adaptados al tipo de proyecto:", "6. Payment terms will be adapted to the type of project:") };
+      const tNota = L("5. Las condiciones pueden variar según la visita técnica.", "5. Terms may vary depending on the technical site visit.");
+      extra += htmlBloque({ id: "notaPre", x: N.x, y: N.yNueva, w: 540, size: 16, family: "Montserrat", weight: 400, color: "#000000", align: "left", lh: 19.2, text: tNota }, tNota, false, false, p.id);
     }
     // Objetivo: sin contrato se quita "Consumo máximo mensual" y el almacenamiento sube a su lugar; sin baterías se quita el almacenamiento
     if (p.rol === "objetivo" && z.consumo) {
@@ -1021,13 +1026,22 @@
       extra += `<div style="position:absolute;${rect([384.5, 533, 394.5, 608], "background:#333333")}"></div>`;
     }
     // Sin la página de la Ley 57-07: se quita el ROI y lo que menciona la ley; "Para alcanzar tu libertad energética" sube
-    let cambios = Object.keys(objCambios).length ? objCambios : null;
+    let cambios = Object.keys(objCambios).length ? objCambios : cambiosNotas;
     if (p.rol === "recupera" && sinLey(ctx) && (tplKey === "c5" || tplKey === "i5")) {
       filtro = (b) => !["p5b3", "p5b4", "p5b5"].includes(b.id);
       cambios = { p5b6: { x: 278.1, y: 349.8, size: 14.13 }, p5b7: { x: 278.1, y: 372.7, size: 23.54 } };
     }
     return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${BASE}bg/${pg.bg}" alt="">${htmlTapar(pg.bg)}${extra}${bloquesPagina(tplKey, p.id, ctx, filtro, cambios)}</div>`;
   }
+  // Posiciones de la hoja de notas en la preliminar (y = línea base, pt). Separación pareja entre notas.
+  const NOTAS_PRE = {
+    c14: { pagos: "p14b8", x: 30.05, yNueva: 487.71,
+      y: { p14b1: 179.46, p14b2: 201.21, p14b3: 283.71, p14b4: 322.71, p14b5: 344.46, p14b6: 426.96, p14b7: 448.71 } },
+    i12: { pagos: "p12b7", x: 27.87, yNueva: 434.62,
+      y: { p12b1: 191.62, p12b2: 230.62, p12b3: 269.62, p12b4: 291.37, p12b5: 373.87, p12b6: 395.62 } },
+    r10: { pagos: "p10b7", x: 27.87, yNueva: 434.62,
+      y: { p10b1: 191.62, p10b2: 230.62, p10b3: 269.62, p10b4: 291.37, p10b5: 373.87, p10b6: 395.62 } }
+  };
   // En inglés: las fichas que traen "Fichas técnicas" dibujado en el encabezado naranja.
   // Se busca el recuadro blanco del encabezado y se escribe "Datasheets" encima.
   async function taparFichaEN(img) {
