@@ -571,6 +571,31 @@
     body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc):not(#fegRevIng), body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey, body.feg-precio-ing #optionsComparison, body.feg-precio-ing #optionsBar { filter: blur(9px); pointer-events: none; user-select: none; }
     @media print { body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc) { visibility: hidden !important; } }
     body.feg-sin-ley #cardLey57, body.feg-sin-ley #comRoiLey, body.feg-sin-ley .feg-ley { display: none !important; }
+    /* Financiamiento opcional (casilla en Parámetros del Proyecto) */
+    body.feg-sin-fin #cardFin, body.feg-sin-fin .feg-fin { display: none !important; }
+    body.feg-sin-fin #cardLey57 { grid-column: 1 / -1; }
+    /* Bloque "Qué incluye la propuesta" */
+    .feg-opc { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; user-select: none; transition: background-color .15s ease-out; }
+    .feg-opc + .feg-opc { border-top: 1px solid #f1f5f9; }
+    @media (hover: hover) and (pointer: fine) { .feg-opc:hover { background: #f8fafc; } }
+    .feg-opc-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: -.02em; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-ico { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+    .feg-opc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+    .feg-opc-txt b { font-size: 12px; font-weight: 600; color: #0f172a; }
+    .feg-opc-txt small { font-size: 11px; color: #64748b; }
+    .feg-opc-txt em { font-style: normal; font-size: 10px; font-weight: 600; color: #c2410c; margin-top: 2px; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-txt b { color: #64748b; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-txt em { color: #94a3b8; text-decoration: line-through; }
+    .feg-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .feg-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    .feg-switch span { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: background-color .18s cubic-bezier(.23,1,.32,1); }
+    .feg-switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.25); transition: transform .18s cubic-bezier(.23,1,.32,1); }
+    .feg-switch input:checked + span { background: #f97316; }
+    .feg-switch input:checked + span::after { transform: translateX(16px); }
+    .feg-switch input:focus-visible + span { outline: 2px solid rgba(15,23,42,.35); outline-offset: 2px; }
+    .feg-switch input:disabled { cursor: not-allowed; }
+    .feg-switch input:disabled + span { opacity: .5; }
+    @media (prefers-reduced-motion: reduce) { .feg-opc, .feg-opc-ico, .feg-switch span, .feg-switch span::after { transition: none; } }
     .pre-ley { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: #2b2b2b; color: #fff; }
     .pre-ley > b { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 40px; color: #ffab00; }
     .pre-ley span { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.8); } .pre-ley strong { color: #fff; }
@@ -1111,10 +1136,6 @@
                   <select id="tarifaCom" onchange="elegirTarifaCom(this.value)" class="w-full px-3 py-2 text-sm bg-orange-50 border border-orange-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"></select>
                   <p id="tarifaComNota" class="text-[11px] text-slate-500 mt-1">El ahorro y el retorno (ROI) se calculan con esta tarifa.</p>
                 </div>
-                <label class="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" title="Si lo quitas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
-                  <input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" class="w-4 h-4 accent-orange-500">
-                  Incluir el incentivo de la Ley 57-07 (40%)
-                </label>
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
@@ -1142,6 +1163,31 @@
                   <option value="integracion">Integración de almacenamiento</option>
                 </select>
               </div>
+            </div>
+
+            <!-- Qué incluye la propuesta: el vendedor decide desde aquí -->
+            <div class="feg-incluye rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Qué incluye la propuesta</span>
+                <span class="text-[10px] text-slate-400">Activa o apaga</span>
+              </div>
+              <label class="feg-opc" title="Si lo apagas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
+                <span class="feg-opc-ico">40%</span>
+                <span class="feg-opc-txt">
+                  <b>Incentivo Ley 57-07</b>
+                  <small>Crédito fiscal del 40% y retorno con la ley</small>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" aria-label="Incluir el incentivo de la Ley 57-07"><span></span></span>
+              </label>
+              <label class="feg-opc" title="Si lo apagas, la propuesta sale sin la tabla de amortización y sin las cuotas; solo con el pago al contado">
+                <span class="feg-opc-ico">RD$</span>
+                <span class="feg-opc-txt">
+                  <b>Financiamiento</b>
+                  <small>Tabla de amortización y cuotas al 70% y 100%</small>
+                  <em id="opcFinResumen">60 meses • 14% anual</em>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conFinanciamiento" checked onchange="aplicarFinanciamiento();scheduleAutosave()" aria-label="Incluir el financiamiento"><span></span></span>
+              </label>
             </div>
 
             <!-- Lista de precio para los vendedores (sin mostrar los factores) -->
@@ -1492,7 +1538,7 @@
           <!-- Opciones de Financiamiento a 60 Meses y Beneficio Ley 57-07 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <!-- Financiamiento -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
+            <div id="cardFin" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
               <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Opciones de Financiamiento</h3>
                 <span id="comPlazoBadge" class="whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">60 meses @ 14%</span>
@@ -2312,12 +2358,14 @@
       const fila = escala.find(f => panelQty <= Number(f.hasta)) || escala[escala.length - 1] || { dias: 4 };
       const viaticosDays = Number(fila.dias) || 1;
       const limite = escala.length ? Number(escala[escala.length - 1].hasta) : 100;
-      const over100 = panelQty > limite;   // fuera de la tabla de viáticos
+      // En Santiago ya no se cobran viáticos (solo fuera de Santiago)
+      const sinViaticos = zone === "local";
+      const over100 = !sinViaticos && panelQty > limite;   // fuera de la tabla de viáticos
       const lugar = zone === "local" ? "Santiago" : "Fuera de Santiago";
       const viaticosLabel = over100
         ? `Viáticos (Consultar c/ Albaro >${limite}p)`
         : `Viáticos (${viaticosDays} ${viaticosDays === 1 ? "día" : "días"} - ${lugar}${panelQty === 0 ? ", sin paneles" : ""})`;
-      return { transportCost, transportLabel, viaticosRate, viaticosDays, viaticosLabel, over100 };
+      return { transportCost, transportLabel, viaticosRate, viaticosDays, viaticosLabel, over100, sinViaticos };
     }
 
     // Presupuesto eléctrico según el "Documento para presupuestos".
@@ -2493,7 +2541,7 @@
       // Integración de almacenamiento: no lleva sometimiento
       if (modalidad !== "integracion") items.push(ad({ role: "sometimiento", concepto: "Sometimiento / Trámites", pu: Number(settings.logistics.sometimiento), cant: 1 }));
       items.push(ad({ role: "transport", concepto: log.transportLabel, pu: log.transportCost, cant: 1 }));
-      items.push(ad({ role: "viaticos", concepto: log.viaticosLabel, pu: log.viaticosRate, cant: log.viaticosDays }));
+      if (!log.sinViaticos) items.push(ad({ role: "viaticos", concepto: log.viaticosLabel, pu: log.viaticosRate, cant: log.viaticosDays }));
       customs.forEach(c => items.push(Object.assign({}, c, { id: id++ })));
       // Precios escritos a mano en esta cotización (ej. embarrado): se conservan al recalcular
       const manual = {};
@@ -3282,6 +3330,7 @@
         kpis.push(tile("Ahorro estimado", "RD$ " + fmtInt(r.ahorroMesDop), "al mes", true));
         kpis.push(document.body.classList.contains("feg-sin-ley") ? tile("Retorno", r.roiContado.toFixed(1) + " años", "de tu inversión") : tile("Retorno", r.roiConLey.toFixed(1) + " años", "con la Ley 57-07"));
       }
+      const conFin = !document.body.classList.contains("feg-sin-fin");
       const marcaAgua = `<div class="pre-marca">PRELIMINAR</div>`;
       const cab = `<header class="pre-cab"><div class="pre-logo feg-logo"></div>
           <div class="pre-cab-d"><b>PROPUESTA PRELIMINAR</b><span>${escapeHtml(fecha)}${numero && !/nueva|proceso/.test(numero) ? " • " + escapeHtml(numero) : ""}</span></div></header>`;
@@ -3300,13 +3349,13 @@
         </div>${marcaAgua}${pie(1)}</div>`;
       const hoja2 = `<div class="pre-hoja">${cab}
         <div class="pre-cuerpo">
-          <section class="pre-bloque"><h3>Formas de pago</h3>
+          <section class="pre-bloque"><h3>${conFin ? "Formas de pago" : "Forma de pago"}</h3>
             <div class="pre-pagos">
-              <div class="pre-pago"><span>Con 30% de inicial</span><b>RD$ ${fmtInt(r.cuota70)}<small>/mes</small></b><small>Inicial de RD$ ${fmtInt(r.totalDop * 0.3)} • ${r.plazoMeses} meses</small></div>
-              <div class="pre-pago"><span>Sin inicial</span><b>RD$ ${fmtInt(r.cuota100)}<small>/mes</small></b><small>Financiado al 100% • ${r.plazoMeses} meses</small></div>
+              ${conFin ? `<div class="pre-pago"><span>Con 30% de inicial</span><b>RD$ ${fmtInt(r.cuota70)}<small>/mes</small></b><small>Inicial de RD$ ${fmtInt(r.totalDop * 0.3)} • ${r.plazoMeses} meses</small></div>
+              <div class="pre-pago"><span>Sin inicial</span><b>RD$ ${fmtInt(r.cuota100)}<small>/mes</small></b><small>Financiado al 100% • ${r.plazoMeses} meses</small></div>` : ""}
               <div class="pre-pago osc"><span>Al contado</span><b>${fmtUSD(r.totalEjecucion)}</b><small>≈ RD$ ${fmtInt(r.totalDop)}</small></div>
             </div>
-            <p class="pre-nota">Cuotas aproximadas con tasa de ${r.tasaAnual}% anual, sujetas a la aprobación de la entidad financiera.</p></section>
+            ${conFin ? `<p class="pre-nota">Cuotas aproximadas con tasa de ${r.tasaAnual}% anual, sujetas a la aprobación de la entidad financiera.</p>` : ""}</section>
           ${respaldo}
           <section class="pre-bloque"><h3>Próximos pasos</h3>
             <div class="pre-pasos">${[["Visita técnica", "Revisamos el techo, la factura y el lugar de la instalación."], ["Propuesta final", "Te entregamos la propuesta completa con el diseño definitivo."], ["Instalación", "Instalamos, conectamos y tramitamos todo por ti."]].map(([a, b], i) => `<div><i>${i + 1}</i><b>${a}</b><span>${b}</span></div>`).join("")}</div></section>
@@ -3504,6 +3553,7 @@
         consumo: document.getElementById("consumoMax").value.trim(),
         tipo: document.getElementById("tipoPropuesta").value,
         sinLey: !document.getElementById("conLey57").checked,
+        sinFin: !document.getElementById("conFinanciamiento").checked,
         tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
       });
       let opt = currentOptionId ? prop.options.find(o => o.id === currentOptionId) : null;
@@ -3679,6 +3729,12 @@
     // Incentivo Ley 57-07: cada propuesta puede llevarlo o no
     function aplicarLey57() { document.body.classList.toggle("feg-sin-ley", !document.getElementById("conLey57").checked); }
     window.aplicarLey57 = aplicarLey57;
+    // Financiamiento (tabla de amortización y cuotas): cada propuesta lo puede llevar o no
+    function aplicarFinanciamiento() {
+      document.body.classList.toggle("feg-sin-fin", !document.getElementById("conFinanciamiento").checked);
+      if (typeof recalculateAll === "function" && !loadingQuote) recalculateAll();
+    }
+    window.aplicarFinanciamiento = aplicarFinanciamiento;
     function setDatosCliente(d) {
       d = d || {};
       pintarNicsExtra(d);
@@ -3686,6 +3742,7 @@
       document.getElementById("consumoMax").value = d.consumo || "";
       document.getElementById("tipoPropuesta").value = d.tipo === "comercial" ? "comercial" : "";
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
+      document.getElementById("conFinanciamiento").checked = !d.sinFin; document.body.classList.toggle("feg-sin-fin", !!d.sinFin);
       tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
     }
     function abrirCotizacion(id) {
@@ -4266,7 +4323,7 @@
       document.getElementById("liveBarAhorro").innerHTML = `RD$ ${fmtInt(r.ahorroMesDop)}/mes <span class="text-[11px] font-normal text-orange-200">• ${fmtInt(r.ahorroAnualDop)}/año</span>`;
       document.getElementById("liveBarRoi").textContent = r.sinGeneracion ? `$${r.costoPorWp.toFixed(2)}/Wp` : `$${r.costoPorWp.toFixed(2)}/Wp • ${r.roiContado.toFixed(2)} años`;
       document.getElementById("liveBarLey").textContent = `${fmtUSD(r.creditoFiscalUsd)} crédito`;
-      document.getElementById("liveBarTotal").textContent = `${fmtUSD(r.totalEjecucion)} • RD$ ${fmtInt(r.cuota70)}/m`;
+      document.getElementById("liveBarTotal").textContent = document.body.classList.contains("feg-sin-fin") ? `${fmtUSD(r.totalEjecucion)} • Contado` : `${fmtUSD(r.totalEjecucion)} • RD$ ${fmtInt(r.cuota70)}/m`;
     }
 
     // Respaldo con baterías: Descarga máx. = capacidad × DoD ; Horas = descarga máx. ÷ consumo
@@ -4336,6 +4393,7 @@
       document.getElementById("comRoiContado").textContent = `${r.roiContado.toFixed(2)} años`;
       document.getElementById("comRoiLey").textContent = `${r.roiConLey.toFixed(2)} años c/ Ley 57-07`;
       document.getElementById("comPlazoBadge").textContent = `${r.plazoMeses} meses @ ${r.tasaAnual}%`;
+      document.getElementById("opcFinResumen").textContent = `${r.plazoMeses} meses • ${r.tasaAnual}% anual • RD$ ${fmtInt(r.cuota70)}/mes al 70%`;
       document.getElementById("comCuota70").innerHTML = `${fmtDOP(r.cuota70)} <span class="text-xs font-normal text-slate-500">/ mes</span>`;
       document.getElementById("comMonto70").textContent = `Monto financiado: ${fmtDOP(r.montoFinanciado70)}`;
       document.getElementById("comCuota100").innerHTML = `${fmtDOP(r.cuota100)} <span class="text-xs font-normal text-slate-500">/ mes</span>`;
@@ -4410,8 +4468,11 @@
       t += `TOTAL POR EJECUCIÓN (${r.tipoPrecio.toUpperCase()}): ${fmtUSD(r.totalEjecucion)} (${fmtDOP(r.totalDop)})\n`;
       t += `O&M Incluido (${r.omPct}%): ${fmtUSD(r.omUsd)}\n`;
       t += `MARGEN BRUTO DERIVADO: ${fmtUSD(r.margenBrutoUsd)} (${r.margenBrutoPct.toFixed(1)}%)\n` + line;
-      t += `Financiamiento ${r.plazoMeses} meses (Propuesta 70%): ${fmtDOP(r.cuota70)} / mes\n`;
-      t += `Financiamiento ${r.plazoMeses} meses (100%): ${fmtDOP(r.cuota100)} / mes\n`;
+      if (document.body.classList.contains("feg-sin-fin")) t += `Financiamiento: no incluido en esta propuesta (solo contado)\n`;
+      else {
+        t += `Financiamiento ${r.plazoMeses} meses (Propuesta 70%): ${fmtDOP(r.cuota70)} / mes\n`;
+        t += `Financiamiento ${r.plazoMeses} meses (100%): ${fmtDOP(r.cuota100)} / mes\n`;
+      }
 
       const ta = document.createElement("textarea");
       ta.value = t;
@@ -4557,7 +4618,6 @@
         ruleRow("Transporte distancia mayor (>100 km)", "logistics.transporte.mayor", L.transporte.mayor) +
         ruleRow("Recargo de transporte (%)", "logistics.transporteRecargoPct", L.transporteRecargoPct, "1") +
         ruleRow("…cuando los paneles pasan de", "logistics.transporteUmbralPaneles", L.transporteUmbralPaneles, "1") +
-        ruleRow("Viático por día en Santiago", "logistics.viaticos.local", L.viaticos.local) +
         ruleRow("Viático por día fuera de Santiago", "logistics.viaticos.fuera", L.viaticos.fuera) +
         ruleRow("Sometimiento / Trámites (no aplica en Integración)", "logistics.sometimiento", L.sometimiento) +
         `</div>`);
@@ -4566,7 +4626,7 @@
       const vd = [...(L.viaticosDias || [])].sort((a, b) => a.hasta - b.hasta);
       settings.logistics.viaticosDias = vd;
       const small = "w-16 px-2 py-1 text-sm font-semibold text-center bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-orange-300";
-      html += card("Días de viáticos según los paneles", `El precio por día es ${fmtUSD(L.viaticos.local)} en Santiago y ${fmtUSD(L.viaticos.fuera)} fuera (se cambia arriba). Proyectos sin paneles entran en el primer rango.`,
+      html += card("Días de viáticos según los paneles", `Solo aplica fuera de Santiago, a ${fmtUSD(L.viaticos.fuera)} por día (se cambia arriba). En Santiago no se cobran viáticos. Proyectos sin paneles entran en el primer rango.`,
         `<div class="max-w-md space-y-2">` +
         vd.map((f, i) => {
           const desde = i === 0 ? 0 : Number(vd[i - 1].hasta) + 1;

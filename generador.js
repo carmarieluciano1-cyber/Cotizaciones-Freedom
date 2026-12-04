@@ -461,6 +461,8 @@
       p.on = !p.vacia && (elegido === undefined ? !p.defOff : !!elegido);
       // Ley 57-07: se decide en el cotizador (casilla “Incluir el incentivo de la Ley 57-07”)
       if (p.rol === "ley") { p.on = !p.vacia && !ctx.datos.sinLey; if (ctx.datos.sinLey) p.nota = "Quitada en el cotizador"; }
+      // Financiamiento: se decide en Parámetros del Proyecto (interruptor “Financiamiento”)
+      if (p.rol === "amortizacion") { p.on = !p.vacia && !ctx.datos.sinFin; if (ctx.datos.sinFin) p.nota = "Sin financiamiento (Parámetros del Proyecto)"; }
     });
     // Propuesta preliminar: portada, resumen de una hoja y contraportada
     if (!(estado && estado.preliminar)) return ordenar(out, ctx);
@@ -629,12 +631,14 @@
       + tarjetaPre(226, 384, 160, 78, false, "Ahorro mensual", esc(sinCent(v.ahorroMes)), "en tu factura", 15)
       + tarjetaPre(396, 384, 160, 78, false, "Ahorro anual", esc(sinCent(v.ahorroAnual)), "aproximado", 15);
     const yP = r.sinGeneracion ? 384 : 486;
-    cuerpo += `<div style="${pAt(56, yP, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">Formas de pago</div>`
-      + filaPre(yP + 18, `Financiado al 70% • inicial de ${esc(rd((r.totalDop || 0) * 0.3))} • ${esc(v.plazoAnios)} años`, esc(v.cuota70) + " /mes", true)
+    const conFin = !ctx.datos.sinFin;
+    cuerpo += `<div style="${pAt(56, yP, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">${conFin ? "Formas de pago" : "Forma de pago"}</div>`
+      + (conFin ? filaPre(yP + 18, `Financiado al 70% • inicial de ${esc(rd((r.totalDop || 0) * 0.3))} • ${esc(v.plazoAnios)} años`, esc(v.cuota70) + " /mes", true)
       + filaPre(yP + 56, `Financiado al 100% • sin inicial • ${esc(v.plazoAnios)} años`, esc(rd(r.cuota100)) + " /mes")
       + filaPre(yP + 94, "Al contado", esc(v.inversion))
       + `<div style="${pAt(56, yP + 142, 500)}${PM}font-size:8.5pt;font-weight:400;color:#8a8a8a">Cuotas aproximadas con una tasa de ${esc(v.tasaInteres)} anual, sujetas a la aprobación de la entidad financiera.</div>`
-      + `<div style="${pAt(56, yP + 170, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
+      : filaPre(yP + 18, "Al contado", esc(v.inversion), true))
+      + `<div style="${pAt(56, conFin ? yP + 170 : yP + 66, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
           <b style="font-weight:700;color:#2b2b2b">Siguiente paso:</b> agendamos una visita técnica para confirmar el diseño y te entregamos la propuesta final.${vend && vend !== "—" ? ` Tu asesor: <b style="font-weight:700;color:#2b2b2b">${esc(vend)}</b>.` : ""}</div>`;
     return hojaPre(p, ctx, "Tu", "inversión", "Lo que inviertes, lo que ahorras y cómo lo puedes pagar.", cuerpo,
       `Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica.${ctx.datos.sinLey ? "" : " Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades."} Válido por 15 días.`);
@@ -1268,6 +1272,11 @@
     if (id === "ley") {   // la Ley 57-07 va con la casilla del cotizador
       cambiarDatos(d => { d.sinLey = !on; });
       const c = document.getElementById("conLey57"); if (c) { c.checked = !!on; if (window.aplicarLey57) window.aplicarLey57(); }
+      dibujar(); return;
+    }
+    if (id === "amortizacion") {   // el financiamiento va con el interruptor del cotizador
+      cambiarDatos(d => { d.sinFin = !on; });
+      const c = document.getElementById("conFinanciamiento"); if (c) { c.checked = !!on; if (window.aplicarFinanciamiento) window.aplicarFinanciamiento(); }
       dibujar(); return;
     }
     cambiarDoc(doc => { doc.pag[id] = !!on; }); dibujar();
