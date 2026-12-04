@@ -41,7 +41,7 @@
     { id: "soluna10", nombre: "Batería Soluna 10 kWh", cat: 3, paginas: 2, completa: true, siempre: "", equipos: [] },
     { id: "ion-bateria", nombre: "Batería ION de pared 5 kWh", cat: 3, paginas: 2, completa: true, siempre: "", equipos: ["bat_ion_p5"] },
     { id: "antai", nombre: "Estructura ANTAI", cat: 4, paginas: 1, completa: true, siempre: "paneles", equipos: [] },
-    { id: "estructura", nombre: "Estructura de montaje (sin marca)", cat: 4, paginas: 1, completa: true, siempre: "", equipos: [] },
+    { id: "estructura", nombre: "Estructura de montaje (sin marca)", cat: 4, paginas: 1, completa: true, siempre: "paneles", equipos: [] },
     { id: "wurth", nombre: "Sellador / adhesivo Würth", cat: 4, paginas: 1, completa: true, siempre: "", equipos: [] },
     { id: "cable", nombre: "Cable solar", cat: 5, paginas: 1, completa: true, siempre: "todos", equipos: [] }
   ];
@@ -342,6 +342,12 @@
       setTimeout(saveSettings, 0);
     }
     FICHAS_DEF.forEach(d => { if (!settings.fichas.some(f => f.id === d.id)) settings.fichas.push(JSON.parse(JSON.stringify(d))); });
+    // La ficha de la estructura sale en todos los proyectos que llevan estructura (es decir, que llevan paneles)
+    if (!settings.fichasEstructuraSiempre) {
+      const e = settings.fichas.find(f => f.id === "estructura"); if (e) e.siempre = "paneles";
+      settings.fichasEstructuraSiempre = true;
+      setTimeout(saveSettings, 0);
+    }
     if (!Array.isArray(settings.galeria)) settings.galeria = [];
     GALERIA_DEF.forEach(d => { if (!settings.galeria.some(f => f.id === d.id)) settings.galeria.push(Object.assign({}, d)); });
     return settings;
@@ -807,6 +813,10 @@
       c1: { p1b4: C(56.5, 100), p1b8: C(56.5, 100), p1b5: C(156.8, 95), p1b10: C(156.8, 95), p1b6: C(251.3, 85), p1b9: C(251.3, 85), p1b2: C(340.1, 85) },
       i1: { p1b2: C(56.5, 100), p1b7: C(56.5, 100), p1b3: C(156.8, 95), p1b9: C(156.8, 95), p1b4: C(251.3, 85), p1b8: C(251.3, 85), p1b6: C(343, 85) },
       r1: { p1b3: C(54.5, 100), p1b7: C(54.5, 100), p1b4: C(156.8, 95), p1b9: C(156.8, 95), p1b5: C(251.3, 85), p1b8: C(251.3, 85), p1b2: C(340.2, 85) },
+      // Contraportada: las dos líneas alineadas a la derecha (como el diseño) y el punto naranja pegado
+      c22: { p22b0: R(574, 520), p22b1: R(557, 520), p22b2: { pegar: "p22b1" }, p22b3: R(563, 360) },
+      i18: { p18b0: R(573.5, 520), p18b1: R(556.5, 520), p18b2: { pegar: "p18b1" }, p18b3: R(562.5, 360) },
+      r15: { p15b0: R(573.5, 520), p15b1: R(556.5, 520), p15b2: { pegar: "p15b1" }, p15b3: R(562.5, 360) },
       c3: Object.assign(arco("p3b14", 318), reducir()), i3: Object.assign(arco("p3b13", 318), reducir()), r3: Object.assign(arco("p3b12", 318), reducir()), k6: arco("k6b17", 318.5)
     };
   })();
@@ -1130,26 +1140,31 @@
       const cv = document.createElement("canvas"); cv.width = W; cv.height = alto;
       const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
       const d = g.getImageData(0, 0, W, alto).data;
-      const blanco = (x, y) => { const i = (y * W + x) * 4; return d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225; };
+      const blanco = (x, y) => { const i = (y * W + x) * 4; return d[i] > 240 && d[i + 1] > 235 && d[i + 2] > 195; };
       const naranja = (x, y) => { const i = (y * W + x) * 4; return d[i] > 220 && d[i + 1] > 130 && d[i + 1] < 205 && d[i + 2] < 90; };
       const lim = Math.round(W * 0.75);
       // Filas con mucho blanco dentro del encabezado naranja = líneas de arriba y abajo del recuadro
       const filas = [];
       for (let y = 0; y < alto; y++) {
-        let n = 0, o = 0; for (let x = 0; x < W; x += 2) { if (naranja(x, y)) o++; if (x < lim && blanco(x, y)) n++; }
-        if (o < W / 2 * 0.25 && n < 5) break;
-        if (n > W / 2 * 0.15) filas.push(y);
+        let n = 0, o = 0, xa = -1, xb = -1;
+        for (let x = 0; x < W; x += 2) { if (naranja(x, y)) o++; if (blanco(x, y)) { if (xa < 0) xa = x; xb = x; if (x < lim) n++; } }
+        if (o < W / 2 * 0.25) break;            // se terminó el encabezado naranja
+        // línea del recuadro: mucho blanco a la izquierda, pero el lado derecho sigue naranja
+        // línea del recuadro: un tramo blanco largo que no toca los bordes de la hoja
+        if (n > W / 2 * 0.15 && xa > W * 0.03 && xb < W * 0.8) filas.push(y);
       }
       if (filas.length < 2) return;
       const y0 = filas[0], y1 = filas[filas.length - 1]; if (y1 - y0 < W * 0.03) return;
       const ya = Math.round(y0 + (y1 - y0) * 0.25), yb = Math.round(y0 + (y1 - y0) * 0.75);
+      const ym = Math.round((y0 + y1) / 2);
       let x0 = -1, x1 = -1;
       for (let x = 0; x < lim; x++) if (blanco(x, ya) && blanco(x, yb)) { x0 = x; break; }
       for (let x = lim; x > 0; x--) if (blanco(x, ya) && blanco(x, yb)) { x1 = x; break; }
       if (x0 < 0 || x1 <= x0) return;
       const k = 612 / W, m = (y1 - y0) * 0.14;
       const caja = [(x0 + m) * k, (y0 + m) * k, (x1 - m) * k, (y1 - m) * k], alt = caja[3] - caja[1];
-      img.closest(".pp-page").insertAdjacentHTML("beforeend", `<div style="position:absolute;${rect(caja, "background:#ffab00")}"></div>
+      const ic = (ym * W + Math.round(W * 0.9)) * 4, color = `rgb(${d[ic]},${d[ic + 1]},${d[ic + 2]})`;   // el mismo naranja del encabezado
+      img.closest(".pp-page").insertAdjacentHTML("beforeend", `<div style="position:absolute;${rect(caja, "background:" + color)}"></div>
         <div style="position:absolute;left:${caja[0] + alt * 0.2}pt;top:${caja[1]}pt;height:${alt}pt;display:flex;align-items:center;font-family:Montserrat,sans-serif;font-weight:600;font-size:${Math.min(34, alt * 0.62)}pt;color:#fff;white-space:nowrap">Datasheets</div>`);
     } catch (e) { }
   }
