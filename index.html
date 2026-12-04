@@ -568,7 +568,24 @@
     .feg-aviso-ing .ico { width: 34px; height: 34px; border-radius: 50%; background: #f97316; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
     .feg-aviso-ing b { display: block; font-size: 15px; } .feg-aviso-ing span { display: block; font-size: 13px; margin-top: 2px; } .feg-aviso-ing small { display: block; font-size: 12px; margin-top: 6px; color: #9a3412; }
     body.feg-precio-ing .feg-aviso-ing { display: flex; }
-    body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc):not(#fegRevIng), body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey, body.feg-precio-ing #optionsComparison, body.feg-precio-ing #optionsBar { filter: blur(9px); pointer-events: none; user-select: none; }
+    /* Opción en revisión: la vista queda en blanco con un mensaje (las demás opciones se pueden seguir abriendo) */
+    body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc):not(#fegRevIng):not(#optionsComparison) { display: none !important; }
+    body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey { visibility: hidden; }
+    body.feg-precio-ing .feg-aviso-ing { animation: fegAvisoIn 260ms cubic-bezier(.23,1,.32,1) both; }
+    @keyframes fegAvisoIn { from { opacity: 0; transform: translateY(6px); } }
+    .feg-espera { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; width: 100%; padding: 34px 20px 30px; }
+    .feg-espera-ico { position: relative; width: 52px; height: 52px; border-radius: 50%; background: #fff7ed; border: 1.5px solid #fed7aa; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .feg-espera-ico svg { width: 24px; height: 24px; color: #ea580c; }
+    .feg-espera-ico::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid #fdba74; opacity: 0; animation: fegPulso 2.4s cubic-bezier(.23,1,.32,1) infinite; }
+    @keyframes fegPulso { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.25); } }
+    .feg-espera b { font-size: 16px; color: #0f172a; }
+    .feg-espera span { font-size: 13px; color: #475569; max-width: 440px; line-height: 1.5; }
+    .feg-espera small { font-size: 11.5px; color: #94a3b8; max-width: 440px; margin-top: 6px; line-height: 1.5; }
+    .feg-chip-rev { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: #c2410c; }
+    .feg-chip-rev::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f97316; }
+    .feg-opt-rev { color: #c2410c; font-weight: 600; text-align: center; background: #fff7ed; }
+    @media (prefers-reduced-motion: reduce) { body.feg-precio-ing .feg-aviso-ing { animation: fegFade 200ms linear both; } .feg-espera-ico::after { animation: none; } }
+    @keyframes fegFade { from { opacity: 0; } }
     @media print { body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc) { visibility: hidden !important; } }
     body.feg-sin-ley #cardLey57, body.feg-sin-ley #comRoiLey, body.feg-sin-ley .feg-ley { display: none !important; }
     /* Financiamiento opcional (casilla en Parámetros del Proyecto) */
@@ -1116,34 +1133,47 @@
           </div>
 
           <div class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Cliente</label>
-                <input type="text" id="clientName" value="Patria Brea / Residencial" oninput="recalculateAll()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Contrato (NIC)</label>
-                <input type="text" id="contratoNic" value="" inputmode="numeric" placeholder="Ej. 6224826" oninput="scheduleAutosave()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <div id="nicsExtra"></div>
-                <button type="button" onclick="agregarNicExtra()" class="mt-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900">+ Agregar otra factura (otro NIC)</button>
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Tipo de propuesta</label>
-                <select id="tipoPropuesta" onchange="pintarTarifaCom();recalculateAll();scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
-                  <option value="">Residencial</option>
-                  <option value="comercial">Comercial / industrial</option>
-                </select>
-                <div id="boxTarifaCom" class="mt-3">
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Cliente</label>
+                  <input type="text" id="clientName" value="Patria Brea / Residencial" oninput="recalculateAll()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
+                  <input type="text" id="projectName" value="Sistema Solar 13 kWp" oninput="recalculateAll()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Contrato (NIC)</label>
+                  <input type="text" id="contratoNic" value="" inputmode="numeric" placeholder="Ej. 6224826" oninput="scheduleAutosave()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                  <div id="nicsExtra"></div>
+                  <button type="button" onclick="agregarNicExtra()" class="mt-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900">+ Agregar otra factura (otro NIC)</button>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Consumo máximo mensual (kWh)</label>
+                  <input type="text" id="consumoMax" value="" inputmode="decimal" placeholder="Ej. 1773" oninput="scheduleAutosave()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                </div>
+              </div>
+              <!-- Tipo de propuesta y tarifa, lado a lado -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de propuesta</label>
+                  <select id="tipoPropuesta" onchange="pintarTarifaCom();recalculateAll();scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+                    <option value="">Residencial</option>
+                    <option value="comercial">Comercial / industrial</option>
+                  </select>
+                </div>
+                <div id="boxTarifaCom">
                   <label class="block text-xs font-medium text-slate-600 mb-1">Tarifa de Edenorte del cliente</label>
                   <select id="tarifaCom" onchange="elegirTarifaCom(this.value)" class="w-full px-3 py-2 text-sm bg-orange-50 border border-orange-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"></select>
                   <p id="tarifaComNota" class="text-[11px] text-slate-500 mt-1">El ahorro y el retorno (ROI) se calculan con esta tarifa.</p>
                 </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
-                <input type="text" id="projectName" value="Sistema Solar 13 kWp" oninput="recalculateAll()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Consumo máximo mensual (kWh)</label>
-                <input type="text" id="consumoMax" value="" inputmode="decimal" placeholder="Ej. 1773" oninput="scheduleAutosave()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
               </div>
             </div>
 
@@ -1163,31 +1193,6 @@
                   <option value="integracion">Integración de almacenamiento</option>
                 </select>
               </div>
-            </div>
-
-            <!-- Qué incluye la propuesta: el vendedor decide desde aquí -->
-            <div class="feg-incluye rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Qué incluye la propuesta</span>
-                <span class="text-[10px] text-slate-400">Activa o apaga</span>
-              </div>
-              <label class="feg-opc" title="Si lo apagas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
-                <span class="feg-opc-ico">40%</span>
-                <span class="feg-opc-txt">
-                  <b>Incentivo Ley 57-07</b>
-                  <small>Crédito fiscal del 40% y retorno con la ley</small>
-                </span>
-                <span class="feg-switch"><input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" aria-label="Incluir el incentivo de la Ley 57-07"><span></span></span>
-              </label>
-              <label class="feg-opc" title="Si lo apagas, la propuesta sale sin la tabla de amortización y sin las cuotas; solo con el pago al contado">
-                <span class="feg-opc-ico">RD$</span>
-                <span class="feg-opc-txt">
-                  <b>Financiamiento</b>
-                  <small>Tabla de amortización y cuotas al 70% y 100%</small>
-                  <em id="opcFinResumen">60 meses • 14% anual</em>
-                </span>
-                <span class="feg-switch"><input type="checkbox" id="conFinanciamiento" checked onchange="aplicarFinanciamiento();scheduleAutosave()" aria-label="Incluir el financiamiento"><span></span></span>
-              </label>
             </div>
 
             <!-- Lista de precio para los vendedores (sin mostrar los factores) -->
@@ -1279,6 +1284,31 @@
               </div>
             </div>
 
+            <!-- Qué incluye la propuesta: el vendedor decide desde aquí -->
+            <div class="feg-incluye rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Qué incluye la propuesta</span>
+                <span class="text-[10px] text-slate-400">Activa o apaga</span>
+              </div>
+              <label class="feg-opc" title="Si lo apagas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
+                <span class="feg-opc-ico">40%</span>
+                <span class="feg-opc-txt">
+                  <b>Incentivo Ley 57-07</b>
+                  <small>Crédito fiscal del 40% y retorno con la ley</small>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" aria-label="Incluir el incentivo de la Ley 57-07"><span></span></span>
+              </label>
+              <label class="feg-opc" title="Si lo apagas, la propuesta sale sin la tabla de amortización y sin las cuotas; solo con el pago al contado">
+                <span class="feg-opc-ico">RD$</span>
+                <span class="feg-opc-txt">
+                  <b>Financiamiento</b>
+                  <small>Tabla de amortización y cuotas al 70% y 100%</small>
+                  <em id="opcFinResumen">60 meses • 14% anual</em>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conFinanciamiento" checked onchange="aplicarFinanciamiento();scheduleAutosave()" aria-label="Incluir el financiamiento"><span></span></span>
+              </label>
+            </div>
+
             <!-- Alerta automática cuando > 100 paneles -->
             <div id="panelOver100Alert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start space-x-2">
               <span class="font-bold text-amber-600 text-sm">⚠</span>
@@ -1365,8 +1395,14 @@
         <!-- ===================================================================== -->
         <div id="viewComercial" class="space-y-5">
           <div id="fegRevIng" class="feg-rev" hidden></div>
-          <div id="fegAvisoIng" class="feg-aviso-ing"><div class="ico">!</div><div><b>Consultar con ingeniería</b><span id="fegAvisoIngTxt"></span>
-            <small>Los vendedores pueden cotizar hasta 16 kW de inversor (en cualquier combinación) y hasta 3 baterías. Para sistemas más grandes, el precio lo da ingeniería.</small></div></div>
+          <div id="fegAvisoIng" class="feg-aviso-ing" style="background:#fff;border:1px solid #e2e8f0;color:inherit;padding:0" role="status">
+            <div class="feg-espera">
+              <div class="feg-espera-ico"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+              <b>Esperando respuesta de ingeniería</b>
+              <span id="fegAvisoIngTxt"></span>
+              <small>Los vendedores pueden cotizar hasta 16 kW de inversor (en cualquier combinación) y hasta 3 baterías. Mientras tanto, puedes seguir trabajando en las otras opciones.</small>
+            </div>
+          </div>
           <!-- Encabezado de la hoja de cotización: fecha, número y quién la trabajó -->
           <div id="hojaCotEnc" class="feg-hoja-enc">
             <div class="feg-logo logo" aria-label="Freedom Energy Group"></div>
@@ -3690,10 +3726,21 @@
       if (bat > VEND_MAX_BAT) m.push(`${bat} baterías (el máximo es ${VEND_MAX_BAT})`);
       return m.join(" y ");
     }
+    // ¿Esta opción (guardada) está en revisión de ingeniería para el vendedor? Cada opción se evalúa por separado.
+    function opcionEnRevision(o) {
+      if (!o || !document.body.classList.contains("feg-sin-costos")) return false;
+      if (o.id === currentOptionId) return !!vendFueraDeRango();
+      const rows = (o.inverterRows || []).map(r => ({ inv: getInverter(r.invId), qty: Number(r.qty) || 0 })).filter(c => c.inv && c.qty > 0);
+      const kw = rows.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
+      const bat = !o.batteryId || o.batteryId === "none" ? 0 : (parseInt(o.batteryQty, 10) || 0);
+      if (!(kw > VEND_MAX_INV_KW || bat > VEND_MAX_BAT)) return false;
+      const firma = rows.map(c => c.inv.id + "x" + c.qty).sort().join(",") + "|" + (o.batteryId || "") + "x" + (parseInt(o.batteryQty, 10) || 0);
+      return !(o.aprobIng && o.aprobIng.firma === firma);
+    }
     function aplicarBloqueoVend() {
       const r = vendFueraDeRango();
       document.body.classList.toggle("feg-precio-ing", !!r);
-      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Este sistema lleva ${r}. Ingeniería la tiene que revisar; cuando la aprueben, aquí mismo podrás ver el precio e imprimirla.` : "";
+      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Esta opción lleva ${r}. Cuando ingeniería la apruebe, aquí mismo verás el precio y podrás imprimirla.` : "";
       pintarRevisionIng();
     }
     // Revisión de ingeniería: los administradores aprueban la cotización para que el vendedor la pueda ver
@@ -3852,11 +3899,12 @@
       bar.innerHTML = opts.map(o => {
         const active = o.id === currentOptionId;
         const total = active && latestCalculationResult ? latestCalculationResult.totalEjecucion : o.total;
+        const enRev = opcionEnRevision(o);
         return `
         <div class="inline-flex items-center rounded-lg border ${active ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-700 hover:border-slate-400"}">
           <button type="button" onclick="switchOption('${o.id}')" class="pl-3 pr-2 py-1.5 text-left">
             <span class="block text-xs font-semibold leading-tight">${escapeHtml(o.name)}</span>
-            <span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>
+            ${enRev ? `<span class="feg-chip-rev" ${active ? 'style="color:#fdba74"' : ""}>En revisión</span>` : `<span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>`}
           </button>
           ${active ? `<button type="button" onclick="renameOption('${o.id}')" title="Cambiar nombre" class="px-1.5 text-[11px] text-slate-300 hover:text-white">✎</button>` : ""}
           ${opts.length > 1 ? `<button type="button" onclick="deleteOption('${o.id}')" title="Eliminar opción" class="pr-2 pl-1 font-bold ${active ? "text-slate-400 hover:text-rose-300" : "text-slate-300 hover:text-rose-600"}">&times;</button>` : ""}
@@ -3874,16 +3922,16 @@
       document.getElementById("optionsComparisonBody").innerHTML = prop.options.map(o => {
         const active = o.id === currentOptionId;
         const d = active && r ? { potenciaKw: r.potenciaKw, kwhMes: r.kwhMes, ahorroAnualDop: r.ahorroAnualDop, total: r.totalEjecucion, cuota70: r.cuota70, roiContado: r.roiContado, roiConLey: r.roiConLey, sinGeneracion: r.sinGeneracion } : o;
-        const sg = !!d.sinGeneracion;
+        const sg = !!d.sinGeneracion, enRev = opcionEnRevision(o);
         return `
         <tr onclick="switchOption('${o.id}')" class="cursor-pointer ${active ? "bg-emerald-50/70 font-semibold" : "hover:bg-slate-50"}">
           <td class="py-2 pr-2 text-slate-900">${escapeHtml(o.name)}${active ? ' <span class="text-[10px] text-emerald-700 no-print">• viendo</span>' : ""}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtKwp(d.potenciaKw)} kWp</td>
-          <td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
+          ${enRev ? `<td colspan="5" class="py-2 px-2 feg-opt-rev rounded-md">Esperando respuesta de ingeniería</td>` : `<td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `RD$ ${fmtInt(d.ahorroAnualDop || 0)}`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtUSD(d.total || 0)}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">RD$ ${fmtInt(d.cuota70 || 0)}</td>
-          <td class="py-2 pl-2 text-right whitespace-nowrap">${sg ? "—" : `${Number(d.roiContado || 0).toFixed(2)} años<span class="block text-[10px] text-emerald-700">${Number(d.roiConLey || 0).toFixed(2)} c/ Ley</span>`}</td>
+          <td class="py-2 pl-2 text-right whitespace-nowrap">${sg ? "—" : `${Number(d.roiContado || 0).toFixed(2)} años<span class="block text-[10px] text-emerald-700">${Number(d.roiConLey || 0).toFixed(2)} c/ Ley</span>`}</td>`}
         </tr>`;
       }).join("");
 
@@ -3891,21 +3939,21 @@
       document.getElementById("optionsComparisonCards").innerHTML = prop.options.map(o => {
         const active = o.id === currentOptionId;
         const d = active && r ? { potenciaKw: r.potenciaKw, kwhMes: r.kwhMes, ahorroAnualDop: r.ahorroAnualDop, total: r.totalEjecucion, cuota70: r.cuota70, roiContado: r.roiContado, sinGeneracion: r.sinGeneracion } : o;
-        const sg = !!d.sinGeneracion;
+        const sg = !!d.sinGeneracion, enRev = opcionEnRevision(o);
         const cell = (label, val) => `<div><p class="text-[10px] text-slate-500">${label}</p><p class="text-xs font-semibold text-slate-900">${val}</p></div>`;
         return `
         <button type="button" onclick="switchOption('${o.id}')" class="w-full text-left p-3 rounded-xl border ${active ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200 bg-white"}">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-slate-900">${escapeHtml(o.name)}</span>
-            <span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>
+            ${enRev ? `<span class="feg-chip-rev">En revisión</span>` : `<span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>`}
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          ${enRev ? `<div class="grid grid-cols-3 gap-2">${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}<div class="col-span-2 self-center text-[11px] font-medium text-orange-700">Esperando respuesta de ingeniería</div></div>` : `<div class="grid grid-cols-3 gap-2">
             ${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}
             ${cell("Cuota 70%", `RD$ ${fmtInt(d.cuota70 || 0)}`)}
             ${cell("Retorno", sg ? "—" : `${Number(d.roiContado || 0).toFixed(1)} años`)}
             ${sg ? "" : cell("Generación", `${fmtInt(d.kwhMes || 0)} kWh/mes · ${fmtInt((d.kwhMes || 0) / 30)}/día`)}
             ${sg ? "" : cell("Ahorro anual", `RD$ ${fmtInt(d.ahorroAnualDop || 0)}`)}
-          </div>
+          </div>`}
           ${active ? '<p class="mt-2 text-[10px] font-medium text-emerald-700">• Viendo esta opción</p>' : ""}
         </button>`;
       }).join("");
