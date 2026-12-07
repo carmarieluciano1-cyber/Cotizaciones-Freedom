@@ -60,7 +60,7 @@
       eq: { paneles: { qty: 0, marca: "JINKO Solar", w: 650, modelo: "" }, inversores: [], baterias: [] },
       fecha: hoyISO(), descripcion: "", compensa: "todo", compensaPct: "", instalado: false,
       archivos: { cedula: [], factura: [], planos: [], fotos: [], empresa: [], otros: [] },
-      edits: {}, incluir: {}
+      edits: {}, incluir: {}, reemplazos: {}
     };
   }
   function normalizar(s) {
@@ -71,6 +71,7 @@
     s.sum = Object.assign(nuevo().sum, s.sum || {});
     s.eq = Object.assign(nuevo().eq, s.eq || {});
     s.archivos = Object.assign(nuevo().archivos, s.archivos || {});
+    if (!s.reemplazos || typeof s.reemplazos !== "object") s.reemplazos = {};
     return s;
   }
   function leerLocal() { try { return (JSON.parse(localStorage.getItem(KEY) || "[]") || []).map(normalizar); } catch (e) { return []; } }
@@ -790,6 +791,7 @@
     return new Promise(res => { const i = new Image(); i.onload = () => { const d = [i.naturalWidth, i.naturalHeight]; medirCache.set(src, d); res(d); }; i.onerror = () => res([612, 792]); i.src = src; });
   }
 
+  const REEMPLAZABLES = { anexoA: 1, anexoB: 1, descripcion: 1, autorizacion: 1, garantia: 1, ecologica: 1 };
   // Lista de documentos según el programa (como la hoja de requisitos de Edenorte)
   function documentos(s) {
     const tiene = (k) => (s.archivos[k] || []).length > 0;
@@ -818,6 +820,13 @@
     D.push({ key: "ecologica", nombre: "Formulario de factura ecológica", falta: faltan([[c.nombre, "nombre"], [c.cedula, "cédula"], [c.email, "correo"], [s.sum.contrato, "NIC"]]), pags: async () => facturaEcologica(s) });
     if (s.persona === "empresa" || s.tipoCliente === "comercial") D.push({ key: "empresa", nombre: "Registro mercantil y acta de la última asamblea", falta: tiene("empresa") ? [] : ["subir los documentos de la empresa"], pags: () => paginasArchivos(s.archivos.empresa) });
     if (tiene("otros")) D.push({ key: "otros", nombre: "Otros documentos", falta: [], pags: () => paginasArchivos(s.archivos.otros) });
+    // Documentos que arma el sistema y que se pueden reemplazar por una versión propia (solo en este sometimiento)
+    D.forEach(d => {
+      if (!REEMPLAZABLES[d.key]) return;
+      d.reemplazable = true;
+      const r = (s.reemplazos || {})[d.key];
+      if (r) { d.reemp = r; d.nombre += " (tu versión)"; d.falta = []; d.pags = () => paginasArchivos([r], { margen: 0 }); }
+    });
     D.forEach(d => { d.incluir = s.incluir[d.key] !== undefined ? !!s.incluir[d.key] : !d.opcional; });
     return D;
   }
@@ -966,6 +975,7 @@
 .sol-quitar{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;cursor:pointer}
 .sol-subir{width:76px;height:76px;border-radius:10px;border:1.5px dashed #d6d6d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:#77756f;cursor:pointer;text-align:center;transition:border-color 150ms var(--e),background-color 150ms var(--e)}
 .sol-subir span{font-size:20px;line-height:1;color:#ffab00}
+.som-reemp{background:#ecfdf5;border:1px solid #86efac;color:#14532d;border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:10px}
 .sol-eq{border:1px solid #ececea;border-radius:10px;padding:10px;margin-bottom:8px}.sol-eq>b{display:block;font-size:12px;margin-bottom:6px}
 .sol-fac-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sol-fac-t b{font-size:12px}.sol-fac .sol-adj{margin-top:6px}
 .sol-eqfila{display:grid;grid-template-columns:1fr 70px 24px;gap:6px;align-items:center;margin-bottom:6px}.sol-eqfila .som-in{margin:0}
@@ -1293,9 +1303,14 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
     if (t !== turno) return;
     $("somMain").innerHTML = `
       <div class="som-barra"><b style="font-size:15px">${esc(d.nombre)}</b><span class="som-chipp" style="background:transparent">${pags.length} ${pags.length === 1 ? "página" : "páginas"}</span>
-        ${d.key in { descripcion: 1, autorizacion: 1, garantia: 1 } && s.edits[d.key] ? `<button type="button" class="som-btn cla" onclick="FEGSometimiento.restaurar('${d.key}')">Volver al texto automático</button>` : ""}</div>
+        ${d.key in { descripcion: 1, autorizacion: 1, garantia: 1 } && s.edits[d.key] && !d.reemp ? `<button type="button" class="som-btn cla" onclick="FEGSometimiento.restaurar('${d.key}')">Volver al texto automático</button>` : ""}
+        ${d.reemplazable && puedeEditar() ? `<span style="flex:1"></span>
+          <label class="som-btn ${d.reemp ? "cla" : "nar"}" style="cursor:pointer">${d.reemp ? "Cambiar mi versión" : "⤒ Subir mi versión"}<input type="file" accept="application/pdf,image/*" multiple style="display:none" onchange="FEGSometimiento.reemplazar('${d.key}', this)"></label>
+          ${d.reemp ? `<button type="button" class="som-btn cla" onclick="FEGSometimiento.quitarReemplazo('${d.key}')">Volver al del sistema</button>` : ""}` : ""}</div>
+      ${d.reemp ? `<div class="som-reemp">Estás usando <b>tu versión</b> de este documento (${esc(d.reemp.nombre || "archivo subido")}). Solo cambia en este sometimiento; el sistema ya no le escribe los datos encima.</div>` : ""}
       ${d.falta.length ? `<div class="som-aviso">Falta: ${esc(d.falta.join(", "))}. Igual se puede imprimir; esos espacios quedan en blanco.</div>` : ""}
-      ${d.key in { descripcion: 1, autorizacion: 1, garantia: 1 } && puedeEditar() ? `<p class="som-nota" style="margin-top:-4px">Toca el texto de la carta para cambiar lo que necesites.</p>` : ""}
+      ${d.key in { descripcion: 1, autorizacion: 1, garantia: 1 } && puedeEditar() && !d.reemp ? `<p class="som-nota" style="margin-top:-4px">Toca el texto de la carta para cambiar lo que necesites, o sube tu propia versión con “Subir mi versión”.</p>` : ""}
+      ${d.reemplazable && !d.reemp && !(d.key in { descripcion: 1, autorizacion: 1, garantia: 1 }) && puedeEditar() ? `<p class="som-nota" style="margin-top:-4px">Si tienes este documento ya listo (PDF o foto), súbelo con “Subir mi versión” y reemplaza al del sistema en este sometimiento.</p>` : ""}
       <div id="somPags">${pags.length ? pags.map(p => `<div class="som-wrap">${htmlPagina(p, s)}</div>`).join("") : `<div class="som-aviso">Este documento todavía no tiene páginas (sube el archivo o el certificado correspondiente).</div>`}</div>`;
     $("somMain").scrollTop = 0;
     activarEdicion();
@@ -2273,6 +2288,31 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
       if (!files.length) return;
       showToast(files.length > 1 ? `Subiendo ${files.length} archivos…` : "Subiendo el archivo…", "info");
       subirArchivos(k, files).catch(e => showToast(String(e.message || e), "error"));
+    },
+    // Reemplazar un documento del sistema por uno propio (solo en este sometimiento)
+    async reemplazar(k, input) {
+      const files = [...(input.files || [])]; input.value = "";
+      if (!files.length || !actual || !puedeEditar()) return;
+      const A = arch(); if (!A) { showToast("Falta el generador de propuestas", "error"); return; }
+      showToast("Subiendo tu versión…", "info");
+      try {
+        const imgs = [];
+        for (const f of files) imgs.push(...await A.aImagenes(f, 1800, 12));
+        const id = `somf_${actual.id}_r${k}_${Date.now()}`;
+        await A.put(id, { tipo: "reemplazo", nombre: files.map(f => f.name).join(", "), paginas: imgs });
+        const viejo = (actual.reemplazos || {})[k];
+        actual.reemplazos = actual.reemplazos || {};
+        actual.reemplazos[k] = { id, nombre: files.map(f => f.name).join(", "), paginas: imgs.length };
+        if (viejo) A.del(viejo.id);
+        guardar(true); docActivo = k; await pintarDocs();
+        showToast("Listo: este sometimiento usa tu versión", "success");
+      } catch (e) { showToast("No se pudo subir: " + (e.message || e), "error"); }
+    },
+    quitarReemplazo(k) {
+      if (!actual || !actual.reemplazos || !actual.reemplazos[k]) return;
+      if (!confirm("¿Quitar tu versión y volver al documento que arma el sistema?")) return;
+      const r = actual.reemplazos[k]; delete actual.reemplazos[k];
+      arch() && arch().del(r.id); guardar(true); pintarDocs();
     },
     quitarArchivo(k, i) {
       const a = actual.archivos[k][i]; if (!a) return;
