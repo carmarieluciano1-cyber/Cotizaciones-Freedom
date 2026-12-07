@@ -55,7 +55,7 @@
   let TPL = null;           // window.PLANTILLAS
   let estado = null;        // { propId, optId }
   let ultimoCtx = null;
-  let movDoc = {}, moverTextos = false;   // posiciones movidas a mano por página y bloque, y si está activo "Mover textos"
+  let movDoc = {}, moverTextos = false, estDoc = {};   // estDoc: tamaño, negrita y color cambiados a mano   // posiciones movidas a mano por página y bloque, y si está activo "Mover textos"
   let bloqueActivo = null;
 
   // ---------------------------------------------------------------------
@@ -499,11 +499,12 @@
       if (b.align === "center") left = b.x + b.w / 2 - width / 2;
       if (b.align === "justify") ws = "normal";
     }
-    const mv = ((movDoc || {})[pagId] || {})[b.id];
-    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${width}pt;` : ""}font-family:'${b.family}';font-weight:${b.weight};font-size:${b.size}pt;line-height:${lh}pt;color:${b.color};text-align:${align};white-space:${ws}${mv ? `;transform:translate(${mv[0]}pt,${mv[1]}pt)` : ""}`;
-    // Textos automáticos de una línea (números): no pueden crecer mucho más que el espacio de la plantilla
-    const mw = auto && ws === "pre" && !b.fw && !tplMulti ? ` data-mw="${(b.w * 0.98).toFixed(1)}" data-fs="${b.size}" data-fa="${b.fa || "l"}"` : "";
-    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}"${mv ? ` data-dx="${mv[0]}" data-dy="${mv[1]}"` : ""}${mw} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
+    const mv = ((movDoc || {})[pagId] || {})[b.id], es = ((estDoc || {})[pagId] || {})[b.id] || {};
+    const fs = es.fs || b.size, k = fs / b.size;
+    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${(width * Math.max(1, k)).toFixed(1)}pt;` : ""}font-family:'${b.family}';font-weight:${es.fw || b.weight};font-size:${fs}pt;line-height:${(lh * k).toFixed(2)}pt;color:${es.c || b.color};text-align:${align};white-space:${ws}${mv ? `;transform:translate(${mv[0]}pt,${mv[1]}pt)` : ""}`;
+    // Textos automáticos de una línea (números): no pueden crecer mucho más que el espacio de la plantilla (salvo que les cambien el tamaño a mano)
+    const mw = auto && ws === "pre" && !b.fw && !tplMulti && !es.fs ? ` data-mw="${(b.w * 0.98).toFixed(1)}" data-fs="${b.size}" data-fa="${b.fa || "l"}"` : "";
+    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}" data-fs0="${b.size}" data-lhr="${(lh / b.size).toFixed(4)}" data-fw0="${b.weight}" data-c0="${b.color}"${mv ? ` data-dx="${mv[0]}" data-dy="${mv[1]}"` : ""}${mw} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
   }
 
   function bloquesPagina(tplKey, pagId, ctx, filtro, cambios) {
@@ -890,7 +891,15 @@
 .pp-thumb .del{position:absolute;top:3px;right:5px;color:#fff;font-weight:700;text-shadow:0 0 3px #000;font-size:14px}
 @keyframes pp-tool{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 #ppTool{animation:pp-tool 160ms var(--pp-ease) both;transform-origin:bottom left}
-#ppTool{position:fixed;z-index:70;display:none;gap:6px;background:#0f172a;color:#fff;border-radius:8px;padding:5px 8px;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#ppTool{position:fixed;z-index:70;display:none;align-items:center;gap:2px;background:#0f172a;color:#fff;border-radius:10px;padding:4px;font-size:11px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+#ppTool button{border-radius:7px;padding:5px 8px;transition:background-color 120ms var(--pp-ease),transform 120ms var(--pp-ease)}
+#ppTool button:active{transform:scale(.95)}
+@media (hover:hover) and (pointer:fine){#ppTool button:hover{background:rgba(255,255,255,.12)}}
+#ppTool button.on{background:#ffab00;color:#0f172a}
+#ppTool .fs{min-width:44px;text-align:center;color:#cbd5e1;font-variant-numeric:tabular-nums}
+#ppTool .sep{width:1px;height:18px;background:rgba(255,255,255,.18);margin:0 4px}
+#ppTool .col{padding:5px}#ppTool .col span{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+#ppTool .col.on{background:rgba(255,255,255,.18)}#ppTool .col.on span{box-shadow:0 0 0 2px #ffab00}
 #ppTool button{color:#fff;font-weight:600;background:none;border:0;cursor:pointer;font-size:11px}
 #ppTool span{color:#94a3b8}
 #ppCargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px}
@@ -938,7 +947,12 @@
         </aside>
         <div id="ppPages"></div>
       </div>
-      <div id="ppTool"><span>Texto cambiado a mano</span><button type="button" id="ppToolBtn">↺ Volver al automático</button></div>`;
+      <div id="ppTool">
+        <button type="button" data-a="menos" title="Letra más pequeña">A−</button><span id="ppToolFs" class="fs">—</span><button type="button" data-a="mas" title="Letra más grande">A+</button>
+        <i class="sep"></i><button type="button" data-a="neg" id="ppToolNeg" title="Negrita"><b>B</b></button>
+        <i class="sep"></i>${[["#ffab00", "Naranja"], ["#2b2b2b", "Negro"], ["#6b6b6b", "Gris"], ["#ffffff", "Blanco"]].map(([c, t]) => `<button type="button" class="col" data-a="color" data-c="${c}" title="${t}"><span style="background:${c}"></span></button>`).join("")}
+        <i class="sep"></i><button type="button" data-a="mover" id="ppToolMov" title="Mover textos (arrastrar)">✥ Mover</button>
+        <button type="button" id="ppToolBtn" data-a="orig" title="Volver este texto a como estaba: palabras, tamaño, color y lugar">↺ Original</button></div>`;
     document.body.appendChild(div);
 
     // Mover textos: arrastrar con el ratón o el dedo (solo transform, para que sea fluido)
@@ -952,6 +966,7 @@
       arr = { el, sx: e.clientX, sy: e.clientY, dx: parseFloat(el.dataset.dx) || 0, dy: parseFloat(el.dataset.dy) || 0, k: esc0 * 96 / 72 };
       el.setPointerCapture(e.pointerId); el.classList.add("pp-arrastrando");
       pages.querySelectorAll(".pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); el.classList.add("pp-sel");
+      bloqueActivo = el; mostrarTool(el);
     });
     pages.addEventListener("pointermove", (e) => {
       if (!arr) return;
@@ -962,6 +977,7 @@
       if (!arr) return; const a = arr; arr = null; a.el.classList.remove("pp-arrastrando");
       if (a.ndx === undefined) return;
       guardarPos(a.el, Math.round(a.ndx * 2) / 2, Math.round(a.ndy * 2) / 2);
+      mostrarTool(a.el);
     };
     pages.addEventListener("pointerup", soltar); pages.addEventListener("pointercancel", soltar);
     document.addEventListener("keydown", (e) => {
@@ -974,7 +990,7 @@
     // Guardar lo que se escribe en la propuesta
     pages.addEventListener("focusin", (e) => { const el = e.target.closest(".pp-t"); if (el) { bloqueActivo = el; mostrarTool(el); } });
     pages.addEventListener("input", (e) => { const el = e.target.closest(".pp-t"); if (el) { el.classList.add("pp-ed"); mostrarTool(el); } });
-    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover")) $("ppTool").style.display = "none"; }, 150); } });
+    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover") && !moverTextos) $("ppTool").style.display = "none"; }, 150); } });
     pages.addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.closest(".pp-t")) e.target.blur(); });
     pages.addEventListener("paste", (e) => {
       const el = e.target.closest(".pp-t"); if (!el) return;
@@ -983,19 +999,66 @@
       document.execCommand("insertText", false, t);
     });
     pages.addEventListener("scroll", () => { if (bloqueActivo && document.activeElement === bloqueActivo) mostrarTool(bloqueActivo); });
-    $("ppToolBtn").addEventListener("mousedown", (e) => e.preventDefault());
-    $("ppToolBtn").addEventListener("click", () => { if (bloqueActivo) restaurarBloque(bloqueActivo); });
+    $("ppTool").addEventListener("mousedown", (e) => e.preventDefault());   // no le quita el foco al texto
+    $("ppTool").addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (b) accionTool(b.dataset.a, b); });
+    // En modo mover, al tocar fuera de un texto se esconde la barra
+    document.addEventListener("pointerdown", (e) => { if (moverTextos && !e.target.closest(".pp-t") && !e.target.closest("#ppTool")) { $("ppTool").style.display = "none"; document.querySelectorAll("#ppPages .pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); } });
     window.addEventListener("resize", () => { if ($("ppOverlay").style.display !== "none") escalar(); });
     window.addEventListener("beforeprint", () => { if ($("ppOverlay").style.display !== "none") document.querySelectorAll(".pp-t:focus").forEach(el => el.blur()); });
   }
 
   function mostrarTool(el) {
     const t = $("ppTool");
-    if (!el.classList.contains("pp-ed")) { t.style.display = "none"; return; }
+    if (!el || (estado && estado.preliminar)) { t.style.display = "none"; return; }
     const r = el.getBoundingClientRect();
     t.style.display = "flex";
-    t.style.left = Math.max(8, Math.min(window.innerWidth - 260, r.left)) + "px";
-    t.style.top = Math.max(8, r.top - 34) + "px";
+    const w = t.offsetWidth || 420;
+    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
+    t.style.top = (r.top > 52 ? r.top - 42 : r.bottom + 8) + "px";
+    $("ppToolFs").textContent = Math.round(parseFloat(el.style.fontSize) * 10) / 10 + " pt";
+    $("ppToolNeg").classList.toggle("on", Number(el.style.fontWeight) >= 700);
+    $("ppToolMov").classList.toggle("on", moverTextos);
+    t.querySelectorAll(".col").forEach(b => b.classList.toggle("on", el.style.color.replace(/\s/g, "") === hexRgb(b.dataset.c)));
+  }
+  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16},${(n >> 8) & 255},${n & 255})`; };
+  // Cambia tamaño, negrita o color del texto marcado y lo guarda en la opción
+  function estiloBloque(el, cambio) {
+    const pag = el.dataset.pag, b = el.dataset.b, fs0 = parseFloat(el.dataset.fs0);
+    let cur = null;
+    cambiarDoc(doc => {
+      doc.est = doc.est || {}; doc.est[pag] = doc.est[pag] || {};
+      const e = Object.assign({}, doc.est[pag][b] || {});
+      cambio(e, fs0);
+      if (e.fs && Math.abs(e.fs - fs0) < 0.05) delete e.fs;
+      if (e.fw && String(e.fw) === el.dataset.fw0) delete e.fw;
+      if (e.c && e.c.toLowerCase() === (el.dataset.c0 || "").toLowerCase()) delete e.c;
+      if (Object.keys(e).length) doc.est[pag][b] = e; else delete doc.est[pag][b];
+      cur = e;
+    });
+    estDoc[pag] = estDoc[pag] || {}; if (Object.keys(cur).length) estDoc[pag][b] = cur; else delete estDoc[pag][b];
+    // Se aplica en pantalla sin redibujar todo
+    const fs = cur.fs || fs0;
+    el.style.fontSize = fs + "pt"; el.style.lineHeight = (fs * parseFloat(el.dataset.lhr || 1.2)).toFixed(2) + "pt";
+    el.style.fontWeight = cur.fw || el.dataset.fw0; el.style.color = cur.c || el.dataset.c0;
+    if (cur.fs) { el.removeAttribute("data-mw"); }
+    alinearBases(el.closest(".pp-page"));
+    mostrarTool(el);
+  }
+  function accionTool(a, btn) {
+    const el = bloqueActivo; if (!el || !el.isConnected) return;
+    if (a === "mas" || a === "menos") estiloBloque(el, (e, fs0) => { const cur = e.fs || parseFloat(el.style.fontSize) || fs0; e.fs = Math.max(5, Math.min(120, Math.round((cur * (a === "mas" ? 1.08 : 1 / 1.08)) * 10) / 10)); });
+    else if (a === "neg") estiloBloque(el, (e) => { e.fw = Number(el.style.fontWeight) >= 700 ? 400 : 800; });
+    else if (a === "color") estiloBloque(el, (e) => { e.c = btn.dataset.c; });
+    else if (a === "mover") { mover(); }
+    else if (a === "orig") restaurarTodoBloque(el);
+  }
+  function restaurarTodoBloque(el) {
+    const pag = el.dataset.pag, b = el.dataset.b;
+    cambiarDoc(doc => { if (doc.est && doc.est[pag]) delete doc.est[pag][b]; if (doc.mov && doc.mov[pag]) delete doc.mov[pag][b]; });
+    if (estDoc[pag]) delete estDoc[pag][b];
+    if (el.classList.contains("pp-ed")) restaurarBloque(el);
+    $("ppTool").style.display = "none";
+    dibujar();
   }
 
   function textoDeBloque(el) { return (el.innerText || "").replace(/ /g, " ").replace(/\n$/, ""); }
@@ -1151,8 +1214,8 @@
         <p id="ppEditCount" style="font-size:11.5px;color:#475569;line-height:1.5"></p>
         <button type="button" id="ppMoverBtn" class="pp-btn ${moverTextos ? "" : "light"}" style="width:100%;margin-top:8px" onclick="FEGPropuesta.mover()">${moverTextos ? "✓ Listo, dejar de mover" : "✥ Mover textos"}</button>
         ${moverTextos ? `<p style="font-size:10.5px;color:#b45309;margin-top:6px;line-height:1.4">Arrastra cualquier texto a donde lo quieras. Con las flechas del teclado lo mueves de a poquito (con Shift, más rápido).</p>` : ""}
-        ${Object.keys(ctx.doc.mov || {}).some(k => Object.keys(ctx.doc.mov[k] || {}).length) ? `<button type="button" class="pp-link" style="margin-top:6px" onclick="FEGPropuesta.posicionesOriginales()">Volver los textos a su lugar</button>` : ""}
-        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.4">Toca cualquier texto de las páginas y escríbelo como quieras. Si después cambias algo en el cotizador, los textos que no tocaste se actualizan solos.</p></div>`;
+        ${["mov", "est"].some(t => Object.keys(ctx.doc[t] || {}).some(k => Object.keys(ctx.doc[t][k] || {}).length)) ? `<button type="button" class="pp-link" style="margin-top:6px" onclick="FEGPropuesta.posicionesOriginales()">Volver tamaños, colores y lugares a como estaban</button>` : ""}
+        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.4">Toca cualquier texto de las páginas y escríbelo como quieras. Arriba del texto sale una barra para cambiarle el tamaño (A− / A+), ponerlo en negrita, cambiarle el color o moverlo. Si después cambias algo en el cotizador, los textos que no tocaste se actualizan solos.</p></div>`;
   }
 
   async function pintarRenders() {
@@ -1204,6 +1267,7 @@
     ctx.paginas = listaPaginas(ctx);
     ultimoCtx = ctx;
     movDoc = (estado && estado.preliminar) ? {} : (ctx.doc.mov || {});
+    estDoc = (estado && estado.preliminar) ? {} : (ctx.doc.est || {});
     const scroll = $("ppSide").scrollTop;
     $("ppSideBody").innerHTML = (estado && estado.preliminar) ? htmlLateralPre(ctx) : htmlLateral(ctx);
     $("ppSide").scrollTop = scroll;
@@ -1230,7 +1294,7 @@
       await document.fonts.ready;
     } catch (e) { }
     if (turno !== dibujando) return;
-    ajustarAnchos(cont);
+    // Los textos salen con su tamaño original de la plantilla; si algo no cabe, se ajusta a mano con la barra (A− / A+) o se mueve
     alinearBases(cont);
     if (moverTextos) activarMover(true);
     cont.scrollTop = y;
@@ -1293,8 +1357,8 @@
     activarMover(moverTextos); dibujar();
   }
   function posicionesOriginales() {
-    if (!confirm("¿Volver todos los textos movidos a su lugar original?")) return;
-    cambiarDoc(doc => { delete doc.mov; }); dibujar();
+    if (!confirm("¿Volver todos los textos a su tamaño, color y lugar original? (Las palabras que escribiste se quedan.)")) return;
+    cambiarDoc(doc => { delete doc.mov; delete doc.est; }); dibujar();
   }
   // Orden de la lista de fichas técnicas: el que el usuario arme con las flechas (si no, por tipo de equipo)
   function fichasOrdenadas() {
