@@ -3712,7 +3712,7 @@
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
       tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
     }
-    function abrirCotizacion(id) {
+    function abrirCotizacion(id, silencioso) {
       const prop = readQuotes().find(x => x.id === id);
       if (!prop || !prop.options.length) return;
       clearTimeout(autosaveTimer);
@@ -3727,6 +3727,7 @@
       updateQuoteHeader();
       renderOptionsBar();
       renderComparison();
+      if (silencioso) return;   // solo se carga (para ver la propuesta en PDF sin mostrar la cotización)
       switchTab("comercial");
       showEditor();
       renderTasaPopular();
@@ -4038,9 +4039,11 @@
     }
     function abrirPropGuardada(qid, oid) {
       const q = readQuotes().find(x => x.id === qid), o = q && q.options.find(x => x.id === oid); if (!o) return;
-      abrirCotizacion(qid);
+      const soloVer = !esAdminProp();   // el vendedor solo ve el PDF de la propuesta, no la cotización
+      abrirCotizacion(qid, soloVer);
       if (currentOptionId !== oid) switchOption(oid);
-      setTimeout(() => { if (window.FEGPropuesta) FEGPropuesta.abrir({ preliminar: !!(o.propGuardada && o.propGuardada.preliminar) }); }, 150);
+      const ir = () => { if (window.FEGPropuesta) FEGPropuesta.abrir({ preliminar: !!(o.propGuardada && o.propGuardada.preliminar), soloVer }); };
+      soloVer ? ir() : setTimeout(ir, 150);
     }
     function verVendedor(id) { vendSel = id; listaModo = "cot"; const s = document.getElementById("savedSearch"); if (s) s.value = ""; renderSavedQuotes(); }
     function nuevaParaVendedor() { const v = vendSel; nuevaCotizacion(); vendPendiente = v === "__ing__" ? null : v; pintarVendAsig(); }
@@ -4067,13 +4070,16 @@
     }
     function renderSavedQuotesLista(soloVend) {
       const todas = readQuotes().sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-      document.getElementById("savedCount").textContent = todas.length;
+      const esVendedor = !esAdminProp() && SESION;
+      const deIng = (q) => q.options.some(o => o.propGuardada);   // ya la trabajó ingeniería: el vendedor solo ve el PDF
       const all = soloVend ? todas.filter(q => vendDe(q).id === soloVend) : todas;
       const term = (document.getElementById("savedSearch").value || "").toLowerCase().trim();
-      const list = term ? all.filter(q => `${q.numero || ""} ${q.creadoNombre || ""} ${q.vendedorNombre || ""} ${q.clientName} ${q.options.map(o => `${o.name} ${o.projectName}`).join(" ")}`.toLowerCase().includes(term)) : all;
+      const list0 = term ? all.filter(q => `${q.numero || ""} ${q.creadoNombre || ""} ${q.vendedorNombre || ""} ${q.clientName} ${q.options.map(o => `${o.name} ${o.projectName}`).join(" ")}`.toLowerCase().includes(term)) : all;
       const box = document.getElementById("savedQuotesList");
       const vn = soloVend === "__ing__" ? "Propuestas Ingeniería" : soloVend ? ((PERFILES[soloVend] && (PERFILES[soloVend].full_name || PERFILES[soloVend].email)) || (all[0] && vendDe(all[0]).nombre) || "Vendedor") : "";
       const pgs = propuestasGuardadas(all);
+      const cots = esVendedor ? all.filter(q => !deIng(q)) : all;
+      document.getElementById("savedCount").textContent = esVendedor ? cots.length : todas.length;
       const tabs = `<div class="feg-tabs-l" role="tablist"><button type="button" class="${listaModo === "cot" ? "on" : ""}" onclick="verLista('cot')">Cotizaciones</button><button type="button" class="${listaModo === "prop" ? "on" : ""}" onclick="verLista('prop')">Propuestas guardadas${pgs.length ? `<i>${pgs.length}</i>` : ""}</button></div>`;
       const cab0 = soloVend ? `<div class="feg-vend-cab"><button type="button" onclick="verVendedor(null)">‹ Todos los vendedores</button><b>${escapeHtml(vn)}</b><span>${all.length} ${all.length === 1 ? "cotización" : "cotizaciones"}</span>
           <button type="button" class="nueva" onclick="nuevaParaVendedor()">+ Nueva ${soloVend === "__ing__" ? "de ingeniería" : "para " + escapeHtml(vn.split(" ")[0])}</button></div>` : "";
@@ -4092,7 +4098,8 @@
         </div>`).join("");
         return;
       }
-      if (!all.length) { box.innerHTML = cab + `<p class="py-3 text-[11px] text-slate-400">Todavía no hay cotizaciones guardadas.</p>`; return; }
+      const list = list0.filter(q => cots.includes(q));
+      if (!cots.length) { box.innerHTML = cab + `<p class="py-3 text-[11px] text-slate-400">Todavía no hay cotizaciones guardadas.</p>`; return; }
       if (!list.length) { box.innerHTML = cab + `<p class="py-3 text-[11px] text-slate-400">Ninguna coincide con la búsqueda.</p>`; return; }
       box.innerHTML = cab + list.map(q => {
         // Tipo de proyecto de las opciones (sin precios en esta pantalla)
@@ -4830,7 +4837,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-08-prop-guardadas";
+    const APP_VER = "2026-12-08-solo-pdf";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

@@ -917,6 +917,8 @@
 @media (hover:hover) and (pointer:fine){.pp-mover button:not(:disabled):hover{background:#fff7e6;border-color:#ffcf4d}}
 @media (hover:none){.pp-mover{opacity:1}}
 .pp-nota{font-size:10px;color:#94a3b8;margin-left:auto;text-align:right}
+#ppOverlay.pp-solo #ppSide,#ppOverlay.pp-solo #ppGuardarProp,#ppOverlay.pp-solo #ppTool{display:none!important}
+#ppOverlay.pp-solo .pp-t{cursor:default}
 .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:0;transition:background-color 150ms var(--pp-ease),transform 160ms var(--pp-ease),box-shadow 150ms var(--pp-ease);-webkit-tap-highlight-color:transparent}
 .pp-btn:active{transform:scale(.97)}
 .pp-btn.dark{background:#0f172a;color:#fff}
@@ -1317,14 +1319,15 @@
     $("ppSideBody").innerHTML = (estado && estado.preliminar) ? htmlLateralPre(ctx) : htmlLateral(ctx);
     $("ppSide").scrollTop = scroll;
     pintarFotosPropias();
-    const pre = !!(estado && estado.preliminar);
+    const pre = !!(estado && estado.preliminar), solo = !!(estado && estado.soloVer);
     $("ppOverlay").classList.toggle("pp-pre", pre);
     $("ppTitulo").textContent = `${pre ? "Propuesta preliminar" : "Propuesta"} • ${ctx.prop.clientName || "Cliente"} • ${ctx.opt.name || ""}`;
     const activas = ctx.paginas.filter(p => p.on);
-    $("ppSub").textContent = pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
+    $("ppSub").textContent = solo ? `${activas.length} páginas • Lista para descargar` : pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
     let html = await Promise.all(activas.map(p => htmlPagina(p, ctx)));
     // En la preliminar no se cambian textos y cada página lleva la marca de agua
     if (pre) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, "").replace(/<\/div>\s*$/, `<div class="pp-marca">PRELIMINAR</div></div>`));
+    if (solo) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, ""));
     if (turno !== dibujando) return;
     const cont = $("ppPages");
     const y = cont.scrollTop;
@@ -1356,7 +1359,9 @@
     try { await cargarPlantillas(); } catch (e) { showToast("Falta la carpeta \"propuesta\" en la página (plantillas)", "error"); return; }
     biblio();
     crearPantalla();
-    estado = { propId: currentQuoteId, optId: currentOptionId, preliminar: !!(opc && opc.preliminar) };
+    estado = { propId: currentQuoteId, optId: currentOptionId, preliminar: !!(opc && opc.preliminar), soloVer: !!(opc && opc.soloVer) };
+    // Solo ver (vendedor en Propuestas guardadas): únicamente el PDF, sin datos ni edición
+    $("ppOverlay").classList.toggle("pp-solo", estado.soloVer);
     if (estado.preliminar && typeof pintarHojaCotizacion === "function") pintarHojaCotizacion();
     $("ppGuardarProp").style.display = window.fegPuedeGuardarProp && window.fegPuedeGuardarProp() ? "" : "none";
     $("ppOverlay").style.display = "flex";
@@ -1368,7 +1373,9 @@
     await dibujar();
   }
   function cerrar() {
-    const o = $("ppOverlay"); if (o) o.style.display = "none";
+    const solo = !!(estado && estado.soloVer);
+    if (solo && typeof showHome === "function") showHome();
+    const o = $("ppOverlay"); if (o) { o.style.display = "none"; o.classList.remove("pp-solo"); }
     $("ppTool") && ($("ppTool").style.display = "none");
     document.body.style.overflow = "";
     document.body.classList.remove("pp-abierto");
@@ -1393,7 +1400,7 @@
     movDoc = (readQuotes().find(p => p.id === estado.propId) || {}).options?.find(o => o.id === estado.optId)?.doc?.mov || movDoc;
   }
   function activarMover(on) {
-    document.querySelectorAll("#ppPages .pp-t").forEach(el => { if (on) el.removeAttribute("contenteditable"); else if (!(estado && estado.preliminar)) el.setAttribute("contenteditable", "plaintext-only"); });
+    document.querySelectorAll("#ppPages .pp-t").forEach(el => { if (on) el.removeAttribute("contenteditable"); else if (!(estado && (estado.preliminar || estado.soloVer))) el.setAttribute("contenteditable", "plaintext-only"); });
     $("ppPages").classList.toggle("pp-moviendo", !!on);
     if (!on) document.querySelectorAll("#ppPages .pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel"));
   }
