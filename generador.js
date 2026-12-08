@@ -311,7 +311,8 @@
     const cons = (bc.consumos || []).map(c => parseFloat(c) || 0);
     const horas = cons.map(c => c > 0 ? desc / c : 0);
     const invKw = combo.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
-    const consumo = parseFloat(String(datos.consumo || "").replace(/,/g, ""));
+    // Consumo: cada opción tiene el suyo (las viejas usan el de la cotización)
+    const consumo = parseFloat(String((opt.consumo !== undefined ? opt.consumo : datos.consumo) || "").replace(/,/g, ""));
     const plazoAnios = (r.plazoMeses || 60) / 12;
 
     const v = {
@@ -368,6 +369,9 @@
     // Propuesta comercial / industrial
     v.prodMesC = `${n2(r.kwhMes)}kWh/mes`;
     v.consumoC = consumo > 0 ? `${nt(consumo)}kWh` : "";
+    v.consumoTipo = ["prom", "prev"].includes(opt.consumoTit) ? opt.consumoTit : "max";
+    v.consumoMeses = Math.max(1, parseInt(opt.consumoMeses, 10) || 5);
+    v.consumoTit = v.consumoTipo === "prom" ? "Promedio de consumo mensual" : v.consumoTipo === "prev" ? "Consumo previsto" : "Consumo máximo mensual";
     v.almKwhC = almKwh > 0 ? `${nt(almKwh)} kWh` : "";
     v.tarifa = (datos.tarifa || "BTD").trim();
     v.tarEnergia = (datos.tarEnergia || "9.83").trim();
@@ -606,7 +610,7 @@
     const cuerpo = datos.slice(0, 4).map(([a, b, c], i) => tarjetaPre(56 + (i % 2) * 256, 312 + Math.floor(i / 2) * 112, 244, 96, i === 1 || i === 2, a, b, c)).join("")
       + `<div style="${pAt(56, 560, 500)}${PM}">
           <div style="font-size:11pt;font-weight:700;color:#2b2b2b;margin-bottom:8pt">Pensado para ti</div>
-          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc((v.descL1 + " " + (v.descL2 || "")).trim().replace(/\.?$/, "."))} ${r.sinGeneracion ? "Pensado para que tu casa siga funcionando cuando se va la luz, con energía guardada en baterías de litio." : `Diseñado según tu consumo${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.`}</div></div>`;
+          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc((v.descL1 + " " + (v.descL2 || "")).trim().replace(/\.?$/, "."))} ${r.sinGeneracion ? "Pensado para que tu casa siga funcionando cuando se va la luz, con energía guardada en baterías de litio." : `Diseñado según tu ${v.consumoTipo === "prom" ? `promedio de consumo mensual${v.consumo ? " de " + esc(v.consumo) : ""} (últimos ${v.consumoMeses} ${v.consumoMeses === 1 ? "mes" : "meses"})` : v.consumoTipo === "prev" ? `consumo previsto${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""}` : `consumo${v.consumo ? " máximo de " + esc(v.consumo) + " al mes" : ""}`} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.`}</div></div>`;
     return hojaPre(p, ctx, "Tu proyecto", r.sinGeneracion ? "de respaldo" : "solar",
       `Preparado para <b style="font-weight:700;color:#2b2b2b">${esc(v.cliente || "el cliente")}</b>${v.ubicacion ? " • " + esc(v.ubicacion) : ""}`, cuerpo,
       "La producción solar es un estimado y puede variar según el clima y las condiciones del lugar de la instalación.");
@@ -787,6 +791,19 @@
       filtro = (b) => !ocultar.has(b.id) && (!f0 || f0(b));
       const blocks = TPL.paginas[tplKey].blocks;
       Object.keys(mover).forEach(id => { const b = blocks.find(x => x.id === id); if (b) { objCambios[id] = { y: b.y + mover[id], x: b.x + (moverX[id] || 0) }; } });
+      // Título del consumo elegido en el cotizador
+      const [idTit, idVal] = z.bConsumo || [];
+      if (idTit && !ocultar.has(idTit) && ctx.v.consumoTipo !== "max") {
+        const bt = blocks.find(x => x.id === idTit);
+        if (ctx.v.consumoTipo === "prev") objCambios[idTit] = { text: ctx.v.consumoTit };
+        else if (bt) {
+          // Promedio: dos líneas a 11 pt, centradas en el globito, y el número baja un poco
+          const g = z.consumo, ancho = g[2] - g[0];
+          objCambios[idTit] = { text: `${ctx.v.consumoTit}\n(${ctx.v.consumoMeses} ${ctx.v.consumoMeses === 1 ? "Mes" : "Meses"})`, size: 11, lh: 12.4, x: g[0] + 6, w: ancho - 12, align: "center", y: g[1] + 3 + 11 };
+          const bv = blocks.find(x => x.id === idVal);
+          if (bv) objCambios[idVal] = Object.assign({ y: bv.y }, objCambios[idVal] || {}, { y: (objCambios[idVal] && objCambios[idVal].y || bv.y) + 6 });
+        }
+      }
     }
     // Sin contrato: se quita la palabra "Contrato" y la línea gris que la separa
     if (p.rol === "portada" && !String(ctx.v.contrato || "").trim()) {
@@ -1232,7 +1249,11 @@
             <label class="pp-lab" style="flex:1">Energía (RD$ por kWh)<input class="pp-in" value="${esc(d.tarEnergia || "")}" placeholder="9.83" onchange="FEGPropuesta.setDato('tarEnergia', this.value)"></label>
             <label class="pp-lab" style="flex:1">Potencia (RD$ por kW)<input class="pp-in" value="${esc(d.tarPotencia || "")}" placeholder="10.560" onchange="FEGPropuesta.setDato('tarPotencia', this.value)"></label>
           </div></div>` : ""}
-        <label class="pp-lab">Consumo máximo mensual (kWh)<input class="pp-in" inputmode="decimal" value="${esc(d.consumo || "")}" placeholder="Ej. 1773" onchange="FEGPropuesta.setDato('consumo', this.value)"></label>
+        <label class="pp-lab">${esc(ctx.v.consumoTit)} (kWh)<input class="pp-in" inputmode="decimal" value="${esc(ctx.opt.consumo !== undefined ? ctx.opt.consumo : (d.consumo || ""))}" placeholder="Ej. 1773" onchange="FEGPropuesta.setDato('consumo', this.value)"></label>
+        <div style="display:flex;gap:8px">
+          <label class="pp-lab" style="flex:1">Título del consumo<select class="pp-in" onchange="FEGPropuesta.setDato('consumoTit', this.value)">${[["max", "Consumo máximo mensual"], ["prom", "Promedio de consumo mensual"], ["prev", "Consumo previsto"]].map(([k, t]) => `<option value="${k}"${ctx.v.consumoTipo === k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+          ${ctx.v.consumoTipo === "prom" ? `<label class="pp-lab" style="width:70px">Meses<input class="pp-in" type="number" min="1" max="36" value="${ctx.v.consumoMeses}" onchange="FEGPropuesta.setDato('consumoMeses', this.value)"></label>` : ""}
+        </div>
         <label class="pp-lab">Ubicación<input class="pp-in" value="${esc(d.ubicacion || "")}" placeholder="${esc(ctx.r.province || "")}" onchange="FEGPropuesta.setDato('ubicacion', this.value)"></label>
         <label class="pp-lab">Fecha<input class="pp-in" value="${esc(d.fecha || "")}" placeholder="${hoyTexto()}" onchange="FEGPropuesta.setDato('fecha', this.value)"></label>
         ${[{ contrato: d.contrato, facturaId: d.facturaId }].concat(d.facturasExtra || []).map((x, i) => `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 10px 4px;margin-bottom:8px">
@@ -1472,6 +1493,14 @@
     dibujar();
   }
   function setDato(k, v) {
+    // El consumo y su título son de cada opción
+    if (["consumo", "consumoTit", "consumoMeses"].includes(k)) {
+      const list = readQuotes(), prop = list.find(p => p.id === estado.propId), opt = prop && prop.options.find(o => o.id === estado.optId);
+      if (opt) { opt[k] = String(v || "").trim(); opt.updatedAt = new Date().toISOString(); writeQuotes(list); }
+      const campo = { consumo: "consumoMax", consumoTit: "consumoTit", consumoMeses: "consumoMeses" }[k];
+      if (estado.optId === currentOptionId && $(campo)) { $(campo).value = String(v || "").trim(); if (window.pintarConsumoTit) window.pintarConsumoTit(); }
+      dibujar(); return;
+    }
     cambiarDatos(d => { d[k] = String(v || "").trim(); });
     const campo = { contrato: "contratoNic", consumo: "consumoMax", tipo: "tipoPropuesta" }[k];
     if (campo && $(campo)) $(campo).value = String(v || "").trim();
@@ -1651,6 +1680,13 @@
   }
   window.FEGPropuesta = {
     guardarPropuesta,
+    // Base de datos del CPQ (portada): datasheets que tenemos
+    bdFichas() { biblio(); return settings.fichas.map(f => ({ id: f.id, nombre: f.nombre, cat: f.cat || 6, catTxt: CATS[f.cat || 6] || "Otro", paginas: f.paginas || 1, propia: esPropia(f) })); },
+    async bdPaginasFicha(id) {
+      biblio(); const f = settings.fichas.find(x => x.id === id); if (!f) return [];
+      if (esPropia(f)) { const a = await getArchivo("ficha_" + f.id); return (a && a.paginas) || []; }
+      return Array.from({ length: f.paginas || 1 }, (_, i) => `${BASE}fichas/${f.id}-${i + 1}.jpg`);
+    },
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,

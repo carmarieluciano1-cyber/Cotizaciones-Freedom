@@ -581,6 +581,91 @@
     .feg-vend-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0 10px; border-bottom: 1px solid #f1f5f9; }
     .feg-vend-cab button { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
     .feg-vend-cab b { font-size: 15px; color: #0f172a; } .feg-vend-cab span { font-size: 11.5px; color: #64748b; }
+    /* ===== Base de datos del CPQ (portada) ===== */
+    .feg-bd { background: #fff; border: 1px solid rgb(226 232 240 / .8); border-radius: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / .04); padding: 20px; }
+    .feg-bd[hidden] { display: none; }
+    .feg-bd-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .feg-bd-cab h3 { font-family: Montserrat, Inter, sans-serif; font-size: 17px; font-weight: 800; color: #2e2e2e; display: flex; align-items: center; gap: 8px; }
+    .feg-bd-cab h3::before { content: ""; width: 4px; height: 18px; border-radius: 3px; background: #ffab00; }
+    .feg-bd-cab p { font-size: 12.5px; color: #6b6b6b; margin-top: 2px; }
+    .feg-bd-cab input { width: 220px; max-width: 100%; font-size: 13px; padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; outline: none; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+    .feg-bd-cab input:focus { border-color: #ffab00; box-shadow: 0 0 0 3px rgb(255 171 0 / .18); background: #fff; }
+    .feg-bd-tabs { position: relative; display: flex; gap: 2px; margin-top: 16px; padding: 4px; background: #f1f5f9; border-radius: 12px; overflow-x: auto; scrollbar-width: none; }
+    .feg-bd-tabs::-webkit-scrollbar { display: none; }
+    .feg-bd-tabs button { position: relative; z-index: 1; flex: 1 0 auto; font-size: 12.5px; font-weight: 700; color: #64748b; background: transparent; border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer; white-space: nowrap; transition: color 180ms ease-out; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .feg-bd-tabs button.on { color: #0f172a; }
+    .feg-bd-tabs button:active { transform: scale(.97); }
+    .feg-bd-tabs button i { font-style: normal; font-size: 10.5px; font-weight: 700; color: #8a5a00; background: #ffe7ad; border-radius: 999px; padding: 1px 7px; }
+    .feg-bd-tabs button[hidden] { display: none; }
+    .feg-bd-tabs .ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgb(15 23 42 / .12); transition: transform 260ms cubic-bezier(.23,1,.32,1), width 260ms cubic-bezier(.23,1,.32,1); }
+    .feg-bd-cuerpo { margin-top: 14px; min-height: 120px; }
+    .feg-bd-cuerpo.entra { animation: bdEntra 200ms cubic-bezier(.23,1,.32,1); }
+    @keyframes bdEntra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .feg-bd-grupo + .feg-bd-grupo { margin-top: 18px; }
+    .feg-bd-grupo > h4 { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+    .feg-bd-grupo > h4 span { font-weight: 600; letter-spacing: 0; text-transform: none; color: #cbd5e1; }
+    .feg-bd-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+    .feg-bd-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid #eef0f3; background: #fff; cursor: pointer; transition: border-color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms ease-out; }
+    .feg-bd-item:active { transform: scale(.98); }
+    .feg-bd-item.fijo { cursor: default; }
+    .feg-bd-item .ic { flex: 0 0 34px; height: 34px; border-radius: 10px; background: #2e2e2e; color: #ffab00; display: inline-flex; align-items: center; justify-content: center; }
+    .feg-bd-item .ic svg { width: 17px; height: 17px; }
+    .feg-bd-item .tx { flex: 1; min-width: 0; }
+    .feg-bd-item b { display: block; font-size: 12.5px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-bd-item small { display: block; font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+    .feg-bd-item .ver { font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    @media (hover: hover) and (pointer: fine) {
+      .feg-bd-item:not(.fijo):hover { border-color: #ffd98a; box-shadow: 0 6px 18px -10px rgb(0 0 0 / .2); }
+      .feg-bd-item:not(.fijo):hover .ver { color: #e69500; }
+      .feg-bd-tabs button:not(.on):hover { color: #334155; }
+    }
+    .feg-bd-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .feg-bd-tabla th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #94a3b8; padding: 6px 10px; border-bottom: 1px solid #eef0f3; }
+    .feg-bd-tabla td { padding: 8px 10px; border-bottom: 1px solid #f4f5f7; color: #334155; }
+    .feg-bd-tabla td.n, .feg-bd-tabla th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .feg-bd-tabla td.g { font-size: 11px; font-weight: 700; color: #8a5a00; background: #fffaf0; }
+    .feg-bd-tabla tr:last-child td { border-bottom: 0; }
+    .feg-bd-caja { border: 1px solid #eef0f3; border-radius: 12px; overflow: hidden; overflow-x: auto; }
+    .feg-bd-reglas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+    .feg-bd-regla { border: 1px solid #eef0f3; border-radius: 12px; padding: 12px 14px; background: #fff; }
+    .feg-bd-regla b { display: block; font-size: 12.5px; color: #1e293b; margin-bottom: 4px; }
+    .feg-bd-regla p { font-size: 12px; line-height: 1.45; color: #64748b; }
+    .feg-bd-regla p strong { color: #1e293b; font-weight: 700; }
+    .feg-bd-vacio { padding: 26px 8px; text-align: center; font-size: 12.5px; color: #94a3b8; }
+    /* Visor de documentos */
+    .feg-bd-visor { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(15 15 15 / .55); }
+    .feg-bd-visor[hidden] { display: none; }
+    .feg-bd-visor .panel { width: min(880px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: #f4f4f2; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); animation: bdVisor 220ms cubic-bezier(.23,1,.32,1); }
+    .feg-bd-visor.sale { animation: bdFondoSale 160ms ease-out forwards; }
+    .feg-bd-visor.sale .panel { animation: bdVisorSale 160ms ease-out forwards; }
+    @keyframes bdVisor { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes bdVisorSale { to { opacity: 0; transform: scale(.97); } }
+    @keyframes bdFondoSale { to { background: rgb(15 15 15 / 0); } }
+    .feg-bd-visor .top { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; background: #2b2b2b; color: #fff; }
+    .feg-bd-visor .top b { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-bd-visor .top small { font-size: 11.5px; color: rgb(255 255 255 / .55); white-space: nowrap; }
+    .feg-bd-visor .top button { border: 0; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700; background: rgb(255 255 255 / .1); color: #fff; cursor: pointer; }
+    .feg-bd-visor .top button:active { transform: scale(.97); }
+    .feg-bd-visor .pags { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .feg-bd-visor .pags img { width: 100%; max-width: 760px; height: auto; background: #fff; border-radius: 6px; box-shadow: 0 4px 18px -8px rgb(0 0 0 / .25); }
+    @media (prefers-reduced-motion: reduce) {
+      .feg-bd-cuerpo.entra, .feg-bd-visor .panel, .feg-bd-visor.sale, .feg-bd-visor.sale .panel { animation-name: bdFade; }
+      .feg-bd-tabs .ind { transition: none; }
+      @keyframes bdFade { from { opacity: 0; } to { opacity: 1; } }
+    }
+    html[data-tema="oscuro"] .feg-bd, html[data-tema="oscuro"] .feg-bd-item, html[data-tema="oscuro"] .feg-bd-regla { background: #1e1e1e; border-color: #2e2e2e; }
+    html[data-tema="oscuro"] .feg-bd-cab h3, html[data-tema="oscuro"] .feg-bd-item b, html[data-tema="oscuro"] .feg-bd-regla b, html[data-tema="oscuro"] .feg-bd-regla p strong { color: #f2f2f0; }
+    html[data-tema="oscuro"] .feg-bd-tabs { background: #262626; } html[data-tema="oscuro"] .feg-bd-tabs .ind { background: #3a3a3a; } html[data-tema="oscuro"] .feg-bd-tabs button.on { color: #f2f2f0; }
+    html[data-tema="oscuro"] .feg-bd-cab input { background: #1a1a1a; border-color: #333; color: #e5e5e2; }
+    html[data-tema="oscuro"] .feg-bd-caja { border-color: #2e2e2e; } html[data-tema="oscuro"] .feg-bd-tabla td { color: #d4d4d0; border-color: #2a2a2a; } html[data-tema="oscuro"] .feg-bd-tabla th { border-color: #2e2e2e; }
+    html[data-tema="oscuro"] .feg-bd-tabla td.g { background: #2a2416; color: #ffcf6b; }
+    html[data-tema="oscuro"] .feg-bd-visor .panel { background: #161616; }
+    .feg-cons-tit { display: flex; gap: 8px; align-items: center; }
+    .feg-cons-tit select { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #334155; }
+    .feg-cons-meses { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; white-space: nowrap; }
+    .feg-cons-meses[hidden] { display: none; }
+    .feg-cons-meses input { width: 52px; font-size: 12px; padding: 6px 6px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center; background: #fff; }
+    html[data-tema="oscuro"] .feg-cons-tit select, html[data-tema="oscuro"] .feg-cons-meses input { background: #1c1c1c; border-color: #333; color: #e5e5e2; }
     .feg-vend-cab .nueva { margin-left: auto; background: #ffab00; color: #2b2b2b; font-weight: 800; }
     .feg-tabs-l { display: inline-flex; gap: 4px; padding: 4px; margin: 10px 0 2px; background: #f1f5f9; border-radius: 12px; }
     .feg-tabs-l button { font-size: 12.5px; font-weight: 700; color: #64748b; background: transparent; border: 0; border-radius: 9px; padding: 7px 14px; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
@@ -988,6 +1073,28 @@
           <span class="feg-opcion-flecha" aria-hidden="true">→</span>
         </button>
       </div>
+
+      <!-- Base de datos del CPQ: lo que usa el cotizador, para consultar -->
+      <section id="cpqBD" class="feg-bd" hidden>
+        <div class="feg-bd-cab">
+          <div><h3>Base de datos del CPQ</h3><p>Datasheets, documentos, precios y reglas que usa el cotizador.</p></div>
+          <input type="search" id="bdBuscar" placeholder="Buscar en la base de datos…" oninput="bdPintar(false)" aria-label="Buscar en la base de datos">
+        </div>
+        <div class="feg-bd-tabs" id="bdTabs" role="tablist">
+          <span class="ind" aria-hidden="true"></span>
+          <button type="button" role="tab" data-t="fichas" class="on" onclick="bdVer('fichas')">Datasheets <i id="bdN_fichas"></i></button>
+          <button type="button" role="tab" data-t="docs" onclick="bdVer('docs')">Documentos de sometimiento</button>
+          <button type="button" role="tab" data-t="precios" onclick="bdVer('precios')">Precios de equipos</button>
+          <button type="button" role="tab" data-t="reglas" onclick="bdVer('reglas')">Reglas eléctricas</button>
+        </div>
+        <div id="bdCuerpo" class="feg-bd-cuerpo" role="tabpanel"></div>
+      </section>
+      <div id="bdVisor" class="feg-bd-visor no-print" hidden onclick="if(event.target===this)bdCerrar()">
+        <div class="panel" role="dialog" aria-modal="true" aria-labelledby="bdVisorTit">
+          <div class="top"><b id="bdVisorTit">Documento</b><small id="bdVisorN"></small><button type="button" onclick="bdCerrar()">Cerrar</button></div>
+          <div class="pags" id="bdVisorPags"></div>
+        </div>
+      </div>
     </div>
 
     <!-- ===================== USUARIOS (solo administradores) ===================== -->
@@ -1142,9 +1249,18 @@
                 <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
                 <input type="text" id="projectName" value="Sistema Solar 13 kWp" oninput="recalculateAll()"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Consumo máximo mensual (kWh)</label>
+                <label for="consumoMax" class="block text-xs font-medium text-slate-600 mb-1 mt-3"><span id="consumoLbl">Consumo máximo mensual</span> (kWh)</label>
                 <input type="text" id="consumoMax" value="" inputmode="decimal" placeholder="Ej. 1773" oninput="scheduleAutosave()"
                   class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                <div class="feg-cons-tit mt-2">
+                  <select id="consumoTit" onchange="cambiarTituloConsumo()" title="Cómo sale el título del consumo en la propuesta y en la preliminar">
+                    <option value="max">Título: Consumo máximo mensual</option>
+                    <option value="prom">Título: Promedio de consumo mensual</option>
+                    <option value="prev">Título: Consumo previsto</option>
+                  </select>
+                  <label id="consumoMesesBox" class="feg-cons-meses" hidden><input type="number" id="consumoMeses" min="1" max="36" value="5" inputmode="numeric" oninput="pintarConsumoTit();scheduleAutosave()"> meses</label>
+                </div>
+                <p class="text-[10.5px] text-slate-400 mt-1">Cada opción guarda su propio consumo. Al duplicar, se copia.</p>
               </div>
             </div>
 
@@ -1342,7 +1458,7 @@
         <div id="viewComercial" class="space-y-5">
           <div id="fegRevIng" class="feg-rev" hidden></div>
           <div id="fegAvisoIng" class="feg-aviso-ing"><div class="ico">!</div><div><b>Consultar con ingeniería</b><span id="fegAvisoIngTxt"></span>
-            <small>Los vendedores pueden cotizar hasta 16 kW de inversor (en cualquier combinación) y hasta 3 baterías. Para sistemas más grandes, el precio lo da ingeniería.</small></div></div>
+            <small>Los vendedores pueden cotizar hasta 24 kW de inversor (en cualquier combinación) y hasta 3 baterías. Para sistemas más grandes, el precio lo da ingeniería.</small></div></div>
           <!-- Encabezado de la hoja de cotización: fecha, número y quién la trabajó -->
           <div id="hojaCotEnc" class="feg-hoja-enc">
             <div class="feg-logo logo" aria-label="Freedom Energy Group"></div>
@@ -3241,7 +3357,144 @@
       if (window.FEGSometimiento && FEGSometimiento.avisos) FEGSometimiento.avisos();
       window.scrollTo({ top: 0 });
     }
+    // =========================================================================
+    // BASE DE DATOS DEL CPQ (portada): datasheets, documentos, precios y reglas
+    // =========================================================================
+    let bdTab = "fichas", bdDocsCache = null;
+    const BD_IC = {
+      doc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>`,
+      panel: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-2 10H6z"/><path d="M4.8 9h14.4M12 5v10M8 15l-1 4M16 15l1 4"/></svg>`,
+      inv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m13 7-3 5h4l-3 5"/></svg>`,
+      bat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3M6 10v4M9.5 10v4"/></svg>`,
+      sello: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m9 14.5-1.5 6.5L12 19l4.5 2-1.5-6.5"/></svg>`,
+      sis: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`
+    };
+    const bdUsd = (n) => "US$" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const bdNum = (n) => (Number(n) || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const bdTermino = () => (document.getElementById("bdBuscar").value || "").toLowerCase().trim();
+    const bdFiltra = (arr, txt) => { const t = bdTermino(); return t ? arr.filter(x => txt(x).toLowerCase().includes(t)) : arr; };
+    function bdInit() {
+      const sec = document.getElementById("cpqBD"); if (!sec) return;
+      sec.hidden = !(SESION && puede.algo());
+      if (sec.hidden) return;
+      document.querySelector('#bdTabs [data-t="precios"]').hidden = !puede.verCostos();
+      if (bdTab === "precios" && !puede.verCostos()) bdTab = "fichas";
+      bdDocsCache = null;
+      bdVer(bdTab, true);
+    }
+    function bdIndicador() {
+      const b = document.querySelector(`#bdTabs [data-t="${bdTab}"]`), ind = document.querySelector("#bdTabs .ind");
+      if (!b || !ind || !b.offsetWidth) return;
+      ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`;
+    }
+    function bdVer(t, sinAnim) {
+      bdTab = t;
+      document.querySelectorAll("#bdTabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); b.setAttribute("aria-selected", b.dataset.t === t); });
+      requestAnimationFrame(bdIndicador);
+      bdPintar(!sinAnim);
+    }
+    async function bdPintar(anim) {
+      const box = document.getElementById("bdCuerpo"); if (!box) return;
+      let html = "";
+      if (bdTab === "fichas") html = bdHtmlFichas();
+      else if (bdTab === "docs") {
+        if (!bdDocsCache) { box.innerHTML = `<div class="feg-bd-vacio">Cargando documentos…</div>`; try { bdDocsCache = window.FEGSometimiento && FEGSometimiento.bdDocs ? await FEGSometimiento.bdDocs() : { docs: [], sistema: [] }; } catch (e) { bdDocsCache = { docs: [], sistema: [] }; } if (bdTab !== "docs") return; }
+        html = bdHtmlDocs();
+      }
+      else if (bdTab === "precios") html = bdHtmlPrecios();
+      else html = bdHtmlReglas();
+      box.innerHTML = html || `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay nada aquí."}</div>`;
+      if (anim) { box.classList.remove("entra"); void box.offsetWidth; box.classList.add("entra"); }
+      const n = window.FEGPropuesta && FEGPropuesta.bdFichas ? FEGPropuesta.bdFichas().length : 0;
+      document.getElementById("bdN_fichas").textContent = n || "";
+    }
+    const bdItem = (ic, nombre, sub, onclick, ver) => `<button type="button" title="${escapeHtml(nombre + (sub ? " — " + sub : ""))}" class="feg-bd-item${onclick ? "" : " fijo"}"${onclick ? ` onclick="${onclick}"` : ""}><span class="ic">${ic}</span><span class="tx"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(sub)}</small></span>${ver ? `<span class="ver">${ver}</span>` : ""}</button>`;
+    const bdGrupo = (titulo, n, cuerpo) => `<div class="feg-bd-grupo"><h4>${escapeHtml(titulo)}${n !== null ? ` <span>${n}</span>` : ""}</h4>${cuerpo}</div>`;
+    function bdHtmlFichas() {
+      const L = bdFiltra(window.FEGPropuesta && FEGPropuesta.bdFichas ? FEGPropuesta.bdFichas() : [], f => `${f.nombre} ${f.catTxt}`);
+      const ICS = { 1: BD_IC.panel, 2: BD_IC.inv, 3: BD_IC.bat };
+      const PL = { 1: "Paneles", 2: "Inversores", 3: "Baterías", 4: "Estructura", 5: "Cables", 6: "Otros" };
+      return [1, 2, 3, 4, 5, 6].map(c => {
+        const g = L.filter(f => f.cat === c).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+        return g.length ? bdGrupo(PL[c], g.length, `<div class="feg-bd-lista">${g.map(f => bdItem(ICS[c] || BD_IC.doc, f.nombre, `${f.paginas} ${f.paginas === 1 ? "página" : "páginas"}${f.propia ? " • subida por el equipo" : ""}`, `bdAbrir('ficha','${escapeHtml(f.id)}')`, "Ver →")).join("")}</div>`) : "";
+      }).join("");
+    }
+    function bdHtmlDocs() {
+      const d = bdDocsCache || { docs: [], sistema: [] };
+      const sis = bdFiltra(d.sistema, x => `${x.nombre} ${x.txt}`);
+      let html = sis.length ? bdGrupo("Los arma el sistema", sis.length, `<div class="feg-bd-lista">${sis.map(x => bdItem(BD_IC.sis, x.nombre, x.txt, x.img ? `bdAbrir('plantilla','${x.key}')` : "", x.img ? "Ver →" : "Automático")).join("")}</div>`) : "";
+      const TIT = [["cne", "Certificaciones de la CNE"], ["distribuidor", "Cartas de distribuidores"], ["garantiaFab", "Garantías de fábrica"], ["ficha", "Datasheets subidos en sometimientos"], ["codia", "CODIA"]];
+      TIT.forEach(([t, tit]) => {
+        const g = bdFiltra(d.docs.filter(x => x.tipo === t), x => `${x.nombre} ${x.claves} ${x.tipoTxt}`);
+        if (g.length) html += bdGrupo(tit, g.length, `<div class="feg-bd-lista">${g.map(x => bdItem(t === "ficha" ? BD_IC.doc : BD_IC.sello, x.nombre, x.claves ? "Cubre: " + x.claves : `${x.paginas} ${x.paginas === 1 ? "página" : "páginas"}`, `bdAbrir('doc','${escapeHtml(x.id)}')`, "Ver →")).join("")}</div>`);
+      });
+      return html;
+    }
+    function bdHtmlPrecios() {
+      if (!puede.verCostos()) return "";
+      const tabla = (cab, filas) => `<div class="feg-bd-caja"><table class="feg-bd-tabla"><thead><tr>${cab.map(([t, n]) => `<th${n ? ' class="n"' : ""}>${t}</th>`).join("")}</tr></thead><tbody>${filas}</tbody></table></div>`;
+      const porGrupo = (arr, fila, cols) => { let g0 = null; return arr.map(x => { const g = x.group || "Otros"; const sep = g !== g0 ? `<tr><td class="g" colspan="${cols}">${escapeHtml(g)}</td></tr>` : ""; g0 = g; return sep + fila(x); }).join(""); };
+      const inv = bdFiltra(settings.inverters || [], x => `${x.group} ${x.name} ${x.kw}`);
+      const bat = bdFiltra(settings.batteries || [], x => `${x.group} ${x.name} ${x.kwh}`);
+      const TIPO = { hibrido: "Híbrido", inyeccion: "Inyección" };
+      let html = "";
+      if (inv.length) html += bdGrupo("Inversores", inv.length, tabla([["Equipo"], ["Tipo"], ["kW", 1], ["Precio", 1]], porGrupo(inv, x => `<tr><td>${escapeHtml(x.name)}</td><td>${TIPO[x.type] || ""}</td><td class="n">${bdNum(x.kw)}</td><td class="n">${bdUsd(x.price)}</td></tr>`, 4)));
+      if (bat.length) html += bdGrupo("Baterías", bat.length, tabla([["Equipo"], ["kWh", 1], ["Precio", 1]], porGrupo(bat, x => `<tr><td>${escapeHtml(x.name)}</td><td class="n">${bdNum(x.kwh)}</td><td class="n">${bdUsd(x.price)}</td></tr>`, 3)));
+      const pw = Number((settings.panel || {}).pricePerW) || 0, r = settings.rules || {};
+      const otros = bdFiltra([
+        ["Panel solar (por vatio)", `US$${pw.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}/W`, `Panel de ${bdNum((settings.panel || {}).w)} W = ${bdUsd(pw * ((settings.panel || {}).w || 0))}`],
+        ["CT Solis 100 A / 5 A", bdUsd(r.ctSolisPrecio), "Botón “+ CT Solis”"],
+        ["Medidor Emporia V3", bdUsd(r.emporiaPrecio), "Proyectos de inyección"]
+      ], x => x.join(" "));
+      if (otros.length) html += bdGrupo("Paneles y accesorios", null, tabla([["Equipo"], ["Detalle"], ["Precio", 1]], otros.map(([a, b, c]) => `<tr><td>${a}</td><td>${c}</td><td class="n">${b}</td></tr>`).join("")));
+      return html;
+    }
+    function bdHtmlReglas() {
+      const r = settings.rules || {}, costos = puede.verCostos();
+      const $u = (n) => costos ? `<strong>${bdUsd(n)}</strong>` : "";
+      const reglas = [
+        ["Límite para vendedores", `Pueden cotizar hasta <strong>${VEND_MAX_INV_KW} kW</strong> de inversor (en cualquier combinación) y hasta <strong>${VEND_MAX_BAT} baterías</strong>. Si pasa, el precio lo da ingeniería.`],
+        ["Eléctricos híbridos", `Cada inversor lleva su eléctrico según los kW. Desde el equipo <strong>#${r.hibDescDesde}</strong> se usa el precio de integración.`],
+        ["Eléctricos de inyección", `Precio por inversor según los kW, con <strong>${bdNum(r.inyDescPct)}%</strong> de descuento por cada inversor adicional.`],
+        ["Panel Board", `Sale si los inversores suman más de <strong>${bdNum(r.pbKwUmbral)} kW</strong> o desde <strong>${r.pbEquiposDesde} inversores</strong>.`],
+        ["Embarrado de baterías", `Desde <strong>${r.embBatDesde} baterías</strong>, con hasta ${r.embInvMax} inversores y si inversores + baterías está entre ${r.embSumaMin} y ${r.embSumaMax}${costos ? `: 4–5 → ${$u(r.embP4a5)}, 6–7 → ${$u(r.embP6a7)}, 8–11 → ${$u(r.embP8a11)}, 12–15 → ${$u(r.embP12a15)}` : ""}. Si pasa de ${r.embSumaMax}, el precio se pone a mano.`],
+        ["Cablería de baterías", `Se agrega ${costos ? $u(r.cableriaPorDif) : "un monto"} por cada batería que pase de la cantidad de inversores.`],
+        ["Medidor Emporia", `Los proyectos de inyección llevan el medidor Emporia V3${costos ? ` (${$u(r.emporiaPrecio)})` : ""}.`]
+      ];
+      const lr = bdFiltra(reglas, x => x.join(" ").replace(/<[^>]+>/g, ""));
+      let html = lr.length ? bdGrupo("Reglas que usa el cotizador", lr.length, `<div class="feg-bd-reglas">${lr.map(([t, p]) => `<div class="feg-bd-regla"><b>${t}</b><p>${p}</p></div>`).join("")}</div>`) : "";
+      if (costos && !bdTermino()) {
+        const tabla = (cab, filas) => `<div class="feg-bd-caja"><table class="feg-bd-tabla"><thead><tr>${cab.map(([t, n]) => `<th${n ? ' class="n"' : ""}>${t}</th>`).join("")}</tr></thead><tbody>${filas}</tbody></table></div>`;
+        html += bdGrupo("Eléctricos híbridos por inversor", null, tabla([["Inversor"], ["Completo", 1], ["Integración", 1]], (settings.elecHibrido || []).map(x => `<tr><td>Hasta ${bdNum(x.kw)} kW</td><td class="n">${bdUsd(x.completo)}</td><td class="n">${bdUsd(x.integracion)}</td></tr>`).join("")));
+        html += bdGrupo("Eléctricos de inyección por inversor", null, tabla([["Inversor"], ["Precio", 1]], (settings.elecInyeccion || []).map(x => `<tr><td>Hasta ${bdNum(x.kw)} kW</td><td class="n">${bdUsd(x.price)}</td></tr>`).join("")));
+        html += bdGrupo("Panel Board de híbridos", null, tabla([["Inversor"], ["Equipos", 1], ["Entrada", 1], ["Salida", 1], ["Bypass", 1]], (settings.pbHibrido || []).map(x => `<tr><td>${bdNum(x.kw)} kW</td><td class="n">${x.equipos}</td><td class="n">${bdUsd(x.entrada)}</td><td class="n">${bdUsd(x.salida)}</td><td class="n">${x.bypass ? bdUsd(x.bypass) : "Integrado"}</td></tr>`).join("")));
+      }
+      return html;
+    }
+    async function bdAbrir(tipo, id) {
+      const v = document.getElementById("bdVisor");
+      let titulo = "", pags = [];
+      v.hidden = false; v.classList.remove("sale");
+      document.getElementById("bdVisorPags").innerHTML = `<div class="feg-bd-vacio" style="color:#9ca3af">Cargando…</div>`;
+      document.body.style.overflow = "hidden";
+      try {
+        if (tipo === "ficha") { const f = FEGPropuesta.bdFichas().find(x => x.id === id); titulo = f ? f.nombre : "Datasheet"; pags = await FEGPropuesta.bdPaginasFicha(id); }
+        else if (tipo === "plantilla") { const x = (bdDocsCache.sistema || []).find(s => s.key === id); titulo = x ? x.nombre + " (plantilla)" : "Plantilla"; pags = x && x.img || []; }
+        else { const x = (bdDocsCache.docs || []).find(s => s.id === id); titulo = x ? x.nombre : "Documento"; pags = await FEGSometimiento.bdPaginasDoc(id); }
+      } catch (e) { pags = []; }
+      document.getElementById("bdVisorTit").textContent = titulo;
+      document.getElementById("bdVisorN").textContent = pags.length ? `${pags.length} ${pags.length === 1 ? "página" : "páginas"}` : "";
+      document.getElementById("bdVisorPags").innerHTML = pags.length ? pags.map((s, i) => `<img src="${s}" alt="Página ${i + 1}" loading="lazy">`).join("") : `<div class="feg-bd-vacio" style="color:#9ca3af">No se encontró el archivo de este documento.</div>`;
+    }
+    function bdCerrar() {
+      const v = document.getElementById("bdVisor"); if (v.hidden) return;
+      v.classList.add("sale");
+      setTimeout(() => { v.hidden = true; v.classList.remove("sale"); document.getElementById("bdVisorPags").innerHTML = ""; document.body.style.overflow = ""; }, 160);
+    }
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") bdCerrar(); });
+    window.addEventListener("resize", () => requestAnimationFrame(bdIndicador));
     function actualizarPortada() {
+      try { bdInit(); } catch (e) { console.warn(e); }
       const nc = readQuotes().length;
       let ns = 0;
       try { ns = (JSON.parse(localStorage.getItem("feg_sometimientos_v1") || "[]") || []).length; } catch (e) { }
@@ -3476,6 +3729,9 @@
       return {
         clientName: document.getElementById("clientName").value,
         projectName: document.getElementById("projectName").value,
+        consumo: document.getElementById("consumoMax").value.trim(),
+        consumoTit: document.getElementById("consumoTit").value,
+        consumoMeses: document.getElementById("consumoMeses").value,
         province: document.getElementById("provinceSelect").value,
         modalidad: document.getElementById("modalidadSelect").value,
         indiceCosto: document.getElementById("indiceCosto").value,
@@ -3525,7 +3781,6 @@
       prop.datos = Object.assign({}, prop.datos || {}, {
         contrato: document.getElementById("contratoNic").value.trim(),
         facturasExtra: leerNicsExtra((prop.datos || {}).facturasExtra),
-        consumo: document.getElementById("consumoMax").value.trim(),
         tipo: document.getElementById("tipoPropuesta").value,
         sinLey: !document.getElementById("conLey57").checked,
         tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
@@ -3562,6 +3817,12 @@
     // Pone en pantalla los datos de una opción
     function applyOption(q) {
       document.getElementById("projectName").value = q.projectName || "";
+      // Consumo: cada opción tiene el suyo (las viejas toman el que tenía la cotización)
+      const pd = ((readQuotes().find(x => x.id === currentQuoteId) || {}).datos) || {};
+      document.getElementById("consumoMax").value = q.consumo !== undefined ? q.consumo : (pd.consumo || "");
+      document.getElementById("consumoTit").value = q.consumoTit || "max";
+      document.getElementById("consumoMeses").value = q.consumoMeses || 5;
+      pintarConsumoTit();
       if (settings.provinces.some(p => p.name === q.province)) document.getElementById("provinceSelect").value = q.province;
       document.getElementById("modalidadSelect").value = q.modalidad || "hibrido";
       document.getElementById("quickStructureSelect").value = q.structure || "0";
@@ -3636,8 +3897,8 @@
       const e = parseFloat(tarifaComTmp.tarEnergia);
       return e > 0 ? e : general;
     }
-    // Vendedores: si el sistema pasa de 16 kW de inversor o de 3 baterías, el precio lo da ingeniería
-    const VEND_MAX_INV_KW = 16, VEND_MAX_BAT = 3;
+    // Vendedores: si el sistema pasa de 24 kW de inversor o de 3 baterías, el precio lo da ingeniería
+    const VEND_MAX_INV_KW = 24, VEND_MAX_BAT = 3;
     // Equipos de la opción actual (si cambian, la aprobación de ingeniería ya no vale)
     function firmaEquipos() {
       const bs = document.getElementById("quickBatterySelect");
@@ -3703,11 +3964,21 @@
     // Incentivo Ley 57-07: cada propuesta puede llevarlo o no
     function aplicarLey57() { document.body.classList.toggle("feg-sin-ley", !document.getElementById("conLey57").checked); }
     window.aplicarLey57 = aplicarLey57;
+    // Título del consumo en la propuesta: máximo mensual, promedio (de N meses) o previsto
+    const CONSUMO_TIT = { max: "Consumo máximo mensual", prom: "Promedio de consumo mensual", prev: "Consumo previsto" };
+    function pintarConsumoTit() {
+      const t = document.getElementById("consumoTit").value || "max";
+      document.getElementById("consumoLbl").textContent = CONSUMO_TIT[t] || CONSUMO_TIT.max;
+      document.getElementById("consumoMesesBox").hidden = t !== "prom";
+    }
+    function cambiarTituloConsumo() { pintarConsumoTit(); scheduleAutosave(); }
+    window.pintarConsumoTit = pintarConsumoTit;
     function setDatosCliente(d) {
       d = d || {};
       pintarNicsExtra(d);
       document.getElementById("contratoNic").value = d.contrato || "";
       document.getElementById("consumoMax").value = d.consumo || "";
+      document.getElementById("consumoTit").value = "max"; document.getElementById("consumoMeses").value = 5; pintarConsumoTit();
       document.getElementById("tipoPropuesta").value = d.tipo === "comercial" ? "comercial" : "";
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
       tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
@@ -4837,7 +5108,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-08-solo-pdf";
+    const APP_VER = "2026-12-08-base-datos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

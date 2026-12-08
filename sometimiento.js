@@ -2086,6 +2086,30 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   }
 
   window.FEGSometimiento = {
+    // Base de datos del CPQ (portada): documentos que se usan en los sometimientos
+    async bdDocs() {
+      try { await buscarRuta(); } catch (e) { }
+      try { await sincronizarBiblio(); } catch (e) { }
+      const docs = bibliotecaCompleta().map(d => ({ id: d.id, tipo: d.tipo, tipoTxt: tipoBibTxt(d.tipo), nombre: d.nombre, claves: d.claves || "", paginas: d.src ? d.src.length : (d.paginas || 1), fijo: !!d.fijo }));
+      const cod = biblio().codia;
+      docs.push({ id: "__codia__", tipo: "codia", tipoTxt: "Certificación del CODIA", nombre: "Certificación del CODIA del ingeniero", claves: "", paginas: 1, fijo: !(cod && cod.id) });
+      const sistema = [
+        ["anexoA", "Anexo A", "Medición neta. Lo llena el sistema con los datos del cliente y del inversor.", ["anexoA-1.jpg", "anexoA-2.jpg", "anexoA-3.jpg"]],
+        ["anexoB", "Anexo B", "Autoconsumo. Lo llena el sistema con los datos del cliente y de los paneles.", ["anexoB-1.jpg", "anexoB-2.jpg"]],
+        ["descripcion", "Carta de descripción del proyecto", "Con el contrato, el medidor, la tarifa y los equipos.", null],
+        ["autorizacion", "Carta de autorización del cliente", "La firma el cliente para que Freedom haga el trámite.", null],
+        ["garantia", "Carta de garantía de los equipos", "Garantía de Freedom de los equipos instalados.", null],
+        ["ecologica", "Formulario de factura ecológica", "Para que Edenorte mande la factura por correo.", null]
+      ].map(([key, nombre, txt, img]) => ({ key, nombre, txt, img: img ? img.map(f => SB + f) : null }));
+      return { docs, sistema };
+    },
+    async bdPaginasDoc(id) {
+      try { await buscarRuta(); } catch (e) { }
+      if (id === "__codia__") { const cod = biblio().codia; if (cod && cod.id) { const a = await arch().get("codia_" + cod.id); if (a && a.paginas) return a.paginas; } return [SB + "carnet.jpg"]; }
+      const d = bibliotecaCompleta().find(x => x.id === id); if (!d) return [];
+      if (d.src) return d.src.map(f => d.fijo ? L + f : f);
+      const a = await arch().get("cert_" + d.id); return (a && a.paginas) || [];
+    },
     async abrir() {
       if (!window.FEGPropuesta) { showToast("Falta la carpeta “propuesta”", "error"); return; }
       crear();
