@@ -982,6 +982,7 @@
           <div id="ppTitulo" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Propuesta</div>
           <div id="ppSub" style="font-size:11px;color:rgba(255,255,255,.55)">Toca cualquier texto de la propuesta para cambiarlo</div>
         </div>
+        <button type="button" id="ppGuardarProp" class="pp-btn light" style="display:none" onclick="FEGPropuesta.guardarPropuesta()" title="Guarda la propuesta y le sale al vendedor en Propuestas guardadas">✓ <span class="pp-lg">Guardar propuesta</span><span class="pp-sm">Guardar</span></button>
         <button type="button" class="pp-btn orange" onclick="FEGPropuesta.imprimir()">⬇ <span class="pp-lg">Descargar PDF / Imprimir</span><span class="pp-sm">PDF</span></button>
       </div>
       <div class="pp-body">
@@ -1357,6 +1358,7 @@
     crearPantalla();
     estado = { propId: currentQuoteId, optId: currentOptionId, preliminar: !!(opc && opc.preliminar) };
     if (estado.preliminar && typeof pintarHojaCotizacion === "function") pintarHojaCotizacion();
+    $("ppGuardarProp").style.display = window.fegPuedeGuardarProp && window.fegPuedeGuardarProp() ? "" : "none";
     $("ppOverlay").style.display = "flex";
     $("ppOverlay").classList.remove("pp-anim"); void $("ppOverlay").offsetWidth; $("ppOverlay").classList.add("pp-anim");
     primeraVez = true;
@@ -1636,7 +1638,12 @@
   }
   const trasCambioFicha = () => { saveSettings(); renderAjustes(); };
 
+  function guardarPropuesta() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (estado && window.fegGuardarPropuesta) window.fegGuardarPropuesta(estado.optId, estado.preliminar);
+  }
   window.FEGPropuesta = {
+    guardarPropuesta,
     abrir, cerrar, imprimir, refrescar, renderAjustes,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
