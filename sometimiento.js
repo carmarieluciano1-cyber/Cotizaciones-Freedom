@@ -1451,16 +1451,17 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
 
   async function subirArchivos(k, files) {
     const A = arch(); if (!A) { showToast("Falta el generador de propuestas", "error"); return; }
-    const nuevos = [];
     let textoDigital = "";
-    for (const f of files) {
-      const imgs = await A.aImagenes(f, k === "planos" ? 2200 : (k === "cedula" ? 2000 : 1600), 12);
-      if ((k === "cedula" || k === "factura") && /pdf$/i.test(f.type || f.name)) textoDigital += "\n" + await textoPDF(f);
-      const id = `somf_${actual.id}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    // Todos los archivos se preparan a la vez (no uno detrás del otro)
+    const listos = await Promise.all(files.map(async (f, n) => {
+      const imgs = await A.aImagenes(f, k === "planos" ? 2200 : (k === "cedula" ? 2000 : 1600), 12);   // carga pdf.js si hace falta
+      const txt = (k === "cedula" || k === "factura") && /pdf$/i.test(f.type || f.name) ? await textoPDF(f).catch(() => "") : "";
+      const id = `somf_${actual.id}_${Date.now()}_${n}${Math.floor(Math.random() * 1000)}`;
       await A.put(id, { tipo: k, nombre: f.name, paginas: imgs });
-      const a = { id, nombre: f.name, paginas: imgs.length };
-      actual.archivos[k].push(a); nuevos.push({ a, imgs });
-    }
+      return { a: { id, nombre: f.name, paginas: imgs.length }, imgs, txt };
+    }));
+    const nuevos = listos;
+    listos.forEach(x => { actual.archivos[k].push(x.a); if (x.txt) textoDigital += "\n" + x.txt; });
     guardar(true);
     await pintarEditor(true);
     // Lectura automática de la cédula y de la factura
@@ -1938,15 +1939,15 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   async function solSubirArchivos(tipo, files) {
     const A = arch(), r = solActual;
     if (!A) { showToast("Falta el generador de propuestas", "error"); return; }
-    for (const f of files) {
+    await Promise.all(files.map(async (f, n) => {
       try {
         const pags = await A.aImagenes(f, tipo === "cedula" || tipo === "factura" ? 1800 : 1600, 10);
-        const id = "ra" + Date.now() + Math.floor(Math.random() * 1000);
+        const id = "ra" + Date.now() + n + Math.floor(Math.random() * 1000);
         await cloudFetch("solicitudes_som_archivos", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify([{ id, solicitud_id: r.id, tipo, nombre: f.name, paginas: pags }]) });
         solArch[id] = pags;
         r.data.archivos.push({ id, tipo, nombre: f.name, paginas: pags.length });
       } catch (e) { showToast("No se pudo subir " + f.name + ": " + (e.message || e), "error"); }
-    }
+    }));
     await guardarSol(r);
     if (solActual === r) pintarSolForm();
   }

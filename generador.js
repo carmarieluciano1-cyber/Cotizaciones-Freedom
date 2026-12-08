@@ -140,15 +140,35 @@
     if (v) mem.set(id, v);
     return v || null;
   }
+  // Guardar: queda listo al instante en este equipo y se sube a la nube por detrás (sin hacer esperar a nadie).
+  // Si no hay conexión, queda pendiente y se vuelve a intentar solo.
+  const PEND_ARCH = "feg_arch_pendientes";
+  const pendLeer = () => { try { return JSON.parse(localStorage.getItem(PEND_ARCH) || "[]"); } catch (e) { return []; } };
+  const pendGuardar = (l) => { try { localStorage.setItem(PEND_ARCH, JSON.stringify([...new Set(l)])); } catch (e) { } };
+  let colaNube = Promise.resolve(), subiendo = 0;
+  function subirNube(id, data) {
+    if (!(typeof cloudOn === "function" && cloudOn())) { pendGuardar(pendLeer().concat(id)); return Promise.resolve(); }
+    pendGuardar(pendLeer().concat(id)); subiendo++;
+    colaNube = colaNube.then(async () => {
+      try {
+        const d = data || mem.get(id) || await idbOp("readonly", st => st.get(id)); if (!d) { pendGuardar(pendLeer().filter(x => x !== id)); return; }
+        await cloudFetch("ajustes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{ id: "arch_" + id, data: d, updated_at: new Date().toISOString() }]) });
+        pendGuardar(pendLeer().filter(x => x !== id));
+      } catch (e) { if (!subirNube.avisado) { subirNube.avisado = true; showToast("Archivo guardado en este equipo; se subirá a la nube cuando haya conexión", "info"); } }
+      finally { subiendo--; }
+    });
+    return colaNube;
+  }
+  function reintentarPendientes() { const l = pendLeer(); if (l.length) { subirNube.avisado = false; l.forEach(id => subirNube(id)); } }
+  setTimeout(reintentarPendientes, 8000);
+  setInterval(reintentarPendientes, 5 * 60000);
+  addEventListener("online", reintentarPendientes);
+  addEventListener("beforeunload", (e) => { if (subiendo > 0) { e.preventDefault(); e.returnValue = "Todavía se están subiendo archivos a la nube."; } });
   async function putArchivo(id, data) {
     mem.set(id, data);
     await idbOp("readwrite", st => st.put(data, id));
-    if (typeof cloudOn === "function" && cloudOn()) {
-      try {
-        await cloudFetch("ajustes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify([{ id: "arch_" + id, data, updated_at: new Date().toISOString() }]) });
-      } catch (e) { showToast("Se guardó solo en este equipo (sin conexión a la nube)", "error"); }
-    }
+    subirNube(id, data);   // sin esperar
   }
   async function delArchivo(id) {
     mem.delete(id);
@@ -158,32 +178,54 @@
     }
   }
 
-  // PDF o imagen → imágenes JPG (una por página)
+  // PDF o imagen → imágenes JPG (una por página). Optimizado: tamaño justo, compresión asíncrona y páginas en paralelo.
+  const blobADataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  const canvasAJpg = (c, q) => new Promise(res => {
+    if (c.toBlob) c.toBlob(b => b ? blobADataUrl(b).then(res) : res(c.toDataURL("image/jpeg", q)), "image/jpeg", q);
+    else res(c.toDataURL("image/jpeg", q));
+  });
+  // pdf.js se carga antes de que haga falta, cuando la página está tranquila
+  const cargarPdfJs = () => window.pdfjsLib ? Promise.resolve() : cargarScript(PDFJS + "pdf.min.js").then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; });
+  setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => cargarPdfJs().catch(() => { })); }, 6000);
   async function archivoAImagenes(file, maxW, maxPag) {
-    const toJpg = (c) => c.toDataURL("image/jpeg", 0.82);
+    const Q = 0.8, W = Math.min(maxW, 1800);
     if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
-      if (!window.pdfjsLib) await cargarScript(PDFJS + "pdf.min.js");
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+      await cargarPdfJs();
       const pdf = await window.pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-      const out = [];
-      for (let i = 1; i <= Math.min(pdf.numPages, maxPag); i++) {
+      const n = Math.min(pdf.numPages, maxPag), out = new Array(n);
+      const pagina = async (i) => {
         const pg = await pdf.getPage(i);
         const v1 = pg.getViewport({ scale: 1 });
-        const vp = pg.getViewport({ scale: maxW / v1.width });
+        const vp = pg.getViewport({ scale: Math.min(W / v1.width, 3) });
         const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-        const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+        const cx = c.getContext("2d", { alpha: false }); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
         await pg.render({ canvasContext: cx, viewport: vp }).promise;
-        out.push(toJpg(c));
-      }
+        out[i - 1] = await canvasAJpg(c, Q);
+        c.width = c.height = 0; pg.cleanup && pg.cleanup();
+      };
+      for (let i = 1; i <= n; i += 3) await Promise.all([i, i + 1, i + 2].filter(k => k <= n).map(pagina));   // de 3 en 3
+      try { pdf.destroy(); } catch (e) { }
       return out;
+    }
+    // Foto: si ya es un JPG liviano y del tamaño justo, se usa tal cual (sin volver a comprimir)
+    let bmp = null;
+    try { bmp = await createImageBitmap(file); } catch (e) { }
+    const ancho = bmp ? bmp.width : 0;
+    if (bmp && /jpe?g$/i.test(file.type) && ancho <= W && file.size < 700 * 1024) { bmp.close && bmp.close(); return [await blobADataUrl(file)]; }
+    if (bmp) {
+      const sc = Math.min(1, W / bmp.width);
+      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      const cx = c.getContext("2d", { alpha: false }); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+      cx.imageSmoothingQuality = "high"; cx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+      const r = await canvasAJpg(c, Q); c.width = c.height = 0; return [r];
     }
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Imagen no válida")); i.src = url; });
-      const sc = Math.min(1, maxW / img.naturalWidth);
+      const sc = Math.min(1, W / img.naturalWidth);
       const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
       const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(img, 0, 0, c.width, c.height);
-      return [toJpg(c)];
+      return [await canvasAJpg(c, Q)];
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -449,10 +491,12 @@
         return;
       }
       if (rol === "factura" && !ctx.datos.facturaId) { p.vacia = true; p.nota = "Sube la factura del cliente"; }
-      else if (rol === "factura" && !String(ctx.v.contrato || "").trim()) { p.defOff = true; p.nota = "Sin contrato"; }
+      else if (rol === "factura" && !String(ctx.v.contrato || "").trim()) { p.nota = "Sin contrato (NIC)"; }
       if (rol === "alternativas" && !ctx.otras.length) { p.vacia = true; p.nota = "Solo hay una opción en esta propuesta"; }
-      if (rol === "capacidad" && !(ctx.almKwh > 0)) { p.defOff = true; p.nota = "Sin baterías"; }
-      if (rol === "descripcion") p.defOff = true;   // la página de los dibujos no sale si no la eligen
+      if (rol === "capacidad" && !(ctx.almKwh > 0)) { p.nota = "Sin baterías"; }
+      // Todas las páginas importantes salen por defecto; cada quien quita las que no quiera.
+      // Solo no salen solas: las que dependen de algo que no hay (factura sin subir, sin imagen 3D, una sola opción)
+      // y la de la Ley 57-07, que sigue la casilla del cotizador.
       out.push(p);
     });
     out.forEach(p => {
@@ -1619,7 +1663,7 @@
     },
     _ctx: () => ultimoCtx,
     // Herramientas compartidas con el módulo de sometimientos
-    _arch: { get: getArchivo, put: putArchivo, del: delArchivo, aImagenes: archivoAImagenes },
+    _arch: { get: getArchivo, put: putArchivo, del: delArchivo, aImagenes: archivoAImagenes, subiendo: () => subiendo },
     base: BASE,
     // Páginas de fichas técnicas (paneles, inversores y baterías) según los equipos elegidos
     async fichasPaginas(o) {
