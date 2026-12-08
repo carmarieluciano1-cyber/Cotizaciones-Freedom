@@ -575,6 +575,7 @@
     .feg-vend:active { transform: scale(.98); }
     @media (hover: hover) and (pointer: fine) { .feg-vend:hover { border-color: #ffcf4d; box-shadow: 0 8px 20px -14px rgba(255,171,0,.7); } }
     .feg-vend .av { width: 40px; height: 40px; border-radius: 12px; background: #2b2b2b; color: #ffab00; font: 800 14px Montserrat, Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .feg-vend .av.ing { background: #ffab00; color: #2b2b2b; }
     .feg-vend .tx { flex: 1; min-width: 0; } .feg-vend b { display: block; font-size: 13.5px; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .feg-vend small { display: block; font-size: 11px; color: #64748b; margin-top: 2px; } .feg-vend .fl { color: #cbd5e1; font-size: 20px; }
     .feg-vend-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 0 10px; border-bottom: 1px solid #f1f5f9; }
@@ -3968,33 +3969,37 @@
     function vendDe(q) {
       const id = q.vendedorId || q._dueno || q.creadoPor || "";
       const p = PERFILES[id];
-      return { id, nombre: q.vendedorNombre || (p && (p.full_name || p.email)) || q.creadoNombre || "Sin vendedor" };
+      // Las de los administradores y las que no tienen vendedor van juntas en "Propuestas Ingeniería"
+      if (!id || !p || esPerfilIng(p)) return { id: "__ing__", nombre: "Propuestas Ingeniería" };
+      return { id, nombre: q.vendedorNombre || p.full_name || p.email || q.creadoNombre || "Vendedor" };
     }
+    const esPerfilIng = (p) => (p.permisos || {}).propuestas === "todo" || p.role === "admin";
     function vendedoresLista() {
-      return Object.values(PERFILES).filter(p => p.active !== false && ["propias", "todo"].includes((p.permisos || {}).propuestas))
+      return Object.values(PERFILES).filter(p => p.active !== false && (p.permisos || {}).propuestas === "propias" && !esPerfilIng(p))
         .sort((a, b) => (a.full_name || a.email || "").localeCompare(b.full_name || b.email || "", "es"));
     }
     function pintarVendAsig() {
       const box = document.getElementById("vendAsigBox"), sel = document.getElementById("vendAsig"); if (!box || !sel) return;
       const ver = esAdminProp() && vendedoresLista().length > 0;
       box.classList.toggle("hidden", !ver); box.classList.toggle("flex", ver); if (!ver) return;
-      const q = getCurrentProposal(), actual = q ? vendDe(q).id : (vendPendiente || (SESION && SESION.user.id) || "");
-      sel.innerHTML = vendedoresLista().map(p => `<option value="${p.id}">${escapeHtml(p.full_name || p.email)}</option>`).join("");
-      if (actual && !vendedoresLista().some(p => p.id === actual)) sel.insertAdjacentHTML("afterbegin", `<option value="${escapeHtml(actual)}">${escapeHtml(q ? vendDe(q).nombre : "Yo")}</option>`);
-      sel.value = actual;
+      const q = getCurrentProposal(), actual = q ? vendDe(q).id : (vendPendiente || "__ing__");
+      sel.innerHTML = `<option value="__ing__">Propuestas Ingeniería</option>` + vendedoresLista().map(p => `<option value="${p.id}">${escapeHtml(p.full_name || p.email)}</option>`).join("");
+      sel.value = [...sel.options].some(o => o.value === actual) ? actual : "__ing__";
     }
     function asignarVendedor(id) {
+      const ing = id === "__ing__";
+      if (ing) id = SESION ? SESION.user.id : "";
       const p = PERFILES[id];
       const q0 = getCurrentProposal();
-      if (!q0) { vendPendiente = id; return; }   // se aplica cuando se guarde la cotización
+      if (!q0) { vendPendiente = ing ? null : id; return; }   // se aplica cuando se guarde la cotización
       const list = readQuotes(), q = list.find(x => x.id === q0.id); if (!q) return;
-      q.vendedorId = id; q.vendedorNombre = p ? (p.full_name || p.email) : "";
+      q.vendedorId = id; q.vendedorNombre = ing ? "" : (p ? (p.full_name || p.email) : "");
       q.updatedAt = new Date().toISOString();
       writeQuotes(list); updateQuoteHeader();
-      showToast(`Cotización pasada a ${q.vendedorNombre}: sale en su pestaña`, "success");
+      showToast(ing ? "Cotización pasada a Propuestas Ingeniería" : `Cotización pasada a ${q.vendedorNombre}: sale en su pestaña`, "success");
     }
     function verVendedor(id) { vendSel = id; const s = document.getElementById("savedSearch"); if (s) s.value = ""; renderSavedQuotes(); }
-    function nuevaParaVendedor() { const v = vendSel; nuevaCotizacion(); vendPendiente = v; pintarVendAsig(); }
+    function nuevaParaVendedor() { const v = vendSel; nuevaCotizacion(); vendPendiente = v === "__ing__" ? null : v; pintarVendAsig(); }
     function renderSavedQuotes() {
       if (esAdminProp()) return renderPorVendedor();
       return renderSavedQuotesLista();
@@ -4007,12 +4012,13 @@
       if (term || vendSel) return renderSavedQuotesLista(vendSel);
       // Tarjetas de vendedores
       const grupos = new Map();
+      grupos.set("__ing__", { id: "__ing__", nombre: "Propuestas Ingeniería", q: [] });
       vendedoresLista().forEach(p => grupos.set(p.id, { id: p.id, nombre: p.full_name || p.email, q: [] }));
       all.forEach(q => { const v = vendDe(q); if (!grupos.has(v.id)) grupos.set(v.id, { id: v.id, nombre: v.nombre, q: [] }); grupos.get(v.id).q.push(q); });
-      const L = [...grupos.values()].sort((a, b) => (b.q[0] ? b.q[0].updatedAt || "" : "").localeCompare(a.q[0] ? a.q[0].updatedAt || "" : "") || a.nombre.localeCompare(b.nombre, "es"));
+      const L = [...grupos.values()].sort((a, b) => (a.id === "__ing__" ? -1 : b.id === "__ing__" ? 1 : 0) || (b.q[0] ? b.q[0].updatedAt || "" : "").localeCompare(a.q[0] ? a.q[0].updatedAt || "" : "") || a.nombre.localeCompare(b.nombre, "es"));
       const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
       box.innerHTML = `<div class="feg-vend-grid">${L.map(g => `<button type="button" class="feg-vend" onclick="verVendedor('${escapeHtml(g.id)}')">
-          <span class="av">${escapeHtml(ini(g.nombre))}</span><span class="tx"><b>${escapeHtml(g.nombre)}</b>
+          <span class="av ${g.id === "__ing__" ? "ing" : ""}">${g.id === "__ing__" ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>` : escapeHtml(ini(g.nombre))}</span><span class="tx"><b>${escapeHtml(g.nombre)}</b>
           <small>${g.q.length ? `${g.q.length} ${g.q.length === 1 ? "cotización" : "cotizaciones"} • última ${fmtFecha(g.q[0].updatedAt)}` : "Sin cotizaciones todavía"}</small></span><span class="fl">›</span></button>`).join("")}</div>`;
     }
     function renderSavedQuotesLista(soloVend) {
@@ -4022,9 +4028,9 @@
       const term = (document.getElementById("savedSearch").value || "").toLowerCase().trim();
       const list = term ? all.filter(q => `${q.numero || ""} ${q.creadoNombre || ""} ${q.vendedorNombre || ""} ${q.clientName} ${q.options.map(o => `${o.name} ${o.projectName}`).join(" ")}`.toLowerCase().includes(term)) : all;
       const box = document.getElementById("savedQuotesList");
-      const vn = soloVend ? ((PERFILES[soloVend] && (PERFILES[soloVend].full_name || PERFILES[soloVend].email)) || (all[0] && vendDe(all[0]).nombre) || "Vendedor") : "";
+      const vn = soloVend === "__ing__" ? "Propuestas Ingeniería" : soloVend ? ((PERFILES[soloVend] && (PERFILES[soloVend].full_name || PERFILES[soloVend].email)) || (all[0] && vendDe(all[0]).nombre) || "Vendedor") : "";
       const cab = soloVend ? `<div class="feg-vend-cab"><button type="button" onclick="verVendedor(null)">‹ Todos los vendedores</button><b>${escapeHtml(vn)}</b><span>${all.length} ${all.length === 1 ? "cotización" : "cotizaciones"}</span>
-          <button type="button" class="nueva" onclick="nuevaParaVendedor()">+ Nueva para ${escapeHtml(vn.split(" ")[0])}</button></div>` : "";
+          <button type="button" class="nueva" onclick="nuevaParaVendedor()">+ Nueva ${soloVend === "__ing__" ? "de ingeniería" : "para " + escapeHtml(vn.split(" ")[0])}</button></div>` : "";
       if (!all.length) { box.innerHTML = cab + `<p class="py-3 text-[11px] text-slate-400">Todavía no hay cotizaciones guardadas.</p>`; return; }
       if (!list.length) { box.innerHTML = cab + `<p class="py-3 text-[11px] text-slate-400">Ninguna coincide con la búsqueda.</p>`; return; }
       box.innerHTML = cab + list.map(q => {
@@ -4039,7 +4045,7 @@
           <button type="button" onclick="abrirCotizacion('${q.id}')" class="flex-1 min-w-0 text-left">
             <p class="text-sm sm:text-xs font-semibold text-slate-800 truncate">${q.numero ? `<span class="feg-num-chip">${escapeHtml(q.numero)}</span>` : ""}${escapeHtml(q.clientName || "(sin cliente)")}
               <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-medium text-slate-600">${q.options.length} ${q.options.length === 1 ? "opción" : "opciones"}</span></p>
-            <p class="text-[11px] text-slate-500 truncate">${q.options.length > 1 ? escapeHtml(q.options.map(o => o.name).join(" • ")) : `${escapeHtml(first.projectName || "")}${first.projectName ? " • " : ""}${fmtKwp(first.potenciaKw)} kWp`} • ${fmtFecha(q.updatedAt)}${puede.verTodas() && !soloVend ? ` • <span class="text-slate-600">${escapeHtml(vendDe(q).nombre)}</span>` : ""}${puede.verTodas() && q.vendedorId && q.creadoPor && q.creadoPor !== q.vendedorId ? ` • <span class="text-slate-400">trabajada por ${escapeHtml(q.creadoNombre || "administración")}</span>` : ""}</p>
+            <p class="text-[11px] text-slate-500 truncate">${q.options.length > 1 ? escapeHtml(q.options.map(o => o.name).join(" • ")) : `${escapeHtml(first.projectName || "")}${first.projectName ? " • " : ""}${fmtKwp(first.potenciaKw)} kWp`} • ${fmtFecha(q.updatedAt)}${puede.verTodas() && !soloVend ? ` • <span class="text-slate-600">${escapeHtml(vendDe(q).nombre)}</span>` : ""}${puede.verTodas() && q.vendedorId && q.vendedorNombre && q.creadoPor && q.creadoPor !== q.vendedorId ? ` • <span class="text-slate-400">trabajada por ${escapeHtml(q.creadoNombre || "administración")}</span>` : ""}</p>
           </button>
           <div class="flex flex-wrap sm:justify-end gap-1">${tiposHtml}</div>
           </div>
@@ -4763,7 +4769,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-08-vendedores";
+    const APP_VER = "2026-12-08-ingenieria";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
