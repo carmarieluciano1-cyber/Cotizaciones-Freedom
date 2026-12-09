@@ -6361,7 +6361,7 @@
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
       try {
         const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
-        const m = t.match(/const APP_VER = "2026-12-09-pdf-exacto"]+)"/);
+        const m = t.match(/const APP_VER = "([^"]+)"/);
         if (m && m[1] !== APP_VER) {
           avisoVersion = true;
           const d = document.createElement("div"); d.id = "fegNuevaVersion";
