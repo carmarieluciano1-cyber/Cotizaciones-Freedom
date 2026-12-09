@@ -52,10 +52,254 @@
   ];
   const CATS = { 1: "Panel", 2: "Inversor", 3: "Batería", 4: "Estructura", 5: "Cable", 6: "Otro" };
 
+  // ---------------------------------------------------------------------
+  // PROPUESTA EN INGLÉS
+  // Textos de la plantilla (español → inglés). Se busca por el texto exacto;
+  // "F|" = textos automáticos con {datos}. "pagina.bloque" = solo en esa página.
+  // ---------------------------------------------------------------------
+  const EN_TXT = {
+    "PROPUESTA DE SISTEMA": "SYSTEM PROPOSAL",
+    "GENERACIÓN HÍBRIDA": "HYBRID GENERATION",
+    "DE INYECCIÓN A RED": "GRID-TIE SOLAR",
+    "INTEGRACIÓN DE ALMACENAMIENTO": "STORAGE INTEGRATION",
+    "F|Contrato\n{contrato}": "Contract\n{contrato}",
+    "Cliente": "Client",
+    "Ubicación": "Location",
+    "Fecha": "Date",
+    "Somos una empresa especializada en soluciones\nde energía solar fotovoltaica, con más de 15 años\nde experiencia en el sector energético.":
+      "We are a company specializing in solar\nphotovoltaic energy solutions, with more than\n15 years of experience in the energy sector.",
+    "Nuestro objetivo es ayudarte a lograr independencia energética y reducir tu factura eléctrica mediante soluciones eficientes y confiables":
+      "Our goal is to help you achieve energy independence and lower your electricity bill through efficient and reliable solutions.",
+    "Diseño de sistemas solares": "Solar system design",
+    "Ingeniería especializada": "Specialized engineering",
+    "Instalación profesional": "Professional installation",
+    "Monitoreo y soporte técnico": "Monitoring and tech support",
+    "Objetivo": "Project",
+    "del proyecto": "objective",
+    "El sistema solar propuesto ha sido diseñado para cubrir el\npromedio mensual de energía, basado en el análisis del\nhistorial de consumo eléctrico.":
+      "The proposed solar system has been designed to cover your\naverage monthly energy use, based on an analysis of\nyour electricity consumption history.",
+    "Esto permitirá reducir significativamente su dependencia de la red eléctrica y disminuir el costo de":
+      "This will significantly reduce your dependence on the power grid and lower the cost of your monthly bill.",
+    "su factura mensual.": "",
+    "Consumo máximo mensual": "Peak monthly consumption",
+    "Capacidad de producción estimada": "Estimated production capacity",
+    "Producción solar estimada": "Estimated solar production",
+    "Almacenamiento en litio": "Lithium storage",
+    "Salida de potencia": "Power output",
+    "Beneficio principal": "Main benefit",
+    "Reducción significativa de la dependencia de la red\neléctrica y disminución del costo mensual de\nenergía.":
+      "A significant reduction in your dependence\non the power grid and lower monthly\nenergy costs.",
+    "Nota:": "Note:",
+    "La producción solar está sujeta a condiciones climáticas e interrupciones por parte de la distribuidora de energía u otro factor":
+      "Solar production is subject to weather conditions and to outages by the power distribution company or other factors.",
+    "Factura\nenergética\nactual": "Current\nenergy\nbill",
+    "Recupera tu inversión": "Recover your investment",
+    "en tiempo récord": "in record time",
+    "Hemos analizado tu caso y": "We have analyzed your case and",
+    "este fue el resultado aplicando la Ley 57-07:": "this is the result under Law 57-07:",
+    "Para alcanzar tu": "To achieve your",
+    "Alcanza tu": "Achieve your",
+    "libertad energética": "energy freedom",
+    "Capacidad de ahorro": "Savings capacity",
+    "Inversión\nrequerida": "Required\ninvestment",
+    "Costo por\nwatt-pico": "Cost per\npeak watt",
+    "Anual": "Annual",
+    "Inversión total\ndel sistema": "Total system\ninvestment",
+    "Ahorro mensual": "Monthly savings",
+    "Ahorro anual\nestimado": "Estimated\nannual savings",
+    "Recupera hasta el\nde tu inversión": "Recover up to\nof your investment",
+    "vía incentivos fiscales": "through tax incentives",
+    "Hacer el switch a\nenergía solar te\npuede ayudar a\noptimizar tu\ncarga impositiva": "Switching to\nsolar energy can\nhelp you\noptimize your\ntax burden",
+    "Resumen": "Summary",
+    "Beneficio\nLey 57-07": "Law 57-07\nbenefit",
+    "Distribución\nestimada": "Estimated\ndistribution",
+    "Inversión\ntotal": "Total\ninvestment",
+    "F|{distribAnual}\n/año": "{distribAnual}\n/year",
+    "Proyecto de energía\nsolar diseñado para\nreducir el consumo\neléctrico y fomentar": "Solar energy project\ndesigned to reduce\nelectricity use and\nimprove",
+    "el retorno de\ninversión.": "your return on\ninvestment.",
+    "Monto aplicable\ncomo incentivo": "Amount eligible\nas a tax",
+    "fiscal, sujeto a\naprobación y\ncumplimiento de\nlos requisitos\ncorrespondientes.": "incentive, subject\nto approval and\ncompliance with\nthe applicable\nrequirements.",
+    "Aplicable durante\ntres años": "Applied over\nthree years",
+    "Monto": "Amount",
+    "Cuota fija": "Fixed payment",
+    "Tasa de Interés": "Interest rate",
+    "F|Este solo cubrirá un monto del 70%\ndel costo total y contempla {plazoAnios} años.": "Financing covers 70% of the total\ncost over a {plazoAnios}-year term.",
+    "Descripción del proyecto": "Project description",
+    "F|Sistema solar híbrido de {kwp} con\nalmacenamiento en baterías.": "{kwp} hybrid solar system with\nbattery storage.",
+    "Sistema solar de inyección a red de": "Grid-tie solar system of",
+    "F|Sistema de integración de almacenamiento de {almKwhSp}": "{almKwhSp} storage integration system",
+    "Cablería y\ncanalizaciones": "Wiring and\nconduits",
+    "Certificadas": "Certified",
+    "Protecciones\nEléctricas": "Electrical\nprotection",
+    "Instalación y puesta\nen funcionamiento": "Installation and\ncommissioning",
+    "*Los equipos mencionados en esta propuesta pueden\nvariar según disponibilidad de inventario.": "*The equipment listed in this proposal may\nchange depending on inventory availability.",
+    "*Los equipos mencionados en esta propuesta\npueden variar según disponibilidad de inventario.": "*The equipment listed in this proposal\nmay change depending on inventory availability.",
+    "*Los equipos mencionados en esta propuesta pueden variar según\ndisponibilidad de inventario.": "*The equipment listed in this proposal may change depending\non inventory availability.",
+    "CAPACIDAD DEL SISTEMA": "SYSTEM CAPACITY",
+    "Diseñado para ofrecer autonomía y respaldo energético, sujeto a\nlas condiciones climáticas.": "Designed to provide energy autonomy and backup, subject to\nweather conditions.",
+    "Diseñado para que tengas control total de tu energía,\nincluso sin red eléctrica": "Designed to give you full control of your energy,\neven without the power grid",
+    "F|Descarga\nmáxima ({dod}%)": "Maximum\ndischarge ({dod}%)",
+    "Salida de\npotencia disponible": "Available\npower output",
+    "Producción\nsolar promedio": "Average solar\nproduction",
+    "Sistema solar propuesto.": "Proposed solar system.",
+    "Sistema de almacenamiento.": "Storage system.",
+    "Utilizable en salida disponible": "Usable at available output",
+    "Ejemplo de autonomía sin radiación solar": "Autonomy example without sunlight",
+    "Autonomía (horas)": "Autonomy (hours)",
+    "Consumo (kW)": "Load (kW)",
+    "El cliente declara haber recibido y comprendido las explicaciones\nproporcionadas por el representante de Freedom Energy Group,\nmanifestando su conformidad y aceptación con la información,\ncondiciones y detalles expuestos.":
+      "The client acknowledges having received and understood the\nexplanations provided by the Freedom Energy Group representative,\nand agrees to and accepts the information, terms and details\npresented.",
+    "Firma del cliente": "Client signature",
+    "Firma del representante": "Representative signature",
+    "Alternativas": "Alternatives",
+    "Inversión total": "Investment",
+    "Acreditación Ley 57-07": "Law 57-07 credit",
+    "Nuestro\ncompromiso\ncontigo": "Our\ncommitment\nto you",
+    "Instalación, respaldo y servicio\nposventa incluidos.": "Installation, backup and after-sales\nservice included.",
+    "Tramitación completa": "Full permit handling",
+    "Nos encargamos de todo el proceso con\nla distribuidora eléctrica.": "We handle the entire process with\nthe power distribution company.",
+    "Garantía oficial": "Official warranty",
+    "Todos los equipos cuentan con garantía\noficial del fabricante.": "All equipment comes with the\nmanufacturer's official warranty.",
+    "Supervisión de tu sistema en tiempo real\ndurante 2 años.": "Real-time monitoring of your system\nfor 2 years.",
+    "Soporte técnico especializado": "Specialized technical support",
+    "Atención rápida y personalizada cuando\nlo necesites.": "Fast, personalized assistance whenever\nyou need it.",
+    "Mantenimiento preventivo": "Preventive maintenance",
+    "Inspección técnica cada 6 meses durante\nlos primeros 2 años.": "Technical inspection every 6 months\nduring the first 2 years.",
+    "Tu inversión, nuestra prioridad": "Your investment, our priority",
+    "Estamos contigo durante todo el proceso:\nantes, durante y después de entregado el\nproyecto.": "We are with you throughout the process:\nbefore, during and after the project\nis delivered.",
+    "Normas de\ngarantía": "Warranty\nterms",
+    "Módulos fotovoltaicos": "Photovoltaic modules",
+    "El producto cuenta con una garantía limitada de diez años, lo que significa que,\ndurante este período, los módulos deben estar libres de defectos que afecten su\nfuncionalidad bajo condiciones normales de operación. Si el producto presenta\nalgún defecto que no cumpla con esta garantía, se ofrecerá el servicio de\nreparación, reemplazo o una compensación adecuada.":
+      "The product carries a limited ten-year warranty, which means that during this\nperiod the modules must be free of defects that affect their performance under\nnormal operating conditions. If the product has a defect not covered by this\nwarranty, it will be repaired or replaced, or fair compensation will be offered.",
+    "Además, se ofrece una garantía de desempeño lineal de veinticinco años. En caso de que se detecte una desviación en el desempeño que no cumpla con los estándares establecidos, se compensará al cliente con la pérdida total de potencia, se reemplazarán los módulos afectados o se les remunerará su valor correspondiente.":
+      "A twenty-five-year linear performance warranty is also provided. If a performance deviation that does not meet the established standards is detected, the client will be compensated for the total power loss, the affected modules will be replaced, or their corresponding value will be refunded.",
+    "Inversores": "Inverters",
+    "Baterías": "Batteries",
+    "DISPONIBILIDAD DE NUESTRAS MARCAS": "AVAILABILITY OF OUR BRANDS",
+    "En caso de sustitución necesaria, Freedom se compromete a intercambiar componentes de la instalación con marcas de igual Calidad, Potencia y Garantía.":
+      "Should a replacement be necessary, Freedom commits to replacing installation components with brands of equal quality, power and warranty.",
+    "Notas y\nobservaciones": "Notes and\nremarks",
+    "1. Cliente deberá disponer de internet por cable en el punto donde": "1. The client must have a wired internet connection where the",
+    "se encuentran los inversores para garantizar monitoreo remoto; de\nno contar con el cable, se aplicarán cargos adicionales por\nreconexión.":
+      "inverters are located to ensure remote monitoring;\nif no cable is available, additional charges will\napply for reconnection.",
+    "1. Cliente deberá disponer de internet para garantizar monitoreo.": "1. The client must have internet access to ensure monitoring.",
+    "2. Cliente deberá disponer de una acometida verificada por ingeniería.": "2. The client must have a service entrance verified by engineering.",
+    "3. Si esta propuesta va dirigida a un usuario cuya tarifa es de": "3. If this proposal is addressed to a customer whose rate is",
+    "naturaleza comercial, Edenorte podría exigir al cliente una póliza de responsabilidad civil a su nombre para poder habilitar la interconexión.":
+      "commercial in nature, Edenorte may require the client to hold a civil liability insurance policy in their own name before it can enable the interconnection.",
+    "4. Las EDEs cobran un 25% de penalización por energía mensual": "4. The distribution companies (EDEs) charge a 25% penalty on",
+    "inyectada": "monthly energy injected into the grid.",
+    "5. Los acuerdos de pagos serán adaptados al tipo de proyecto:": "5. Payment terms will be adapted to the type of project:",
+    "Híbrido": "Hybrid",
+    "Inyección a red": "Grid-tie",
+    "Integración de\nalmacenamiento": "Storage\nintegration",
+    "Nota: Solamente pueden optar por los beneficios de la Ley 57-07 art. 12, las empresas que estén al día con los pagos de todas las instancias gubernamentales: Ministerio de Hacienda, Tesorería Nacional, DGII, DGA y TSS.":
+      "Note: Only companies that are up to date with their payments to all government agencies (Ministry of Finance, National Treasury, DGII, DGA and TSS) are eligible for the benefits of Law 57-07, Art. 12.",
+    "Fichas técnicas": "Datasheets",
+    "tu energía,": "your energy,",
+    "tus términos": "your terms",
+    "Sigamos conversando": "Let's keep talking",
+    "Esto permitirá reducir significativamente el costo\nde su factura mensual.": "This will significantly reduce the cost\nof your monthly bill.",
+    "Características": "Features",
+    "F|Tarifa {tarifa}:": "Rate {tarifa}:",
+    "Energía": "Energy",
+    "F|- RD${tarEnergia} por cada kWh al mes": "- RD${tarEnergia} per kWh per month",
+    "Potencia": "Power",
+    "k6.k6b14": "Demand",
+    "F|- RD${tarPotencia} fijos por cada kW en pico registrado": "- RD${tarPotencia} fixed per kW of peak demand",
+    "Fecha:\nVendedor:\nMoneda:": "Date:\nSales rep:\nCurrency:",
+    "Dólar estadounidense": "US dollar",
+    "COTIZACIÓN": "PROJECT",
+    "DEL PROYECTO": "QUOTE",
+    "CANTIDAD": "QUANTITY",
+    "DESCRIPCIÓN": "DESCRIPTION",
+    "BENEFICIOS LEY 57-07": "LAW 57-07 BENEFITS",
+    "OBSERVACIONES": "REMARKS",
+    "FORMA DE PAGO": "PAYMENT TERMS",
+    "Acreditación": "Tax credit",
+    "Sometimiento (5%)": "Filing (5%)",
+    "Almacenamiento": "Storage",
+    "Inicial (45%)": "Down payment (45%)",
+    "Precio por Wp": "Price per Wp",
+    "Distribución (3 años)": "Distribution (3 years)",
+    "Retorno de Inversión": "Return on investment",
+    "Terminación de\ninstalación (50%)": "Installation\ncompletion (50%)",
+    "Total con exención": "Total with exemption",
+    "INVERSIÓN FINAL-ITBIS INCLUIDO": "FINAL INVESTMENT - ITBIS INCLUDED",
+    "Notas:": "Notes:",
+    "Cliente deberá disponer de internet por cable en el punto donde se encuentran los inversores para garantizar monitoreo":
+      "The client must have a wired internet connection where the inverters are located to ensure remote",
+    "remoto; de no contar con el cable, se aplicarán cargos adicionales por reconexión.": "monitoring; if no cable is available, additional reconnection charges will apply.",
+    "Cliente deberá disponer de una acometida verificada por ingeniería.": "The client must have a service entrance verified by engineering.",
+    "Si esta propuesta va dirigida a un usuario cuya tarifa es de naturaleza comercial, Edenorte podría exigir al cliente una póliza":
+      "If this proposal is addressed to a customer with a commercial rate, Edenorte may require the client to hold a civil",
+    "de responsabilidad civil a su nombre para poder habilitar la interconexión.": "liability insurance policy in their name before enabling the interconnection.",
+    "Las EDEs cobran un 25% de penalización por energía mensual inyectada": "The distribution companies (EDEs) charge a 25% penalty on monthly energy injected into the grid.",
+    "Los acuerdos de pagos serán adaptados al tipo de proyecto.": "Payment terms will be adapted to the type of project."
+  };
+  // Títulos que vienen dibujados dentro de las imágenes de fondo: se tapan y se escriben en inglés
+  // r = rectángulo que se tapa [x0, y0, x1, y1] en pt; t = textos (y = línea base)
+  // Pedacitos del fondo sin el texto en español (para tapar sin que se note)
+  const EN_PARCHE = {
+    banner: "data:image/jpeg;base64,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",
+    header: "data:image/jpeg;base64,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"
+  };
+  const EN_TAPAR = (() => {
+    const amort = [{ r: [124, 215.5, 498, 264.5], fondo: "#333333", radio: 24.5,
+      t: [{ x: 124, w: 374, y: 249.5, size: 22.5, weight: 800, color: "#ffffff", align: "center", ls: ".03em", text: "AMORTIZATION SCHEDULE" }] }];
+    const somos = [
+      { r: [96, 64, 440, 161], fondo: "#ffffff", t: [
+        { x: 101.8, y: 91.2, size: 25, weight: 800, color: "#333333", text: "WHO" },
+        { x: 130, y: 154.6, size: 74, weight: 400, color: "#fdae30", text: "WE ARE", ls: "-.01em" }] },
+      { r: [346.56, 355.2, 459.84, 451.2], img: EN_PARCHE.banner, t: [
+        { x: 349.4, y: 374.4, size: 19, weight: 300, color: "#ffffff", text: "WE ARE" },
+        { x: 349.4, y: 398.4, size: 17.5, weight: 800, color: "#ffffff", text: "ENERGY" },
+        { x: 349.4, y: 422.4, size: 17.5, weight: 800, color: "#ffffff", text: "THAT SETS" },
+        { x: 349.4, y: 446.4, size: 17.5, weight: 800, color: "#ffffff", text: "YOU FREE" }] },
+      { r: [232.5, 477, 435, 514], fondo: "#ffffff", t: [
+        { x: 235.2, y: 508.8, size: 37, weight: 900, color: "#fcaf30", text: "SERVICES" }] }
+    ];
+    const galeria = [
+      { r: [309.6, 24.0, 496.8, 87.36], img: EN_PARCHE.header, t: [
+        { x: 314.4, y: 40.8, size: 11.2, weight: 400, color: "#1f1f1f", ls: ".16em", text: "SOLAR ENERGY" },
+        { x: 314.4, y: 61.4, size: 11.2, weight: 400, color: "#1f1f1f", ls: ".16em", text: "FOR A BRIGHTER" },
+        { x: 314.4, y: 81.6, size: 11.6, weight: 700, color: "#f39a2e", ls: ".16em", text: "FUTURE" }] }
+    ].concat([[79, 82.6, 162, "SOLAR PV", "SYSTEM"], [216, 219.4, 300, "CLEAN, RENEWABLE", "ENERGY"],
+      [346.5, 350.9, 436, "GREATER ENERGY", "EFFICIENCY"], [493, 496.8, 603, "YOUR PROJECT,", "OUR ENERGY"]].map(([x0, x, x1, a, b]) => ({
+      r: [x0, 727, x1, 752], fondo: "#212528", t: [
+        { x, y: 736.8, size: 6.6, weight: 500, color: "#ffffff", ls: ".05em", text: a },
+        { x, y: 746.9, size: 6.6, weight: 500, color: "#ffffff", ls: ".05em", text: b }] })));
+    return { "c-02.jpg": somos, "i-02.jpg": somos, "r-02.jpg": somos, "c-07.jpg": amort, "i-07.jpg": amort, "r-05.jpg": amort, "c-08.jpg": galeria };
+  })();
+  // Palabras de los datos automáticos (equipos, unidades) que salen en español
+  function enTexto(s) {
+    if (s == null) return s;
+    return String(s)
+      .replace(/kWh\/mes/g, "kWh/mo").replace(/kWh\/día/g, "kWh/day").replace(/kWh al mes/g, "kWh per month")
+      .replace(/\b(\d+(?:\.\d+)?) años\b/g, "$1 years").replace(/\bHORAS\b/g, "HOURS");
+  }
+  // Textos que en inglés quedan más cortos o más largos: se corren un poco (pt)
+  const EN_MOVER = {
+    "k11.k11b3": 8
+  };
+  const hay = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  // Traduce un texto de la plantilla (si no está en la lista, queda igual)
+  function enPlantilla(b, pagKey) {
+    const id = pagKey + "." + b.id, out = {};
+    if (hay(EN_MOVER, id)) out.x = b.x + EN_MOVER[id];
+    if (hay(EN_TXT, id)) out.text = EN_TXT[id];
+    else if (b.f) { if (hay(EN_TXT, "F|" + b.f)) out.f = EN_TXT["F|" + b.f]; }
+    else if (hay(EN_TXT, b.text)) out.text = EN_TXT[b.text];
+    return out;
+  }
+
+  // Idioma de la propuesta que se está armando: L("español", "english")
+  let EN_ON = false;
+  const L = (es, en) => EN_ON ? en : es;
+
   let TPL = null;           // window.PLANTILLAS
   let estado = null;        // { propId, optId }
   let ultimoCtx = null;
-  let movDoc = {}, moverTextos = false, estDoc = {};   // estDoc: tamaño, negrita y color cambiados a mano   // posiciones movidas a mano por página y bloque, y si está activo "Mover textos"
   let bloqueActivo = null;
 
   // ---------------------------------------------------------------------
@@ -242,15 +486,15 @@
     if (!combo.length) return "";
     const total = combo.reduce((a, c) => a + c.qty, 0);
     const hib = combo.every(c => c.inv.type === "hibrido");
-    const tipo = hib ? (total === 1 ? "Inversor Híbrido" : "Inversores Híbridos") : (total === 1 ? "Inversor de inyección" : "Inversores de inyección");
+    const tipo = hib ? (total === 1 ? L("Inversor Híbrido", "Hybrid Inverter") : L("Inversores Híbridos", "Hybrid Inverters")) : (total === 1 ? L("Inversor de inyección", "Grid-tie Inverter") : L("Inversores de inyección", "Grid-tie Inverters"));
     const modelos = combo.length === 1 ? nombreEquipo(combo[0].inv.name, "kW") : combo.map(c => `${c.qty}× ${nombreEquipo(c.inv.name, "kW")}`).join(" + ");
     return `${total} ${tipo}\n${modelos}`;
   }
   function lineaBaterias(bat, qty) {
     if (!bat || !(qty > 0)) return "";
-    return `${qty} ${qty === 1 ? "Batería de Litio" : "Baterías de Litio"}\n${nombreEquipo(bat.name, "kWh")}`;
+    return `${qty} ${qty === 1 ? L("Batería de Litio", "Lithium Battery") : L("Baterías de Litio", "Lithium Batteries")}\n${nombreEquipo(bat.name, "kWh")}`;
   }
-  const lineaPaneles = (qty, w, marca) => qty > 0 ? `${qty} Paneles Solares\n${marca || MARCAS_PANEL[0]} ${w}W` : "";
+  const lineaPaneles = (qty, w, marca) => qty > 0 ? `${qty} ${L("Paneles Solares", "Solar Panels")}\n${marca || MARCAS_PANEL[0]} ${w}W` : "";
   const marcaPanelActual = () => { const el = document.getElementById("panelMarca"); return (el && el.value) || MARCAS_PANEL[0]; };
   // Textos de la página "Descripción del proyecto" (formato de la última propuesta)
   function marcaEquipo(name) { const w = String(name || "").split(/\s+/)[0]; return /^h[ií]brido$/i.test(w) ? "Solis" : w; }
@@ -258,14 +502,14 @@
     if (!combo.length) return "";
     const total = combo.reduce((a, c) => a + c.qty, 0);
     const hib = combo.every(c => c.inv.type === "hibrido");
-    const tipo = hib ? (total === 1 ? "Inversor Híbrido" : "Inversores Híbridos") : (total === 1 ? "Inversor de inyección" : "Inversores de inyección");
-    const mod = (inv) => `${marcaEquipo(inv.name)} de ${nt(inv.kw)}kW`;
+    const tipo = hib ? (total === 1 ? L("Inversor Híbrido", "Hybrid Inverter") : L("Inversores Híbridos", "Hybrid Inverters")) : (total === 1 ? L("Inversor de inyección", "Grid-tie Inverter") : L("Inversores de inyección", "Grid-tie Inverters"));
+    const mod = (inv) => `${marcaEquipo(inv.name)} ${L("de ", "")}${nt(inv.kw)}kW`;
     return combo.length === 1 ? `${total} ${tipo} ${mod(combo[0].inv)}` : `${total} ${tipo} (${combo.map(c => `${c.qty} ${mod(c.inv)}`).join(" + ")})`;
   }
   function descBaterias(bat, qty) {
     if (!bat || !(qty > 0)) return "";
     const nom = String(bat.name).replace(/\s+de\s+(?=\d)/i, " ").replace(/(\d+(?:\.\d+)?)\s*K\b/i, "$1kWh");
-    return `${qty} ${qty === 1 ? "Batería de Litio" : "Baterías de Litio"} ${nom}`;
+    return `${qty} ${qty === 1 ? L("Batería de Litio", "Lithium Battery") : L("Baterías de Litio", "Lithium Batteries")} ${nom}`;
   }
 
   // Valores de una opción guardada (para la página de Alternativas)
@@ -277,16 +521,16 @@
     const kwp = Number(o.potenciaKw) || 0;
     const panelQty = parseInt(o.panelQty, 10) || 0;
     let titulo;
-    if (o.modalidad === "ongrid") titulo = `INYECCIÓN A RED DE ${fx(kwp, 2)} kWp`;
-    else if (o.modalidad === "integracion") titulo = `INTEGRACIÓN DE ALMACENAMIENTO DE ${nt(kwh)} kWh`;
-    else titulo = kwh > 0 ? `GENERACIÓN HÍBRIDA DE ${fx(kwp, 2)} kWp` : "GENERACIÓN HÍBRIDA SIN ALMACENAMIENTO";
+    if (o.modalidad === "ongrid") titulo = L(`INYECCIÓN A RED DE ${fx(kwp, 2)} kWp`, `${fx(kwp, 2)} kWp GRID-TIE SYSTEM`);
+    else if (o.modalidad === "integracion") titulo = L(`INTEGRACIÓN DE ALMACENAMIENTO DE ${nt(kwh)} kWh`, `${nt(kwh)} kWh STORAGE INTEGRATION`);
+    else titulo = kwh > 0 ? L(`GENERACIÓN HÍBRIDA DE ${fx(kwp, 2)} kWp`, `${fx(kwp, 2)} kWp HYBRID GENERATION`) : L("GENERACIÓN HÍBRIDA SIN ALMACENAMIENTO", "HYBRID GENERATION, NO STORAGE");
     return {
       titulo,
       paneles: lineaPaneles(panelQty, o.panelW, o.panelMarca),
       inversor: lineaInversores(combo),
       bateria: lineaBaterias(bat, bq),
-      prod: o.sinGeneracion || !(o.kwhMes > 0) ? "" : `Producción de\n${n2(o.kwhMes)} kWh/mes`,
-      alm: kwh > 0 ? `Almacenamiento\n${nt(kwh)}kWh` : "",
+      prod: o.sinGeneracion || !(o.kwhMes > 0) ? "" : L(`Producción de\n${n2(o.kwhMes)} kWh/mes`, `Production of\n${n2(o.kwhMes)} kWh/mo`),
+      alm: kwh > 0 ? `${L("Almacenamiento", "Storage")}\n${nt(kwh)}kWh` : "",
       inv: usd(o.total),
       roi: o.sinGeneracion || !(o.roiConLey > 0) ? "—" : fx(o.roiConLey, 1),
       ley: usd((Number(o.total) || 0) * 0.40)
@@ -300,6 +544,7 @@
     if (!opt) return null;
     const r = latestCalculationResult || {};
     const datos = prop.datos || {};
+    EN_ON = datos.idioma === "en";
     const combo = getInverterCombo();
     const batId = $("quickBatterySelect").value;
     const bat = batId === "none" ? null : getBattery(batId);
@@ -325,10 +570,10 @@
       almCover: almKwh > 0 ? `/ ${nt(almKwh)}kWh` : "",
       almKwh: almKwh > 0 ? `${nt(almKwh)}kWh` : "",
       almKwhSp: almKwh > 0 ? `${nt(almKwh)} kWh` : "",
-      prodMes: `${n2(r.kwhMes)} kWh/mes`,
-      prodDia: `${n2((r.kwhMes || 0) / 30)} kWh/día`,
+      prodMes: `${n2(r.kwhMes)} ${L("kWh/mes", "kWh/mo")}`,
+      prodDia: `${n2((r.kwhMes || 0) / 30)} ${L("kWh/día", "kWh/day")}`,
       consumo: consumo > 0 ? `${nt(consumo)} kWh` : "",
-      roiLey: `${fx(r.roiConLey, 1)} años`,
+      roiLey: `${fx(r.roiConLey, 1)} ${L("años", "years")}`,
       costoWp: "US$" + fx(r.costoPorWp, 2),
       inversion: usd(r.totalEjecucion),
       ahorroAnual: rd(r.ahorroAnualDop),
@@ -350,28 +595,28 @@
       salidaKwSp: `${nt(invKw)} kW`
     };
     const mod0 = r.modalidad || opt.modalidad || "hibrido";
-    if (mod0 === "ongrid") { v.descL1 = `Sistema solar de inyección a red de ${v.kwp}`; v.descL2 = ""; }
-    else if (mod0 === "integracion") { v.descL1 = `Sistema de integración de almacenamiento de ${v.almKwhSp}`; v.descL2 = (r.panelQty || 0) > 0 ? `con ${v.kwp} de paneles solares.` : ""; }
-    else if (almKwh > 0) { v.descL1 = `Sistema solar híbrido de ${v.kwp} con`; v.descL2 = "almacenamiento en baterías."; }
-    else { v.descL1 = `Sistema solar híbrido de ${v.kwp}`; v.descL2 = "sin almacenamiento en baterías."; }
+    if (mod0 === "ongrid") { v.descL1 = L(`Sistema solar de inyección a red de ${v.kwp}`, `${v.kwp} grid-tie solar system`); v.descL2 = ""; }
+    else if (mod0 === "integracion") { v.descL1 = L(`Sistema de integración de almacenamiento de ${v.almKwhSp}`, `${v.almKwhSp} storage integration system`); v.descL2 = (r.panelQty || 0) > 0 ? L(`con ${v.kwp} de paneles solares.`, `with ${v.kwp} of solar panels.`) : ""; }
+    else if (almKwh > 0) { v.descL1 = L(`Sistema solar híbrido de ${v.kwp} con`, `${v.kwp} hybrid solar system with`); v.descL2 = L("almacenamiento en baterías.", "battery storage."); }
+    else { v.descL1 = L(`Sistema solar híbrido de ${v.kwp}`, `${v.kwp} hybrid solar system`); v.descL2 = L("sin almacenamiento en baterías.", "without battery storage."); }
     const filas = [];
-    if ((r.panelQty || 0) > 0) filas.push({ k: "paneles", t: `${r.panelQty} Paneles Solares ${marcaPanelActual()} ${r.panelW}W` });
+    if ((r.panelQty || 0) > 0) filas.push({ k: "paneles", t: `${r.panelQty} ${L("Paneles Solares", "Solar Panels")} ${marcaPanelActual()} ${r.panelW}W` });
     if (combo.length) filas.push({ k: "inversor", t: descInversores(combo) });
     if (bat && batQty > 0) filas.push({ k: "bateria", t: descBaterias(bat, batQty) });
-    filas.push({ k: "cable", t: "Cablería y canalizaciones", sub: "Certificadas" });
-    filas.push({ k: "protecciones", t: "Protecciones Eléctricas", sub: "Certificadas" });
-    filas.push({ k: "instalacion", t: "Instalación y puesta en funcionamiento" });
+    filas.push({ k: "cable", t: L("Cablería y canalizaciones", "Wiring and conduits"), sub: L("Certificadas", "Certified") });
+    filas.push({ k: "protecciones", t: L("Protecciones Eléctricas", "Electrical protection"), sub: L("Certificadas", "Certified") });
+    filas.push({ k: "instalacion", t: L("Instalación y puesta en funcionamiento", "Installation and commissioning") });
     [0, 1, 2, 3].forEach(k => {
       v["cons" + (k + 1)] = cons[k] > 0 ? `${nt(cons[k])} kW` : "";
-      v["h" + (k + 1)] = horas[k] > 0 ? `${nt(horas[k])} HORAS` : "";
+      v["h" + (k + 1)] = horas[k] > 0 ? `${nt(horas[k])} ${L("HORAS", "HOURS")}` : "";
     });
     // Alternativas: las otras opciones de esta misma propuesta (máximo 2)
     // Propuesta comercial / industrial
-    v.prodMesC = `${n2(r.kwhMes)}kWh/mes`;
+    v.prodMesC = `${n2(r.kwhMes)}${L("kWh/mes", "kWh/mo")}`;
     v.consumoC = consumo > 0 ? `${nt(consumo)}kWh` : "";
     v.consumoTipo = ["prom", "prev"].includes(opt.consumoTit) ? opt.consumoTit : "max";
     v.consumoMeses = Math.max(1, parseInt(opt.consumoMeses, 10) || 5);
-    v.consumoTit = v.consumoTipo === "prom" ? "Promedio de consumo mensual" : v.consumoTipo === "prev" ? "Consumo previsto" : "Consumo máximo mensual";
+    v.consumoTit = v.consumoTipo === "prom" ? L("Promedio de consumo mensual", "Average monthly consumption") : v.consumoTipo === "prev" ? L("Consumo previsto", "Expected consumption") : L("Consumo máximo mensual", "Maximum monthly consumption");
     v.almKwhC = almKwh > 0 ? `${nt(almKwh)} kWh` : "";
     v.tarifa = (datos.tarifa || "BTD").trim();
     v.tarEnergia = (datos.tarEnergia || "9.83").trim();
@@ -383,15 +628,15 @@
     v.pago45 = usd((r.totalEjecucion || 0) * 0.45);
     v.pago50 = usd((r.totalEjecucion || 0) * 0.50);
     const filasCot = [];
-    if ((r.panelQty || 0) > 0) filasCot.push([String(r.panelQty), `Paneles ${marcaPanelActual()} ${r.panelW}W`]);
+    if ((r.panelQty || 0) > 0) filasCot.push([String(r.panelQty), `${L("Paneles", "Solar panels")} ${marcaPanelActual()} ${r.panelW}W`]);
     if (combo.length) {
       const tot = combo.reduce((a, c) => a + c.qty, 0);
       const mod = (inv) => `${marcaEquipo(inv.name).toUpperCase()} ${nt(inv.kw)}kW`;
-      filasCot.push([String(tot), `${tot === 1 ? "Inversor" : "Inversores"} ${combo.map(c => (combo.length > 1 ? `${c.qty} ` : "") + mod(c.inv)).join(" + ")}`]);
+      filasCot.push([String(tot), `${tot === 1 ? L("Inversor", "Inverter") : L("Inversores", "Inverters")} ${combo.map(c => (combo.length > 1 ? `${c.qty} ` : "") + mod(c.inv)).join(" + ")}`]);
     }
-    if (bat && batQty > 0) filasCot.push([String(batQty), `${batQty === 1 ? "Batería" : "Baterías"} ${String(bat.name).replace(/\s+de\s+(?=\d)/i, " ").replace(/(\d+(?:\.\d+)?)\s*K\b/i, "$1kWh")}`]);
-    if ((r.panelQty || 0) > 0) filasCot.push(["1", "Estructura ANTAI Certificada"]);
-    filasCot.push(["1", "Transporte/ Montaje/ Cableado/ Materiales Eléctricos"]);
+    if (bat && batQty > 0) filasCot.push([String(batQty), `${batQty === 1 ? L("Batería", "Battery") : L("Baterías", "Batteries")} ${String(bat.name).replace(/\s+de\s+(?=\d)/i, " ").replace(/(\d+(?:\.\d+)?)\s*K\b/i, "$1kWh")}`]);
+    if ((r.panelQty || 0) > 0) filasCot.push(["1", L("Estructura ANTAI Certificada", "Certified ANTAI mounting structure")]);
+    filasCot.push(["1", L("Transporte/ Montaje/ Cableado/ Materiales Eléctricos", "Transport / Installation / Wiring / Electrical materials")]);
     for (let i = 0; i < 5; i++) { v["q" + (i + 1)] = filasCot[i] ? filasCot[i][0] : ""; v["d" + (i + 1)] = filasCot[i] ? filasCot[i][1] : ""; }
 
     const otras = prop.options.filter(o => o.id !== opt.id).slice(0, 2);
@@ -406,7 +651,9 @@
       filasDesc: filas, panelW: r.panelW, marcaPanel: marcaPanelActual(),
       prop, opt, r, datos, v, otras, almKwh, panelQty, equipos,
       modalidad: r.modalidad || opt.modalidad || "hibrido",
-      doc: Object.assign({ pag: {}, edits: {}, fichas: {}, galeria: null }, opt.doc || {})
+      en: EN_ON,
+      // Los textos cambiados a mano se guardan aparte para cada idioma
+      doc: (() => { const d = Object.assign({ pag: {}, edits: {}, fichas: {}, galeria: null }, opt.doc || {}); if (EN_ON) d.edits = Object.assign({}, d.editsEn || {}); return d; })()
     };
   }
 
@@ -510,16 +757,25 @@
       p.on = !p.vacia && (elegido === undefined ? !p.defOff : !!elegido);
       // Ley 57-07: se decide en el cotizador (casilla “Incluir el incentivo de la Ley 57-07”)
       if (p.rol === "ley") { p.on = !p.vacia && !ctx.datos.sinLey; if (ctx.datos.sinLey) p.nota = "Quitada en el cotizador"; }
+      // Financiamiento: se decide en Parámetros del Proyecto (interruptor “Financiamiento”)
+      if (p.rol === "amortizacion") { p.on = !p.vacia && !ctx.datos.sinFin; if (ctx.datos.sinFin) p.nota = "Sin financiamiento (Parámetros del Proyecto)"; }
     });
-    // Propuesta preliminar: portada, resumen de una hoja y contraportada
+    // Propuesta preliminar: portada, resumen, notas, fichas técnicas y contraportada
     if (!(estado && estado.preliminar)) return ordenar(out, ctx);
     if (estado && estado.preliminar) {
       const de = (rol) => out.find(p => p.rol === rol);
       const propia = (rol, nombre) => ({ rol, id: rol, key: rol, nombre });
+      // Hoja de notas: la de la plantilla de esta modalidad (la comercial no la trae en su orden)
+      let notas = de("notas");
+      if (!notas) {
+        const e = (TPL.orden[ctx.modalidad] || TPL.orden.hibrido).find(x => x[2] === "notas");
+        if (e) notas = { rol: "notas", key: e[0] + e[1], inst: "notas", id: "notas", nombre: TPL.nombres.notas || "Notas y observaciones" };
+      }
+      const fichas = out.filter(p => p.rol === "fichas" && p.on);
       return [de("portada"), de("somos"), propia("resumen", "Tu proyecto solar"), propia("equiposPre", "Tus equipos"),
         ctx.almKwh > 0 ? propia("autonomia", "Autonomía de las baterías") : null,
         propia("inversionPre", "Tu inversión"),
-        de("compromiso"), de("contraportada")].filter(Boolean).map(p => Object.assign(p, { on: true }));
+        de("compromiso"), notas].concat(fichas, [de("contraportada")]).filter(Boolean).map(p => Object.assign(p, { on: true }));
     }
     return out;
   }
@@ -547,18 +803,99 @@
       if (b.align === "center") left = b.x + b.w / 2 - width / 2;
       if (b.align === "justify") ws = "normal";
     }
-    const mv = ((movDoc || {})[pagId] || {})[b.id], es = ((estDoc || {})[pagId] || {})[b.id] || {};
-    const fs = es.fs || b.size, k = fs / b.size;
-    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${(width * Math.max(1, k)).toFixed(1)}pt;` : ""}font-family:'${b.family}';font-weight:${es.fw || b.weight};font-size:${fs}pt;line-height:${(lh * k).toFixed(2)}pt;color:${es.c || b.color};text-align:${align};white-space:${ws}${mv ? `;transform:translate(${mv[0]}pt,${mv[1]}pt)` : ""}`;
-    // Textos automáticos de una línea (números): no pueden crecer mucho más que el espacio de la plantilla (salvo que les cambien el tamaño a mano)
-    const mw = auto && ws === "pre" && !b.fw && !tplMulti && !es.fs ? ` data-mw="${(b.w * 0.98).toFixed(1)}" data-fs="${b.size}" data-fa="${b.fa || "l"}"` : "";
-    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}" data-fs0="${b.size}" data-lhr="${(lh / b.size).toFixed(4)}" data-fw0="${b.weight}" data-c0="${b.color}"${mv ? ` data-dx="${mv[0]}" data-dy="${mv[1]}"` : ""}${mw} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
+    if (b.wFijo) { width = b.wFijo; left = b.x; align = b.align; if (!String(texto).includes("\n")) ws = "normal"; }
+    if (align === "justify") align = "left";   // nunca justificado: deja huecos entre palabras
+    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${width}pt;` : ""}font-family:'${b.family}';font-weight:${b.weight};font-size:${b.size}pt;line-height:${lh}pt;color:${b.color};text-align:${align};white-space:${ws}${b.ls ? `;letter-spacing:${b.ls}` : ""}`;
+    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}"${b.pegar ? ` data-pegar="${b.pegar}"${b.linea ? ` data-linea="${b.linea}"` : ""}` : ""} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
   }
 
+  // Bloque de la plantilla en el idioma de la propuesta
+  const bloqueIdioma = (tplKey, b) => ajustarBloque(tplKey, EN_ON ? Object.assign({}, b, enPlantilla(b, tplKey)) : b);
+
+  // ---------------------------------------------------------------------
+  // SIMETRÍA: textos centrados en su columna, sin justificado (sin huecos entre palabras)
+  // y los signos "!" / "40%" pegados al final de su frase. Aplica en español y en inglés.
+  // ---------------------------------------------------------------------
+  const C = (centro, ancho, extra) => Object.assign({ x: centro - ancho / 2, wFijo: ancho, align: "center" }, extra || {});
+  const R = (derecha, ancho, extra) => Object.assign({ x: derecha - ancho, wFijo: ancho, align: "right" }, extra || {});
+  const AJUSTES = (() => {
+    const cab5 = (n) => ({ [n + "b0"]: C(306, 520), [n + "b1"]: C(306, 520), [n + "b2"]: { pegar: n + "b1" } });
+    const pie6 = () => ({
+      p6b8: C(129.6, 170, { y: 562.55 }), p6b6: C(308.9, 170), p6b7: C(488.4, 170),
+      p6b10: C(129.6, 175, { y: 617 }), p6b11: C(308.9, 100, { y: 617 }), p6b9: C(488.4, 175, { y: 617, f: () => L("{distribAnual}/año", "{distribAnual}/year") }),
+      p6b12: C(129.6, 168, { y: 640, lh: 16.8, text: () => L("Proyecto de energía\nsolar diseñado para\nreducir el consumo\neléctrico y fomentar\nel retorno de\ninversión.", "Solar energy project\ndesigned to reduce\nelectricity use and\nimprove your return\non investment.") }),
+      p6b16: { text: "" },
+      p6b13: C(308.9, 168, { y: 640, lh: 16.8, text: () => L("Monto aplicable\ncomo incentivo\nfiscal, sujeto a\naprobación y\ncumplimiento de\nlos requisitos\ncorrespondientes.", "Amount eligible\nas a tax incentive,\nsubject to approval\nand compliance with\nthe applicable\nrequirements.") }),
+      p6b15: { text: "" },
+      p6b14: C(488.4, 168, { y: 640, lh: 16.8 }),
+      p6b1: { pegar: "p6b0", linea: 1 }
+    });
+    const amort = (monto, cuota, tasa) => ({ [monto]: R(490, 230, { y: 322.8 }), [cuota]: R(490, 230, { y: 395.8 }), [tasa]: R(490, 230, { y: 468.4 }) });
+    const arco = (id, centro) => ({ [id]: C(centro, 400), "Nota:": C(centro, 400) });
+    // "Esto permitirá reducir..." en un solo párrafo (ya no se corta en un renglón suelto)
+    const reducir = () => ({
+      p3b3: { text: () => L("Esto permitirá reducir significativamente su dependencia de la red eléctrica y disminuir el costo de su factura mensual.",
+        "This will significantly reduce your dependence on the power grid and lower the cost of your monthly bill.") },
+      p3b4: { text: "" }
+    });
+    return {
+      c5: Object.assign(cab5("p5"), { p5b3: C(306, 420), p5b4: C(306, 520),
+        p5b8: C(128.4, 170), p5b11: C(128.4, 120), p5b14: C(128.4, 175), p5b16: C(128.4, 175), p5b17: C(128.4, 150),
+        p5b9: C(325.2, 150), p5b13: C(325.2, 175), p5b15: C(325.2, 150),
+        p5b10: C(505.7, 150), p5b12: C(505.7, 150) }),
+      i5: Object.assign(cab5("p5"), { p5b3: C(306, 420), p5b4: C(306, 520),
+        p5b8: C(128.4, 170), p5b13: C(128.4, 175), p5b15: C(128.4, 175), p5b16: C(128.4, 150),
+        p5b9: C(325.2, 150), p5b12: C(325.2, 175), p5b14: C(325.2, 150),
+        p5b10: C(505.7, 150), p5b11: C(505.7, 150) }),
+      r4: Object.assign(cab5("p4"), { p4b5: C(302.2, 200), p4b6: C(302.2, 260), p4b7: C(302.2, 200) }),
+      c6: pie6(), i6: pie6(),
+      c7: amort("p7b0", "p7b2", "p7b4"), i7: amort("p7b1", "p7b3", "p7b4"), r5: amort("p5b1", "p5b3", "p5b4"),
+      c12: { p12b1: { pegar: "p12b0" } }, i10: { p10b1: { pegar: "p10b0" } }, r8: { p8b1: { pegar: "p8b0" } },
+      // Portada: cada etiqueta (Cliente, Ubicación, Fecha, Contrato) centrada con su dato
+      c1: { p1b4: C(56.5, 100), p1b8: C(56.5, 100), p1b5: C(156.8, 95), p1b10: C(156.8, 95), p1b6: C(251.3, 85), p1b9: C(251.3, 85), p1b2: C(340.1, 85) },
+      i1: { p1b2: C(56.5, 100), p1b7: C(56.5, 100), p1b3: C(156.8, 95), p1b9: C(156.8, 95), p1b4: C(251.3, 85), p1b8: C(251.3, 85), p1b6: C(343, 85) },
+      r1: { p1b3: C(54.5, 100), p1b7: C(54.5, 100), p1b4: C(156.8, 95), p1b9: C(156.8, 95), p1b5: C(251.3, 85), p1b8: C(251.3, 85), p1b2: C(340.2, 85) },
+      c3: Object.assign(arco("p3b14", 318), reducir()), i3: Object.assign(arco("p3b13", 318), reducir()), r3: Object.assign(arco("p3b12", 318), reducir()), k6: arco("k6b17", 318.5)
+    };
+  })();
+  // Alternativas: ROI, crédito e inversión centrados debajo de su etiqueta y en la misma línea
+  const ETQ_ALT = { roi: /^ROI$/, ley: /^Acreditación/, inv: /^Inversión total$/ };
+  function ajusteAlternativa(tplKey, b) {
+    // Títulos de cada alternativa centrados sobre su tarjeta
+    if (/\{a\d_titulo\}/.test(b.f || "") || (!b.f && b.text === "PROPUESTA DE SISTEMA" && TPL && TPL.paginas[tplKey] && TPL.paginas[tplKey].blocks.some(x => /\{a\d_titulo\}/.test(x.f || ""))))
+      return C(300, 440);
+    const m = /\{a\d_(roi|ley|inv)\}/.exec(b.f || ""); if (!m || !TPL || !TPL.paginas[tplKey]) return null;
+    const et = TPL.paginas[tplKey].blocks.filter(x => !x.f && ETQ_ALT[m[1]].test(x.text) && b.y - x.y > 10 && b.y - x.y < 50)[0];
+    return et ? C(et.x + et.w / 2, 130, { y: et.y + 27 }) : null;
+  }
+  function ajustarBloque(tplKey, b) {
+    const alt = ajusteAlternativa(tplKey, b);
+    if (alt) return Object.assign({}, b, alt);
+    const A = AJUSTES[tplKey];
+    const a = A && (A[b.id] || ((b.text === "Nota:" || b.text === "Note:") && A["Nota:"]));
+    if (!a) return b;
+    const o = Object.assign({}, b);
+    Object.keys(a).forEach(k => { o[k] = typeof a[k] === "function" ? a[k]() : a[k]; });
+    return o;
+  }
+  // Pega "!" y "40%" justo al final de la frase que acompañan (se mide ya dibujado)
+  function pegarSignos(root) {
+    root.querySelectorAll(".pp-t[data-pegar]").forEach(el => {
+      const pag = el.closest(".pp-page"); if (!pag) return;
+      const t = pag.querySelector(`.pp-t[data-b="${el.dataset.pegar}"]`); if (!t || !t.firstChild) return;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const lineas = Array.from(rg.getClientRects()).filter(r => r.width > 0); if (!lineas.length) return;
+      const ln = el.dataset.linea ? lineas[Math.min(lineas.length, +el.dataset.linea) - 1] : lineas[lineas.length - 1];
+      const pr = pag.getBoundingClientRect(), k = pr.width / 612; if (!k) return;
+      const sep = el.dataset.linea ? parseFloat(el.style.fontSize) * 0.28 : 1;
+      el.style.left = ((ln.right - pr.left) / k + sep) + "pt";
+    });
+  }
   function bloquesPagina(tplKey, pagId, ctx, filtro, cambios) {
     const pg = TPL.paginas[tplKey];
     const ed = ctx.doc.edits[pagId] || {};
-    return pg.blocks.filter(b => !filtro || filtro(b)).map(b0 => {
+    return pg.blocks.filter(b => !filtro || filtro(b)).map(b00 => {
+      const b0 = bloqueIdioma(tplKey, b00);
       const b = cambios && cambios[b0.id] ? Object.assign({}, b0, cambios[b0.id]) : b0;
       const auto = !!b.f;
       const def = auto ? textoAuto(b, ctx.v) : b.text;
@@ -581,7 +918,7 @@
     const num = ((document.getElementById("hojaNumero") || {}).textContent || "").trim();
     return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${BASE}bg/d-01.jpg" alt="">
       <div style="${pAt(214, 92, 342)}${PM}text-align:right">
-        <div style="font-size:8pt;font-weight:700;letter-spacing:.18em;color:#8a8a8a">PROPUESTA PRELIMINAR</div>
+        <div style="font-size:8pt;font-weight:700;letter-spacing:.18em;color:#8a8a8a">${L("PROPUESTA PRELIMINAR", "PRELIMINARY PROPOSAL")}</div>
         <div style="font-size:8.5pt;font-weight:400;color:#8a8a8a;margin-top:2pt">${esc(v.fecha)}${num && !/nueva|proceso/.test(num) ? " • " + esc(num) : ""}</div></div>
       <div style="${pAt(56, 160, 500)}${PM}">
         <div style="font-size:26pt;font-weight:700;color:#2b2b2b;line-height:1.08">${t1} <span style="color:#ffab00">${t2}</span></div>
@@ -603,17 +940,20 @@
   function htmlResumen(p, ctx) {
     const v = ctx.v, r = ctx.r || {};
     const datos = [];
-    if (!r.sinGeneracion) datos.push(["Potencia del sistema", esc(v.kwpSp), `${r.panelQty} paneles solares`], ["Producción estimada", esc(n2(r.kwhMes)) + " kWh", "al mes"]);
-    if (ctx.almKwh > 0) datos.push(["Almacenamiento", esc(v.almKwhSp), "en baterías de litio"]);
-    datos.push(["Salida del inversor", esc(v.salidaKwSp), "potencia disponible"]);
-    if (r.sinGeneracion && ctx.almKwh > 0) datos.push(["Energía disponible", esc(v.descMax), `se usa el ${esc(v.dod)}% de la batería`]);
+    if (!r.sinGeneracion) datos.push([L("Potencia del sistema", "System size"), esc(v.kwpSp), `${r.panelQty} ${L("paneles solares", "solar panels")}`], [L("Producción estimada", "Estimated production"), esc(n2(r.kwhMes)) + " kWh", L("al mes", "per month")]);
+    if (ctx.almKwh > 0) datos.push([L("Almacenamiento", "Storage"), esc(v.almKwhSp), L("en baterías de litio", "in lithium batteries")]);
+    datos.push([L("Salida del inversor", "Inverter output"), esc(v.salidaKwSp), L("potencia disponible", "available power")]);
+    if (r.sinGeneracion && ctx.almKwh > 0) datos.push([L("Energía disponible", "Usable energy"), esc(v.descMax), L(`se usa el ${esc(v.dod)}% de la batería`, `${esc(v.dod)}% of the battery is used`)]);
     const cuerpo = datos.slice(0, 4).map(([a, b, c], i) => tarjetaPre(56 + (i % 2) * 256, 312 + Math.floor(i / 2) * 112, 244, 96, i === 1 || i === 2, a, b, c)).join("")
       + `<div style="${pAt(56, 560, 500)}${PM}">
-          <div style="font-size:11pt;font-weight:700;color:#2b2b2b;margin-bottom:8pt">Pensado para ti</div>
-          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc((v.descL1 + " " + (v.descL2 || "")).trim().replace(/\.?$/, "."))} ${r.sinGeneracion ? "Pensado para que tu casa siga funcionando cuando se va la luz, con energía guardada en baterías de litio." : `Diseñado según tu ${v.consumoTipo === "prom" ? `promedio de consumo mensual${v.consumo ? " de " + esc(v.consumo) : ""} (últimos ${v.consumoMeses} ${v.consumoMeses === 1 ? "mes" : "meses"})` : v.consumoTipo === "prev" ? `consumo previsto${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""}` : `consumo${v.consumo ? " máximo de " + esc(v.consumo) + " al mes" : ""}`} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.`}</div></div>`;
-    return hojaPre(p, ctx, "Tu proyecto", r.sinGeneracion ? "de respaldo" : "solar",
-      `Preparado para <b style="font-weight:700;color:#2b2b2b">${esc(v.cliente || "el cliente")}</b>${v.ubicacion ? " • " + esc(v.ubicacion) : ""}`, cuerpo,
-      "La producción solar es un estimado y puede variar según el clima y las condiciones del lugar de la instalación.");
+          <div style="font-size:11pt;font-weight:700;color:#2b2b2b;margin-bottom:8pt">${L("Pensado para ti", "Designed for you")}</div>
+          <div style="font-size:10pt;font-weight:400;color:#555;line-height:1.6">${esc((v.descL1 + " " + (v.descL2 || "")).trim().replace(/\.?$/, "."))} ${r.sinGeneracion
+            ? L("Pensado para que tu casa siga funcionando cuando se va la luz, con energía guardada en baterías de litio.", "Designed to keep your home running during power outages, with energy stored in lithium batteries.")
+            : L(`Diseñado según tu ${v.consumoTipo === "prom" ? `promedio de consumo mensual${v.consumo ? " de " + esc(v.consumo) : ""} (últimos ${v.consumoMeses} ${v.consumoMeses === 1 ? "mes" : "meses"})` : v.consumoTipo === "prev" ? `consumo previsto${v.consumo ? " de " + esc(v.consumo) + " al mes" : ""}` : `consumo${v.consumo ? " máximo de " + esc(v.consumo) + " al mes" : ""}`} y la radiación solar de ${esc(v.ubicacion || "tu zona")}, para que pagues menos luz desde el primer mes.`,
+                `Sized to your ${v.consumoTipo === "prom" ? `average monthly consumption${v.consumo ? " of " + esc(v.consumo) : ""} (last ${v.consumoMeses} ${v.consumoMeses === 1 ? "month" : "months"})` : v.consumoTipo === "prev" ? `expected consumption${v.consumo ? " of " + esc(v.consumo) + " per month" : ""}` : `consumption${v.consumo ? " of up to " + esc(v.consumo) + " per month" : ""}`} and the solar radiation in ${esc(v.ubicacion || "your area")}, so you pay less for electricity from the very first month.`)}</div></div>`;
+    return hojaPre(p, ctx, L("Tu proyecto", "Your"), r.sinGeneracion ? L("de respaldo", "backup project") : L("solar", "solar project"),
+      `${L("Preparado para", "Prepared for")} <b style="font-weight:700;color:#2b2b2b">${esc(v.cliente || L("el cliente", "the client"))}</b>${v.ubicacion ? " • " + esc(v.ubicacion) : ""}`, cuerpo,
+      L("La producción solar es un estimado y puede variar según el clima y las condiciones del lugar de la instalación.", "Solar production is an estimate and may vary with the weather and the conditions at the installation site."));
   }
 
   // 2) Autonomía de las baterías
@@ -626,45 +966,45 @@
     const cons = (bc.consumos || []).map(c => parseFloat(c) || 0).filter(c => c > 0).slice(0, 4);
     const hTxt = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm === 60 ? `${hh + 1} h` : mm ? `${hh} h ${mm} min` : `${hh} h`; };
     const maxH = Math.max(...cons.map(c => util / c), 0.0001);
-    const ejemplo = (c) => c <= 2 ? "Nevera, luces, TV, abanicos e internet"
-      : c <= 4 ? "Lo anterior + un aire acondicionado pequeño"
-      : c <= 6 ? "Casa completa con un aire acondicionado"
-      : "Varios aires acondicionados o equipos grandes";
-    const cuerpo = tarjetaPre(56, 300, 244, 86, false, "Capacidad total", `${nt(cap)} kWh`, `${batQty} batería${batQty === 1 ? "" : "s"} de ${nt(bat ? bat.kwh : 0)} kWh`)
-      + tarjetaPre(312, 300, 244, 86, true, "Energía disponible", `${nt(util)} kWh`, `se usa el ${nt(dod)}% de la batería`)
-      + `<div style="${pAt(56, 420, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">¿Cuánto te dura sin luz y sin sol?</div>`
+    const ejemplo = (c) => c <= 2 ? L("Nevera, luces, TV, abanicos e internet", "Fridge, lights, TV, fans and internet")
+      : c <= 4 ? L("Lo anterior + un aire acondicionado pequeño", "All of the above + a small air conditioner")
+      : c <= 6 ? L("Casa completa con un aire acondicionado", "Whole house with one air conditioner")
+      : L("Varios aires acondicionados o equipos grandes", "Several air conditioners or large appliances");
+    const cuerpo = tarjetaPre(56, 300, 244, 86, false, L("Capacidad total", "Total capacity"), `${nt(cap)} kWh`, L(`${batQty} batería${batQty === 1 ? "" : "s"} de ${nt(bat ? bat.kwh : 0)} kWh`, `${batQty} batter${batQty === 1 ? "y" : "ies"} of ${nt(bat ? bat.kwh : 0)} kWh`))
+      + tarjetaPre(312, 300, 244, 86, true, L("Energía disponible", "Usable energy"), `${nt(util)} kWh`, L(`se usa el ${nt(dod)}% de la batería`, `${nt(dod)}% of the battery is used`))
+      + `<div style="${pAt(56, 420, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">${L("¿Cuánto te dura sin luz y sin sol?", "How long does it last with no grid power and no sun?")}</div>`
       + cons.map((c, i) => {
         const h = util / c, w = Math.max(8, h / maxH * 100);
         return `<div style="${pAt(56, 452 + i * 66, 500)}${PM}">
           <div style="display:flex;justify-content:space-between;align-items:baseline">
-            <span style="font-size:10pt;font-weight:700;color:#2b2b2b">Consumiendo ${nt(c)} kW <span style="font-weight:400;color:#8a8a8a;font-size:8.5pt">• ${ejemplo(c)}</span></span>
+            <span style="font-size:10pt;font-weight:700;color:#2b2b2b">${L("Consumiendo", "Using")} ${nt(c)} kW <span style="font-weight:400;color:#8a8a8a;font-size:8.5pt">• ${ejemplo(c)}</span></span>
             <span style="font-size:13pt;font-weight:900;color:${i === 0 ? "#ffab00" : "#2b2b2b"}">${hTxt(h)}</span></div>
           <div style="height:9pt;border-radius:5pt;background:#f1f1ef;margin-top:7pt;overflow:hidden"><div style="height:100%;width:${w}%;border-radius:5pt;background:${i === 0 ? "#ffab00" : "#2b2b2b"}"></div></div></div>`;
       }).join("");
-    return hojaPre(p, ctx, "Autonomía de tus", "baterías",
-      "Cuando se va la luz, tu casa sigue funcionando con la energía guardada. De día, los paneles vuelven a cargar las baterías.", cuerpo,
-      "Tiempos aproximados con las baterías llenas y un consumo constante. Los equipos de ejemplo son orientativos; el consumo real depende de cada casa.");
+    return hojaPre(p, ctx, L("Autonomía de tus", "Your battery"), L("baterías", "autonomy"),
+      L("Cuando se va la luz, tu casa sigue funcionando con la energía guardada. De día, los paneles vuelven a cargar las baterías.", "When the power goes out, your home keeps running on stored energy. During the day, the panels recharge the batteries."), cuerpo,
+      L("Tiempos aproximados con las baterías llenas y un consumo constante. Los equipos de ejemplo son orientativos; el consumo real depende de cada casa.", "Approximate times with fully charged batteries and a constant load. The example appliances are for reference only; actual consumption varies from home to home."));
   }
 
   // 3) Tus equipos
   function htmlEquiposPre(p, ctx) {
     const r = ctx.r || {};
     const filas = [];
-    if ((r.panelQty || 0) > 0) filas.push([r.panelQty, "Paneles solares", `${ctx.marcaPanel || ""} de ${r.panelW} W`, "Generación"]);
-    getInverterCombo().forEach(c => filas.push([c.qty, c.qty === 1 ? "Inversor" : "Inversores", `${marcaEquipo(c.inv.name).toUpperCase()} de ${nt(c.inv.kw)} kW${c.inv.type === "hibrido" ? " • híbrido" : " • de inyección"}`, "Conversión"]));
+    if ((r.panelQty || 0) > 0) filas.push([r.panelQty, L("Paneles solares", "Solar panels"), L(`${ctx.marcaPanel || ""} de ${r.panelW} W`, `${ctx.marcaPanel || ""}, ${r.panelW} W`), L("Generación", "Generation")]);
+    getInverterCombo().forEach(c => filas.push([c.qty, c.qty === 1 ? L("Inversor", "Inverter") : L("Inversores", "Inverters"), `${marcaEquipo(c.inv.name).toUpperCase()} ${L("de ", "")}${nt(c.inv.kw)} kW${c.inv.type === "hibrido" ? L(" • híbrido", " • hybrid") : L(" • de inyección", " • grid-tie")}`, L("Conversión", "Conversion")]));
     const batId = $("quickBatterySelect").value, bat = batId === "none" ? null : getBattery(batId);
     const batQty = bat ? (parseInt($("quickBatteryQty").value, 10) || 0) : 0;
-    if (bat && batQty > 0) filas.push([batQty, batQty === 1 ? "Batería de litio" : "Baterías de litio", `${String(bat.name).replace(/\s+de\s+(?=\d)/i, " ")} • ${nt(bat.kwh)} kWh cada una`, "Respaldo"]);
-    if ((r.panelQty || 0) > 0) filas.push([1, "Estructura de montaje", "ANTAI certificada", "Soporte"]);
-    filas.push([1, "Cablería y protecciones eléctricas", "Certificadas", "Seguridad"]);
-    filas.push([1, "Instalación completa", "Transporte, montaje y puesta en funcionamiento", "Servicio"]);
+    if (bat && batQty > 0) filas.push([batQty, batQty === 1 ? L("Batería de litio", "Lithium battery") : L("Baterías de litio", "Lithium batteries"), `${String(bat.name).replace(/\s+de\s+(?=\d)/i, " ")} • ${nt(bat.kwh)} kWh ${L("cada una", "each")}`, L("Respaldo", "Backup")]);
+    if ((r.panelQty || 0) > 0) filas.push([1, L("Estructura de montaje", "Mounting structure"), L("ANTAI certificada", "Certified ANTAI"), L("Soporte", "Support")]);
+    filas.push([1, L("Cablería y protecciones eléctricas", "Wiring and electrical protection"), L("Certificadas", "Certified"), L("Seguridad", "Safety")]);
+    filas.push([1, L("Instalación completa", "Full installation"), L("Transporte, montaje y puesta en funcionamiento", "Transport, installation and commissioning"), L("Servicio", "Service")]);
     const alto = 62;
     const cuerpo = filas.slice(0, 7).map(([q, a, b, c], i) => `<div style="${pAt(56, 280 + i * alto, 500)}${PM}display:flex;align-items:center;gap:16pt;height:${alto - 10}pt;border-bottom:1pt solid #ececea">
         <div style="width:40pt;height:40pt;border-radius:12pt;background:${i % 2 ? "#ffab00" : "#2b2b2b"};color:${i % 2 ? "#2b2b2b" : "#ffab00"};font-size:15pt;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${esc(String(q))}</div>
         <div style="flex:1;min-width:0"><div style="font-size:12pt;font-weight:700;color:#2b2b2b">${esc(a)}</div><div style="font-size:9.5pt;font-weight:400;color:#6b6b6b;margin-top:2pt">${esc(b)}</div></div>
         <div style="font-size:8pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a5a5a0">${esc(c)}</div></div>`).join("");
-    return hojaPre(p, ctx, "Tus", "equipos", "Equipos certificados de marcas reconocidas, con garantía oficial del fabricante.", cuerpo,
-      "Los equipos pueden cambiar por otros de igual o mejor calidad según la disponibilidad al momento de la instalación.");
+    return hojaPre(p, ctx, L("Tus", "Your"), L("equipos", "equipment"), L("Equipos certificados de marcas reconocidas, con garantía oficial del fabricante.", "Certified equipment from well-known brands, with the manufacturer's official warranty."), cuerpo,
+      L("Los equipos pueden cambiar por otros de igual o mejor calidad según la disponibilidad al momento de la instalación.", "Equipment may be replaced with items of equal or better quality, depending on availability at the time of installation."));
   }
 
   // 4) Tu inversión: precio, ahorro, retorno, Ley 57-07 y formas de pago, todo en una hoja
@@ -672,25 +1012,28 @@
     const v = ctx.v, r = ctx.r || {};
     const vend = ((document.getElementById("hojaVendedor") || {}).textContent || v.vendedor || "").trim();
     let cuerpo = `<div style="${pAt(56, 262, 500)}height:104pt;border-radius:24pt;background:#ffab00;${PM}display:flex;align-items:center;justify-content:space-between;padding:0 28pt;box-sizing:border-box">
-          <div><div style="font-size:9.5pt;font-weight:600;color:#2b2b2b">Inversión total llave en mano</div>
+          <div><div style="font-size:9.5pt;font-weight:600;color:#2b2b2b">${L("Inversión total llave en mano", "Total turnkey investment")}</div>
             <div style="font-size:32pt;font-weight:900;color:#2b2b2b;line-height:1.1;margin-top:2pt">${esc(v.inversion)}</div></div>
-          ${ctx.datos.sinLey ? `<div style="text-align:right;font-size:9pt;font-weight:600;color:#2b2b2b">≈ ${esc(rd(r.totalDop))}</div>` : `<div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">Después de la Ley 57-07</div>
+          ${ctx.datos.sinLey ? `<div style="text-align:right;font-size:9pt;font-weight:600;color:#2b2b2b">≈ ${esc(rd(r.totalDop))}</div>` : `<div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">${L("Después de la Ley 57-07", "After Law 57-07")}</div>
             <div style="font-size:16pt;font-weight:900;color:#2b2b2b;margin-top:2pt">${esc(v.inversionNeta)}</div>
-            <div style="font-size:8pt;font-weight:400;color:#2b2b2b">recuperas ${esc(v.credito)} (40%)</div></div>`}</div>`;
+            <div style="font-size:8pt;font-weight:400;color:#2b2b2b">${L("recuperas", "you recover")} ${esc(v.credito)} (40%)</div></div>`}</div>`;
     const sinCent = (x) => String(x).replace(/\.\d+$/, "");
-    if (!r.sinGeneracion) cuerpo += (ctx.datos.sinLey ? tarjetaPre(56, 384, 160, 78, true, "Retorno", (r.roiContado > 0 ? fx(r.roiContado, 1) : "—") + " años", "de tu inversión", 15) : tarjetaPre(56, 384, 160, 78, true, "Retorno", esc(v.roiNum) + " años", "con la Ley 57-07", 15))
-      + tarjetaPre(226, 384, 160, 78, false, "Ahorro mensual", esc(sinCent(v.ahorroMes)), "en tu factura", 15)
-      + tarjetaPre(396, 384, 160, 78, false, "Ahorro anual", esc(sinCent(v.ahorroAnual)), "aproximado", 15);
+    if (!r.sinGeneracion) cuerpo += (ctx.datos.sinLey ? tarjetaPre(56, 384, 160, 78, true, L("Retorno", "Payback"), (r.roiContado > 0 ? fx(r.roiContado, 1) : "—") + L(" años", " years"), L("de tu inversión", "on your investment"), 15) : tarjetaPre(56, 384, 160, 78, true, L("Retorno", "Payback"), esc(v.roiNum) + L(" años", " years"), L("con la Ley 57-07", "with Law 57-07"), 15))
+      + tarjetaPre(226, 384, 160, 78, false, L("Ahorro mensual", "Monthly savings"), esc(sinCent(v.ahorroMes)), L("en tu factura", "on your bill"), 15)
+      + tarjetaPre(396, 384, 160, 78, false, L("Ahorro anual", "Annual savings"), esc(sinCent(v.ahorroAnual)), L("aproximado", "approximate"), 15);
     const yP = r.sinGeneracion ? 384 : 486;
-    cuerpo += `<div style="${pAt(56, yP, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">Formas de pago</div>`
-      + filaPre(yP + 18, `Financiado al 70% • inicial de ${esc(rd((r.totalDop || 0) * 0.3))} • ${esc(v.plazoAnios)} años`, esc(v.cuota70) + " /mes", true)
-      + filaPre(yP + 56, `Financiado al 100% • sin inicial • ${esc(v.plazoAnios)} años`, esc(rd(r.cuota100)) + " /mes")
-      + filaPre(yP + 94, "Al contado", esc(v.inversion))
-      + `<div style="${pAt(56, yP + 142, 500)}${PM}font-size:8.5pt;font-weight:400;color:#8a8a8a">Cuotas aproximadas con una tasa de ${esc(v.tasaInteres)} anual, sujetas a la aprobación de la entidad financiera.</div>`
-      + `<div style="${pAt(56, yP + 170, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
-          <b style="font-weight:700;color:#2b2b2b">Siguiente paso:</b> agendamos una visita técnica para confirmar el diseño y te entregamos la propuesta final.${vend && vend !== "—" ? ` Tu asesor: <b style="font-weight:700;color:#2b2b2b">${esc(vend)}</b>.` : ""}</div>`;
-    return hojaPre(p, ctx, "Tu", "inversión", "Lo que inviertes, lo que ahorras y cómo lo puedes pagar.", cuerpo,
-      `Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica.${ctx.datos.sinLey ? "" : " Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades."} Válido por 15 días.`);
+    const conFin = !ctx.datos.sinFin;
+    cuerpo += `<div style="${pAt(56, yP, 500)}${PM}font-size:11pt;font-weight:700;color:#2b2b2b">${conFin ? L("Formas de pago", "Payment options") : L("Forma de pago", "Payment option")}</div>`
+      + (conFin ? filaPre(yP + 18, L(`Financiado al 70% • inicial de ${esc(rd((r.totalDop || 0) * 0.3))} • ${esc(v.plazoAnios)} años`, `70% financed • ${esc(rd((r.totalDop || 0) * 0.3))} down • ${esc(v.plazoAnios)} years`), esc(v.cuota70) + L(" /mes", " /month"), true)
+      + filaPre(yP + 56, L(`Financiado al 100% • sin inicial • ${esc(v.plazoAnios)} años`, `100% financed • no down payment • ${esc(v.plazoAnios)} years`), esc(rd(r.cuota100)) + L(" /mes", " /month"))
+      + filaPre(yP + 94, L("Al contado", "Cash"), esc(v.inversion))
+      + `<div style="${pAt(56, yP + 142, 500)}${PM}font-size:8.5pt;font-weight:400;color:#8a8a8a">${L(`Cuotas aproximadas con una tasa de ${esc(v.tasaInteres)} anual, sujetas a la aprobación de la entidad financiera.`, `Approximate payments at an annual rate of ${esc(v.tasaInteres)}, subject to approval by the financial institution.`)}</div>`
+      : filaPre(yP + 18, L("Al contado", "Cash"), esc(v.inversion), true))
+      + `<div style="${pAt(56, conFin ? yP + 170 : yP + 66, 500)}${PM}padding:12pt 18pt;border-radius:16pt;background:#fffaf0;border:1pt solid #ffd98a;box-sizing:border-box;font-size:9pt;font-weight:400;color:#555;line-height:1.5">
+          <b style="font-weight:700;color:#2b2b2b">${L("Siguiente paso:", "Next step:")}</b> ${L("agendamos una visita técnica para confirmar el diseño y te entregamos la propuesta final.", "we schedule a technical site visit to confirm the design and then deliver your final proposal.")}${vend && vend !== "—" ? ` ${L("Tu asesor:", "Your advisor:")} <b style="font-weight:700;color:#2b2b2b">${esc(vend)}</b>.` : ""}</div>`;
+    return hojaPre(p, ctx, L("Tu", "Your"), L("inversión", "investment"), L("Lo que inviertes, lo que ahorras y cómo lo puedes pagar.", "What you invest, what you save and how you can pay for it."), cuerpo,
+      L(`Documento preliminar con fines informativos. Precios y ahorros estimados con la tarifa actual; pueden cambiar después de la visita técnica.${ctx.datos.sinLey ? "" : " Los incentivos de la Ley 57-07 están sujetos a la aprobación de las autoridades."} Válido por 15 días.`,
+        `Preliminary document for information purposes only. Prices and savings are estimated with the current rate and may change after the technical site visit.${ctx.datos.sinLey ? "" : " Law 57-07 incentives are subject to approval by the authorities."} Valid for 15 days.`));
   }
 
   async function htmlPagina(p, ctx) {
@@ -704,7 +1047,7 @@
       if (esPropia(f)) { const a = await getArchivo("ficha_" + f.id); src = a && a.paginas && a.paginas[p.pagina - 1]; }
       else src = `${BASE}fichas/${f.id}-${p.pagina}.jpg`;
       if (!src) return `<div class="pp-page" data-id="${esc(p.id)}"><div class="pp-falta">No se encontró la imagen de esta ficha</div></div>`;
-      if (f.completa) return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${src}" alt=""></div>`;
+      if (f.completa) return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${src}" alt=""${EN_ON ? ' data-en-ficha="1"' : ""}></div>`;
       return `<div class="pp-page" data-id="${esc(p.id)}" style="background:#fff">
         <img class="pp-bg" src="${BASE}ficha-header.jpg" alt="" style="height:80pt">
         <img src="${src}" alt="" style="position:absolute;${rect([56, 86, 556, 782], "object-fit:contain;object-position:center top")}">
@@ -754,6 +1097,17 @@
       filtro = (b) => b.y < y0;
     }
     if (tplKey === "d1") extra += filasDescripcion(ctx, p.id);
+    // Preliminar: nota 5 nueva ("Las condiciones pueden variar...") y la de formas de pago pasa a ser la 6.
+    // Las notas 1 a 4 suben un poco para que todo quepe sin mover los botones de pago del fondo.
+    let cambiosNotas = null;
+    if (p.rol === "notas" && estado && estado.preliminar && NOTAS_PRE[tplKey]) {
+      const N = NOTAS_PRE[tplKey];
+      cambiosNotas = {};
+      Object.keys(N.y).forEach(id => { cambiosNotas[id] = { y: N.y[id] }; });
+      cambiosNotas[N.pagos] = { text: L("6. Los acuerdos de pagos serán adaptados al tipo de proyecto:", "6. Payment terms will be adapted to the type of project:") };
+      const tNota = L("5. Las condiciones pueden variar según la visita técnica.", "5. Terms may vary depending on the technical site visit.");
+      extra += htmlBloque({ id: "notaPre", x: N.x, y: N.yNueva, w: 540, size: 16, family: "Montserrat", weight: 400, color: "#000000", align: "left", lh: 19.2, text: tNota }, tNota, false, false, p.id);
+    }
     // Objetivo: sin contrato se quita "Consumo máximo mensual" y el almacenamiento sube a su lugar; sin baterías se quita el almacenamiento
     if (p.rol === "objetivo" && z.consumo) {
       const sinContrato = !String(ctx.v.contrato || "").trim();
@@ -799,7 +1153,7 @@
         else if (bt) {
           // Promedio: dos líneas a 11 pt, centradas en el globito, y el número baja un poco
           const g = z.consumo, ancho = g[2] - g[0];
-          objCambios[idTit] = { text: `${ctx.v.consumoTit}\n(${ctx.v.consumoMeses} ${ctx.v.consumoMeses === 1 ? "Mes" : "Meses"})`, size: 11, lh: 12.4, x: g[0] + 6, w: ancho - 12, align: "center", y: g[1] + 3 + 11 };
+          objCambios[idTit] = { text: `${ctx.v.consumoTit}\n(${ctx.v.consumoMeses} ${ctx.v.consumoMeses === 1 ? L("Mes", "Month") : L("Meses", "Months")})`, size: 11, lh: 12.4, x: g[0] + 6, w: ancho - 12, align: "center", y: g[1] + 3 + 11 };
           const bv = blocks.find(x => x.id === idVal);
           if (bv) objCambios[idVal] = Object.assign({ y: bv.y }, objCambios[idVal] || {}, { y: (objCambios[idVal] && objCambios[idVal].y || bv.y) + 6 });
         }
@@ -811,12 +1165,61 @@
       extra += `<div style="position:absolute;${rect([384.5, 533, 394.5, 608], "background:#333333")}"></div>`;
     }
     // Sin la página de la Ley 57-07: se quita el ROI y lo que menciona la ley; "Para alcanzar tu libertad energética" sube
-    let cambios = Object.keys(objCambios).length ? objCambios : null;
+    let cambios = Object.keys(objCambios).length ? objCambios : cambiosNotas;
     if (p.rol === "recupera" && sinLey(ctx) && (tplKey === "c5" || tplKey === "i5")) {
       filtro = (b) => !["p5b3", "p5b4", "p5b5"].includes(b.id);
       cambios = { p5b6: { x: 278.1, y: 349.8, size: 14.13 }, p5b7: { x: 278.1, y: 372.7, size: 23.54 } };
     }
-    return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${BASE}bg/${pg.bg}" alt="">${extra}${bloquesPagina(tplKey, p.id, ctx, filtro, cambios)}</div>`;
+    return `<div class="pp-page" data-id="${esc(p.id)}"><img class="pp-bg" src="${BASE}bg/${pg.bg}" alt="">${htmlTapar(pg.bg)}${extra}${bloquesPagina(tplKey, p.id, ctx, filtro, cambios)}</div>`;
+  }
+  // Posiciones de la hoja de notas en la preliminar (y = línea base, pt). Separación pareja entre notas.
+  const NOTAS_PRE = {
+    c14: { pagos: "p14b8", x: 30.05, yNueva: 487.71,
+      y: { p14b1: 179.46, p14b2: 201.21, p14b3: 283.71, p14b4: 322.71, p14b5: 344.46, p14b6: 426.96, p14b7: 448.71 } },
+    i12: { pagos: "p12b7", x: 27.87, yNueva: 434.62,
+      y: { p12b1: 191.62, p12b2: 230.62, p12b3: 269.62, p12b4: 291.37, p12b5: 373.87, p12b6: 395.62 } },
+    r10: { pagos: "p10b7", x: 27.87, yNueva: 434.62,
+      y: { p10b1: 191.62, p10b2: 230.62, p10b3: 269.62, p10b4: 291.37, p10b5: 373.87, p10b6: 395.62 } }
+  };
+  // En inglés: las fichas que traen "Fichas técnicas" dibujado en el encabezado naranja.
+  // Se busca el recuadro blanco del encabezado y se escribe "Datasheets" encima.
+  async function taparFichaEN(img) {
+    try {
+      if (!img.complete) await new Promise(r => { img.onload = r; img.onerror = r; });
+      const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return;
+      const alto = Math.min(H, Math.round(W * 0.3));
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = alto;
+      const g = cv.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, W, alto).data;
+      const blanco = (x, y) => { const i = (y * W + x) * 4; return d[i] > 225 && d[i + 1] > 225 && d[i + 2] > 225; };
+      const naranja = (x, y) => { const i = (y * W + x) * 4; return d[i] > 220 && d[i + 1] > 130 && d[i + 1] < 205 && d[i + 2] < 90; };
+      const lim = Math.round(W * 0.75);
+      // Filas con mucho blanco dentro del encabezado naranja = líneas de arriba y abajo del recuadro
+      const filas = [];
+      for (let y = 0; y < alto; y++) {
+        let n = 0, o = 0; for (let x = 0; x < W; x += 2) { if (naranja(x, y)) o++; if (x < lim && blanco(x, y)) n++; }
+        if (o < W / 2 * 0.25 && n < 5) break;
+        if (n > W / 2 * 0.15) filas.push(y);
+      }
+      if (filas.length < 2) return;
+      const y0 = filas[0], y1 = filas[filas.length - 1]; if (y1 - y0 < W * 0.03) return;
+      const ya = Math.round(y0 + (y1 - y0) * 0.25), yb = Math.round(y0 + (y1 - y0) * 0.75);
+      let x0 = -1, x1 = -1;
+      for (let x = 0; x < lim; x++) if (blanco(x, ya) && blanco(x, yb)) { x0 = x; break; }
+      for (let x = lim; x > 0; x--) if (blanco(x, ya) && blanco(x, yb)) { x1 = x; break; }
+      if (x0 < 0 || x1 <= x0) return;
+      const k = 612 / W, m = (y1 - y0) * 0.14;
+      const caja = [(x0 + m) * k, (y0 + m) * k, (x1 - m) * k, (y1 - m) * k], alt = caja[3] - caja[1];
+      img.closest(".pp-page").insertAdjacentHTML("beforeend", `<div style="position:absolute;${rect(caja, "background:#ffab00")}"></div>
+        <div style="position:absolute;left:${caja[0] + alt * 0.2}pt;top:${caja[1]}pt;height:${alt}pt;display:flex;align-items:center;font-family:Montserrat,sans-serif;font-weight:600;font-size:${Math.min(34, alt * 0.62)}pt;color:#fff;white-space:nowrap">Datasheets</div>`);
+    } catch (e) { }
+  }
+  // En inglés: los títulos que vienen dibujados en el fondo se tapan y se escriben en inglés (no se editan)
+  function htmlTapar(bg) {
+    if (!EN_ON || !EN_TAPAR[bg]) return "";
+    return EN_TAPAR[bg].map((c, i) => `<div style="position:absolute;${rect(c.r, `background:${c.img ? `url(${c.img}) 0 0/100% 100% no-repeat` : c.fondo};${c.radio ? `border-radius:${c.radio}pt;` : ""}`)}"></div>`
+      + c.t.map((t, j) => htmlBloque(Object.assign({ id: `en${i}_${j}`, family: "Montserrat", align: t.align || "left", lh: t.size * 1.2, wFijo: t.w }, t), t.text, false, false, "tapa")
+        .replace(/ contenteditable="plaintext-only" spellcheck="false"/, "")).join("")).join("");
   }
 
   // Filas de la descripción: ícono + barra naranja + texto, una debajo de otra
@@ -843,16 +1246,6 @@
     }).join("");
   }
 
-  // Si un número sale más largo que el espacio de la plantilla, se achica la letra para que no se monte encima de otra cosa
-  function ajustarAnchos(root) {
-    root.querySelectorAll(".pp-t[data-mw]").forEach(el => {
-      const fs = parseFloat(el.dataset.fs), max = parseFloat(el.dataset.mw) * 96 / 72;
-      el.style.fontSize = fs + "pt"; el.style.lineHeight = (fs * 1.2) + "pt";
-      const w = el.scrollWidth; if (!(w > max)) return;
-      const nf = Math.max(fs * 0.55, fs * max / w);
-      el.style.fontSize = nf.toFixed(2) + "pt"; el.style.lineHeight = (nf * 1.2).toFixed(2) + "pt";
-    });
-  }
   // Pone cada texto en su línea base exacta (como en la plantilla)
   const baseCache = new Map();
   function alinearBases(root) {
@@ -899,11 +1292,13 @@
 .pp-pre-lista{display:flex;flex-direction:column;gap:6px;margin-top:6px}.pp-pre-lista span{display:flex;align-items:center;gap:8px;font-weight:600;color:#1f2937}
 .pp-pre-lista i{font-style:normal;width:20px;height:20px;border-radius:6px;background:#ffab00;color:#2b2b2b;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .pp-page .pp-bg[style*="height:80pt"]{height:80pt}
+.pp-t[data-pag="tapa"]{pointer-events:none;cursor:default}
+.pp-idioma{display:flex;align-items:center;gap:4px;margin:2px 0 14px;padding:3px;border-radius:10px;background:#f1f5f9;border:1px solid #e2e8f0;font-size:11.5px}
+.pp-idioma span{padding:0 8px;color:#64748b;font-weight:600}
+.pp-idioma button{flex:1;border:0;background:none;padding:6px 8px;border-radius:7px;font-weight:600;color:#64748b;cursor:pointer;transition:background-color 150ms var(--pp-ease),color 150ms var(--pp-ease)}
+.pp-idioma button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.12)}
 .pp-t{position:absolute;outline:none;border-radius:2px;cursor:text;min-width:4pt;-webkit-font-smoothing:antialiased;font-kerning:normal;transition:box-shadow 140ms var(--pp-ease)}
 @media (hover:hover) and (pointer:fine){.pp-t:hover{box-shadow:0 0 0 1px rgba(249,115,22,.55)}}
-#ppPages.pp-moviendo .pp-t{cursor:grab;user-select:none;touch-action:none;box-shadow:0 0 0 1px rgba(249,115,22,.35)}
-#ppPages.pp-moviendo .pp-t.pp-sel{box-shadow:0 0 0 1.5px #f97316}
-#ppPages.pp-moviendo .pp-t.pp-arrastrando{cursor:grabbing;box-shadow:0 0 0 1.5px #f97316,0 8px 20px -8px rgba(0,0,0,.35)}
 .pp-t:focus{box-shadow:0 0 0 1.5px #f97316;background:rgba(255,255,255,.08)}
 .pp-t.pp-ed{box-shadow:0 0 0 1px rgba(249,115,22,.0);background-image:linear-gradient(90deg,rgba(249,115,22,.9) 50%,transparent 50%);background-size:6px 1.5px;background-repeat:repeat-x;background-position:0 100%}
 .pp-falta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:14pt}
@@ -954,15 +1349,7 @@
 .pp-thumb .del{position:absolute;top:3px;right:5px;color:#fff;font-weight:700;text-shadow:0 0 3px #000;font-size:14px}
 @keyframes pp-tool{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 #ppTool{animation:pp-tool 160ms var(--pp-ease) both;transform-origin:bottom left}
-#ppTool{position:fixed;z-index:70;display:none;align-items:center;gap:2px;background:#0f172a;color:#fff;border-radius:10px;padding:4px;font-size:11px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
-#ppTool button{border-radius:7px;padding:5px 8px;transition:background-color 120ms var(--pp-ease),transform 120ms var(--pp-ease)}
-#ppTool button:active{transform:scale(.95)}
-@media (hover:hover) and (pointer:fine){#ppTool button:hover{background:rgba(255,255,255,.12)}}
-#ppTool button.on{background:#ffab00;color:#0f172a}
-#ppTool .fs{min-width:44px;text-align:center;color:#cbd5e1;font-variant-numeric:tabular-nums}
-#ppTool .sep{width:1px;height:18px;background:rgba(255,255,255,.18);margin:0 4px}
-#ppTool .col{padding:5px}#ppTool .col span{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-#ppTool .col.on{background:rgba(255,255,255,.18)}#ppTool .col.on span{box-shadow:0 0 0 2px #ffab00}
+#ppTool{position:fixed;z-index:70;display:none;gap:6px;background:#0f172a;color:#fff;border-radius:8px;padding:5px 8px;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #ppTool button{color:#fff;font-weight:600;background:none;border:0;cursor:pointer;font-size:11px}
 #ppTool span{color:#94a3b8}
 #ppCargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px}
@@ -1002,7 +1389,7 @@
           <div id="ppSub" style="font-size:11px;color:rgba(255,255,255,.55)">Toca cualquier texto de la propuesta para cambiarlo</div>
         </div>
         <button type="button" id="ppGuardarProp" class="pp-btn light" style="display:none" onclick="FEGPropuesta.guardarPropuesta()" title="Guarda la propuesta y le sale al vendedor en Propuestas guardadas">✓ <span class="pp-lg">Guardar propuesta</span><span class="pp-sm">Guardar</span></button>
-        <button type="button" class="pp-btn orange" onclick="FEGPropuesta.imprimir()">⬇ <span class="pp-lg">Descargar PDF / Imprimir</span><span class="pp-sm">PDF</span></button>
+        <button type="button" class="pp-btn orange" onclick="FEGPropuesta.imprimir()">⬇ <span class="pp-lg">Descargar PDF</span><span class="pp-sm">PDF</span></button>
       </div>
       <div class="pp-body">
         <aside id="ppSide" class="cerrado">
@@ -1011,50 +1398,14 @@
         </aside>
         <div id="ppPages"></div>
       </div>
-      <div id="ppTool">
-        <button type="button" data-a="menos" title="Letra más pequeña">A−</button><span id="ppToolFs" class="fs">—</span><button type="button" data-a="mas" title="Letra más grande">A+</button>
-        <i class="sep"></i><button type="button" data-a="neg" id="ppToolNeg" title="Negrita"><b>B</b></button>
-        <i class="sep"></i>${[["#ffab00", "Naranja"], ["#2b2b2b", "Negro"], ["#6b6b6b", "Gris"], ["#ffffff", "Blanco"]].map(([c, t]) => `<button type="button" class="col" data-a="color" data-c="${c}" title="${t}"><span style="background:${c}"></span></button>`).join("")}
-        <i class="sep"></i><button type="button" data-a="mover" id="ppToolMov" title="Mover textos (arrastrar)">✥ Mover</button>
-        <button type="button" id="ppToolBtn" data-a="orig" title="Volver este texto a como estaba: palabras, tamaño, color y lugar">↺ Original</button></div>`;
+      <div id="ppTool"><span>Texto cambiado a mano</span><button type="button" id="ppToolBtn">↺ Volver al automático</button></div>`;
     document.body.appendChild(div);
 
-    // Mover textos: arrastrar con el ratón o el dedo (solo transform, para que sea fluido)
-    const pages = $("ppPages");
-    let arr = null;
-    pages.addEventListener("pointerdown", (e) => {
-      if (!moverTextos) return;
-      const el = e.target.closest(".pp-t"); if (!el || !el.dataset.pag) return;
-      e.preventDefault();
-      const pg = el.closest(".pp-page"), esc0 = pg.getBoundingClientRect().width / (612 * 96 / 72);
-      arr = { el, sx: e.clientX, sy: e.clientY, dx: parseFloat(el.dataset.dx) || 0, dy: parseFloat(el.dataset.dy) || 0, k: esc0 * 96 / 72 };
-      el.setPointerCapture(e.pointerId); el.classList.add("pp-arrastrando");
-      pages.querySelectorAll(".pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); el.classList.add("pp-sel");
-      bloqueActivo = el; mostrarTool(el);
-    });
-    pages.addEventListener("pointermove", (e) => {
-      if (!arr) return;
-      const dx = arr.dx + (e.clientX - arr.sx) / arr.k, dy = arr.dy + (e.clientY - arr.sy) / arr.k;
-      arr.el.style.transform = `translate(${dx.toFixed(1)}pt,${dy.toFixed(1)}pt)`; arr.ndx = dx; arr.ndy = dy;
-    });
-    const soltar = () => {
-      if (!arr) return; const a = arr; arr = null; a.el.classList.remove("pp-arrastrando");
-      if (a.ndx === undefined) return;
-      guardarPos(a.el, Math.round(a.ndx * 2) / 2, Math.round(a.ndy * 2) / 2);
-      mostrarTool(a.el);
-    };
-    pages.addEventListener("pointerup", soltar); pages.addEventListener("pointercancel", soltar);
-    document.addEventListener("keydown", (e) => {
-      if (!moverTextos || $("ppOverlay").style.display === "none") return;
-      const el = pages.querySelector(".pp-t.pp-sel"); if (!el) return;
-      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
-      e.preventDefault(); const k = e.shiftKey ? 5 : 1;
-      guardarPos(el, (parseFloat(el.dataset.dx) || 0) + d[0] * k, (parseFloat(el.dataset.dy) || 0) + d[1] * k);
-    });
     // Guardar lo que se escribe en la propuesta
+    const pages = $("ppPages");
     pages.addEventListener("focusin", (e) => { const el = e.target.closest(".pp-t"); if (el) { bloqueActivo = el; mostrarTool(el); } });
     pages.addEventListener("input", (e) => { const el = e.target.closest(".pp-t"); if (el) { el.classList.add("pp-ed"); mostrarTool(el); } });
-    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover") && !moverTextos) $("ppTool").style.display = "none"; }, 150); } });
+    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover")) $("ppTool").style.display = "none"; }, 150); } });
     pages.addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.closest(".pp-t")) e.target.blur(); });
     pages.addEventListener("paste", (e) => {
       const el = e.target.closest(".pp-t"); if (!el) return;
@@ -1063,66 +1414,19 @@
       document.execCommand("insertText", false, t);
     });
     pages.addEventListener("scroll", () => { if (bloqueActivo && document.activeElement === bloqueActivo) mostrarTool(bloqueActivo); });
-    $("ppTool").addEventListener("mousedown", (e) => e.preventDefault());   // no le quita el foco al texto
-    $("ppTool").addEventListener("click", (e) => { const b = e.target.closest("button[data-a]"); if (b) accionTool(b.dataset.a, b); });
-    // En modo mover, al tocar fuera de un texto se esconde la barra
-    document.addEventListener("pointerdown", (e) => { if (moverTextos && !e.target.closest(".pp-t") && !e.target.closest("#ppTool")) { $("ppTool").style.display = "none"; document.querySelectorAll("#ppPages .pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); } });
+    $("ppToolBtn").addEventListener("mousedown", (e) => e.preventDefault());
+    $("ppToolBtn").addEventListener("click", () => { if (bloqueActivo) restaurarBloque(bloqueActivo); });
     window.addEventListener("resize", () => { if ($("ppOverlay").style.display !== "none") escalar(); });
     window.addEventListener("beforeprint", () => { if ($("ppOverlay").style.display !== "none") document.querySelectorAll(".pp-t:focus").forEach(el => el.blur()); });
   }
 
   function mostrarTool(el) {
     const t = $("ppTool");
-    if (!el || (estado && estado.preliminar)) { t.style.display = "none"; return; }
+    if (!el.classList.contains("pp-ed")) { t.style.display = "none"; return; }
     const r = el.getBoundingClientRect();
     t.style.display = "flex";
-    const w = t.offsetWidth || 420;
-    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
-    t.style.top = (r.top > 52 ? r.top - 42 : r.bottom + 8) + "px";
-    $("ppToolFs").textContent = Math.round(parseFloat(el.style.fontSize) * 10) / 10 + " pt";
-    $("ppToolNeg").classList.toggle("on", Number(el.style.fontWeight) >= 700);
-    $("ppToolMov").classList.toggle("on", moverTextos);
-    t.querySelectorAll(".col").forEach(b => b.classList.toggle("on", el.style.color.replace(/\s/g, "") === hexRgb(b.dataset.c)));
-  }
-  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16},${(n >> 8) & 255},${n & 255})`; };
-  // Cambia tamaño, negrita o color del texto marcado y lo guarda en la opción
-  function estiloBloque(el, cambio) {
-    const pag = el.dataset.pag, b = el.dataset.b, fs0 = parseFloat(el.dataset.fs0);
-    let cur = null;
-    cambiarDoc(doc => {
-      doc.est = doc.est || {}; doc.est[pag] = doc.est[pag] || {};
-      const e = Object.assign({}, doc.est[pag][b] || {});
-      cambio(e, fs0);
-      if (e.fs && Math.abs(e.fs - fs0) < 0.05) delete e.fs;
-      if (e.fw && String(e.fw) === el.dataset.fw0) delete e.fw;
-      if (e.c && e.c.toLowerCase() === (el.dataset.c0 || "").toLowerCase()) delete e.c;
-      if (Object.keys(e).length) doc.est[pag][b] = e; else delete doc.est[pag][b];
-      cur = e;
-    });
-    estDoc[pag] = estDoc[pag] || {}; if (Object.keys(cur).length) estDoc[pag][b] = cur; else delete estDoc[pag][b];
-    // Se aplica en pantalla sin redibujar todo
-    const fs = cur.fs || fs0;
-    el.style.fontSize = fs + "pt"; el.style.lineHeight = (fs * parseFloat(el.dataset.lhr || 1.2)).toFixed(2) + "pt";
-    el.style.fontWeight = cur.fw || el.dataset.fw0; el.style.color = cur.c || el.dataset.c0;
-    if (cur.fs) { el.removeAttribute("data-mw"); }
-    alinearBases(el.closest(".pp-page"));
-    mostrarTool(el);
-  }
-  function accionTool(a, btn) {
-    const el = bloqueActivo; if (!el || !el.isConnected) return;
-    if (a === "mas" || a === "menos") estiloBloque(el, (e, fs0) => { const cur = e.fs || parseFloat(el.style.fontSize) || fs0; e.fs = Math.max(5, Math.min(120, Math.round((cur * (a === "mas" ? 1.08 : 1 / 1.08)) * 10) / 10)); });
-    else if (a === "neg") estiloBloque(el, (e) => { e.fw = Number(el.style.fontWeight) >= 700 ? 400 : 800; });
-    else if (a === "color") estiloBloque(el, (e) => { e.c = btn.dataset.c; });
-    else if (a === "mover") { mover(); }
-    else if (a === "orig") restaurarTodoBloque(el);
-  }
-  function restaurarTodoBloque(el) {
-    const pag = el.dataset.pag, b = el.dataset.b;
-    cambiarDoc(doc => { if (doc.est && doc.est[pag]) delete doc.est[pag][b]; if (doc.mov && doc.mov[pag]) delete doc.mov[pag][b]; });
-    if (estDoc[pag]) delete estDoc[pag][b];
-    if (el.classList.contains("pp-ed")) restaurarBloque(el);
-    $("ppTool").style.display = "none";
-    dibujar();
+    t.style.left = Math.max(8, Math.min(window.innerWidth - 260, r.left)) + "px";
+    t.style.top = Math.max(8, r.top - 34) + "px";
   }
 
   function textoDeBloque(el) { return (el.innerText || "").replace(/ /g, " ").replace(/\n$/, ""); }
@@ -1132,6 +1436,7 @@
     if (pagId.startsWith("ficha:")) tplKey = "c15";
     else { const p = (ctx.paginas || []).find(x => x.id === pagId); tplKey = p && p.key; }
     let b = tplKey && TPL.paginas[tplKey].blocks.find(x => x.id === bId);
+    if (b) b = bloqueIdioma(tplKey, b);
     if (!b && tplKey === "d1") { const x = bloquesFilas(ctx).find(z => z.b.id === bId); b = x && x.b; }
     if (!b) return null;
     return b.f ? textoAuto(b, ctx.v) : b.text;
@@ -1163,10 +1468,12 @@
     const txt = textoDeBloque(el);
     const igual = def !== null && txt === def;
     el.classList.toggle("pp-ed", !igual);
+    const clave = ultimoCtx && ultimoCtx.en ? "editsEn" : "edits";   // cada idioma guarda sus propios cambios
     cambiarDoc((doc) => {
-      doc.edits[pagId] = doc.edits[pagId] || {};
-      if (igual) { delete doc.edits[pagId][bId]; if (!Object.keys(doc.edits[pagId]).length) delete doc.edits[pagId]; }
-      else doc.edits[pagId][bId] = txt;
+      const E = doc[clave] = doc[clave] || {};
+      E[pagId] = E[pagId] || {};
+      if (igual) { delete E[pagId][bId]; if (!Object.keys(E[pagId]).length) delete E[pagId]; }
+      else E[pagId][bId] = txt;
     });
     if (ultimoCtx) { ultimoCtx.doc.edits[pagId] = ultimoCtx.doc.edits[pagId] || {}; if (igual) delete ultimoCtx.doc.edits[pagId][bId]; else ultimoCtx.doc.edits[pagId][bId] = txt; }
     contarEditados();
@@ -1201,8 +1508,8 @@
   // Panel lateral
   // ---------------------------------------------------------------------
   function htmlLateralPre(ctx) {
-    return `<div class="pp-pre-info"><b>Propuesta preliminar</b>
-      <p>Versión corta de la propuesta para presentarle al cliente, con el mismo estilo de la propuesta completa. Cada página lleva la marca <b>PRELIMINAR</b>.</p>
+    return `${htmlIdioma(ctx)}<div class="pp-pre-info"><b>Propuesta preliminar</b>
+      <p>Versión corta de la propuesta para presentarle al cliente, con el mismo estilo de la propuesta completa. Incluye la hoja de notas y las fichas técnicas de los equipos. Cada página lleva la marca <b>PRELIMINAR</b>.</p>
       <p>Los números salen de la cotización. Si cambias algo en la cotización, vuelve a abrirla.</p>
       <div class="pp-pre-lista">${ctx.paginas.filter(p => p.on).map((p, i) => `<span><i>${i + 1}</i>${esc(p.nombre)}</span>`).join("")}</div></div>`;
   }
@@ -1236,7 +1543,7 @@
         <img data-foto="${esc(g.id)}" ${src ? `src="${src}"` : ""} alt=""><span class="ck">${sel ? "✓" : ""}</span>
         ${esPropia(g) ? `<span class="del" onclick="event.stopPropagation();FEGPropuesta.borrarFoto('${esc(g.id)}')" title="Borrar foto">×</span>` : ""}</div>`;
     }).join("");
-    return `
+    return `${htmlIdioma(ctx)}
       <div class="pp-sec" style="border:0;margin:0;padding-top:4px">
         <h4>Datos del cliente</h4>
         <label class="pp-lab">Tipo de propuesta<select class="pp-in" onchange="FEGPropuesta.setDato('tipo', this.value)">
@@ -1280,10 +1587,7 @@
         <p style="font-size:10.5px;color:#94a3b8;margin-top:6px">Se guarda solo en este proyecto. Van de 2 en 2 por página; si es una sola, ocupa la página completa.</p></div>
       <div class="pp-sec"><h4>Textos</h4>
         <p id="ppEditCount" style="font-size:11.5px;color:#475569;line-height:1.5"></p>
-        <button type="button" id="ppMoverBtn" class="pp-btn ${moverTextos ? "" : "light"}" style="width:100%;margin-top:8px" onclick="FEGPropuesta.mover()">${moverTextos ? "✓ Listo, dejar de mover" : "✥ Mover textos"}</button>
-        ${moverTextos ? `<p style="font-size:10.5px;color:#b45309;margin-top:6px;line-height:1.4">Arrastra cualquier texto a donde lo quieras. Con las flechas del teclado lo mueves de a poquito (con Shift, más rápido).</p>` : ""}
-        ${["mov", "est"].some(t => Object.keys(ctx.doc[t] || {}).some(k => Object.keys(ctx.doc[t][k] || {}).length)) ? `<button type="button" class="pp-link" style="margin-top:6px" onclick="FEGPropuesta.posicionesOriginales()">Volver tamaños, colores y lugares a como estaban</button>` : ""}
-        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.4">Toca cualquier texto de las páginas y escríbelo como quieras. Arriba del texto sale una barra para cambiarle el tamaño (A− / A+), ponerlo en negrita, cambiarle el color o moverlo. Si después cambias algo en el cotizador, los textos que no tocaste se actualizan solos.</p></div>`;
+        <p style="font-size:10.5px;color:#94a3b8;margin-top:6px;line-height:1.4">Toca cualquier texto de las páginas y escríbelo como quieras. Si después cambias algo en el cotizador, los textos que no tocaste se actualizan solos.</p></div>`;
   }
 
   async function pintarRenders() {
@@ -1334,8 +1638,6 @@
     ctx.fichaPanel = fichaPanelId(ctx);
     ctx.paginas = listaPaginas(ctx);
     ultimoCtx = ctx;
-    movDoc = (estado && estado.preliminar) ? {} : (ctx.doc.mov || {});
-    estDoc = (estado && estado.preliminar) ? {} : (ctx.doc.est || {});
     const scroll = $("ppSide").scrollTop;
     $("ppSideBody").innerHTML = (estado && estado.preliminar) ? htmlLateralPre(ctx) : htmlLateral(ctx);
     $("ppSide").scrollTop = scroll;
@@ -1347,7 +1649,7 @@
     $("ppSub").textContent = solo ? `${activas.length} páginas • Lista para descargar` : pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
     let html = await Promise.all(activas.map(p => htmlPagina(p, ctx)));
     // En la preliminar no se cambian textos y cada página lleva la marca de agua
-    if (pre) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, "").replace(/<\/div>\s*$/, `<div class="pp-marca">PRELIMINAR</div></div>`));
+    if (pre) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, "").replace(/<\/div>\s*$/, `<div class="pp-marca">${L("PRELIMINAR", "PRELIMINARY")}</div></div>`));
     if (solo) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, ""));
     if (turno !== dibujando) return;
     const cont = $("ppPages");
@@ -1363,9 +1665,9 @@
       await document.fonts.ready;
     } catch (e) { }
     if (turno !== dibujando) return;
-    // Los textos salen con su tamaño original de la plantilla; si algo no cabe, se ajusta a mano con la barra (A− / A+) o se mueve
     alinearBases(cont);
-    if (moverTextos) activarMover(true);
+    pegarSignos(cont);
+    if (ctx.en) cont.querySelectorAll("img[data-en-ficha]").forEach(taparFichaEN);
     cont.scrollTop = y;
     contarEditados();
   }
@@ -1402,16 +1704,43 @@
     document.body.classList.remove("pp-abierto");
     estado = null;
   }
-  function imprimir() {
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  // Celular o tableta: pantalla angosta o pantalla táctil sin ratón
+  const esMovil = () => window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
+  // Nombre del PDF, todo en mayúsculas: "PROPUESTA HÍBRIDA DE CLIENTE" / "HYBRID PROPOSAL FOR CLIENT"
+  function nombrePDF(ctx) {
+    const pre = !!(estado && estado.preliminar), en = !!(ctx && ctx.en);
+    const cliente = ctx ? ((ctx.prop.clientName || "").trim() || (en ? "client" : "cliente")) : "";
+    const opcion = ctx && (ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : "";
+    const tipoP = en ? ({ hibrido: "hybrid", ongrid: "grid-tie", integracion: "storage integration" }[ctx && ctx.modalidad] || "hybrid")
+                     : ({ hibrido: "híbrida", ongrid: "de inyección", integracion: "de integración" }[ctx && ctx.modalidad] || "híbrida");
+    const n = en ? (pre ? "Preliminary " : "") + tipoP + " proposal for " + cliente + opcion
+                 : "Propuesta " + (pre ? "preliminar " : "") + tipoP + " de " + cliente + opcion;
+    return n.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().toLocaleUpperCase(en ? "en" : "es");
+  }
+  // Respaldo: el cuadro de imprimir de siempre (si no hay conexión para armar el PDF directo)
+  function imprimirClasico(nombre) {
     const t = document.title;
-    const ctx = ultimoCtx;
-    // Nombre del PDF al guardar: CPQ-NOMBRE DEL CLIENTE (si la propuesta tiene varias opciones, se agrega la opción)
-    // Nombre del PDF: "Propuesta híbrida de NOMBRE DEL CLIENTE"
-    const tipoP = { hibrido: "híbrida", ongrid: "de inyección", integracion: "de integración" }[ctx && ctx.modalidad] || "híbrida";
-    if (ctx) document.title = ("Propuesta " + (estado && estado.preliminar ? "preliminar " : "") + tipoP + " de " + ((ctx.prop.clientName || "").trim() || "cliente") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : ""))
-      .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().toLocaleUpperCase("es");
-    setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
+    document.title = nombre;
+    const st = document.createElement("style"); st.id = "ppPrintPage";
+    st.textContent = "@media print{@page{size:8.5in 11in;margin:0}html,body{width:8.5in!important;margin:0!important;padding:0!important}}";
+    document.head.appendChild(st);
+    let listo = false;
+    const fin = () => { if (listo) return; listo = true; document.title = t; st.remove(); window.removeEventListener("afterprint", fin); };
+    window.addEventListener("afterprint", fin);
+    setTimeout(() => { window.print(); if (!esMovil()) setTimeout(fin, 500); else setTimeout(fin, 120000); }, 60);
+  }
+  // Descargar PDF: se arma directo (sin el cuadro de imprimir), cada página en tamaño carta en cualquier equipo
+  async function imprimir() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    $("ppTool") && ($("ppTool").style.display = "none");
+    const nombre = nombrePDF(ultimoCtx);
+    const paginas = [...document.querySelectorAll("#ppPages .pp-page")];
+    if (!window.fegPDF) { imprimirClasico(nombre); return; }
+    await window.fegPDF({
+      elementos: paginas, nombre, ancho: 612, alto: 792,
+      preparar: (c) => { c.querySelectorAll(".pp-sel").forEach(x => x.classList.remove("pp-sel")); c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable")); },
+      alFallar: () => imprimirClasico(nombre)
+    });
   }
   // Mover textos
   function guardarPos(el, dx, dy) {
@@ -1481,6 +1810,11 @@
       const c = document.getElementById("conLey57"); if (c) { c.checked = !!on; if (window.aplicarLey57) window.aplicarLey57(); }
       dibujar(); return;
     }
+    if (id === "amortizacion") {   // el financiamiento va con el interruptor del cotizador
+      cambiarDatos(d => { d.sinFin = !on; });
+      const c = document.getElementById("conFinanciamiento"); if (c) { c.checked = !!on; if (window.aplicarFinanciamiento) window.aplicarFinanciamiento(); }
+      dibujar(); return;
+    }
     cambiarDoc(doc => { doc.pag[id] = !!on; }); dibujar();
   }
   function toggleFicha(id, on) { cambiarDoc(doc => { doc.fichas[id] = !!on; }); dibujar(); }
@@ -1507,9 +1841,20 @@
     if (["tarifa", "tarEnergia", "tarPotencia", "tipo"].includes(k) && window.syncTarifaCom) window.syncTarifaCom((readQuotes().find(p => p.id === estado.propId) || {}).datos);
     dibujar();
   }
+  // Idioma de la propuesta (también se cambia en Parámetros del Proyecto)
+  function setIdioma(v) {
+    v = v === "en" ? "en" : "";
+    cambiarDatos(d => { d.idioma = v; });
+    const r = document.querySelector(`input[name="idiomaProp"][value="${v}"]`); if (r) r.checked = true;
+    dibujar();
+  }
+  const htmlIdioma = (ctx) => `<div class="pp-idioma"><span>Idioma</span>
+      <button type="button" class="${ctx.en ? "" : "on"}" onclick="FEGPropuesta.setIdioma('')">Español</button>
+      <button type="button" class="${ctx.en ? "on" : ""}" onclick="FEGPropuesta.setIdioma('en')">English</button></div>`;
   function restaurarTodo() {
     if (!confirm("¿Volver todos los textos a como los pone el cotizador? Se pierden los cambios hechos a mano en esta opción.")) return;
-    cambiarDoc(doc => { doc.edits = {}; });
+    const clave = ultimoCtx && ultimoCtx.en ? "editsEn" : "edits";
+    cambiarDoc(doc => { doc[clave] = {}; });
     dibujar();
   }
   async function conEspera(msg, fn) {
@@ -1687,10 +2032,10 @@
       if (esPropia(f)) { const a = await getArchivo("ficha_" + f.id); return (a && a.paginas) || []; }
       return Array.from({ length: f.paginas || 1 }, (_, i) => `${BASE}fichas/${f.id}-${i + 1}.jpg`);
     },
-    abrir, cerrar, imprimir, refrescar, renderAjustes,
+    abrir, cerrar, imprimir, refrescar, renderAjustes, setIdioma,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
-    agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal, moverFicha, arrastre, mover, posicionesOriginales,
+    agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal, moverFicha, arrastre,
     renombrarFicha(i, v) { settings.fichas[i].nombre = String(v).trim() || settings.fichas[i].nombre; trasCambioFicha(); },
     setFichaCampo(i, k, v) { const f = settings.fichas[i]; f[k] = k === "marca" ? v : (parseFloat(v) || 0); if (k === "marca" && !f.cat) f.cat = 1; trasCambioFicha(); },
     setSiempre(i, v) { const f = settings.fichas[i]; f.siempre = v; if (v === "panel" && !f.marca) { f.marca = MARCAS_PANEL[0]; f.wMin = 0; f.wMax = 9999; f.cat = 1; } trasCambioFicha(); },

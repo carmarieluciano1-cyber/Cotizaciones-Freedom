@@ -149,6 +149,23 @@
     .feg-precio-final::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: #ffab00; }
     @media (min-width: 640px) { .feg-precio-final { padding-left: 0; padding-right: 12px; } .feg-precio-final::before { left: auto; right: 0; } }
 
+    /* PDF directo: aviso de progreso y hoja de cotización en PDF */
+    .feg-pdf-prog { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(20 20 20 / .35); animation: fegPdfIn 180ms ease-out; }
+    .feg-pdf-prog.sale { animation: fegPdfOut 160ms ease-out forwards; }
+    .feg-pdf-prog .caja { width: min(360px, 100%); background: #fff; border-radius: 16px; padding: 18px 18px 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .45); animation: fegPdfCaja 220ms cubic-bezier(.23,1,.32,1); }
+    .feg-pdf-prog b { display: block; font-size: 14px; color: #1e293b; }
+    .feg-pdf-prog .barra { height: 6px; border-radius: 999px; background: #f1f5f9; margin: 12px 0 8px; overflow: hidden; }
+    .feg-pdf-prog .barra i { display: block; height: 100%; background: #ffab00; transform-origin: 0 50%; transform: scaleX(.03); transition: transform 300ms cubic-bezier(.23,1,.32,1); }
+    .feg-pdf-prog small { font-size: 11.5px; color: #94a3b8; }
+    @keyframes fegPdfIn { from { opacity: 0; } } @keyframes fegPdfOut { to { opacity: 0; } } @keyframes fegPdfCaja { from { opacity: 0; transform: scale(.96); } }
+    @media (prefers-reduced-motion: reduce) { .feg-pdf-prog, .feg-pdf-prog .caja { animation: none; } .feg-pdf-prog .barra i { transition: none; } }
+    html[data-tema="oscuro"] .feg-pdf-prog .caja { background: #1e1e1e; } html[data-tema="oscuro"] .feg-pdf-prog b { color: #f2f2f0; } html[data-tema="oscuro"] .feg-pdf-prog .barra { background: #2c2c2c; }
+    .feg-pdf-hoja { width: 740px !important; max-width: 740px !important; position: relative; background: #fff; display: block !important; }
+    .feg-pdf-hoja .no-print, .feg-pdf-hoja #fegAvisoIng, .feg-pdf-hoja #fegRevIng { display: none !important; }
+    .feg-pdf-hoja .shadow-sm { box-shadow: none !important; }
+    .feg-pdf-hoja > * + * { margin-top: 10px !important; }
+    .feg-pdf-marca::after { content: "PRELIMINAR"; position: absolute; left: 50%; top: 50%; z-index: 50; pointer-events: none; transform: translate(-50%, -50%) rotate(-35deg);
+      font-family: 'Montserrat', 'Inter', sans-serif; font-weight: 900; font-size: 108px; letter-spacing: .05em; color: rgba(43, 43, 43, .07); white-space: nowrap; }
     /* Impresión de la propuesta al cliente y del informe interno: todo en UNA hoja carta */
     @page { size: letter; margin: 10mm; }
     body.feg-imprimiendo #editorView, body.feg-imprimiendo main { display: block !important; }
@@ -261,6 +278,21 @@
       html[data-tema="oscuro"] .text-slate-500 { color: #9b9b96 !important; }
       html[data-tema="oscuro"] .text-slate-400 { color: #7f7f7a !important; }
       html[data-tema="oscuro"] .text-slate-300 { color: #8a8a85 !important; }
+      /* Qué incluye la propuesta, interruptores y aviso de revisión */
+      html[data-tema="oscuro"] .feg-incluye { background: #1e1e1e !important; border-color: #2e2e2e !important; }
+      html[data-tema="oscuro"] .feg-incluye > div:first-child { background: #232323 !important; border-color: #2e2e2e !important; }
+      html[data-tema="oscuro"] .feg-opc + .feg-opc { border-top-color: #2a2a2a; }
+      html[data-tema="oscuro"] .feg-opc-ico { background: rgba(255, 171, 0, .12); color: #ffcf66; border-color: rgba(255, 171, 0, .3); }
+      html[data-tema="oscuro"] .feg-opc:has(input:not(:checked)) .feg-opc-ico { background: #2a2a2a; color: #7f7f7a; border-color: #3a3a3a; }
+      html[data-tema="oscuro"] .feg-opc-txt b { color: #f2f2f0; } html[data-tema="oscuro"] .feg-opc-txt small { color: #9b9b96; } html[data-tema="oscuro"] .feg-opc-txt em { color: #fdba74; }
+      html[data-tema="oscuro"] .feg-seg { background: #262626; border-color: #333; } html[data-tema="oscuro"] .feg-seg span { color: #a3a39e; }
+      html[data-tema="oscuro"] .feg-seg input:checked + span { background: #3a3a3a; color: #fff; }
+      html[data-tema="oscuro"] .feg-switch span { background: #444; }
+      @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] .feg-opc:hover { background: #242424; } }
+      html[data-tema="oscuro"] #fegAvisoIng { background: #1e1e1e !important; border-color: #2e2e2e !important; }
+      html[data-tema="oscuro"] .feg-espera b { color: #f2f2f0; } html[data-tema="oscuro"] .feg-espera span { color: #b8b8b3; } html[data-tema="oscuro"] .feg-espera small { color: #8a8a85; }
+      html[data-tema="oscuro"] .feg-espera-ico { background: rgba(249, 115, 22, .12); border-color: rgba(249, 115, 22, .35); }
+      html[data-tema="oscuro"] .feg-opt-rev { background: rgba(249, 115, 22, .12); color: #fdba74; } html[data-tema="oscuro"] .feg-chip-rev { color: #fdba74; }
       /* Botones naranja: en oscuro el texto va oscuro para que se lea (como en el tema claro) */
       html[data-tema="oscuro"] .bg-orange-500, html[data-tema="oscuro"] .bg-orange-500 *,
       html[data-tema="oscuro"] .bg-orange-400, html[data-tema="oscuro"] .bg-orange-400 * { color: #2b2b2b !important; }
@@ -604,7 +636,24 @@
     .feg-aviso-ing .ico { width: 34px; height: 34px; border-radius: 50%; background: #f97316; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
     .feg-aviso-ing b { display: block; font-size: 15px; } .feg-aviso-ing span { display: block; font-size: 13px; margin-top: 2px; } .feg-aviso-ing small { display: block; font-size: 12px; margin-top: 6px; color: #9a3412; }
     body.feg-precio-ing .feg-aviso-ing { display: flex; }
-    body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc):not(#fegRevIng), body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey, body.feg-precio-ing #optionsComparison, body.feg-precio-ing #optionsBar { filter: blur(9px); pointer-events: none; user-select: none; }
+    /* Opción en revisión: la vista queda en blanco con un mensaje (las demás opciones se pueden seguir abriendo) */
+    body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc):not(#fegRevIng):not(#optionsComparison) { display: none !important; }
+    body.feg-precio-ing #liveBarTotal, body.feg-precio-ing #liveBarRoi, body.feg-precio-ing #liveBarLey { visibility: hidden; }
+    body.feg-precio-ing .feg-aviso-ing { animation: fegAvisoIn 260ms cubic-bezier(.23,1,.32,1) both; }
+    @keyframes fegAvisoIn { from { opacity: 0; transform: translateY(6px); } }
+    .feg-espera { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; width: 100%; padding: 34px 20px 30px; }
+    .feg-espera-ico { position: relative; width: 52px; height: 52px; border-radius: 50%; background: #fff7ed; border: 1.5px solid #fed7aa; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .feg-espera-ico svg { width: 24px; height: 24px; color: #ea580c; }
+    .feg-espera-ico::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid #fdba74; opacity: 0; animation: fegPulso 2.4s cubic-bezier(.23,1,.32,1) infinite; }
+    @keyframes fegPulso { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.25); } }
+    .feg-espera b { font-size: 16px; color: #0f172a; }
+    .feg-espera span { font-size: 13px; color: #475569; max-width: 440px; line-height: 1.5; }
+    .feg-espera small { font-size: 11.5px; color: #94a3b8; max-width: 440px; margin-top: 6px; line-height: 1.5; }
+    .feg-chip-rev { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: #c2410c; }
+    .feg-chip-rev::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #f97316; }
+    .feg-opt-rev { color: #c2410c; font-weight: 600; text-align: center; background: #fff7ed; }
+    @media (prefers-reduced-motion: reduce) { body.feg-precio-ing .feg-aviso-ing { animation: fegFade 200ms linear both; } .feg-espera-ico::after { animation: none; } }
+    @keyframes fegFade { from { opacity: 0; } }
     @media print { body.feg-precio-ing #viewComercial > :not(#fegAvisoIng):not(#hojaCotEnc) { visibility: hidden !important; } }
     .feg-vend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; padding-top: 6px; }
     .feg-vend { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid #ececea; background: #fff; cursor: pointer; transition: border-color 150ms cubic-bezier(.23,1,.32,1), box-shadow 150ms cubic-bezier(.23,1,.32,1), transform 120ms cubic-bezier(.23,1,.32,1); }
@@ -763,6 +812,38 @@
     html[data-tema="oscuro"] .feg-vend { background: #1c1c1c; border-color: #2c2c2c; } html[data-tema="oscuro"] .feg-vend b, html[data-tema="oscuro"] .feg-vend-cab b { color: #f1f1ee; }
     html[data-tema="oscuro"] .feg-vend-cab button:not(.nueva) { background: #262626; color: #cbd5e1; } html[data-tema="oscuro"] .feg-vend-cab { border-color: #2c2c2c; }
     body.feg-sin-ley #cardLey57, body.feg-sin-ley #comRoiLey, body.feg-sin-ley .feg-ley { display: none !important; }
+    /* Financiamiento opcional (casilla en Parámetros del Proyecto) */
+    body.feg-sin-fin #cardFin, body.feg-sin-fin .feg-fin { display: none !important; }
+    body.feg-sin-fin #cardLey57 { grid-column: 1 / -1; }
+    /* Bloque "Qué incluye la propuesta" */
+    .feg-opc { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; user-select: none; transition: background-color .15s ease-out; }
+    .feg-opc + .feg-opc { border-top: 1px solid #f1f5f9; }
+    @media (hover: hover) and (pointer: fine) { .feg-opc:hover { background: #f8fafc; } }
+    .feg-opc-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: -.02em; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; transition: background-color .15s ease-out, color .15s ease-out, border-color .15s ease-out; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-ico { background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
+    .feg-opc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+    .feg-opc-txt b { font-size: 12px; font-weight: 600; color: #0f172a; }
+    .feg-opc-txt small { font-size: 11px; color: #64748b; }
+    .feg-opc-txt em { font-style: normal; font-size: 10px; font-weight: 600; color: #c2410c; margin-top: 2px; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-txt b { color: #64748b; }
+    .feg-opc:has(input:not(:checked)) .feg-opc-txt em { color: #94a3b8; text-decoration: line-through; }
+    .feg-opc-idioma { cursor: default; }
+    .feg-seg { display: inline-flex; flex-shrink: 0; padding: 2px; border-radius: 9px; background: #f1f5f9; border: 1px solid #e2e8f0; }
+    .feg-seg label { position: relative; cursor: pointer; }
+    .feg-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .feg-seg span { display: block; padding: 4px 10px; border-radius: 7px; font-size: 11px; font-weight: 600; color: #64748b; transition: background-color .15s ease-out, color .15s ease-out, box-shadow .15s ease-out; }
+    .feg-seg input:checked + span { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+    .feg-seg input:focus-visible + span { outline: 2px solid rgba(15,23,42,.35); outline-offset: 1px; }
+    .feg-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .feg-switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+    .feg-switch span { position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: background-color .18s cubic-bezier(.23,1,.32,1); }
+    .feg-switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.25); transition: transform .18s cubic-bezier(.23,1,.32,1); }
+    .feg-switch input:checked + span { background: #f97316; }
+    .feg-switch input:checked + span::after { transform: translateX(16px); }
+    .feg-switch input:focus-visible + span { outline: 2px solid rgba(15,23,42,.35); outline-offset: 2px; }
+    .feg-switch input:disabled { cursor: not-allowed; }
+    .feg-switch input:disabled + span { opacity: .5; }
+    @media (prefers-reduced-motion: reduce) { .feg-opc, .feg-opc-ico, .feg-switch span, .feg-switch span::after { transition: none; } }
     .pre-ley { display: flex; align-items: center; gap: 16px; padding: 22px 24px; background: #2b2b2b; color: #fff; }
     .pre-ley > b { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 40px; color: #ffab00; }
     .pre-ley span { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.8); } .pre-ley strong { color: #fff; }
@@ -978,11 +1059,14 @@
   const cv = document.createElement("canvas");
   cv.id = "fegNavidad";
   cv.setAttribute("aria-hidden", "true");
-  cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;visibility:visible";
+  cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;visibility:visible;transform:translateZ(0);contain:strict";
   const ctx = cv.getContext("2d");
   let W = 0, H = 0, DPR = 1;
+  // Teléfonos y tabletas: menos resolución en el lienzo, menos copos y 30 cuadros por segundo (se ve igual de fluido y no pesa)
+  const MOVIL = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || Math.min(screen.width, screen.height) < 700;
+  let calidad = 1;            // baja sola si el equipo va lento
   function medir() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(MOVIL ? 1.25 : 1.75, window.devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1005,12 +1089,13 @@
     return { x: Math.random() * W, y: arriba ? -10 - Math.random() * 40 : Math.random() * H, k, vy: 18 + sprites[k].r * 9 + Math.random() * 10, f: Math.random() * 6.28, a: 8 + Math.random() * 14, py: 0 };
   };
   function llenarCopos() {
-    const n = Math.round(Math.min(140, Math.max(W < 640 ? 30 : 40, W * H / 14000)));
+    const n = Math.round(Math.min(MOVIL ? 40 : 130, Math.max(MOVIL ? 22 : 40, W * H / (MOVIL ? 16000 : 14000))) * calidad);
     copos = Array.from({ length: n }, () => nuevoCopo(false));
   }
 
   // ---------- Superficies donde se acumula la nieve
   const sup = new Map();          // elemento -> superficie
+  const cache = { header: null, cards: [], splash: null, hdPos: {} };
   const LOGO_CONTORNO = new Map(); // url+tamaño -> contorno
   function contornoLogo(el, r) {
     const st = getComputedStyle(el);
@@ -1043,7 +1128,7 @@
     return null;
   }
   function crearSup(el, tipo) {
-    return { el, tipo, h: null, cont: null, max: tipo === "logo" ? Math.max(4.5, el.getBoundingClientRect().height * (el.closest("#fegSplash") ? .2 : .14)) : 9, r: null };
+    return { el, tipo, enSplash: !!el.closest("#fegSplash"), h: null, cont: null, max: tipo === "logo" ? Math.max(4.5, el.getBoundingClientRect().height * (el.closest("#fegSplash") ? .2 : .14)) : 9, r: null };
   }
   function contornoBorde(r, el) {
     const n = Math.ceil(r.width / RES), cont = new Float32Array(n);
@@ -1065,15 +1150,20 @@
       if (!sup.has(el)) sup.set(el, crearSup(el, tipo));
     }));
     [...sup.keys()].forEach(el => { if (!vivos.has(el)) sup.delete(el); });
+    cache.header = document.querySelector("header.feg-header");
+    cache.cards = [...document.querySelectorAll(".feg-portada-opciones .feg-opcion")].filter(e => !e.hidden && e.offsetParent);
+    cache.splash = document.getElementById("fegSplash");
   }
+  // Posiciones en caché: solo se vuelven a medir al hacer scroll, al cambiar el tamaño o cada pocos cuadros
+  let posSucias = true;
+  const medirEl = (el, o) => { if (!o.r || !MOVIL || posSucias || cuenta % 12 === 0) o.r = el.getBoundingClientRect(); return o.r; };
   function prepararSup(s) {
-    const r = s.el.getBoundingClientRect();
-    s.r = r;
+    const r = medirEl(s.el, s);
     if (r.width < 20 || r.bottom < -20 || r.top > H + 20) return false;
     const n = Math.ceil(r.width / RES);
     if (s.tipo === "logo") {
-      const c = contornoLogo(s.el, r); if (!c || c.length !== n) return false;
-      s.cont = c;
+      // el contorno del logo se calcula una sola vez por tamaño (leer la imagen en cada cuadro era lo que más pesaba)
+      if (!s.cont || s.cont.length !== n) { const c = contornoLogo(s.el, r); if (!c || c.length !== n) return false; s.cont = c; }
     } else if (!s.cont || s.cont.length !== n) s.cont = contornoBorde(r, s.el);
     if (!s.h || s.h.length !== n) {
       // Ya trae algo de nieve al aparecer
@@ -1093,11 +1183,8 @@
   }
   function dibujarSup(s) {
     const r = s.r, h = s.h, c = s.cont, n = h.length;
-    ctx.save();
-    ctx.fillStyle = "#ffffff";
-    // sombra azulada debajo: separa la nieve de las letras blancas del logo
-    ctx.shadowColor = s.tipo === "logo" ? "rgba(70,105,150,.75)" : "rgba(30,41,59,.22)";
-    ctx.shadowBlur = s.tipo === "logo" ? 1.5 : 4; ctx.shadowOffsetY = s.tipo === "logo" ? 1.2 : 1;
+    // una sola figura, pintada dos veces: sombra azulada corrida 1 px (separa la nieve de las letras blancas) y la nieve encima
+    const fig = new Path2D();
     let i = 0;
     while (i < n) {
       while (i < n && (isNaN(c[i]) || h[i] < .25)) i++;
@@ -1105,14 +1192,16 @@
       const ini = i;
       while (i < n && !isNaN(c[i]) && h[i] >= .25 && (i === ini || Math.abs(c[i] - c[i - 1]) < 4)) i++;
       const fin = i - 1;
-      ctx.beginPath();
-      ctx.moveTo(r.left + ini * RES, r.top + c[ini] + .6);
-      for (let j = ini; j <= fin; j++) ctx.lineTo(r.left + j * RES + RES / 2, r.top + c[j] - h[j]);
-      ctx.lineTo(r.left + fin * RES + RES, r.top + c[fin] + .6);
-      for (let j = fin; j >= ini; j--) ctx.lineTo(r.left + j * RES + RES / 2, r.top + c[j] + .8);
-      ctx.closePath(); ctx.fill();
+      fig.moveTo(r.left + ini * RES, r.top + c[ini] + .6);
+      for (let j = ini; j <= fin; j++) fig.lineTo(r.left + j * RES + RES / 2, r.top + c[j] - h[j]);
+      fig.lineTo(r.left + fin * RES + RES, r.top + c[fin] + .6);
+      for (let j = fin; j >= ini; j -= 2) fig.lineTo(r.left + j * RES + RES / 2, r.top + c[j] + .8);
+      fig.closePath();
     }
-    ctx.restore();
+    const dy = s.tipo === "logo" ? 1.1 : 1.4;
+    ctx.fillStyle = s.tipo === "logo" ? "rgba(70,105,150,.7)" : "rgba(30,41,59,.16)";
+    ctx.translate(0, dy); ctx.fill(fig); ctx.translate(0, -dy);
+    ctx.fillStyle = "#ffffff"; ctx.fill(fig);
   }
 
   // ---------- El puntero quita la nieve al pasar por encima
@@ -1137,15 +1226,6 @@
       }
     });
   }
-  function dibujarBola() {
-    if (bola.vis < .02) return;
-    ctx.save(); ctx.globalAlpha = bola.vis;
-    ctx.shadowColor = "rgba(15,23,42,.35)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5;
-    const g = ctx.createRadialGradient(bola.x - 2.8, bola.y - 2.8, .5, bola.x, bola.y, 8);
-    g.addColorStop(0, "#ffffff"); g.addColorStop(.7, "#f1f6ff"); g.addColorStop(1, "#d8e4f5");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bola.x, bola.y, 7.5, 0, 7); ctx.fill();
-    ctx.restore();
-  }
   function dibujarPolvo(dt) {
     for (let i = polvo.length - 1; i >= 0; i--) {
       const p = polvo[i]; p.t += dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -1164,6 +1244,14 @@
     gr.addColorStop(0, c + "cc"); gr.addColorStop(.35, c + "55"); gr.addColorStop(1, c + "00");
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
   });
+  const focoSpr = COL.map((c, k) => {
+    const s = document.createElement("canvas"); s.width = 64; s.height = 80; const g = s.getContext("2d"); g.scale(2, 2);
+    g.drawImage(brillo[k], 0, 2, 32, 32);
+    g.fillStyle = "#3a3a3a"; g.fillRect(14, 8, 4, 3.5);
+    g.fillStyle = c; g.beginPath(); g.ellipse(16, 17, 3.6, 5.6, 0, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,.65)"; g.beginPath(); g.ellipse(14.8, 15.2, 1, 1.8, -.3, 0, 7); g.fill();
+    return s;
+  });
   let focos = [], focosW = 0;
   function armarFocos() {
     focosW = W; focos = [];
@@ -1175,13 +1263,13 @@
     return Math.sin(u * Math.PI) * 9;
   }
   function dibujarLuces(t, dt) {
-    const hd = document.querySelector("header.feg-header"); if (!hd) return;
-    const r = hd.getBoundingClientRect(); if (r.bottom < 0) return;
+    const hd = cache.header; if (!hd) return;
+    const r = medirEl(hd, cache.hdPos); if (r.bottom < 0) return;
     if (focosW !== W) armarFocos();
     const y0 = r.bottom - 3;
     ctx.save();
     ctx.strokeStyle = "rgba(30,30,30,.75)"; ctx.lineWidth = 1.2; ctx.beginPath();
-    for (let x = 0; x <= W; x += 4) { const y = y0 + curva(x); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    for (let x = 0; x <= W + 10; x += 10) { const y = y0 + curva(x); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
     focos.forEach(fo => {
       const x = fo.i * 34 + 10, y = y0 + curva(x);
@@ -1191,15 +1279,11 @@
       fo.v += -fo.a * 40 * dt - fo.v * 3.2 * dt; fo.a += fo.v * dt * 10;
       fo.a = Math.max(-1.1, Math.min(1.1, fo.a));
       const tw = .7 + .3 * Math.sin(t * 2.1 + fo.f) * Math.sin(t * .7 + fo.i);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(fo.a);
-      ctx.globalAlpha = .55 + .45 * tw;
-      ctx.drawImage(brillo[fo.c], -16, -6, 32, 32);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#3a3a3a"; ctx.fillRect(-2, 0, 4, 3.5);
-      ctx.fillStyle = COL[fo.c]; ctx.beginPath(); ctx.ellipse(0, 9, 3.6, 5.6, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.beginPath(); ctx.ellipse(-1.2, 7.2, 1, 1.8, -.3, 0, 7); ctx.fill();
-      ctx.restore();
+      ctx.globalAlpha = .6 + .4 * tw;
+      if (Math.abs(fo.a) < .01) ctx.drawImage(focoSpr[fo.c], x - 16, y - 8, 32, 40);
+      else { ctx.translate(x, y); ctx.rotate(fo.a); ctx.drawImage(focoSpr[fo.c], -16, -8, 32, 40); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     });
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
@@ -1228,11 +1312,11 @@
   function muneco(x, y, t, k) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
     const bal = Math.sin(t * 1.6) * .05; ctx.rotate(bal);
-    ctx.shadowColor = "rgba(30,41,59,.25)"; ctx.shadowBlur = 4;
+    ctx.fillStyle = "rgba(30,41,59,.18)";
+    ctx.beginPath(); ctx.arc(.8, -8, 10.4, 0, 7); ctx.arc(.8, -24, 7.9, 0, 7); ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.beginPath(); ctx.arc(0, -9, 10, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(0, -25, 7.5, 0, 7); ctx.fill();
-    ctx.shadowBlur = 0;
     // bufanda naranja Freedom
     ctx.fillStyle = "#ffab00"; ctx.fillRect(-7, -19.5, 14, 3.4);
     ctx.save(); ctx.translate(4, -17); ctx.rotate(.25 + Math.sin(t * 2.2) * .15); ctx.fillRect(0, 0, 3.2, 8); ctx.restore();
@@ -1249,12 +1333,12 @@
     ctx.restore();
   }
   function dibujarAdornos(t) {
-    const op = [...document.querySelectorAll(".feg-portada-opciones .feg-opcion")].filter(e => !e.hidden && e.offsetParent);
-    if (op[0]) { const r = op[0].getBoundingClientRect(); if (r.top > -60 && r.top < H) muneco(r.left + (W < 640 ? 36 : 46), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
+    const op = cache.cards, rc = (el) => { const s0 = sup.get(el); return s0 && s0.r ? s0.r : el.getBoundingClientRect(); };
+    if (op[0]) { const r = rc(op[0]); if (r.top > -60 && r.top < H) muneco(r.left + (W < 640 ? 36 : 46), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
     // en el teléfono las tarjetas van una debajo de otra: el arbolito va en la misma tarjeta del muñeco, a la derecha
-    const apiladas = op[1] && op[0] && op[1].getBoundingClientRect().top > op[0].getBoundingClientRect().bottom - 2;
+    const apiladas = op[1] && op[0] && rc(op[1]).top > rc(op[0]).bottom - 2;
     const ta = apiladas ? op[0] : op[1];
-    if (ta) { const r = ta.getBoundingClientRect(); if (r.top > -60 && r.top < H) arbol(r.right - (apiladas ? 40 : 50), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
+    if (ta) { const r = rc(ta); if (r.top > -60 && r.top < H) arbol(r.right - (apiladas ? 40 : 50), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
   }
 
   // ---------- Pantalla de entrada: la bolita suelta nieve y pasa Santa con los renos
@@ -1275,7 +1359,7 @@
       p.t += dt; p.vy = Math.min(55, p.vy + 30 * dt); p.f += dt * 2; p.x += (p.vx + Math.sin(p.f) * 10) * dt; p.y += p.vy * dt;
       let fuera = p.t > p.v;
       for (const s of lista) {
-        if (!s.el.closest("#fegSplash")) continue;
+        if (!s.enSplash) continue;
         const r = s.r; if (p.x < r.left || p.x >= r.right) continue;
         const j = Math.floor((p.x - r.left) / RES), c = s.cont[j]; if (isNaN(c)) continue;
         const tope = r.top + c - s.h[j];
@@ -1397,16 +1481,20 @@
   }
 
   // ---------- Bucle
-  let ult = 0, raf = 0, cuenta = 0;
+  let ult = 0, raf = 0, cuenta = 0, limpio = false, zActual = "", costo = 0, lentos = 0;
   function cuadro(ts) {
     raf = requestAnimationFrame(cuadro);
     if (document.hidden) { ult = ts; return; }
-    const dt = ult ? Math.min(.05, (ts - ult) / 1000) : .016; ult = ts;
-    const t = ts / 1000;
-    if (++cuenta % 30 === 1) buscarSuperficies();
-    ctx.clearRect(0, 0, W, H);
+    // en el teléfono, 30 cuadros por segundo
+    if (MOVIL && ult && ts - ult < 30) return;
+    const dt = ult ? Math.min(.066, (ts - ult) / 1000) : .016; ult = ts;
+    const t = ts / 1000, t0 = performance.now();
+    if (++cuenta % (MOVIL ? 15 : 30) === 1) buscarSuperficies();
     // Con una ventana encima (propuesta, sometimientos, flujo, visor…) no se dibuja nada: no estorba al trabajar
-    if (!document.getElementById("fegSplash") && (document.body.classList.contains("pp-abierto") || document.body.style.overflow === "hidden")) return;
+    if (!(cache.splash && cache.splash.isConnected) && (document.body.classList.contains("pp-abierto") || document.body.style.overflow === "hidden")) { if (!limpio) { ctx.clearRect(0, 0, W, H); limpio = true; } return; }
+    limpio = false;
+    if (cache.splash && cache.splash.isConnected) posSucias = true;   // en la entrada el logo se mueve al aparecer
+    ctx.clearRect(0, 0, W, H);
     const lista = [];
     sup.forEach(s => { if (prepararSup(s)) lista.push(s); });
     // bolita
@@ -1433,30 +1521,36 @@
       const sp = sprites[p.k];
       ctx.drawImage(sp.c, p.x - sp.m, p.y - sp.m, sp.c.width / 2, sp.c.height / 2);
     });
-    const sp = document.getElementById("fegSplash"), conSplash = !!sp;
-    cv.style.zIndex = conSplash ? "10001" : "45";
+    const sp = cache.splash && cache.splash.isConnected ? cache.splash : null, conSplash = !!sp;
+    const z = conSplash ? "10001" : "45"; if (z !== zActual) { cv.style.zIndex = z; zActual = z; }
+    const opSplash = conSplash ? (parseFloat(getComputedStyle(sp).opacity) || 0) : 0;
     lista.forEach(s => {
       asentar(s);
-      if (s.el.closest("#fegSplash")) { ctx.globalAlpha = parseFloat(getComputedStyle(sp).opacity) || 0; dibujarSup(s); ctx.globalAlpha = 1; }
+      if (s.enSplash) { ctx.globalAlpha = opSplash; dibujarSup(s); ctx.globalAlpha = 1; }
       else if (!conSplash) dibujarSup(s);
     });
     if (conSplash) entrada(sp, t, dt, lista);
     else { dibujarAdornos(t); dibujarLuces(t, dt); }
     dibujarPolvo(dt);
+    posSucias = false;
+    // Si el equipo va lento, se quita nieve sola (sin que nadie lo note)
+    costo = costo * .9 + (performance.now() - t0) * .1;
+    if (costo > (MOVIL ? 9 : 6)) { if (++lentos > 45 && calidad > .45) { calidad = Math.max(.45, calidad - .2); copos.length = Math.max(12, Math.round(copos.length * .75)); lentos = 0; } } else lentos = 0;
   }
 
   // ---------- Botón para apagar / encender en el encabezado
   function boton() {
-    const tema = document.getElementById("fegTema"); if (!tema || document.getElementById("fegNavBtn")) return;
+    // El interruptor va dentro del menú de Apariencia (no ocupa espacio en el encabezado del teléfono)
+    const menu = document.querySelector("#fegTema .feg-tema-menu"); if (!menu || document.getElementById("fegNavBtn")) return;
+    const sep = document.createElement("div"); sep.className = "tit"; sep.textContent = "Navidad";
     const b = document.createElement("button");
-    b.type = "button"; b.id = "fegNavBtn"; b.className = "feg-nav-btn";
-    b.title = "Nieve de Navidad: encender / apagar";
-    b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2v20M4.2 7l15.6 10M4.2 17 19.8 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M2.8 10.7l3.9.6-1.4 3.6M21.2 13.3l-3.9-.6 1.4-3.6M5.3 9.1l1.4 3.6-3.9.6M18.7 14.9l-1.4-3.6 3.9-.6"/></svg>`;
-    b.onclick = () => alternar(!activo);
-    tema.parentNode.insertBefore(b, tema);
+    b.type = "button"; b.id = "fegNavBtn"; b.className = "feg-tema-op feg-nav-op";
+    b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.2 7l15.6 10M4.2 17 19.8 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg></span><span class="tx">Nieve y adornos</span><span class="est"></span>`;
+    b.onclick = (e) => { e.stopPropagation(); alternar(!activo); };
+    menu.appendChild(sep); menu.appendChild(b);
     pintarBoton();
   }
-  function pintarBoton() { const b = document.getElementById("fegNavBtn"); if (b) { b.classList.toggle("on", activo); b.setAttribute("aria-pressed", activo); } }
+  function pintarBoton() { const b = document.getElementById("fegNavBtn"); if (b) { b.classList.toggle("on", activo); b.setAttribute("aria-pressed", activo); b.querySelector(".est").textContent = activo ? "Encendida" : "Apagada"; } }
   function encender() {
     if (raf || RM) { if (RM && !raf) { /* con movimiento reducido: solo adornos quietos */ } }
     if (!cv.isConnected) document.body.appendChild(cv);
@@ -1485,13 +1579,12 @@
   @keyframes fegGorro{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-1deg)}}
   @media (prefers-reduced-motion:reduce){body.feg-navidad header .feg-logo::after,body.feg-navidad .feg-logo-portada::after,body.feg-navidad #fegSplash .sp-logo::after{animation:none}}
   `;
-  css.textContent += `.feg-nav-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.55);cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,transform 160ms ease-out}
-  .feg-nav-btn.on{color:#ffab00;background:rgba(255,171,0,.14)} .feg-nav-btn:active{transform:scale(.94)}
-  .feg-nav-btn.on svg{animation:fegNavGira 8s linear infinite} @keyframes fegNavGira{to{transform:rotate(360deg)}}
-  @media (hover:hover) and (pointer:fine){.feg-nav-btn:hover{background:rgba(255,255,255,.14)}}
-  @media (prefers-reduced-motion:reduce){.feg-nav-btn.on svg{animation:none}}`;
+  css.textContent += `.feg-nav-op .est{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1f5f9;color:#64748b}
+  .feg-nav-op.on .est{background:#fff4d6;color:#8a5a00}
+  html[data-tema="oscuro"] .feg-nav-op .est{background:#2c2c2c;color:#a3a39e} html[data-tema="oscuro"] .feg-nav-op.on .est{background:rgba(255,171,0,.15);color:#ffcf66}`;
 
-  addEventListener("resize", () => { if (activo) { medir(); llenarCopos(); armarFocos(); } });
+  addEventListener("resize", () => { posSucias = true; if (activo) { medir(); llenarCopos(); armarFocos(); } });
+  addEventListener("scroll", () => { posSucias = true; }, { passive: true, capture: true });
   addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen" || e.buttons) { bola.tx = e.clientX; bola.ty = e.clientY; bola.on = true; } }, { passive: true });
   document.addEventListener("pointerleave", () => { bola.on = false; });
   addEventListener("blur", () => { bola.on = false; });
@@ -1864,10 +1957,10 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M7 3h7l5 5v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/></svg>
             Generar propuesta (PDF) de esta opción
           </button>
-          <button type="button" onclick="imprimirHojaCotizacion()" title="Imprime la hoja de cotización (Propuesta al Cliente) en una sola página"
+          <button type="button" onclick="imprimirHojaCotizacion()" title="Descarga en PDF la hoja de cotización (Propuesta al Cliente) en una sola página"
             class="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 14h10v7H7z"/></svg>
-            Imprimir hoja de cotización
+            Descargar hoja de cotización (PDF)
           </button>
           <button type="button" onclick="abrirPreliminar()" title="Versión corta de la propuesta, con la marca PRELIMINAR, para mostrar al cliente"
             class="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 shadow-sm transition-colors">
@@ -1885,47 +1978,56 @@
           </div>
 
           <div class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Cliente</label>
-                <input type="text" id="clientName" value="Patria Brea / Residencial" oninput="recalculateAll()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Contrato (NIC)</label>
-                <input type="text" id="contratoNic" value="" inputmode="numeric" placeholder="Ej. 6224826" oninput="scheduleAutosave()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <div id="nicsExtra"></div>
-                <button type="button" onclick="agregarNicExtra()" class="mt-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900">+ Agregar otra factura (otro NIC)</button>
-                <label class="block text-xs font-medium text-slate-600 mb-1 mt-3">Tipo de propuesta</label>
-                <select id="tipoPropuesta" onchange="pintarTarifaCom();recalculateAll();scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
-                  <option value="">Residencial</option>
-                  <option value="comercial">Comercial / industrial</option>
-                </select>
-                <div id="boxTarifaCom" class="mt-3">
+            <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Cliente</label>
+                  <input type="text" id="clientName" value="Patria Brea / Residencial" oninput="recalculateAll()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
+                  <input type="text" id="projectName" value="Sistema Solar 13 kWp" oninput="recalculateAll()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Contrato (NIC)</label>
+                  <input type="text" id="contratoNic" value="" inputmode="numeric" placeholder="Ej. 6224826" oninput="scheduleAutosave()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                  <div id="nicsExtra"></div>
+                  <button type="button" onclick="agregarNicExtra()" class="mt-1.5 text-[11px] font-semibold text-slate-600 hover:text-slate-900">+ Agregar otra factura (otro NIC)</button>
+                </div>
+                <div>
+                  <label for="consumoMax" class="block text-xs font-medium text-slate-600 mb-1"><span id="consumoLbl">Consumo máximo mensual</span> (kWh)</label>
+                  <input type="text" id="consumoMax" value="" inputmode="decimal" placeholder="Ej. 1773" oninput="scheduleAutosave()"
+                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
+                  <div class="feg-cons-tit mt-2">
+                    <select id="consumoTit" onchange="cambiarTituloConsumo()" title="Cómo sale el título del consumo en la propuesta y en la preliminar">
+                      <option value="max">Título: Consumo máximo mensual</option>
+                      <option value="prom">Título: Promedio de consumo mensual</option>
+                      <option value="prev">Título: Consumo previsto</option>
+                    </select>
+                    <label id="consumoMesesBox" class="feg-cons-meses" hidden><input type="number" id="consumoMeses" min="1" max="36" value="5" inputmode="numeric" oninput="pintarConsumoTit();scheduleAutosave()"> meses</label>
+                  </div>
+                  <p class="text-[10.5px] text-slate-400 mt-1">Cada opción guarda su propio consumo. Al duplicar, se copia.</p>
+                </div>
+              </div>
+              <!-- Tipo de propuesta y tarifa, lado a lado -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Tipo de propuesta</label>
+                  <select id="tipoPropuesta" onchange="pintarTarifaCom();recalculateAll();scheduleAutosave()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+                    <option value="">Residencial</option>
+                    <option value="comercial">Comercial / industrial</option>
+                  </select>
+                </div>
+                <div id="boxTarifaCom">
                   <label class="block text-xs font-medium text-slate-600 mb-1">Tarifa de Edenorte del cliente</label>
                   <select id="tarifaCom" onchange="elegirTarifaCom(this.value)" class="w-full px-3 py-2 text-sm bg-orange-50 border border-orange-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"></select>
                   <p id="tarifaComNota" class="text-[11px] text-slate-500 mt-1">El ahorro y el retorno (ROI) se calculan con esta tarifa.</p>
                 </div>
-                <label class="mt-3 flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" title="Si lo quitas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
-                  <input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" class="w-4 h-4 accent-orange-500">
-                  Incluir el incentivo de la Ley 57-07 (40%)
-                </label>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Proyecto</label>
-                <input type="text" id="projectName" value="Sistema Solar 13 kWp" oninput="recalculateAll()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <label for="consumoMax" class="block text-xs font-medium text-slate-600 mb-1 mt-3"><span id="consumoLbl">Consumo máximo mensual</span> (kWh)</label>
-                <input type="text" id="consumoMax" value="" inputmode="decimal" placeholder="Ej. 1773" oninput="scheduleAutosave()"
-                  class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400" />
-                <div class="feg-cons-tit mt-2">
-                  <select id="consumoTit" onchange="cambiarTituloConsumo()" title="Cómo sale el título del consumo en la propuesta y en la preliminar">
-                    <option value="max">Título: Consumo máximo mensual</option>
-                    <option value="prom">Título: Promedio de consumo mensual</option>
-                    <option value="prev">Título: Consumo previsto</option>
-                  </select>
-                  <label id="consumoMesesBox" class="feg-cons-meses" hidden><input type="number" id="consumoMeses" min="1" max="36" value="5" inputmode="numeric" oninput="pintarConsumoTit();scheduleAutosave()"> meses</label>
-                </div>
-                <p class="text-[10.5px] text-slate-400 mt-1">Cada opción guarda su propio consumo. Al duplicar, se copia.</p>
               </div>
             </div>
 
@@ -2036,6 +2138,42 @@
               </div>
             </div>
 
+            <!-- Qué incluye la propuesta: el vendedor decide desde aquí -->
+            <div class="feg-incluye rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Qué incluye la propuesta</span>
+                <span class="text-[10px] text-slate-400">Activa o apaga</span>
+              </div>
+              <label class="feg-opc" title="Si lo apagas, la propuesta, la preliminar y la hoja de cotización salen sin el incentivo de la Ley 57-07">
+                <span class="feg-opc-ico">40%</span>
+                <span class="feg-opc-txt">
+                  <b>Incentivo Ley 57-07</b>
+                  <small>Crédito fiscal del 40% y retorno con la ley</small>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conLey57" checked onchange="aplicarLey57();scheduleAutosave()" aria-label="Incluir el incentivo de la Ley 57-07"><span></span></span>
+              </label>
+              <label class="feg-opc" title="Si lo apagas, la propuesta sale sin la tabla de amortización y sin las cuotas; solo con el pago al contado">
+                <span class="feg-opc-ico">RD$</span>
+                <span class="feg-opc-txt">
+                  <b>Financiamiento</b>
+                  <small>Tabla de amortización y cuotas al 70% y 100%</small>
+                  <em id="opcFinResumen">60 meses • 14% anual</em>
+                </span>
+                <span class="feg-switch"><input type="checkbox" id="conFinanciamiento" checked onchange="aplicarFinanciamiento();scheduleAutosave()" aria-label="Incluir el financiamiento"><span></span></span>
+              </label>
+              <div class="feg-opc feg-opc-idioma">
+                <span class="feg-opc-ico">Aa</span>
+                <span class="feg-opc-txt">
+                  <b>Idioma de la propuesta</b>
+                  <small>Propuesta completa y preliminar</small>
+                </span>
+                <span class="feg-seg" role="radiogroup" aria-label="Idioma de la propuesta">
+                  <label><input type="radio" name="idiomaProp" value="" checked onchange="scheduleAutosave()"><span>Español</span></label>
+                  <label><input type="radio" name="idiomaProp" value="en" onchange="scheduleAutosave()"><span>English</span></label>
+                </span>
+              </div>
+            </div>
+
             <!-- Alerta automática cuando > 100 paneles -->
             <div id="panelOver100Alert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-start space-x-2">
               <span class="font-bold text-amber-600 text-sm">⚠</span>
@@ -2122,8 +2260,14 @@
         <!-- ===================================================================== -->
         <div id="viewComercial" class="space-y-5">
           <div id="fegRevIng" class="feg-rev" hidden></div>
-          <div id="fegAvisoIng" class="feg-aviso-ing"><div class="ico">!</div><div><b>Consultar con ingeniería</b><span id="fegAvisoIngTxt"></span>
-            <small>Los vendedores pueden cotizar hasta 24 kW de inversor (en cualquier combinación) y hasta 3 baterías. Para sistemas más grandes, el precio lo da ingeniería.</small></div></div>
+          <div id="fegAvisoIng" class="feg-aviso-ing" style="background:#fff;border:1px solid #e2e8f0;color:inherit;padding:0" role="status">
+            <div class="feg-espera">
+              <div class="feg-espera-ico"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+              <b>Esperando respuesta de ingeniería</b>
+              <span id="fegAvisoIngTxt"></span>
+              <small>Los vendedores pueden cotizar hasta 24 kW de inversor (en cualquier combinación) y hasta 4 baterías. Mientras tanto, puedes seguir trabajando en las otras opciones.</small>
+            </div>
+          </div>
           <!-- Encabezado de la hoja de cotización: fecha, número y quién la trabajó -->
           <div id="hojaCotEnc" class="feg-hoja-enc">
             <div class="feg-logo logo" aria-label="Freedom Energy Group"></div>
@@ -2165,8 +2309,8 @@
 
           </div>
 
-          <!-- 4 Tarjetas de Métricas Clave para el Cliente (cuadro aparte) -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
+          <!-- 4 Tarjetas de Métricas Clave para el Cliente (cuadro aparte; se oculta si el sistema no lleva potencia) -->
+          <div id="cardMetricas" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
                 <p class="text-[11px] font-medium text-slate-500">Potencia Instalada</p>
@@ -2295,7 +2439,7 @@
           <!-- Opciones de Financiamiento a 60 Meses y Beneficio Ley 57-07 -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <!-- Financiamiento -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
+            <div id="cardFin" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 print-shadow-none">
               <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Opciones de Financiamiento</h3>
                 <span id="comPlazoBadge" class="whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">60 meses @ 14%</span>
@@ -2351,9 +2495,9 @@
                     class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold text-slate-900 bg-orange-500 hover:bg-orange-400 transition-colors">
                     Generar propuesta
                   </button>
-                  <button type="button" onclick="window.print()"
+                  <button type="button" onclick="imprimirHojaCotizacion()"
                     class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
-                    Imprimir / PDF
+                    Descargar PDF
                   </button>
                 </div>
               </div>
@@ -2393,9 +2537,9 @@
                   </svg>
                   Copiar para Contable
                 </button>
-                <button type="button" onclick="window.print()"
+                <button type="button" onclick="pdfHoja('viewContabilidad', nombreArchivoCPQ('Informe interno'))"
                   class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
-                  Imprimir Hoja 1
+                  PDF Hoja 1
                 </button>
               </div>
             </div>
@@ -3144,12 +3288,14 @@
       const fila = escala.find(f => panelQty <= Number(f.hasta)) || escala[escala.length - 1] || { dias: 4 };
       const viaticosDays = Number(fila.dias) || 1;
       const limite = escala.length ? Number(escala[escala.length - 1].hasta) : 100;
-      const over100 = panelQty > limite;   // fuera de la tabla de viáticos
+      // En Santiago ya no se cobran viáticos (solo fuera de Santiago)
+      const sinViaticos = zone === "local";
+      const over100 = !sinViaticos && panelQty > limite;   // fuera de la tabla de viáticos
       const lugar = zone === "local" ? "Santiago" : "Fuera de Santiago";
       const viaticosLabel = over100
         ? `Viáticos (Consultar c/ Albaro >${limite}p)`
         : `Viáticos (${viaticosDays} ${viaticosDays === 1 ? "día" : "días"} - ${lugar}${panelQty === 0 ? ", sin paneles" : ""})`;
-      return { transportCost, transportLabel, viaticosRate, viaticosDays, viaticosLabel, over100 };
+      return { transportCost, transportLabel, viaticosRate, viaticosDays, viaticosLabel, over100, sinViaticos };
     }
 
     // Presupuesto eléctrico según el "Documento para presupuestos".
@@ -3325,7 +3471,7 @@
       // Integración de almacenamiento: no lleva sometimiento
       if (modalidad !== "integracion") items.push(ad({ role: "sometimiento", concepto: "Sometimiento / Trámites", pu: Number(settings.logistics.sometimiento), cant: 1 }));
       items.push(ad({ role: "transport", concepto: log.transportLabel, pu: log.transportCost, cant: 1 }));
-      items.push(ad({ role: "viaticos", concepto: log.viaticosLabel, pu: log.viaticosRate, cant: log.viaticosDays }));
+      if (!log.sinViaticos) items.push(ad({ role: "viaticos", concepto: log.viaticosLabel, pu: log.viaticosRate, cant: log.viaticosDays }));
       customs.forEach(c => items.push(Object.assign({}, c, { id: id++ })));
       // Precios escritos a mano en esta cotización (ej. embarrado): se conservan al recalcular
       const manual = {};
@@ -3521,6 +3667,128 @@
       return ((doc || "Cotización") + " " + tipo + " de " + (n || "cliente")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().toLocaleUpperCase("es");
     };
     let tituloAntesDeImprimir = null;
+    // =========================================================================
+    // PDF DIRECTO: se descarga el PDF sin pasar por el cuadro de imprimir.
+    // Cada página sale en tamaño carta en cualquier equipo (computadora, celular o tableta).
+    // =========================================================================
+    const PDF_LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
+    let pdfLibsP = null;
+    function cargarLibsPDF() {
+      if (window.html2canvas && window.jspdf) return Promise.resolve();
+      if (!pdfLibsP) pdfLibsP = Promise.all(PDF_LIBS.map(src => new Promise((ok, mal) => {
+        const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { pdfLibsP = null; s.remove(); mal(new Error("No se pudo cargar")); }; document.head.appendChild(s);
+      })));
+      return pdfLibsP;
+    }
+    // Cargar las herramientas con calma después de entrar, para que el primer PDF salga más rápido
+    setTimeout(() => { cargarLibsPDF().catch(() => { }); }, 6000);
+    function pdfProgreso(txt, frac) {
+      let o = document.getElementById("fegPdfProg");
+      if (txt === null) { if (o) { o.classList.add("sale"); setTimeout(() => o.remove(), 180); } return; }
+      if (!o) {
+        o = document.createElement("div"); o.id = "fegPdfProg"; o.className = "feg-pdf-prog no-print";
+        o.innerHTML = `<div class="caja"><b id="fegPdfTxt"></b><div class="barra"><i id="fegPdfBarra"></i></div><small>No cierres esta pantalla mientras se arma.</small></div>`;
+        document.body.appendChild(o);
+      }
+      document.getElementById("fegPdfTxt").textContent = txt;
+      document.getElementById("fegPdfBarra").style.transform = `scaleX(${Math.max(.03, Math.min(1, frac || 0))})`;
+    }
+    function descargarArchivo(blob, nombre) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+    const PDF_IGNORAR = ["editorView", "homeView", "portadaView", "usuariosView", "bdView", "clientesView", "fegNavidad", "fegSplash", "fegLogin", "liveBar", "toastBox", "fegPdfProg"];
+    // elementos: nodos a convertir (uno por página). modo "pagina" = tamaño real de la página; "hoja" = se acomoda dentro de una hoja carta
+    async function fegPDF(op) {
+      const els = (op.elementos || []).filter(Boolean);
+      if (!els.length) { showToast("No hay páginas para el PDF", "error"); return false; }
+      if (fegPDF.ocupado) return false;
+      fegPDF.ocupado = true;
+      try {
+        pdfProgreso("Preparando el PDF…", 0);
+        try { await cargarLibsPDF(); } catch (e) {
+          pdfProgreso(null);
+          showToast("Sin conexión para armar el PDF: se abre la opción de imprimir", "info");
+          if (op.alFallar) op.alFallar();
+          return false;
+        }
+        try { await document.fonts.ready; } catch (e) { }
+        const movil = window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
+        const escala = op.escala || (movil ? 1.7 : 2.2);
+        const { jsPDF } = window.jspdf;
+        let doc = null;
+        for (let i = 0; i < els.length; i++) {
+          pdfProgreso(els.length > 1 ? `Armando el PDF… página ${i + 1} de ${els.length}` : "Armando el PDF…", i / els.length);
+          await new Promise(r => setTimeout(r, 0));   // deja respirar la pantalla entre página y página
+          const el = els[i];
+          const ancestros = new Set(); for (let e = el; e; e = e.parentElement) ancestros.add(e);
+          el.setAttribute("data-pdf-obj", "1");
+          let canvas;
+          try {
+            canvas = await window.html2canvas(el, {
+              scale: escala, useCORS: true, backgroundColor: "#ffffff", logging: false, imageTimeout: 20000,
+              windowWidth: op.anchoVentana || undefined,
+              ignoreElements: (n) => n.nodeType === 1 && n.id && PDF_IGNORAR.includes(n.id) && !ancestros.has(n),
+              onclone: (d) => {
+                d.documentElement.removeAttribute("data-tema");   // el PDF siempre sale en colores claros
+                d.body.classList.remove("feg-navidad");
+                const c = d.querySelector("[data-pdf-obj]");
+                if (c) { c.style.transform = "none"; c.style.boxShadow = "none"; if (op.preparar) op.preparar(c, d); }
+              }
+            });
+          } finally { el.removeAttribute("data-pdf-obj"); }
+          const pxW = canvas.width / escala, pxH = canvas.height / escala;
+          let pw, ph, x = 0, y = 0, w, h;
+          if (op.modo === "hoja") {
+            pw = 612; ph = 792; const m = 26, k = Math.min((pw - 2 * m) / (pxW * .75), (ph - 2 * m) / (pxH * .75));
+            w = pxW * .75 * k; h = pxH * .75 * k; x = (pw - w) / 2; y = m;
+          } else {
+            pw = op.ancho || pxW * .75; ph = op.alto || pxH * .75; w = pw; h = ph;
+          }
+          const ori = pw > ph ? "l" : "p";
+          if (!doc) doc = new jsPDF({ unit: "pt", format: [pw, ph], orientation: ori, compress: true });
+          else doc.addPage([pw, ph], ori);
+          doc.addImage(canvas.toDataURL("image/jpeg", .9), "JPEG", x, y, w, h, undefined, "FAST");
+          canvas.width = canvas.height = 0;   // libera memoria (importante en el celular)
+        }
+        pdfProgreso("Guardando…", 1);
+        // sin tildes en el nombre del archivo: algunos navegadores lo cambian por "download" si lleva tildes o ñ
+        const limpio = (op.nombre || "Documento").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+        descargarArchivo(doc.output("blob"), (limpio || "Documento") + ".pdf");
+        pdfProgreso(null);
+        showToast("PDF descargado", "success");
+        return true;
+      } catch (e) {
+        console.error(e); pdfProgreso(null);
+        showToast("No se pudo armar el PDF: se abre la opción de imprimir", "error");
+        if (op.alFallar) op.alFallar();
+        return false;
+      } finally { fegPDF.ocupado = false; }
+    }
+    window.fegPDF = fegPDF;
+    // Hoja de cotización (Propuesta al Cliente) o informe interno: una sola hoja carta, con las columnas de la computadora
+    function pdfHoja(viewId, nombre) {
+      const v = document.getElementById(viewId); if (!v) return;
+      return fegPDF({
+        elementos: [v], nombre, modo: "hoja", anchoVentana: 1280,
+        preparar: (c, d) => {
+          c.classList.add("feg-pdf-hoja"); if (viewId === "viewComercial") c.classList.add("feg-pdf-marca");
+          // los campos se pasan a texto para que el valor salga igual que en pantalla
+          const orig = [...v.querySelectorAll("input, select, textarea")];
+          [...c.querySelectorAll("input, select, textarea")].forEach((el, i) => {
+            if (el.type === "checkbox" || el.type === "radio" || el.type === "hidden") return;
+            const o2 = orig[i] || el, val = el.tagName === "SELECT" ? ((o2.options && o2.options[o2.selectedIndex]) || {}).text || "" : (o2.value || "");
+            const sp = d.createElement("span"); sp.className = el.className; sp.textContent = val;
+            sp.style.cssText = el.style.cssText + ";display:inline-flex;align-items:center;min-height:1.6em;white-space:nowrap";
+            el.replaceWith(sp);
+          });
+        },
+        alFallar: () => { if (tituloAntesDeImprimir === null) tituloAntesDeImprimir = document.title; document.title = nombre; setTimeout(() => window.print(), 120); }
+      });
+    }
+
     window.addEventListener("beforeprint", () => {
       if (document.body.classList.contains("pp-abierto") || document.body.classList.contains("som-imprimiendo") || document.body.classList.contains("pre-imprimiendo")) return;
       if (document.getElementById("editorView").style.display !== "none") { if (tituloAntesDeImprimir === null) tituloAntesDeImprimir = document.title; document.title = nombreArchivoCPQ(); }
@@ -4339,6 +4607,7 @@
         kpis.push(tile("Ahorro estimado", "RD$ " + fmtInt(r.ahorroMesDop), "al mes", true));
         kpis.push(document.body.classList.contains("feg-sin-ley") ? tile("Retorno", r.roiContado.toFixed(1) + " años", "de tu inversión") : tile("Retorno", r.roiConLey.toFixed(1) + " años", "con la Ley 57-07"));
       }
+      const conFin = !document.body.classList.contains("feg-sin-fin");
       const marcaAgua = `<div class="pre-marca">PRELIMINAR</div>`;
       const cab = `<header class="pre-cab"><div class="pre-logo feg-logo"></div>
           <div class="pre-cab-d"><b>PROPUESTA PRELIMINAR</b><span>${escapeHtml(fecha)}${numero && !/nueva|proceso/.test(numero) ? " • " + escapeHtml(numero) : ""}</span></div></header>`;
@@ -4357,13 +4626,13 @@
         </div>${marcaAgua}${pie(1)}</div>`;
       const hoja2 = `<div class="pre-hoja">${cab}
         <div class="pre-cuerpo">
-          <section class="pre-bloque"><h3>Formas de pago</h3>
+          <section class="pre-bloque"><h3>${conFin ? "Formas de pago" : "Forma de pago"}</h3>
             <div class="pre-pagos">
-              <div class="pre-pago"><span>Con 30% de inicial</span><b>RD$ ${fmtInt(r.cuota70)}<small>/mes</small></b><small>Inicial de RD$ ${fmtInt(r.totalDop * 0.3)} • ${r.plazoMeses} meses</small></div>
-              <div class="pre-pago"><span>Sin inicial</span><b>RD$ ${fmtInt(r.cuota100)}<small>/mes</small></b><small>Financiado al 100% • ${r.plazoMeses} meses</small></div>
+              ${conFin ? `<div class="pre-pago"><span>Con 30% de inicial</span><b>RD$ ${fmtInt(r.cuota70)}<small>/mes</small></b><small>Inicial de RD$ ${fmtInt(r.totalDop * 0.3)} • ${r.plazoMeses} meses</small></div>
+              <div class="pre-pago"><span>Sin inicial</span><b>RD$ ${fmtInt(r.cuota100)}<small>/mes</small></b><small>Financiado al 100% • ${r.plazoMeses} meses</small></div>` : ""}
               <div class="pre-pago osc"><span>Al contado</span><b>${fmtUSD(r.totalEjecucion)}</b><small>≈ RD$ ${fmtInt(r.totalDop)}</small></div>
             </div>
-            <p class="pre-nota">Cuotas aproximadas con tasa de ${r.tasaAnual}% anual, sujetas a la aprobación de la entidad financiera.</p></section>
+            ${conFin ? `<p class="pre-nota">Cuotas aproximadas con tasa de ${r.tasaAnual}% anual, sujetas a la aprobación de la entidad financiera.</p>` : ""}</section>
           ${respaldo}
           <section class="pre-bloque"><h3>Próximos pasos</h3>
             <div class="pre-pasos">${[["Visita técnica", "Revisamos el techo, la factura y el lugar de la instalación."], ["Propuesta final", "Te entregamos la propuesta completa con el diseño definitivo."], ["Instalación", "Instalamos, conectamos y tramitamos todo por ti."]].map(([a, b], i) => `<div><i>${i + 1}</i><b>${a}</b><span>${b}</span></div>`).join("")}</div></section>
@@ -4374,7 +4643,7 @@
       if (!o) { o = document.createElement("div"); o.id = "fegPre"; document.body.appendChild(o); }
       o.innerHTML = `<div class="pre-barra no-print"><button type="button" onclick="cerrarPreliminar()">← Volver</button>
           <div class="pre-barra-t"><b>Propuesta preliminar</b><span>${escapeHtml(cliente)} • 2 hojas</span></div>
-          <button type="button" class="nar" onclick="imprimirPreliminar()">Descargar PDF / Imprimir</button></div>
+          <button type="button" class="nar" onclick="imprimirPreliminar()">Descargar PDF</button></div>
         <div class="pre-hojas">${hoja1}${hoja2}</div>`;
       o.style.display = "flex"; document.body.style.overflow = "hidden";
       ajustarPreliminar();
@@ -4389,8 +4658,9 @@
     function imprimirPreliminar() {
       const t = document.title;
       document.title = nombreArchivoCPQ("Propuesta preliminar");
-      document.body.classList.add("pre-imprimiendo");
-      setTimeout(() => { window.print(); setTimeout(() => { document.title = t; document.body.classList.remove("pre-imprimiendo"); }, 500); }, 80);
+      document.title = t;
+      fegPDF({ elementos: [...document.querySelectorAll("#fegPre .pre-hoja")], nombre: nombreArchivoCPQ("Propuesta preliminar"), ancho: 612, alto: 792,
+        alFallar: () => { document.title = nombreArchivoCPQ("Propuesta preliminar"); document.body.classList.add("pre-imprimiendo"); setTimeout(() => { window.print(); setTimeout(() => { document.title = t; document.body.classList.remove("pre-imprimiendo"); }, 500); }, 80); } });
     }
     function abrirSolicitudes() {
       if (!puede.pedirSometimientos()) return;
@@ -4577,6 +4847,8 @@
         facturasExtra: leerNicsExtra((prop.datos || {}).facturasExtra),
         tipo: document.getElementById("tipoPropuesta").value,
         sinLey: !document.getElementById("conLey57").checked,
+        sinFin: !document.getElementById("conFinanciamiento").checked,
+        idioma: (document.querySelector('input[name="idiomaProp"]:checked') || {}).value || "",
         tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
       });
       let opt = currentOptionId ? prop.options.find(o => o.id === currentOptionId) : null;
@@ -4691,8 +4963,8 @@
       const e = parseFloat(tarifaComTmp.tarEnergia);
       return e > 0 ? e : general;
     }
-    // Vendedores: si el sistema pasa de 24 kW de inversor o de 3 baterías, el precio lo da ingeniería
-    const VEND_MAX_INV_KW = 24, VEND_MAX_BAT = 3;
+    // Vendedores: si el sistema pasa de 24 kW de inversor o de 4 baterías, el precio lo da ingeniería
+    const VEND_MAX_INV_KW = 24, VEND_MAX_BAT = 4;
     // Equipos de la opción actual (si cambian, la aprobación de ingeniería ya no vale)
     function firmaEquipos() {
       const bs = document.getElementById("quickBatterySelect");
@@ -4719,10 +4991,21 @@
       if (bat > VEND_MAX_BAT) m.push(`${bat} baterías (el máximo es ${VEND_MAX_BAT})`);
       return m.join(" y ");
     }
+    // ¿Esta opción (guardada) está en revisión de ingeniería para el vendedor? Cada opción se evalúa por separado.
+    function opcionEnRevision(o) {
+      if (!o || !document.body.classList.contains("feg-sin-costos")) return false;
+      if (o.id === currentOptionId) return !!vendFueraDeRango();
+      const rows = (o.inverterRows || []).map(r => ({ inv: getInverter(r.invId), qty: Number(r.qty) || 0 })).filter(c => c.inv && c.qty > 0);
+      const kw = rows.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
+      const bat = !o.batteryId || o.batteryId === "none" ? 0 : (parseInt(o.batteryQty, 10) || 0);
+      if (!(kw > VEND_MAX_INV_KW || bat > VEND_MAX_BAT)) return false;
+      const firma = rows.map(c => c.inv.id + "x" + c.qty).sort().join(",") + "|" + (o.batteryId || "") + "x" + (parseInt(o.batteryQty, 10) || 0);
+      return !(o.aprobIng && o.aprobIng.firma === firma);
+    }
     function aplicarBloqueoVend() {
       const r = vendFueraDeRango();
       document.body.classList.toggle("feg-precio-ing", !!r);
-      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Este sistema lleva ${r}. Ingeniería la tiene que revisar; cuando la aprueben, aquí mismo podrás ver el precio e imprimirla.` : "";
+      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Esta opción lleva ${r}. Cuando ingeniería la apruebe, aquí mismo verás el precio y podrás imprimirla.` : "";
       pintarRevisionIng();
     }
     // Revisión de ingeniería: los administradores aprueban la cotización para que el vendedor la pueda ver
@@ -4767,6 +5050,12 @@
     }
     function cambiarTituloConsumo() { pintarConsumoTit(); scheduleAutosave(); }
     window.pintarConsumoTit = pintarConsumoTit;
+    // Financiamiento (tabla de amortización y cuotas): cada propuesta lo puede llevar o no
+    function aplicarFinanciamiento() {
+      document.body.classList.toggle("feg-sin-fin", !document.getElementById("conFinanciamiento").checked);
+      if (typeof recalculateAll === "function" && !loadingQuote) recalculateAll();
+    }
+    window.aplicarFinanciamiento = aplicarFinanciamiento;
     function setDatosCliente(d) {
       d = d || {};
       pintarNicsExtra(d);
@@ -4775,6 +5064,8 @@
       document.getElementById("consumoTit").value = "max"; document.getElementById("consumoMeses").value = 5; pintarConsumoTit();
       document.getElementById("tipoPropuesta").value = d.tipo === "comercial" ? "comercial" : "";
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
+      document.getElementById("conFinanciamiento").checked = !d.sinFin; document.body.classList.toggle("feg-sin-fin", !!d.sinFin);
+      { const r = document.querySelector(`input[name="idiomaProp"][value="${d.idioma === "en" ? "en" : ""}"]`); if (r) r.checked = true; }
       tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
     }
     function abrirCotizacion(id, silencioso) {
@@ -4885,11 +5176,12 @@
       bar.innerHTML = opts.map(o => {
         const active = o.id === currentOptionId;
         const total = active && latestCalculationResult ? latestCalculationResult.totalEjecucion : o.total;
+        const enRev = opcionEnRevision(o);
         return `
         <div class="inline-flex items-center rounded-lg border ${active ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-700 hover:border-slate-400"}">
           <button type="button" onclick="switchOption('${o.id}')" class="pl-3 pr-2 py-1.5 text-left">
             <span class="block text-xs font-semibold leading-tight">${escapeHtml(o.name)}</span>
-            <span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>
+            ${enRev ? `<span class="feg-chip-rev" ${active ? 'style="color:#fdba74"' : ""}>En revisión</span>` : `<span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>`}
           </button>
           ${active ? `<button type="button" onclick="renameOption('${o.id}')" title="Cambiar nombre" class="px-1.5 text-[11px] text-slate-300 hover:text-white">✎</button>` : ""}
           ${opts.length > 1 ? `<button type="button" onclick="deleteOption('${o.id}')" title="Eliminar opción" class="pr-2 pl-1 font-bold ${active ? "text-slate-400 hover:text-rose-300" : "text-slate-300 hover:text-rose-600"}">&times;</button>` : ""}
@@ -4907,16 +5199,16 @@
       document.getElementById("optionsComparisonBody").innerHTML = prop.options.map(o => {
         const active = o.id === currentOptionId;
         const d = active && r ? { potenciaKw: r.potenciaKw, kwhMes: r.kwhMes, ahorroAnualDop: r.ahorroAnualDop, total: r.totalEjecucion, cuota70: r.cuota70, roiContado: r.roiContado, roiConLey: r.roiConLey, sinGeneracion: r.sinGeneracion } : o;
-        const sg = !!d.sinGeneracion;
+        const sg = !!d.sinGeneracion, enRev = opcionEnRevision(o);
         return `
         <tr onclick="switchOption('${o.id}')" class="cursor-pointer ${active ? "bg-emerald-50/70 font-semibold" : "hover:bg-slate-50"}">
           <td class="py-2 pr-2 text-slate-900">${escapeHtml(o.name)}${active ? ' <span class="text-[10px] text-emerald-700 no-print">• viendo</span>' : ""}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtKwp(d.potenciaKw)} kWp</td>
-          <td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
+          ${enRev ? `<td colspan="5" class="py-2 px-2 feg-opt-rev rounded-md">Esperando respuesta de ingeniería</td>` : `<td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `RD$ ${fmtInt(d.ahorroAnualDop || 0)}`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtUSD(d.total || 0)}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">RD$ ${fmtInt(d.cuota70 || 0)}</td>
-          <td class="py-2 pl-2 text-right whitespace-nowrap">${sg ? "—" : `${Number(d.roiContado || 0).toFixed(2)} años<span class="block text-[10px] text-emerald-700">${Number(d.roiConLey || 0).toFixed(2)} c/ Ley</span>`}</td>
+          <td class="py-2 pl-2 text-right whitespace-nowrap">${sg ? "—" : `${Number(d.roiContado || 0).toFixed(2)} años<span class="block text-[10px] text-emerald-700">${Number(d.roiConLey || 0).toFixed(2)} c/ Ley</span>`}</td>`}
         </tr>`;
       }).join("");
 
@@ -4924,21 +5216,21 @@
       document.getElementById("optionsComparisonCards").innerHTML = prop.options.map(o => {
         const active = o.id === currentOptionId;
         const d = active && r ? { potenciaKw: r.potenciaKw, kwhMes: r.kwhMes, ahorroAnualDop: r.ahorroAnualDop, total: r.totalEjecucion, cuota70: r.cuota70, roiContado: r.roiContado, sinGeneracion: r.sinGeneracion } : o;
-        const sg = !!d.sinGeneracion;
+        const sg = !!d.sinGeneracion, enRev = opcionEnRevision(o);
         const cell = (label, val) => `<div><p class="text-[10px] text-slate-500">${label}</p><p class="text-xs font-semibold text-slate-900">${val}</p></div>`;
         return `
         <button type="button" onclick="switchOption('${o.id}')" class="w-full text-left p-3 rounded-xl border ${active ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200 bg-white"}">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-slate-900">${escapeHtml(o.name)}</span>
-            <span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>
+            ${enRev ? `<span class="feg-chip-rev">En revisión</span>` : `<span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>`}
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          ${enRev ? `<div class="grid grid-cols-3 gap-2">${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}<div class="col-span-2 self-center text-[11px] font-medium text-orange-700">Esperando respuesta de ingeniería</div></div>` : `<div class="grid grid-cols-3 gap-2">
             ${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}
             ${cell("Cuota 70%", `RD$ ${fmtInt(d.cuota70 || 0)}`)}
             ${cell("Retorno", sg ? "—" : `${Number(d.roiContado || 0).toFixed(1)} años`)}
             ${sg ? "" : cell("Generación", `${fmtInt(d.kwhMes || 0)} kWh/mes · ${fmtInt((d.kwhMes || 0) / 30)}/día`)}
             ${sg ? "" : cell("Ahorro anual", `RD$ ${fmtInt(d.ahorroAnualDop || 0)}`)}
-          </div>
+          </div>`}
           ${active ? '<p class="mt-2 text-[10px] font-medium text-emerald-700">• Viendo esta opción</p>' : ""}
         </button>`;
       }).join("");
@@ -5016,9 +5308,7 @@
       flushSave();
       switchTab("comercial");
       pintarHojaCotizacion();
-      if (tituloAntesDeImprimir === null) tituloAntesDeImprimir = document.title;
-      document.title = nombreArchivoCPQ();
-      setTimeout(() => window.print(), 120);
+      setTimeout(() => pdfHoja("viewComercial", nombreArchivoCPQ()), 60);
     }
     function updateQuoteHeader() {
       pintarHojaCotizacion();
@@ -5480,7 +5770,7 @@
       document.getElementById("liveBarAhorro").innerHTML = `RD$ ${fmtInt(r.ahorroMesDop)}/mes <span class="text-[11px] font-normal text-orange-200">• ${fmtInt(r.ahorroAnualDop)}/año</span>`;
       document.getElementById("liveBarRoi").textContent = r.sinGeneracion ? `$${r.costoPorWp.toFixed(2)}/Wp` : `$${r.costoPorWp.toFixed(2)}/Wp • ${r.roiContado.toFixed(2)} años`;
       document.getElementById("liveBarLey").textContent = `${fmtUSD(r.creditoFiscalUsd)} crédito`;
-      document.getElementById("liveBarTotal").textContent = `${fmtUSD(r.totalEjecucion)} • RD$ ${fmtInt(r.cuota70)}/m`;
+      document.getElementById("liveBarTotal").textContent = document.body.classList.contains("feg-sin-fin") ? `${fmtUSD(r.totalEjecucion)} • Contado` : `${fmtUSD(r.totalEjecucion)} • RD$ ${fmtInt(r.cuota70)}/m`;
     }
 
     // Respaldo con baterías: Descarga máx. = capacidad × DoD ; Horas = descarga máx. ÷ consumo
@@ -5537,6 +5827,8 @@
       document.getElementById("comTotalUsd").textContent = fmtUSD(r.totalEjecucion);
       document.getElementById("comTotalDop").textContent = `≈ ${fmtDOP(r.totalDop)}`;
       document.getElementById("comPotenciaKw").textContent = `${fmtKwp(r.potenciaKw)} kWp`;
+      // Sin potencia instalada (0 kWp) no tiene sentido la fila de métricas: se quita completa
+      document.getElementById("cardMetricas").style.display = (Number(r.potenciaKw) || 0) > 0 ? "" : "none";
       document.getElementById("comPanelCountText").textContent = potenciaDetalle(r);
       renderDetalleEquipos(r);
       setShown("comKwhMes", !r.sinGeneracion);
@@ -5550,6 +5842,7 @@
       document.getElementById("comRoiContado").textContent = `${r.roiContado.toFixed(2)} años`;
       document.getElementById("comRoiLey").textContent = `${r.roiConLey.toFixed(2)} años c/ Ley 57-07`;
       document.getElementById("comPlazoBadge").textContent = `${r.plazoMeses} meses @ ${r.tasaAnual}%`;
+      document.getElementById("opcFinResumen").textContent = `${r.plazoMeses} meses • ${r.tasaAnual}% anual • RD$ ${fmtInt(r.cuota70)}/mes al 70%`;
       document.getElementById("comCuota70").innerHTML = `${fmtDOP(r.cuota70)} <span class="text-xs font-normal text-slate-500">/ mes</span>`;
       document.getElementById("comMonto70").textContent = `Monto financiado: ${fmtDOP(r.montoFinanciado70)}`;
       document.getElementById("comCuota100").innerHTML = `${fmtDOP(r.cuota100)} <span class="text-xs font-normal text-slate-500">/ mes</span>`;
@@ -5624,8 +5917,11 @@
       t += `TOTAL POR EJECUCIÓN (${r.tipoPrecio.toUpperCase()}): ${fmtUSD(r.totalEjecucion)} (${fmtDOP(r.totalDop)})\n`;
       t += `O&M Incluido (${r.omPct}%): ${fmtUSD(r.omUsd)}\n`;
       t += `MARGEN BRUTO DERIVADO: ${fmtUSD(r.margenBrutoUsd)} (${r.margenBrutoPct.toFixed(1)}%)\n` + line;
-      t += `Financiamiento ${r.plazoMeses} meses (Propuesta 70%): ${fmtDOP(r.cuota70)} / mes\n`;
-      t += `Financiamiento ${r.plazoMeses} meses (100%): ${fmtDOP(r.cuota100)} / mes\n`;
+      if (document.body.classList.contains("feg-sin-fin")) t += `Financiamiento: no incluido en esta propuesta (solo contado)\n`;
+      else {
+        t += `Financiamiento ${r.plazoMeses} meses (Propuesta 70%): ${fmtDOP(r.cuota70)} / mes\n`;
+        t += `Financiamiento ${r.plazoMeses} meses (100%): ${fmtDOP(r.cuota100)} / mes\n`;
+      }
 
       const ta = document.createElement("textarea");
       ta.value = t;
@@ -5771,7 +6067,6 @@
         ruleRow("Transporte distancia mayor (>100 km)", "logistics.transporte.mayor", L.transporte.mayor) +
         ruleRow("Recargo de transporte (%)", "logistics.transporteRecargoPct", L.transporteRecargoPct, "1") +
         ruleRow("…cuando los paneles pasan de", "logistics.transporteUmbralPaneles", L.transporteUmbralPaneles, "1") +
-        ruleRow("Viático por día en Santiago", "logistics.viaticos.local", L.viaticos.local) +
         ruleRow("Viático por día fuera de Santiago", "logistics.viaticos.fuera", L.viaticos.fuera) +
         ruleRow("Sometimiento / Trámites (no aplica en Integración)", "logistics.sometimiento", L.sometimiento) +
         `</div>`);
@@ -5780,7 +6075,7 @@
       const vd = [...(L.viaticosDias || [])].sort((a, b) => a.hasta - b.hasta);
       settings.logistics.viaticosDias = vd;
       const small = "w-16 px-2 py-1 text-sm font-semibold text-center bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-orange-300";
-      html += card("Días de viáticos según los paneles", `El precio por día es ${fmtUSD(L.viaticos.local)} en Santiago y ${fmtUSD(L.viaticos.fuera)} fuera (se cambia arriba). Proyectos sin paneles entran en el primer rango.`,
+      html += card("Días de viáticos según los paneles", `Solo aplica fuera de Santiago, a ${fmtUSD(L.viaticos.fuera)} por día (se cambia arriba). En Santiago no se cobran viáticos. Proyectos sin paneles entran en el primer rango.`,
         `<div class="max-w-md space-y-2">` +
         vd.map((f, i) => {
           const desde = i === 0 ? 0 : Number(vd[i - 1].hasta) + 1;
@@ -5902,7 +6197,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-09-solis-hibridos";
+    const APP_VER = "2026-12-09-pdf-directo";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
