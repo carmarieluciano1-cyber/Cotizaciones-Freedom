@@ -2086,6 +2086,24 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   }
 
   window.FEGSometimiento = {
+    // Datos clientes (contabilidad): los datos de cada cliente de sometimientos
+    async clientes() {
+      await sincronizar();
+      const PROG = { neta: "Medición neta", cero: "Inyección cero" };
+      return lista.map(s => {
+        const c = s.cliente || {}, e = resumenEquipos(s);
+        const eq = [e.p && e.p.qty > 0 ? `${e.p.qty} paneles ${e.p.marca || ""} ${e.p.w || ""} W`.replace(/\s+/g, " ") : "",
+          ...e.invs.map(x => `${x.r.qty > 1 ? x.r.qty + " × " : ""}${x.inv.name}`), ...e.bats.map(x => `${x.r.qty} × ${x.bat.name}`)].filter(Boolean).join(" • ");
+        return {
+          id: s.id, nombre: (c.nombre || "").trim(), empresa: s.persona === "empresa" || s.tipoCliente === "comercial",
+          doc: (c.cedula || "").trim(), telefono: (c.telefono || "").trim(), celular: (c.celular || "").trim(), email: (c.email || "").trim(),
+          direccion: [c.calle, c.sector, c.municipio, c.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", "),
+          contrato: (s.sum.contrato || "").trim(), medidor: (s.sum.medidor || "").trim(), tarifa: (s.sum.tarifa || "").trim(),
+          programa: PROG[s.programa] || "", equipos: eq, kwp: e.kwp, vendedor: s.vendedor || "", trabajo: s.creadoNombre || "",
+          estado: s.estado ? estadoTxt(s.estado) : "", estadoId: s.estado || "", fecha: s.fecha || (s.creado || "").slice(0, 10), actualizado: s.actualizado || ""
+        };
+      }).filter(x => x.nombre || x.doc || x.contrato).sort((a, b) => (b.actualizado || "").localeCompare(a.actualizado || ""));
+    },
     // Base de datos del CPQ (portada): documentos que se usan en los sometimientos
     async bdDocs() {
       try { await buscarRuta(); } catch (e) { }

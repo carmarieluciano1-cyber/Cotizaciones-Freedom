@@ -660,6 +660,49 @@
     html[data-tema="oscuro"] .feg-bd-caja { border-color: #2e2e2e; } html[data-tema="oscuro"] .feg-bd-tabla td { color: #d4d4d0; border-color: #2a2a2a; } html[data-tema="oscuro"] .feg-bd-tabla th { border-color: #2e2e2e; }
     html[data-tema="oscuro"] .feg-bd-tabla td.g { background: #2a2416; color: #ffcf6b; }
     html[data-tema="oscuro"] .feg-bd-visor .panel { background: #161616; }
+
+    /* ===== Datos clientes (contabilidad) ===== */
+    .feg-dc { background: #fff; border: 1px solid rgb(226 232 240 / .8); border-radius: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / .04); padding: 20px; }
+    .feg-dc-lista { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .feg-dc-i { border: 1px solid #eef0f3; border-radius: 14px; overflow: hidden; background: #fff; transition: border-color 150ms ease-out, box-shadow 150ms ease-out; }
+    .feg-dc-i.ab { border-color: #ffd98a; box-shadow: 0 8px 24px -14px rgb(0 0 0 / .25); }
+    .feg-dc-f { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+    .feg-dc-f:active { transform: scale(.99); }
+    .feg-dc-av { flex: 0 0 36px; height: 36px; border-radius: 11px; background: #2e2e2e; color: #ffab00; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+    .feg-dc-tx { flex: 1; min-width: 0; }
+    .feg-dc-tx b { display: block; font-size: 13px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-dc-tx small { display: block; font-size: 11px; color: #94a3b8; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-dc-chip { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #475569; white-space: nowrap; }
+    .feg-dc-chip.aprobado { background: #e7f8ef; color: #13804b; } .feg-dc-chip.sometido { background: #e8f1ff; color: #1d5fbf; } .feg-dc-chip.proceso, .feg-dc-chip.recibido { background: #fff4d6; color: #8a5a00; } .feg-dc-chip.falta { background: #fde8e6; color: #b4321f; }
+    .feg-dc-fl { font-size: 16px; color: #94a3b8; transition: transform 220ms cubic-bezier(.23,1,.32,1); }
+    .feg-dc-i.ab .feg-dc-fl { transform: rotate(90deg); color: #ffab00; }
+    .feg-dc-d { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(.23,1,.32,1); }
+    .feg-dc-i.ab .feg-dc-d { grid-template-rows: 1fr; }
+    .feg-dc-d > div { overflow: hidden; min-height: 0; }
+    .feg-dc-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 14px 12px; }
+    .feg-dc-c { position: relative; border: 1px solid #f1f2f4; border-radius: 10px; padding: 8px 40px 8px 10px; background: #fbfbfa; min-width: 0; }
+    .feg-dc-c.w { grid-column: 1 / -1; }
+    .feg-dc-c span { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+    .feg-dc-c b { display: block; font-size: 13px; font-weight: 600; color: #1e293b; margin-top: 2px; overflow-wrap: anywhere; user-select: text; }
+    .feg-dc-c b.vacio { color: #cbd5e1; font-weight: 500; }
+    .feg-dc-cp { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #94a3b8; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background-color 150ms ease-out, color 150ms ease-out; }
+    .feg-dc-cp:active { transform: translateY(-50%) scale(.92); }
+    .feg-dc-cp.ok { color: #13804b; background: #e7f8ef; }
+    @media (hover: hover) and (pointer: fine) { .feg-dc-cp:hover { background: #f1f5f9; color: #334155; } .feg-dc-i:not(.ab):hover { border-color: #e2e8f0; } }
+    .feg-dc-acc { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 0 14px 14px; }
+    .feg-dc-acc button { font-size: 12px; font-weight: 700; border: 0; border-radius: 9px; padding: 9px 13px; cursor: pointer; background: #f1f5f9; color: #334155; }
+    .feg-dc-acc button:active { transform: scale(.97); }
+    .feg-dc-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .feg-dc-top input { flex: 1 1 220px; font-size: 14px; padding: 9px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; outline: none; }
+    .feg-dc-top input:focus { border-color: #ffab00; box-shadow: 0 0 0 3px rgb(255 171 0 / .18); background: #fff; }
+    .feg-dc-top button { font-size: 12.5px; font-weight: 800; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: #ffab00; color: #2b2b2b; white-space: nowrap; }
+    .feg-dc-top button:active { transform: scale(.97); }
+    @media (max-width: 560px) { .feg-dc { padding: 14px; } .feg-dc-g { grid-template-columns: 1fr; padding: 4px 10px 10px; } .feg-dc-f { padding: 11px 10px; gap: 10px; } .feg-dc-chip { display: none; } .feg-dc-i.ab .feg-dc-chip { display: inline; } .feg-dc-acc { padding: 0 10px 12px; } .feg-dc-acc button { flex: 1; } }
+    html[data-tema="oscuro"] .feg-dc, html[data-tema="oscuro"] .feg-dc-i { background: #1e1e1e; border-color: #2e2e2e; }
+    html[data-tema="oscuro"] .feg-dc-tx b, html[data-tema="oscuro"] .feg-dc-c b { color: #f2f2f0; }
+    html[data-tema="oscuro"] .feg-dc-c { background: #191919; border-color: #2a2a2a; }
+    html[data-tema="oscuro"] .feg-dc-top input { background: #1a1a1a; border-color: #333; color: #e5e5e2; }
+    html[data-tema="oscuro"] .feg-dc-acc button { background: #2a2a2a; color: #e5e5e2; }
     .feg-cons-tit { display: flex; gap: 8px; align-items: center; }
     .feg-cons-tit select { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #334155; }
     .feg-cons-meses { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #475569; white-space: nowrap; }
@@ -868,8 +911,554 @@
       function salir() { if (fuera) return; fuera = true; sp.classList.add("sale"); setTimeout(function () { sp.remove(); }, 850); }
       sp.addEventListener("click", salir);
       var rapido = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTimeout(salir, rapido ? 1200 : 4300);
+      var nav = false;
+      try { var v = localStorage.getItem("feg_navidad"), d = new Date(), m = d.getMonth(); nav = v === null ? (m === 11 || (m === 0 && d.getDate() <= 6)) : v === "1"; } catch (e) { }
+      setTimeout(salir, rapido ? 1200 : nav ? 5600 : 4300);
     })();
+  </script>
+  <!-- ===================== Navidad: nieve, luces, gorrito, Santa (se apaga con el botón ❄) ===================== -->
+  <script>
+// Navidad en el CPQ: nieve que cae y se acumula en el logo y en las tarjetas,
+// el ratón quita la nieve al pasar por encima, luces que se mecen, adornos, gorrito en el logo
+// y, en la pantalla de entrada, la bolita va soltando nieve mientras pasa Santa en su trineo.
+(function () {
+  "use strict";
+  const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FINO = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const KEY = "feg_navidad";
+  const enTemporada = () => { const d = new Date(), m = d.getMonth(), dia = d.getDate(); return (m === 11) || (m === 0 && dia <= 6); };
+  let activo = (() => { try { const v = localStorage.getItem(KEY); return v === null ? enTemporada() : v === "1"; } catch (e) { return enTemporada(); } })();
+
+  const RES = 2;               // ancho de cada columna de nieve (px)
+  const GORRO_ANCHO = .155;    // parte del logo (desde la izquierda) que tapa el gorrito
+  const cv = document.createElement("canvas");
+  cv.id = "fegNavidad";
+  cv.setAttribute("aria-hidden", "true");
+  cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;visibility:visible";
+  const ctx = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  function medir() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  // ---------- Copos (sprites con sombra suave, para que se vean también sobre fondo claro)
+  const sprites = [1.2, 1.8, 2.5, 3.3].map(r => {
+    const c = document.createElement("canvas"), s = Math.ceil((r + 4) * 2 * 2);
+    c.width = c.height = s; const g = c.getContext("2d"); g.scale(2, 2);
+    const m = s / 4;
+    g.shadowColor = "rgba(30,41,59,.28)"; g.shadowBlur = 2.5; g.shadowOffsetY = .4;
+    const gr = g.createRadialGradient(m - r * .3, m - r * .3, 0, m, m, r);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, "#eef4ff");
+    g.fillStyle = gr; g.beginPath(); g.arc(m, m, r, 0, 7); g.fill();
+    return { c, r, m };
+  });
+  let copos = [];
+  const nuevoCopo = (arriba) => {
+    const k = Math.random() < .55 ? 0 : Math.random() < .6 ? 1 : Math.random() < .7 ? 2 : 3;
+    return { x: Math.random() * W, y: arriba ? -10 - Math.random() * 40 : Math.random() * H, k, vy: 18 + sprites[k].r * 9 + Math.random() * 10, f: Math.random() * 6.28, a: 8 + Math.random() * 14, py: 0 };
+  };
+  function llenarCopos() {
+    const n = Math.round(Math.min(140, Math.max(W < 640 ? 30 : 40, W * H / 14000)));
+    copos = Array.from({ length: n }, () => nuevoCopo(false));
+  }
+
+  // ---------- Superficies donde se acumula la nieve
+  const sup = new Map();          // elemento -> superficie
+  const LOGO_CONTORNO = new Map(); // url+tamaño -> contorno
+  function contornoLogo(el, r) {
+    const st = getComputedStyle(el);
+    const m = /url\("?(.*?)"?\)/.exec(st.backgroundImage || ""); if (!m) return null;
+    const key = m[1].length + "|" + Math.round(r.width) + "x" + Math.round(r.height);
+    if (LOGO_CONTORNO.has(key)) return LOGO_CONTORNO.get(key);
+    LOGO_CONTORNO.set(key, null);
+    const img = new Image();
+    img.onload = () => {
+      const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d");
+      // background-size: contain, posición según el CSS
+      const k = Math.min(w / img.width, h / img.height), dw = img.width * k, dh = img.height * k;
+      const px = /center|50%/.test(st.backgroundPositionX) ? (w - dw) / 2 : /right|100%/.test(st.backgroundPositionX) ? w - dw : 0;
+      const py = /center|50%/.test(st.backgroundPositionY) ? (h - dh) / 2 : /bottom|100%/.test(st.backgroundPositionY) ? h - dh : 0;
+      g.drawImage(img, px, py, dw, dh);
+      const d = g.getImageData(0, 0, w, h).data, n = Math.ceil(w / RES), cont = new Float32Array(n).fill(NaN);
+      for (let i = 0; i < n; i++) {
+        const x = Math.min(w - 1, i * RES + 1);
+        for (let y = 0; y < h * .7; y++) if (d[(y * w + x) * 4 + 3] > 150) { cont[i] = y; break; }
+      }
+      // sin columnas sueltas de 1 px (bordes de letras)
+      for (let i = 1; i < n - 1; i++) if (!isNaN(cont[i]) && isNaN(cont[i - 1]) && isNaN(cont[i + 1])) cont[i] = NaN;
+      // donde está el gorrito (sobre la "f") no se acumula nieve
+      for (let i = 0; i < n; i++) if (i * RES < w * GORRO_ANCHO) cont[i] = NaN;
+      LOGO_CONTORNO.set(key, cont);
+    };
+    img.src = m[1];
+    return null;
+  }
+  function crearSup(el, tipo) {
+    return { el, tipo, h: null, cont: null, max: tipo === "logo" ? Math.max(4.5, el.getBoundingClientRect().height * (el.closest("#fegSplash") ? .2 : .14)) : 9, r: null };
+  }
+  function contornoBorde(r, el) {
+    const n = Math.ceil(r.width / RES), cont = new Float32Array(n);
+    const R = Math.min(22, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+    for (let i = 0; i < n; i++) {
+      const x = i * RES + 1, dx = Math.min(x, r.width - x);
+      cont[i] = dx < R ? R - Math.sqrt(Math.max(0, R * R - (R - dx) * (R - dx))) : 0;
+      if (dx < 3) cont[i] = NaN;
+    }
+    return cont;
+  }
+  const SELECTORES = [["header .feg-logo", "logo"], [".feg-logo-portada", "logo"], ["#fegSplash .sp-logo", "logo"], [".feg-opcion", "borde"], [".feg-hero", "borde"], [".feg-bd", "borde"]];
+  function buscarSuperficies() {
+    const vivos = new Set();
+    SELECTORES.forEach(([q, tipo]) => document.querySelectorAll(q).forEach(el => {
+      if (el.hidden || !el.offsetParent && getComputedStyle(el).position !== "fixed") return;
+      if (el.closest("#ppOverlay,#somOverlay,.no-nieve")) return;
+      vivos.add(el);
+      if (!sup.has(el)) sup.set(el, crearSup(el, tipo));
+    }));
+    [...sup.keys()].forEach(el => { if (!vivos.has(el)) sup.delete(el); });
+  }
+  function prepararSup(s) {
+    const r = s.el.getBoundingClientRect();
+    s.r = r;
+    if (r.width < 20 || r.bottom < -20 || r.top > H + 20) return false;
+    const n = Math.ceil(r.width / RES);
+    if (s.tipo === "logo") {
+      const c = contornoLogo(s.el, r); if (!c || c.length !== n) return false;
+      s.cont = c;
+    } else if (!s.cont || s.cont.length !== n) s.cont = contornoBorde(r, s.el);
+    if (!s.h || s.h.length !== n) {
+      // Ya trae algo de nieve al aparecer
+      s.h = new Float32Array(n);
+      for (let i = 0; i < n; i++) if (!isNaN(s.cont[i])) s.h[i] = s.max * (.45 + .25 * Math.sin(i * .21) * Math.sin(i * .07 + 1) + Math.random() * .1);
+    }
+    return true;
+  }
+  function asentar(s) {
+    // la nieve se reparte: si una columna queda muy alta respecto a la vecina, se desliza
+    const h = s.h, c = s.cont, n = h.length;
+    for (let i = 0; i < n - 1; i++) {
+      if (isNaN(c[i]) || isNaN(c[i + 1]) || Math.abs(c[i] - c[i + 1]) > 2.5) continue;
+      const d = h[i] - h[i + 1];
+      if (Math.abs(d) > 1.6) { const t = (Math.abs(d) - 1.6) * .25 * Math.sign(d); h[i] -= t; h[i + 1] += t; }
+    }
+  }
+  function dibujarSup(s) {
+    const r = s.r, h = s.h, c = s.cont, n = h.length;
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    // sombra azulada debajo: separa la nieve de las letras blancas del logo
+    ctx.shadowColor = s.tipo === "logo" ? "rgba(70,105,150,.75)" : "rgba(30,41,59,.22)";
+    ctx.shadowBlur = s.tipo === "logo" ? 1.5 : 4; ctx.shadowOffsetY = s.tipo === "logo" ? 1.2 : 1;
+    let i = 0;
+    while (i < n) {
+      while (i < n && (isNaN(c[i]) || h[i] < .25)) i++;
+      if (i >= n) break;
+      const ini = i;
+      while (i < n && !isNaN(c[i]) && h[i] >= .25 && (i === ini || Math.abs(c[i] - c[i - 1]) < 4)) i++;
+      const fin = i - 1;
+      ctx.beginPath();
+      ctx.moveTo(r.left + ini * RES, r.top + c[ini] + .6);
+      for (let j = ini; j <= fin; j++) ctx.lineTo(r.left + j * RES + RES / 2, r.top + c[j] - h[j]);
+      ctx.lineTo(r.left + fin * RES + RES, r.top + c[fin] + .6);
+      for (let j = fin; j >= ini; j--) ctx.lineTo(r.left + j * RES + RES / 2, r.top + c[j] + .8);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------- El puntero quita la nieve al pasar por encima
+  const bola = { x: -99, y: -99, tx: -99, ty: -99, vx: 0, vy: 0, vis: 0, on: false };
+  const polvo = [];
+  function quitarNieve() {
+    const R = 7;
+    sup.forEach(s => {
+      if (!s.h || !s.r) return;
+      const r = s.r;
+      if (bola.x < r.left - R || bola.x > r.right + R || bola.y < r.top - 20 || bola.y > r.top + 30) return;
+      const a = Math.max(0, Math.floor((bola.x - R - r.left) / RES)), b = Math.min(s.h.length - 1, Math.ceil((bola.x + R - r.left) / RES));
+      for (let i = a; i <= b; i++) {
+        if (isNaN(s.cont[i]) || s.h[i] < .3) continue;
+        const top = r.top + s.cont[i] - s.h[i], dx = (r.left + i * RES) - bola.x;
+        const dy = Math.max(0, bola.y - (r.top + s.cont[i]));
+        if (bola.y + 3 > top && Math.hypot(dx, dy) < R + 1) {
+          const q = Math.min(s.h[i], 1.2 + Math.hypot(bola.vx, bola.vy) * .02);
+          s.h[i] -= q;
+          if (Math.random() < .5 && polvo.length < 220) polvo.push({ x: r.left + i * RES, y: top, vx: bola.vx * .25 + (Math.random() - .5) * 60, vy: -40 - Math.random() * 90, t: 0, v: .5 + Math.random() * .5, s: 1 + Math.random() * 1.6 });
+        }
+      }
+    });
+  }
+  function dibujarBola() {
+    if (bola.vis < .02) return;
+    ctx.save(); ctx.globalAlpha = bola.vis;
+    ctx.shadowColor = "rgba(15,23,42,.35)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1.5;
+    const g = ctx.createRadialGradient(bola.x - 2.8, bola.y - 2.8, .5, bola.x, bola.y, 8);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(.7, "#f1f6ff"); g.addColorStop(1, "#d8e4f5");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bola.x, bola.y, 7.5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function dibujarPolvo(dt) {
+    for (let i = polvo.length - 1; i >= 0; i--) {
+      const p = polvo[i]; p.t += dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.t > p.v) { polvo.splice(i, 1); continue; }
+      ctx.globalAlpha = 1 - p.t / p.v;
+      ctx.drawImage(sprites[0].c, p.x - sprites[0].m * p.s / 1.2, p.y - sprites[0].m * p.s / 1.2, sprites[0].c.width / 2 * p.s / 1.2, sprites[0].c.height / 2 * p.s / 1.2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Luces de colores colgando del encabezado
+  const COL = ["#ffab00", "#ff5d4f", "#39d98a", "#53c7ff", "#ffe08a"];
+  const brillo = COL.map(c => {
+    const s = document.createElement("canvas"); s.width = s.height = 64; const g = s.getContext("2d");
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, c + "cc"); gr.addColorStop(.35, c + "55"); gr.addColorStop(1, c + "00");
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
+  });
+  let focos = [], focosW = 0;
+  function armarFocos() {
+    focosW = W; focos = [];
+    const paso = 34, n = Math.ceil(W / paso) + 1;
+    for (let i = 0; i < n; i++) focos.push({ i, a: 0, v: 0, c: i % COL.length, f: Math.random() * 6.28 });
+  }
+  function curva(x) {   // el cable baja un poco entre ganchos cada 170 px
+    const tramo = 170, u = ((x % tramo) + tramo) % tramo / tramo;
+    return Math.sin(u * Math.PI) * 9;
+  }
+  function dibujarLuces(t, dt) {
+    const hd = document.querySelector("header.feg-header"); if (!hd) return;
+    const r = hd.getBoundingClientRect(); if (r.bottom < 0) return;
+    if (focosW !== W) armarFocos();
+    const y0 = r.bottom - 3;
+    ctx.save();
+    ctx.strokeStyle = "rgba(30,30,30,.75)"; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let x = 0; x <= W; x += 4) { const y = y0 + curva(x); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    focos.forEach(fo => {
+      const x = fo.i * 34 + 10, y = y0 + curva(x);
+      // la bolita los empuja al pasar
+      const dx = bola.x - x, dy = bola.y - (y + 8);
+      if (bola.vis > .3 && Math.abs(dx) < 14 && Math.abs(dy) < 14) fo.v += bola.vx * .0009 + (dx > 0 ? -.02 : .02);
+      fo.v += -fo.a * 40 * dt - fo.v * 3.2 * dt; fo.a += fo.v * dt * 10;
+      fo.a = Math.max(-1.1, Math.min(1.1, fo.a));
+      const tw = .7 + .3 * Math.sin(t * 2.1 + fo.f) * Math.sin(t * .7 + fo.i);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(fo.a);
+      ctx.globalAlpha = .55 + .45 * tw;
+      ctx.drawImage(brillo[fo.c], -16, -6, 32, 32);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#3a3a3a"; ctx.fillRect(-2, 0, 4, 3.5);
+      ctx.fillStyle = COL[fo.c]; ctx.beginPath(); ctx.ellipse(0, 9, 3.6, 5.6, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.beginPath(); ctx.ellipse(-1.2, 7.2, 1, 1.8, -.3, 0, 7); ctx.fill();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  // ---------- Adornos sobre las tarjetas de la portada: arbolito y muñeco de nieve
+  function arbol(x, y, t, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = "#6b4423"; ctx.fillRect(-2.5, -6, 5, 6);
+    const capas = [[-6, 15], [-15, 12], [-23, 8.5]];
+    ctx.fillStyle = "#1f8a4c";
+    capas.forEach(([cy, w]) => { ctx.beginPath(); ctx.moveTo(-w, cy); ctx.lineTo(w, cy); ctx.lineTo(0, cy - 13); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    capas.forEach(([cy, w]) => { ctx.beginPath(); ctx.moveTo(-w * .55, cy - 5); ctx.quadraticCurveTo(0, cy - 8.5, w * .55, cy - 5); ctx.lineTo(w * .3, cy - 7); ctx.quadraticCurveTo(0, cy - 9.5, -w * .3, cy - 7); ctx.fill(); });
+    [[-7, -9, 0], [6, -12, 1], [-3, -19, 3], [4, -25, 4], [-9, -2, 2], [8, -3, 0]].forEach(([bx, by, c], i) => {
+      ctx.globalAlpha = .6 + .4 * Math.sin(t * 2.4 + i * 1.7); ctx.fillStyle = COL[c]; ctx.beginPath(); ctx.arc(bx, by, 1.9, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    // estrella que brilla
+    const e = 1 + .12 * Math.sin(t * 3);
+    ctx.save(); ctx.translate(0, -37); ctx.scale(e, e); ctx.rotate(Math.sin(t * .8) * .08);
+    ctx.drawImage(brillo[0], -12, -12, 24, 24);
+    ctx.fillStyle = "#ffab00"; ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const rr = i % 2 ? 2.4 : 5.6, a = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.restore();
+  }
+  function muneco(x, y, t, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    const bal = Math.sin(t * 1.6) * .05; ctx.rotate(bal);
+    ctx.shadowColor = "rgba(30,41,59,.25)"; ctx.shadowBlur = 4;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(0, -9, 10, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -25, 7.5, 0, 7); ctx.fill();
+    ctx.shadowBlur = 0;
+    // bufanda naranja Freedom
+    ctx.fillStyle = "#ffab00"; ctx.fillRect(-7, -19.5, 14, 3.4);
+    ctx.save(); ctx.translate(4, -17); ctx.rotate(.25 + Math.sin(t * 2.2) * .15); ctx.fillRect(0, 0, 3.2, 8); ctx.restore();
+    // sombrero
+    ctx.fillStyle = "#2b2b2b"; ctx.fillRect(-8, -32.5, 16, 2.4); ctx.fillRect(-5.2, -41, 10.4, 9);
+    ctx.fillStyle = "#ffab00"; ctx.fillRect(-5.2, -34.6, 10.4, 1.8);
+    // cara y botones
+    ctx.fillStyle = "#2b2b2b";
+    [[-2.6, -27], [2.6, -27], [0, -12], [0, -7]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 1.05, 0, 7); ctx.fill(); });
+    ctx.fillStyle = "#ff7a1a"; ctx.beginPath(); ctx.moveTo(0, -25.6); ctx.lineTo(6.5, -24.6); ctx.lineTo(0, -23.6); ctx.fill();
+    // bracito que saluda
+    ctx.strokeStyle = "#6b4423"; ctx.lineWidth = 1.4; ctx.lineCap = "round";
+    ctx.save(); ctx.translate(-8, -12); ctx.rotate(-2.3 + Math.sin(t * 4) * .35); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, 0); ctx.moveTo(8, 0); ctx.lineTo(10.5, -3); ctx.stroke(); ctx.restore();
+    ctx.restore();
+  }
+  function dibujarAdornos(t) {
+    const op = [...document.querySelectorAll(".feg-portada-opciones .feg-opcion")].filter(e => !e.hidden && e.offsetParent);
+    if (op[0]) { const r = op[0].getBoundingClientRect(); if (r.top > -60 && r.top < H) muneco(r.left + (W < 640 ? 36 : 46), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
+    // en el teléfono las tarjetas van una debajo de otra: el arbolito va en la misma tarjeta del muñeco, a la derecha
+    const apiladas = op[1] && op[0] && op[1].getBoundingClientRect().top > op[0].getBoundingClientRect().bottom - 2;
+    const ta = apiladas ? op[0] : op[1];
+    if (ta) { const r = ta.getBoundingClientRect(); if (r.top > -60 && r.top < H) arbol(r.right - (apiladas ? 40 : 50), r.top + 1, t, W < 640 ? 1.2 : 1.4); }
+  }
+
+  // ---------- Pantalla de entrada: la bolita suelta nieve y pasa Santa con los renos
+  const rocio = [];
+  let t0Entrada = null;
+  function entrada(sp, t, dt, lista) {
+    if (t0Entrada === null) t0Entrada = t;
+    const te = t - t0Entrada, op = parseFloat(getComputedStyle(sp).opacity) || 0;
+    const dot = sp.querySelector(".sp-dot");
+    if (dot && !sp.classList.contains("sale")) {
+      const r = dot.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const n = dt * 55 + Math.random();
+      for (let i = 0; i < Math.floor(n); i++) rocio.push({ x: x + (Math.random() - .5) * 8, y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 18, vy: 8 + Math.random() * 22, k: Math.random() < .7 ? 0 : 1, t: 0, v: 2.2 + Math.random() * 1.4, f: Math.random() * 6 });
+    }
+    ctx.save(); ctx.globalAlpha = op;
+    for (let i = rocio.length - 1; i >= 0; i--) {
+      const p = rocio[i]; const py = p.y;
+      p.t += dt; p.vy = Math.min(55, p.vy + 30 * dt); p.f += dt * 2; p.x += (p.vx + Math.sin(p.f) * 10) * dt; p.y += p.vy * dt;
+      let fuera = p.t > p.v;
+      for (const s of lista) {
+        if (!s.el.closest("#fegSplash")) continue;
+        const r = s.r; if (p.x < r.left || p.x >= r.right) continue;
+        const j = Math.floor((p.x - r.left) / RES), c = s.cont[j]; if (isNaN(c)) continue;
+        const tope = r.top + c - s.h[j];
+        if (py <= tope && p.y >= tope) { if (s.h[j] < s.max * 1.3) s.h[j] += 1.1; fuera = true; }
+      }
+      if (fuera) { rocio.splice(i, 1); continue; }
+      const sp2 = sprites[p.k];
+      ctx.globalAlpha = op * Math.min(1, (p.v - p.t) * 2, p.t * 6);
+      ctx.drawImage(sp2.c, p.x - sp2.m, p.y - sp2.m, sp2.c.width / 2, sp2.c.height / 2);
+    }
+    ctx.globalAlpha = op;
+    // Santa cruza por abajo, de izquierda a derecha
+    const dur = 4.7, u = (te - .3) / dur;
+    if (u > 0 && u < 1) {
+      const ring = sp.querySelector(".sp-ring2"), rr = ring ? ring.getBoundingClientRect() : { top: H * .1, bottom: H * .9 };
+      const k = Math.min(1.35, Math.max(.95, W / 1000));
+      const x = W + 60 * k - (W + 300 * k) * (u * u * (3 - 2 * u) * .25 + u * .75);
+      const y = H - 30 - Math.sin(u * Math.PI * 2) * 4;
+      estela(x + 46 * k, y + 8 * k, dt);
+      trineo(x, y, te, k, true);
+    }
+    dibujarEstela(dt);
+    ctx.restore();
+  }
+  const chispas = [];
+  function estela(x, y, dt) { for (let i = 0; i < dt * 60; i++) chispas.push({ x: x + (Math.random() - .5) * 8, y: y + (Math.random() - .5) * 5, vx: 10 + Math.random() * 20, vy: (Math.random() - .5) * 8, t: 0, v: 1.1 + Math.random() * .9, c: Math.random() < .7 ? 0 : 4 }); }
+  function dibujarEstela(dt) {
+    const a0 = ctx.globalAlpha;
+    for (let i = chispas.length - 1; i >= 0; i--) {
+      const p = chispas[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.t > p.v) { chispas.splice(i, 1); continue; }
+      ctx.globalAlpha = a0 * (1 - p.t / p.v);
+      ctx.drawImage(brillo[p.c], p.x - 5, p.y - 5, 10, 10);
+      ctx.fillStyle = "#fff4cf"; ctx.fillRect(p.x - .7, p.y - .7, 1.4, 1.4);
+    }
+    ctx.globalAlpha = a0;
+  }
+  // Renos y Santa "tiernos": formas redondas, ojos grandes, cachetes rosados, saltitos
+  function reno(x, y, t, fase, rudolph) {
+    const salto = -Math.abs(Math.sin(t * 6.5 + fase)) * 5;
+    ctx.save(); ctx.translate(x, y + salto);
+    // patitas
+    ctx.fillStyle = "#7a5236";
+    [[-9, 0], [-4, 1], [5, 0], [10, 1]].forEach(([px, d]) => { ctx.beginPath(); ctx.roundRect(px - 2, 4, 4, 7 + (salto < -2 ? d : 0), 2); ctx.fill(); });
+    // colita
+    ctx.fillStyle = "#fff8ee"; ctx.beginPath(); ctx.arc(-15, -4, 3.2, 0, 7); ctx.fill();
+    // cuerpo redondito
+    ctx.fillStyle = "#b07a52"; ctx.beginPath(); ctx.ellipse(0, -2, 14, 9.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f6dfc4"; ctx.beginPath(); ctx.ellipse(1, 1.5, 8.5, 5, 0, 0, 7); ctx.fill();
+    // collar con cascabel
+    ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.ellipse(10, -7, 3, 6, .5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.arc(12.5, -2.5, 2, 0, 7); ctx.fill();
+    // cuernitos
+    ctx.strokeStyle = "#7a5236"; ctx.lineWidth = 2.3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(13, -24); ctx.lineTo(10, -31); ctx.moveTo(11.5, -28); ctx.lineTo(7.5, -29.5); ctx.moveTo(19, -24); ctx.lineTo(21, -31); ctx.moveTo(20, -28); ctx.lineTo(24, -30); ctx.stroke();
+    // orejitas
+    ctx.fillStyle = "#b07a52";
+    ctx.beginPath(); ctx.ellipse(8.5, -20, 2.4, 4.6, -.9, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(23, -21, 2.4, 4.6, .9, 0, 7); ctx.fill();
+    // cabeza grande
+    ctx.beginPath(); ctx.arc(16, -14, 9.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f6dfc4"; ctx.beginPath(); ctx.ellipse(21, -10.5, 6, 4.6, 0, 0, 7); ctx.fill();
+    // ojos brillantes
+    ctx.fillStyle = "#2b1d14"; ctx.beginPath(); ctx.arc(17.5, -16, 2.3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(18.3, -16.9, .9, 0, 7); ctx.fill();
+    // cachete rosado y sonrisita
+    ctx.fillStyle = "rgba(255,120,150,.55)"; ctx.beginPath(); ctx.ellipse(13.5, -10.5, 2.6, 1.6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#7a5236"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(22, -9, 2, .2, Math.PI - .4); ctx.stroke();
+    // naricita (la de Rudolph brilla)
+    if (rudolph) { ctx.globalAlpha *= .9; ctx.drawImage(brillo[1], 16, -24, 24, 24); ctx.globalAlpha /= .9; ctx.fillStyle = "#ff3b30"; } else ctx.fillStyle = "#4a3022";
+    ctx.beginPath(); ctx.arc(27.5, -12, rudolph ? 3 : 2.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(26.8, -12.9, .8, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function trineo(x, y, t, k, izq) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(izq ? -k : k, k);
+    const bob = Math.sin(t * 5) * 1.4;
+    // riendas
+    ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(20, -16 + bob); ctx.quadraticCurveTo(52, -6, 78, -8); ctx.quadraticCurveTo(104, -10, 128, -8); ctx.stroke();
+    // tres renitos (Rudolph al frente)
+    reno(70, -2, t, 0, false); reno(112, -3, t, 1.3, false); reno(154, -4, t, 2.6, true);
+    ctx.translate(0, bob);
+    // saco de regalos
+    ctx.fillStyle = "#a1683d"; ctx.beginPath(); ctx.ellipse(-30, -22, 11, 12, -.25, 0, 7); ctx.fill();
+    ctx.fillStyle = "#39d98a"; ctx.beginPath(); ctx.roundRect(-42, -38, 10, 10, 2); ctx.fill();
+    ctx.fillStyle = "#ffab00"; ctx.beginPath(); ctx.roundRect(-31, -41, 9, 9, 2); ctx.fill();
+    ctx.fillStyle = "#e53935"; ctx.fillRect(-37.8, -38, 1.6, 10); ctx.fillRect(-27.3, -41, 1.4, 9);
+    // Santa gordito
+    ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.arc(-6, -16, 12, 0, 7); ctx.fill();
+    // brazo que saluda con guante
+    ctx.save(); ctx.translate(2, -20); ctx.rotate(-1.2 + Math.sin(t * 8) * .4);
+    ctx.strokeStyle = "#e53935"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.fillStyle = "#2e7d32"; ctx.beginPath(); ctx.arc(11, 0, 3, 0, 7); ctx.fill(); ctx.restore();
+    // carita
+    ctx.fillStyle = "#ffd9c2"; ctx.beginPath(); ctx.arc(-4, -32, 8.5, 0, 7); ctx.fill();
+    // barba de nube
+    ctx.fillStyle = "#ffffff";
+    [[-10, -27, 4.6], [-5, -24.5, 5], [0.5, -26, 4.4], [-8, -21.5, 4], [-2, -20.5, 4]].forEach(([a, b2, r]) => { ctx.beginPath(); ctx.arc(a, b2, r, 0, 7); ctx.fill(); });
+    // ojitos felices, cachetes y nariz
+    ctx.strokeStyle = "#3b2a22"; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(-6.5, -33, 1.6, Math.PI + .3, -.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-1, -33, 1.6, Math.PI + .3, -.3); ctx.stroke();
+    ctx.fillStyle = "rgba(255,110,130,.55)"; ctx.beginPath(); ctx.arc(-9.5, -29.5, 2, 0, 7); ctx.arc(2.2, -29.5, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff9e8a"; ctx.beginPath(); ctx.arc(-3.8, -30, 1.8, 0, 7); ctx.fill();
+    // gorro que se cae hacia atrás
+    ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.moveTo(-12.5, -36); ctx.quadraticCurveTo(-6, -48, 4, -38.5); ctx.quadraticCurveTo(-8, -41 + Math.sin(t * 6) * 1.5, -19, -43); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(-13.5, -39.5, 18.5, 4.4, 2.2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-19.5, -43, 3, 0, 7); ctx.fill();
+    // trineo redondito con la punta enroscada
+    ctx.fillStyle = "#e53935";
+    ctx.beginPath(); ctx.moveTo(-44, -14); ctx.quadraticCurveTo(-48, 6, -28, 7); ctx.lineTo(12, 7); ctx.quadraticCurveTo(26, 6, 26, -8); ctx.quadraticCurveTo(26, -15, 19, -15); ctx.quadraticCurveTo(13, -15, 14, -9); ctx.lineTo(14, -6); ctx.lineTo(-36, -6); ctx.quadraticCurveTo(-38, -12, -36, -14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffab00"; ctx.beginPath(); ctx.roundRect(-38, -6.5, 52, 3, 1.5); ctx.fill();
+    ctx.fillStyle = "#fff"; [-26, -12, 2].forEach(px => { ctx.beginPath(); ctx.arc(px, 1.5, 1.6, 0, 7); ctx.fill(); });
+    // patín dorado con rulito
+    ctx.strokeStyle = "#f0b400"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-42, 14); ctx.lineTo(24, 14); ctx.quadraticCurveTo(36, 14, 35, 6); ctx.quadraticCurveTo(34, 1, 30, 3); ctx.moveTo(-28, 7); ctx.lineTo(-28, 14); ctx.moveTo(8, 7); ctx.lineTo(8, 14); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- Bucle
+  let ult = 0, raf = 0, cuenta = 0;
+  function cuadro(ts) {
+    raf = requestAnimationFrame(cuadro);
+    if (document.hidden) { ult = ts; return; }
+    const dt = ult ? Math.min(.05, (ts - ult) / 1000) : .016; ult = ts;
+    const t = ts / 1000;
+    if (++cuenta % 30 === 1) buscarSuperficies();
+    ctx.clearRect(0, 0, W, H);
+    // Con una ventana encima (propuesta, sometimientos, flujo, visor…) no se dibuja nada: no estorba al trabajar
+    if (!document.getElementById("fegSplash") && (document.body.classList.contains("pp-abierto") || document.body.style.overflow === "hidden")) return;
+    const lista = [];
+    sup.forEach(s => { if (prepararSup(s)) lista.push(s); });
+    // bolita
+    const nx = bola.tx, ny = bola.ty;
+    bola.vx = (nx - bola.x) / Math.max(dt, .001); bola.vy = (ny - bola.y) / Math.max(dt, .001);
+    bola.x = nx; bola.y = ny;
+    bola.vis += ((bola.on ? 1 : 0) - bola.vis) * Math.min(1, dt * 10);
+    if (bola.vis > .3) quitarNieve();
+    // copos
+    copos.forEach(p => {
+      p.f += dt * 1.3; p.py = p.y;
+      p.y += p.vy * dt; p.x += Math.sin(p.f) * p.a * dt + 6 * dt;
+      if (p.y > H + 10 || p.x > W + 10) Object.assign(p, nuevoCopo(true));
+      // ¿cae sobre alguna superficie?
+      for (const s of lista) {
+        const r = s.r; if (p.x < r.left || p.x >= r.right) continue;
+        const i = Math.floor((p.x - r.left) / RES), c = s.cont[i]; if (isNaN(c)) continue;
+        const tope = r.top + c - s.h[i];
+        if (p.py <= tope && p.y >= tope) {
+          if (s.h[i] < s.max) { s.h[i] += sprites[p.k].r * .9; if (i > 0 && !isNaN(s.cont[i - 1])) s.h[i - 1] += sprites[p.k].r * .35; if (i < s.h.length - 1 && !isNaN(s.cont[i + 1])) s.h[i + 1] += sprites[p.k].r * .35; }
+          Object.assign(p, nuevoCopo(true)); break;
+        }
+      }
+      const sp = sprites[p.k];
+      ctx.drawImage(sp.c, p.x - sp.m, p.y - sp.m, sp.c.width / 2, sp.c.height / 2);
+    });
+    const sp = document.getElementById("fegSplash"), conSplash = !!sp;
+    cv.style.zIndex = conSplash ? "10001" : "45";
+    lista.forEach(s => {
+      asentar(s);
+      if (s.el.closest("#fegSplash")) { ctx.globalAlpha = parseFloat(getComputedStyle(sp).opacity) || 0; dibujarSup(s); ctx.globalAlpha = 1; }
+      else if (!conSplash) dibujarSup(s);
+    });
+    if (conSplash) entrada(sp, t, dt, lista);
+    else { dibujarAdornos(t); dibujarLuces(t, dt); }
+    dibujarPolvo(dt);
+  }
+
+  // ---------- Botón para apagar / encender en el encabezado
+  function boton() {
+    const tema = document.getElementById("fegTema"); if (!tema || document.getElementById("fegNavBtn")) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "fegNavBtn"; b.className = "feg-nav-btn";
+    b.title = "Nieve de Navidad: encender / apagar";
+    b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2v20M4.2 7l15.6 10M4.2 17 19.8 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M2.8 10.7l3.9.6-1.4 3.6M21.2 13.3l-3.9-.6 1.4-3.6M5.3 9.1l1.4 3.6-3.9.6M18.7 14.9l-1.4-3.6 3.9-.6"/></svg>`;
+    b.onclick = () => alternar(!activo);
+    tema.parentNode.insertBefore(b, tema);
+    pintarBoton();
+  }
+  function pintarBoton() { const b = document.getElementById("fegNavBtn"); if (b) { b.classList.toggle("on", activo); b.setAttribute("aria-pressed", activo); } }
+  function encender() {
+    if (raf || RM) { if (RM && !raf) { /* con movimiento reducido: solo adornos quietos */ } }
+    if (!cv.isConnected) document.body.appendChild(cv);
+    medir(); llenarCopos(); armarFocos(); buscarSuperficies();
+    document.body.classList.add("feg-navidad");
+    if (!raf) raf = requestAnimationFrame(cuadro);
+    cv.style.opacity = "0"; cv.style.transition = "opacity 600ms ease-out";
+    requestAnimationFrame(() => { cv.style.opacity = "1"; });
+  }
+  function apagar() {
+    cv.style.opacity = "0"; document.body.classList.remove("feg-navidad");
+    setTimeout(() => { if (!activo) { cancelAnimationFrame(raf); raf = 0; cv.remove(); sup.clear(); } }, 600);
+  }
+  function alternar(v) {
+    activo = v; try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) { }
+    pintarBoton(); v ? encender() : apagar();
+  }
+  const GORRO = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56"><path d="M20 44 C18 28 14 18 8 12 C22 10 46 18 58 42 Z" fill="#d32f2f"/><path d="M8 12 C22 12 40 22 50 40 L40 42 C34 28 22 18 8 12 Z" fill="#b71c1c" opacity=".45"/><circle cx="8.5" cy="11.5" r="6.5" fill="#fff"/><circle cx="6.8" cy="9.6" r="2.2" fill="#eef3fb"/><rect x="15" y="39" width="47" height="12" rx="6" fill="#fff" transform="rotate(6 38 45)"/><path d="M20 46 q6 -2.5 11 -.5 q6 2 11 -.5 q6 -2 11 .5" fill="none" stroke="#dfe7f3" stroke-width="2" transform="rotate(6 38 45)"/></svg>`);
+  const css = document.createElement("style");
+  css.textContent = `body.feg-navidad header .feg-logo, body.feg-navidad .feg-logo-portada, body.feg-navidad #fegSplash .sp-logo{position:relative;overflow:visible}
+  body.feg-navidad header .feg-logo::after, body.feg-navidad .feg-logo-portada::after, body.feg-navidad #fegSplash .sp-logo::after{content:"";position:absolute;left:-7%;top:-50%;width:22%;aspect-ratio:64/56;background:url("${GORRO}") no-repeat center/contain;transform:rotate(-6deg);transform-origin:60% 95%;pointer-events:none;animation:fegGorro 3.2s ease-in-out infinite}
+  body.feg-navidad header .feg-logo::after{top:-30%;left:-5%;width:18%}
+  body.feg-navidad #fegSplash .sp-pie{bottom:96px}
+  @media (max-width:639px){body.feg-navidad header .feg-logo::after{top:-20%;left:-4%;width:17%}}
+  @media print{#fegNavidad,.feg-nav-btn{display:none!important}body.feg-navidad header .feg-logo::after,body.feg-navidad .feg-logo-portada::after{display:none!important}}
+  @keyframes fegGorro{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-1deg)}}
+  @media (prefers-reduced-motion:reduce){body.feg-navidad header .feg-logo::after,body.feg-navidad .feg-logo-portada::after,body.feg-navidad #fegSplash .sp-logo::after{animation:none}}
+  `;
+  css.textContent += `.feg-nav-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.55);cursor:pointer;transition:background-color 150ms ease-out,color 150ms ease-out,transform 160ms ease-out}
+  .feg-nav-btn.on{color:#ffab00;background:rgba(255,171,0,.14)} .feg-nav-btn:active{transform:scale(.94)}
+  .feg-nav-btn.on svg{animation:fegNavGira 8s linear infinite} @keyframes fegNavGira{to{transform:rotate(360deg)}}
+  @media (hover:hover) and (pointer:fine){.feg-nav-btn:hover{background:rgba(255,255,255,.14)}}
+  @media (prefers-reduced-motion:reduce){.feg-nav-btn.on svg{animation:none}}`;
+
+  addEventListener("resize", () => { if (activo) { medir(); llenarCopos(); armarFocos(); } });
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen" || e.buttons) { bola.tx = e.clientX; bola.ty = e.clientY; bola.on = true; } }, { passive: true });
+  document.addEventListener("pointerleave", () => { bola.on = false; });
+  addEventListener("blur", () => { bola.on = false; });
+  addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { bola.tx = bola.x = e.clientX; bola.ty = bola.y = e.clientY; bola.on = true; } }, { passive: true });
+  addEventListener("pointerup", (e) => { if (e.pointerType === "touch") bola.on = false; }, { passive: true });
+
+  function iniciar() { document.head.appendChild(css); boton(); if (activo) { document.body.classList.add("feg-navidad"); if (!RM) encender(); } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+  window.FEGNavidad = { alternar, activo: () => activo };
+})();
+
   </script>
   <!-- ===================== Entrada con usuario ===================== -->
   <div id="fegLogin" class="feg-login" style="display:none">
@@ -1065,6 +1654,13 @@
           <span class="feg-opcion-texto">Envía los datos técnicos del cliente al equipo de sometimientos y sigue en qué va cada uno.</span>
           <span class="feg-opcion-pie"><span id="portadaSolCount">Enviar datos</span><span class="feg-aviso" id="portadaSolAviso" hidden></span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
         </button>
+        <button type="button" onclick="abrirClientes()" class="feg-opcion feg-opcion-fila group sm:col-span-2" data-modulo="clientes" hidden>
+          <span class="feg-opcion-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg>
+          </span>
+          <span><span class="feg-opcion-titulo">Datos clientes</span><span class="feg-opcion-texto">Cédula o RNC, contacto, dirección y NIC de cada cliente de sometimientos.</span></span>
+          <span class="feg-opcion-flecha" aria-hidden="true">→</span>
+        </button>
         <button type="button" onclick="abrirBaseDatos()" class="feg-opcion feg-opcion-fila group sm:col-span-2" data-modulo="basedatos" hidden>
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg>
@@ -1081,6 +1677,20 @@
         </button>
       </div>
 
+    </div>
+
+    <!-- ===================== DATOS CLIENTES (contabilidad) ===================== -->
+    <div id="clientesView" class="mx-auto space-y-5 no-print" style="display:none;max-width:960px">
+      <section class="feg-dc">
+        <div class="feg-bd-cab">
+          <div><h3>Datos clientes</h3><p>Los datos de cada cliente que entra a sometimientos, listos para facturar.</p></div>
+        </div>
+        <div class="feg-dc-top" style="margin-top:14px">
+          <input type="search" id="dcBuscar" placeholder="Buscar cliente, cédula, RNC o NIC…" oninput="pintarClientes()" aria-label="Buscar cliente">
+          <button type="button" onclick="dcExcel()">Descargar Excel</button>
+        </div>
+        <div id="dcLista" class="feg-dc-lista"></div>
+      </section>
     </div>
 
     <!-- ===================== BASE DE DATOS DEL CPQ ===================== -->
@@ -3073,7 +3683,7 @@
       b.classList.toggle("feg-solo-lectura", puede.verPropuestas() && !puede.crearPropuestas());
       document.querySelectorAll(".feg-portada-opciones [data-modulo]").forEach(el => {
         const m = el.dataset.modulo;
-        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "basedatos" ? puede.algo() : puede.usuarios());
+        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "basedatos" ? puede.algo() : m === "clientes" ? puede.verSometimientos() : puede.usuarios());
       });
       setTimeout(() => { if (window.FEGSometimiento && FEGSometimiento.avisos) FEGSometimiento.avisos(); }, 300);
       const u = document.getElementById("fegUsuario");
@@ -3168,8 +3778,84 @@
       return j;
     }
     function ocultarVistas() {
-      ["portadaView", "homeView", "editorView", "usuariosView", "bdView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       document.getElementById("liveBar").style.display = "none";
+    }
+    // =========================================================================
+    // DATOS CLIENTES: los datos de cada cliente de sometimientos (para contabilidad)
+    // =========================================================================
+    let dcDatos = [], dcAbierto = null;
+    const DC_CAMPOS = [["doc", (c) => c.empresa ? "RNC" : "Cédula"], ["contrato", "Contrato (NIC)"], ["telefono", "Teléfono"], ["celular", "Celular"], ["email", "Correo", 1], ["direccion", "Dirección", 1], ["medidor", "Medidor"], ["tarifa", "Tarifa"], ["programa", "Programa"], ["vendedor", "Vendedor"], ["equipos", "Equipos", 1]];
+    const DC_CP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`;
+    async function abrirClientes() {
+      if (!puede.verSometimientos()) return;
+      flushSave(); ocultarVistas();
+      const v = document.getElementById("clientesView"); v.style.display = ""; animarEntrada(v);
+      document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
+      window.scrollTo({ top: 0 });
+      document.getElementById("dcLista").innerHTML = `<div class="feg-bd-vacio">Cargando clientes…</div>`;
+      try { dcDatos = window.FEGSometimiento && FEGSometimiento.clientes ? await FEGSometimiento.clientes() : []; } catch (e) { dcDatos = []; }
+      pintarClientes();
+    }
+    function dcFiltrados() {
+      const t = (document.getElementById("dcBuscar").value || "").toLowerCase().trim();
+      const n = (x) => String(x || "").toLowerCase();
+      const solo = (x) => String(x || "").replace(/\D/g, "");
+      return t ? dcDatos.filter(c => `${n(c.nombre)} ${n(c.doc)} ${n(c.contrato)} ${n(c.email)} ${n(c.vendedor)}`.includes(t) || (solo(t).length >= 3 && (solo(c.doc).includes(solo(t)) || solo(c.contrato).includes(solo(t))))) : dcDatos;
+    }
+    function pintarClientes() {
+      const box = document.getElementById("dcLista"); if (!box) return;
+      const L = dcFiltrados();
+      if (!L.length) { box.innerHTML = `<div class="feg-bd-vacio">${dcDatos.length ? "Ningún cliente coincide con la búsqueda." : "Todavía no hay clientes en sometimientos."}</div>`; return; }
+      const ini = (n) => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+      const fecha = (d) => { if (!d) return ""; const x = new Date(d.length <= 10 ? d + "T12:00:00" : d); return isNaN(x) ? d : x.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }); };
+      box.innerHTML = L.map(c => {
+        const sub = [c.empresa ? "Empresa" : "Persona física", c.doc, c.contrato ? "NIC " + c.contrato : "", fecha(c.fecha)].filter(Boolean).join(" • ");
+        const campos = DC_CAMPOS.map(([k, t, w]) => { const tit = typeof t === "function" ? t(c) : t, val = c[k] || ""; return `<div class="feg-dc-c${w ? " w" : ""}"><span>${tit}</span><b class="${val ? "" : "vacio"}">${val ? escapeHtml(val) : "—"}</b>${val ? `<button type="button" class="feg-dc-cp" title="Copiar ${escapeHtml(tit.toLowerCase())}" aria-label="Copiar ${escapeHtml(tit.toLowerCase())}" onclick="dcCopiar(this,'${c.id}','${k}')">${DC_CP}</button>` : ""}</div>`; }).join("");
+        return `<div class="feg-dc-i${dcAbierto === c.id ? " ab" : ""}" data-id="${escapeHtml(c.id)}"><button type="button" class="feg-dc-f" aria-expanded="${dcAbierto === c.id}" onclick="dcAbrir('${c.id}')"><span class="feg-dc-av">${escapeHtml(ini(c.nombre))}</span><span class="feg-dc-tx"><b>${escapeHtml(c.nombre || "(sin nombre)")}</b><small>${escapeHtml(sub)}</small></span>${c.estado ? `<span class="feg-dc-chip ${escapeHtml(c.estadoId)}">${escapeHtml(c.estado)}</span>` : ""}<span class="feg-dc-fl" aria-hidden="true">›</span></button>
+          <div class="feg-dc-d"><div><div class="feg-dc-g">${campos}</div><div class="feg-dc-acc"><button type="button" onclick="dcCopiarTodo(this,'${c.id}')">Copiar todo</button></div></div></div></div>`;
+      }).join("");
+    }
+    function dcAbrir(id) {
+      dcAbierto = dcAbierto === id ? null : id;
+      document.querySelectorAll("#dcLista .feg-dc-i").forEach(el => { const on = el.dataset.id === dcAbierto; el.classList.toggle("ab", on); el.querySelector(".feg-dc-f").setAttribute("aria-expanded", on); });
+    }
+    async function dcCopiarTexto(t) {
+      try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+        const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select();
+        let ok = false; try { ok = document.execCommand("copy"); } catch (e2) { } ta.remove(); return ok;
+      }
+    }
+    async function dcCopiar(btn, id, k) {
+      const c = dcDatos.find(x => x.id === id); if (!c) return;
+      if (await dcCopiarTexto(c[k] || "")) { btn.classList.add("ok"); btn.innerHTML = "✓"; setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = DC_CP; }, 1400); showToast("Copiado", "success"); }
+      else showToast("No se pudo copiar", "error");
+    }
+    async function dcCopiarTodo(btn, id) {
+      const c = dcDatos.find(x => x.id === id); if (!c) return;
+      const txt = [`Cliente: ${c.nombre}`].concat(DC_CAMPOS.map(([k, t]) => c[k] ? `${typeof t === "function" ? t(c) : t}: ${c[k]}` : "").filter(Boolean)).join("\n");
+      if (await dcCopiarTexto(txt)) { const t0 = btn.textContent; btn.textContent = "✓ Copiado"; setTimeout(() => { btn.textContent = t0; }, 1400); showToast("Datos del cliente copiados", "success"); }
+    }
+    function dcCargarXlsx() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      return new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = () => ok(window.XLSX); s.onerror = mal; document.head.appendChild(s); });
+    }
+    async function dcExcel() {
+      const L = dcFiltrados(); if (!L.length) { showToast("No hay clientes para descargar", "info"); return; }
+      const cab = ["Cliente", "Tipo", "Cédula / RNC", "Contrato (NIC)", "Teléfono", "Celular", "Correo", "Dirección", "Medidor", "Tarifa", "Programa", "Equipos", "kWp", "Vendedor", "Estado", "Fecha"];
+      const filas = L.map(c => [c.nombre, c.empresa ? "Empresa" : "Persona física", c.doc, c.contrato, c.telefono, c.celular, c.email, c.direccion, c.medidor, c.tarifa, c.programa, c.equipos, Math.round((c.kwp || 0) * 100) / 100, c.vendedor, c.estado, c.fecha]);
+      const nombre = `Datos clientes Freedom ${new Date().toISOString().slice(0, 10)}`;
+      try {
+        const X = await dcCargarXlsx();
+        const ws = X.utils.aoa_to_sheet([cab].concat(filas));
+        ws["!cols"] = cab.map((h, i) => ({ wch: Math.min(48, Math.max(h.length, ...filas.map(f => String(f[i] ?? "").length)) + 2) }));
+        const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "Clientes");
+        X.writeFile(wb, nombre + ".xlsx");
+      } catch (e) {
+        // Sin conexión a la librería: se baja en CSV, que también abre en Excel
+        const csv = "﻿" + [cab].concat(filas).map(f => f.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = nombre + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+      }
     }
     function abrirBaseDatos() {
       if (!puede.algo()) return;
@@ -3367,6 +4053,7 @@
       document.getElementById("portadaView").style.display = "";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
+      document.getElementById("clientesView").style.display = "none";
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "none";
       document.getElementById("liveBar").style.display = "none";
@@ -3646,6 +4333,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
+      document.getElementById("clientesView").style.display = "none";
       document.getElementById("homeView").style.display = "";
       animarEntrada(document.getElementById("homeView"));
       const hero = document.getElementById("fegHero");
@@ -3665,6 +4353,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
+      document.getElementById("clientesView").style.display = "none";
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "";
       animarEntrada(document.getElementById("editorView"));
@@ -5130,7 +5819,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-08-base-datos-2";
+    const APP_VER = "2026-12-09-navidad";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
