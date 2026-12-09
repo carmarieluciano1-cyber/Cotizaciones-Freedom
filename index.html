@@ -903,6 +903,18 @@
     body.feg-solo-lectura .feg-lectura-aviso { display: flex; }
 
     /* Usuarios */
+    .feg-rev-pend { background: #fff; border: 1px solid #fed7aa; border-radius: 1.25rem; padding: 14px 14px 8px; box-shadow: 0 8px 24px -16px rgb(234 88 12 / .5); animation: fegAvisoIn 260ms cubic-bezier(.23,1,.32,1) both; }
+    .feg-rev-pend .cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 4px 8px; }
+    .feg-rev-pend .cab b { font-size: 13.5px; color: #9a3412; }
+    .feg-rev-pend .pt { width: 9px; height: 9px; border-radius: 50%; background: #f97316; box-shadow: 0 0 0 4px rgb(249 115 22 / .18); }
+    .feg-rev-pend .act { margin-left: auto; font-size: 11.5px; font-weight: 700; border: 0; border-radius: 9px; padding: 7px 11px; background: #fff7ed; color: #c2410c; cursor: pointer; }
+    .feg-rev-pend .fila { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-top: 1px solid #fff1e6; background: transparent; padding: 10px 4px; cursor: pointer; }
+    .feg-rev-pend .fila .tx { flex: 1; min-width: 0; } .feg-rev-pend .fila b { display: block; font-size: 12.5px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-rev-pend .fila small { display: block; font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feg-rev-pend .fila .ir { font-size: 12px; font-weight: 700; color: #c2410c; white-space: nowrap; }
+    .feg-rev-pend .fila:active { transform: scale(.99); }
+    html[data-tema="oscuro"] .feg-rev-pend { background: #1e1e1e; border-color: rgba(249, 115, 22, .35); } html[data-tema="oscuro"] .feg-rev-pend .cab b { color: #fdba74; }
+    html[data-tema="oscuro"] .feg-rev-pend .fila { border-top-color: #2a2a2a; } html[data-tema="oscuro"] .feg-rev-pend .fila b { color: #f2f2f0; } html[data-tema="oscuro"] .feg-rev-pend .act { background: rgba(249, 115, 22, .12); color: #fdba74; }
     .feg-aviso { margin-left: auto; margin-right: 10px; font-size: 11px; font-weight: 700; color: #2b2b2b; background: #ffab00; border-radius: 999px; padding: 2px 9px; }
     .feg-aviso[hidden] { display: none; }
     .feg-opcion-fila { display: flex; align-items: center; gap: 16px; padding: 16px 20px; }
@@ -1765,7 +1777,7 @@
           </span>
           <span class="feg-opcion-titulo">Propuestas</span>
           <span class="feg-opcion-texto">Cotizaciones y propuestas de sistemas solares. Abre una guardada o crea una nueva.</span>
-          <span class="feg-opcion-pie"><span id="portadaCotCount">0 guardadas</span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
+          <span class="feg-opcion-pie"><span id="portadaCotCount">0 guardadas</span><span class="feg-aviso" id="portadaCotAviso" hidden></span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
         </button>
         <button type="button" onclick="abrirSometimientos()" class="feg-opcion group" data-modulo="sometimientos">
           <span class="feg-opcion-icono" aria-hidden="true">
@@ -3999,7 +4011,7 @@
         entrarApp.listo = true;
         setInterval(() => { if (document.visibilityState === "visible") actualizarTasaPopular(false); }, 30 * 60000);
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") cloudSync(); });
-        setInterval(() => { if (document.visibilityState === "visible") cloudSync(); }, 60000);
+        setInterval(() => { if (document.visibilityState === "visible") cloudSync().then(() => { try { avisarRevisiones(); } catch (e) { } }); else cloudSync().then(() => { try { avisarRevisiones(); } catch (e) { } }); }, 60000);
         setInterval(() => { if (SESION) tokenVigente().catch(() => { }); }, 5 * 60000);
       }
     }
@@ -4545,6 +4557,7 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") bdCerrar(); });
     window.addEventListener("resize", () => requestAnimationFrame(bdIndicador));
     function actualizarPortada() {
+      try { avisarRevisiones(); } catch (e) { }
       const nc = readQuotes().length;
       let ns = 0;
       try { ns = (JSON.parse(localStorage.getItem("feg_sometimientos_v1") || "[]") || []).length; } catch (e) { }
@@ -4966,10 +4979,28 @@
     // Vendedores: si el sistema pasa de 24 kW de inversor o de 4 baterías, el precio lo da ingeniería
     const VEND_MAX_INV_KW = 24, VEND_MAX_BAT = 4;
     // Equipos de la opción actual (si cambian, la aprobación de ingeniería ya no vale)
+    // Firma de los equipos de una opción: si cambia, la aprobación de ingeniería ya no vale
+    function firmaDe(filas, batId, batQty) {
+      const m = {}; (filas || []).forEach(r => { const id = r.invId || (r.inv && r.inv.id); const q = Number(r.qty) || 0; if (id && q > 0) m[id] = (m[id] || 0) + q; });
+      const b = !batId || batId === "none" ? "none" : batId, bq = b === "none" ? 0 : (parseInt(batQty, 10) || 0);
+      return Object.keys(m).sort().map(k => k + "x" + m[k]).join(",") + "|" + b + "x" + bq;
+    }
     function firmaEquipos() {
       const bs = document.getElementById("quickBatterySelect");
-      const inv = getInverterCombo().map(c => c.inv.id + "x" + c.qty).sort().join(",");
-      return inv + "|" + (bs ? bs.value : "") + "x" + (parseInt(document.getElementById("quickBatteryQty").value, 10) || 0);
+      return firmaDe(getInverterCombo().map(c => ({ invId: c.inv.id, qty: c.qty })), bs ? bs.value : "none", document.getElementById("quickBatteryQty").value);
+    }
+    // ¿Una opción guardada pasa del límite de los vendedores y todavía no la aprueba ingeniería?
+    function opcionPendiente(o) {
+      if (!o) return "";
+      const rows = (o.inverterRows || []).map(r => ({ inv: getInverter(r.invId), qty: Number(r.qty) || 0 })).filter(c => c.inv && c.qty > 0);
+      const kw = rows.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
+      const bat = !o.batteryId || o.batteryId === "none" ? 0 : (parseInt(o.batteryQty, 10) || 0);
+      const m = [];
+      if (kw > VEND_MAX_INV_KW) m.push(`${Math.round(kw * 100) / 100} kW`);
+      if (bat > VEND_MAX_BAT) m.push(`${bat} baterías`);
+      if (!m.length) return "";
+      if (o.aprobIng && o.aprobIng.firma === firmaDe(o.inverterRows, o.batteryId, o.batteryQty)) return "";
+      return m.join(" y ");
     }
     function opcionActual() { const p = getCurrentProposal(); return p && currentOptionId ? p.options.find(o => o.id === currentOptionId) : null; }
     function aprobacionVigente() { const o = opcionActual(); return o && o.aprobIng && o.aprobIng.firma === firmaEquipos() ? o.aprobIng : null; }
@@ -4999,8 +5030,7 @@
       const kw = rows.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
       const bat = !o.batteryId || o.batteryId === "none" ? 0 : (parseInt(o.batteryQty, 10) || 0);
       if (!(kw > VEND_MAX_INV_KW || bat > VEND_MAX_BAT)) return false;
-      const firma = rows.map(c => c.inv.id + "x" + c.qty).sort().join(",") + "|" + (o.batteryId || "") + "x" + (parseInt(o.batteryQty, 10) || 0);
-      return !(o.aprobIng && o.aprobIng.firma === firma);
+      return !(o.aprobIng && o.aprobIng.firma === firmaDe(o.inverterRows, o.batteryId, o.batteryQty));
     }
     function aplicarBloqueoVend() {
       const r = vendFueraDeRango();
@@ -5032,9 +5062,63 @@
       fn(opt); prop.updatedAt = new Date().toISOString();
       writeQuotes(list); aplicarBloqueoVend();
     }
+    // ===== Avisos a ingeniería: propuestas de vendedores que esperan revisión =====
+    const REV_VISTOS = "feg_rev_vistos";
+    function revisionesPendientes() {
+      if (!esAdminProp()) return [];
+      const out = [];
+      readQuotes().forEach(q => {
+        const v = vendDe(q); if (v.id === "__ing__") return;
+        (q.options || []).forEach(o => { const motivo = opcionPendiente(o); if (motivo) out.push({ q, o, v, motivo, clave: q.id + ":" + o.id + ":" + firmaDe(o.inverterRows, o.batteryId, o.batteryQty) }); });
+      });
+      return out.sort((a, b) => (b.q.updatedAt || "").localeCompare(a.q.updatedAt || ""));
+    }
+    function avisarRevisiones() {
+      const L = revisionesPendientes();
+      // número en la tarjeta de Propuestas
+      const chip = document.getElementById("portadaCotAviso");
+      if (chip) { chip.hidden = !L.length; chip.textContent = L.length === 1 ? "1 por revisar" : `${L.length} por revisar`; }
+      pintarAvisoRevisiones(L);
+      if (!L.length) return;
+      let vistos = []; try { vistos = JSON.parse(localStorage.getItem(REV_VISTOS) || "[]"); } catch (e) { }
+      const nuevas = L.filter(x => !vistos.includes(x.clave));
+      if (!nuevas.length) return;
+      try { localStorage.setItem(REV_VISTOS, JSON.stringify(vistos.concat(nuevas.map(x => x.clave)).slice(-200))); } catch (e) { }
+      const t = nuevas.length === 1 ? `${nuevas[0].v.nombre} necesita revisión: ${nuevas[0].q.clientName || "cotización"} (${nuevas[0].o.name})` : `${nuevas.length} propuestas de vendedores esperan revisión`;
+      showToast(t, "info");
+      // Aviso del sistema (aunque el CPQ esté en otra pestaña), si se dio permiso
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          const n = new Notification("Freedom CPQ • Revisión pendiente", { body: t, tag: "feg-rev", icon: "favicon.ico" });
+          n.onclick = () => { window.focus(); abrirRevision(nuevas[0].q.id, nuevas[0].o.id); n.close(); };
+        }
+      } catch (e) { }
+    }
+    function pintarAvisoRevisiones(L) {
+      const home = document.getElementById("homeView"); if (!home) return;
+      let box = document.getElementById("fegRevPend");
+      if (!L.length) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement("div"); box.id = "fegRevPend"; box.className = "feg-rev-pend"; home.insertBefore(box, home.children[1] || null); }
+      const permiso = "Notification" in window && Notification.permission === "default";
+      box.innerHTML = `<div class="cab"><span class="pt"></span><b>${L.length === 1 ? "1 propuesta espera" : L.length + " propuestas esperan"} revisión de ingeniería</b>
+          ${permiso ? `<button type="button" class="act" onclick="activarAvisosRev()">Avisarme en este equipo</button>` : ""}</div>
+        ${L.slice(0, 6).map(x => `<button type="button" class="fila" onclick="abrirRevision('${x.q.id}','${x.o.id}')"><span class="tx"><b>${escapeHtml(x.q.clientName || "(sin cliente)")} • ${escapeHtml(x.o.name || "")}</b><small>${escapeHtml(x.v.nombre)} • lleva ${escapeHtml(x.motivo)} • ${fmtFecha(x.q.updatedAt)}</small></span><span class="ir">Revisar →</span></button>`).join("")}`;
+    }
+    async function activarAvisosRev() {
+      try { const r = await Notification.requestPermission(); showToast(r === "granted" ? "Listo: te avisará aunque el CPQ esté en otra pestaña" : "No se activaron los avisos del sistema", r === "granted" ? "success" : "info"); } catch (e) { }
+      avisarRevisiones();
+    }
+    function abrirRevision(qid, oid) {
+      abrirCotizacion(qid);
+      if (currentOptionId !== oid) switchOption(oid);
+      setTimeout(() => { const b = document.getElementById("fegRevIng"); if (b && !b.hidden) b.scrollIntoView({ block: "center", behavior: "smooth" }); }, 250);
+    }
+    window.avisarRevisiones = avisarRevisiones;
     function aprobarParaVendedor() {
       cambiarAprobacion(o => { o.aprobIng = { firma: firmaEquipos(), por: (PERFIL && PERFIL.full_name) || (SESION && SESION.user.email) || "Ingeniería", fecha: new Date().toISOString() }; });
       showToast("Listo: el vendedor ya puede ver esta cotización", "success");
+      if (typeof cloudSync === "function") cloudSync();
+      avisarRevisiones();
     }
     function quitarAprobacionIng() { cambiarAprobacion(o => { delete o.aprobIng; }); showToast("Se quitó el permiso al vendedor", "info"); }
     window.fegBloqueoVend = () => { const r = vendFueraDeRango(); if (r) { showToast(`Este sistema lleva ${r}. Para el precio, consulta con ingeniería.`, "error"); return true; } return false; };
@@ -5403,6 +5487,7 @@
     function verVendedor(id) { vendSel = id; listaModo = "cot"; const s = document.getElementById("savedSearch"); if (s) s.value = ""; renderSavedQuotes(); }
     function nuevaParaVendedor() { const v = vendSel; nuevaCotizacion(); vendPendiente = v === "__ing__" ? null : v; pintarVendAsig(); }
     function renderSavedQuotes() {
+      try { avisarRevisiones(); } catch (e) { }
       if (esAdminProp()) return renderPorVendedor();
       return renderSavedQuotesLista();
     }
@@ -6197,7 +6282,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-09-pdf-directo";
+    const APP_VER = "2026-12-09-avisos-rev";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
