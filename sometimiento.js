@@ -2098,6 +2098,8 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
           id: s.id, nombre: (c.nombre || "").trim(), empresa: s.persona === "empresa" || s.tipoCliente === "comercial",
           doc: (c.cedula || "").trim(), telefono: (c.telefono || "").trim(), celular: (c.celular || "").trim(), email: (c.email || "").trim(),
           direccion: [c.calle, c.sector, c.municipio, c.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", "),
+          ubicacion: (s.sum.direccion || "").trim() || [c.calle, c.sector, c.municipio, c.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", "),
+          mapa: ((s.deSolicitud || {}).mapa || "").trim(),
           contrato: (s.sum.contrato || "").trim(), medidor: (s.sum.medidor || "").trim(), tarifa: (s.sum.tarifa || "").trim(),
           programa: PROG[s.programa] || "", equipos: eq, kwp: e.kwp, vendedor: s.vendedor || "", trabajo: s.creadoNombre || "",
           estado: s.estado ? estadoTxt(s.estado) : "", estadoId: s.estado || "", fecha: s.fecha || (s.creado || "").slice(0, 10), actualizado: s.actualizado || ""

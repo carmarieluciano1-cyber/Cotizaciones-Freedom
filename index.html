@@ -260,7 +260,10 @@
       html[data-tema="oscuro"] .text-slate-600 { color: #b8b8b3 !important; }
       html[data-tema="oscuro"] .text-slate-500 { color: #9b9b96 !important; }
       html[data-tema="oscuro"] .text-slate-400 { color: #7f7f7a !important; }
-      html[data-tema="oscuro"] .text-slate-300 { color: #626260 !important; }
+      html[data-tema="oscuro"] .text-slate-300 { color: #8a8a85 !important; }
+      /* Botones naranja: en oscuro el texto va oscuro para que se lea (como en el tema claro) */
+      html[data-tema="oscuro"] .bg-orange-500, html[data-tema="oscuro"] .bg-orange-500 *,
+      html[data-tema="oscuro"] .bg-orange-400, html[data-tema="oscuro"] .bg-orange-400 * { color: #2b2b2b !important; }
       html[data-tema="oscuro"] .text-emerald-700, html[data-tema="oscuro"] .text-emerald-800, html[data-tema="oscuro"] .text-emerald-900 { color: #6ee7b7 !important; }
       html[data-tema="oscuro"] .text-amber-600, html[data-tema="oscuro"] .text-amber-700, html[data-tema="oscuro"] .text-amber-800, html[data-tema="oscuro"] .text-amber-900 { color: #fcd34d !important; }
       html[data-tema="oscuro"] .text-rose-700, html[data-tema="oscuro"] .text-rose-900, html[data-tema="oscuro"] .hover\:text-rose-600:hover { color: #fda4af !important; }
@@ -325,6 +328,39 @@
         html[data-tema="oscuro"] .pp-btn.light:hover { background: #363636; }
       }
       /* Sometimientos: solo los paneles (las hojas siguen blancas) */
+      /* ===== Tema oscuro: sometimientos (datos de vendedores, biblioteca y avisos) ===== */
+      html[data-tema="oscuro"] #somOverlay .som-vacio { background: #1c1c1c; border-color: #333; color: #9b9b96; }
+      html[data-tema="oscuro"] #somOverlay .som-vacio b { color: #f2f2f0; }
+      html[data-tema="oscuro"] #somOverlay .sol-agregar { background: rgba(255, 171, 0, .08); border-color: rgba(255, 171, 0, .45); color: #ffcf66; }
+      html[data-tema="oscuro"] #somOverlay .sol-item, html[data-tema="oscuro"] #somOverlay .sol-estado { background: #1c1c1c; border-color: #2c2c2c; }
+      html[data-tema="oscuro"] #somOverlay .sol-n { border-color: #3a3a3a; color: #cfcfcb; }
+      html[data-tema="oscuro"] #somOverlay .sol-val { color: #f2f2f0; border-bottom-color: #333; }
+      html[data-tema="oscuro"] #somOverlay .sol-mini, html[data-tema="oscuro"] #somOverlay .som-mini { background: #252525; border-color: #333; box-shadow: 0 0 0 1.5px #333; }
+      html[data-tema="oscuro"] #somOverlay .sol-tarea-nom { color: #f2f2f0; }
+      html[data-tema="oscuro"] #somOverlay .sol-tarea-pie { color: #a3a39e; border-top-color: #2c2c2c; }
+      html[data-tema="oscuro"] #somOverlay .sol-barra { background: #2c2c2c; }
+      html[data-tema="oscuro"] #somOverlay .sol-tarea-nota, html[data-tema="oscuro"] #somOverlay .sol-falta { background: rgba(251, 113, 133, .1); border-color: rgba(251, 113, 133, .3); color: #fda4af; }
+      html[data-tema="oscuro"] #somOverlay .sol-te-falta { background: rgba(255, 171, 0, .1); border-color: rgba(255, 171, 0, .35); color: #fcd34d; }
+      html[data-tema="oscuro"] #somOverlay .sol-completo, html[data-tema="oscuro"] #somOverlay .som-reemp { background: rgba(52, 211, 153, .1); border-color: rgba(52, 211, 153, .3); color: #6ee7b7; }
+      html[data-tema="oscuro"] #somOverlay .sol-tag { background: rgba(251, 113, 133, .12); color: #fda4af; border-color: rgba(251, 113, 133, .3); }
+      html[data-tema="oscuro"] #somOverlay .sol-tag.opc { background: #2a2a2a; color: #a3a39e; border-color: #3a3a3a; }
+      html[data-tema="oscuro"] #somOverlay .sol-eq, html[data-tema="oscuro"] #somOverlay .bib-doc { border-color: #333; }
+      html[data-tema="oscuro"] #somOverlay .som-arch, html[data-tema="oscuro"] #somOverlay .som-imp-doc, html[data-tema="oscuro"] #somOverlay .sol-adj { border-color: #333; }
+      html[data-tema="oscuro"] #somOverlay .sol-subir { border-color: #4a4a4a; background: #1f1f1f; }
+      html[data-tema="oscuro"] #somOverlay .e-ninguno { background: #2a2a2a; color: #cfcfcb; border-color: #3a3a3a; }
+      html[data-tema="oscuro"] #somOverlay .e-enviado { background: rgba(99, 125, 255, .14); color: #a5b4fc; border-color: rgba(99, 125, 255, .3); }
+      html[data-tema="oscuro"] #somOverlay .e-proceso { background: rgba(255, 171, 0, .12); color: #fcd34d; border-color: rgba(255, 171, 0, .3); }
+      html[data-tema="oscuro"] #somOverlay .e-sometido { background: rgba(167, 139, 250, .14); color: #c4b5fd; border-color: rgba(167, 139, 250, .3); }
+      html[data-tema="oscuro"] #somOverlay .som-imp-cuenta { color: #cfcfcb; }
+      html[data-tema="oscuro"] #somOverlay .som-btn.cla[onclick*="Quitar"], html[data-tema="oscuro"] #somOverlay .som-btn.cla[onclick*="quitar"], html[data-tema="oscuro"] #somOverlay .som-btn.cla[onclick*="borrar"] { color: #fda4af; }
+      html[data-tema="oscuro"] .feg-btn-sec[onclick*="liminar"] { color: #fda4af !important; }
+      html[data-tema="oscuro"] #somOverlay [style*="color:#a3271a"], html[data-tema="oscuro"] #somOverlay [style*="color:#b4321f"] { color: #fda4af !important; }
+      /* ===== Tema oscuro: panel de la propuesta y de la preliminar ===== */
+      html[data-tema="oscuro"] #ppSide [style*="color:#334155"], html[data-tema="oscuro"] #ppSide [style*="color:#475569"], html[data-tema="oscuro"] #ppSide [style*="color:#2b2b2b"] { color: #e5e5e2 !important; }
+      html[data-tema="oscuro"] #ppSide [style*="border:1px solid #e2e8f0"] { border-color: #333 !important; }
+      html[data-tema="oscuro"] #ppSide [style*="background:#fff7ed"] { background: rgba(255, 171, 0, .08) !important; border-color: rgba(255, 171, 0, .3) !important; }
+      html[data-tema="oscuro"] .pp-pre-info { color: #b8b8b3; }
+      html[data-tema="oscuro"] .pp-pre-info > b, html[data-tema="oscuro"] .pp-pre-lista span { color: #f2f2f0; }
       html[data-tema="oscuro"] #somOverlay { background: #141414; color: #ececea; }
       html[data-tema="oscuro"] #somOverlay .som-lado { background: #1b1b1b; border-right-color: #2c2c2c; }
       html[data-tema="oscuro"] #somOverlay .som-sec { border-color: #2c2c2c; }
@@ -688,6 +724,14 @@
     .feg-dc-cp { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #94a3b8; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background-color 150ms ease-out, color 150ms ease-out; }
     .feg-dc-cp:active { transform: translateY(-50%) scale(.92); }
     .feg-dc-cp.ok { color: #13804b; background: #e7f8ef; }
+    .feg-dc-mapa { display: inline-flex; margin-top: 4px; font-size: 12px; font-weight: 700; color: #b26f00; text-decoration: none; }
+    .feg-dc-mapa:active { transform: scale(.97); }
+    html[data-tema="oscuro"] .feg-dc-mapa { color: #ffcf66; }
+    html[data-tema="oscuro"] .feg-dc-c span { color: #8a8a85; }
+    html[data-tema="oscuro"] .feg-dc-tx small { color: #8a8a85; }
+    html[data-tema="oscuro"] .feg-dc-cp { color: #8a8a85; }
+    html[data-tema="oscuro"] .feg-dc-chip { background: #2a2a2a; color: #cfcfcb; }
+    html[data-tema="oscuro"] .feg-dc-chip.aprobado { background: rgba(52, 211, 153, .12); color: #6ee7b7; } html[data-tema="oscuro"] .feg-dc-chip.sometido { background: rgba(99, 125, 255, .14); color: #a5b4fc; } html[data-tema="oscuro"] .feg-dc-chip.proceso, html[data-tema="oscuro"] .feg-dc-chip.recibido { background: rgba(255, 171, 0, .12); color: #fcd34d; } html[data-tema="oscuro"] .feg-dc-chip.falta { background: rgba(251, 113, 133, .12); color: #fda4af; }
     @media (hover: hover) and (pointer: fine) { .feg-dc-cp:hover { background: #f1f5f9; color: #334155; } .feg-dc-i:not(.ab):hover { border-color: #e2e8f0; } }
     .feg-dc-acc { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 0 14px 14px; }
     .feg-dc-acc button { font-size: 12px; font-weight: 700; border: 0; border-radius: 9px; padding: 9px 13px; cursor: pointer; background: #f1f5f9; color: #334155; }
@@ -3439,12 +3483,13 @@
     // =========================================================================
     // Antes de imprimir: la hoja visible se escala para que quepa completa en UNA hoja carta
     // Nombre del PDF al guardar: CPQ-NOMBRE DEL CLIENTE
-    const nombreArchivoCPQ = () => {
+    // Nombre del PDF, todo en mayúsculas: "COTIZACIÓN HÍBRIDA DE CLIENTE", "PROPUESTA HÍBRIDA DE CLIENTE", "PROPUESTA PRELIMINAR HÍBRIDA DE CLIENTE"
+    const nombreArchivoCPQ = (doc) => {
       const q = getCurrentProposal();
       const n = ((q && q.clientName) || document.getElementById("clientName").value || "").trim();
       const m = (document.getElementById("modalidadSelect") || {}).value;
       const tipo = { hibrido: "híbrida", ongrid: "de inyección", integracion: "de integración" }[m] || "híbrida";
-      return ("Propuesta " + tipo + " de " + (n || "cliente")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+      return ((doc || "Cotización") + " " + tipo + " de " + (n || "cliente")).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().toLocaleUpperCase("es");
     };
     let tituloAntesDeImprimir = null;
     window.addEventListener("beforeprint", () => {
@@ -3785,7 +3830,7 @@
     // DATOS CLIENTES: los datos de cada cliente de sometimientos (para contabilidad)
     // =========================================================================
     let dcDatos = [], dcAbierto = null;
-    const DC_CAMPOS = [["doc", (c) => c.empresa ? "RNC" : "Cédula"], ["contrato", "Contrato (NIC)"], ["telefono", "Teléfono"], ["celular", "Celular"], ["email", "Correo", 1], ["direccion", "Dirección", 1], ["medidor", "Medidor"], ["tarifa", "Tarifa"], ["programa", "Programa"], ["vendedor", "Vendedor"], ["equipos", "Equipos", 1]];
+    const DC_CAMPOS = [["doc", (c) => c.empresa ? "RNC" : "Cédula"], ["contrato", "Contrato (NIC)"], ["telefono", "Teléfono"], ["celular", "Celular"], ["email", "Correo", 1], ["direccion", "Dirección del cliente", 1], ["ubicacion", "Ubicación del proyecto", 1], ["medidor", "Medidor"], ["tarifa", "Tarifa"], ["programa", "Programa"], ["vendedor", "Vendedor"], ["equipos", "Equipos", 1]];
     const DC_CP = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`;
     async function abrirClientes() {
       if (!puede.verSometimientos()) return;
@@ -3794,7 +3839,7 @@
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 });
       document.getElementById("dcLista").innerHTML = `<div class="feg-bd-vacio">Cargando clientes…</div>`;
-      try { dcDatos = window.FEGSometimiento && FEGSometimiento.clientes ? await FEGSometimiento.clientes() : []; } catch (e) { dcDatos = []; }
+      try { const M = await esperarModulo("FEGSometimiento"); dcDatos = M && M.clientes ? await M.clientes() : []; } catch (e) { dcDatos = []; }
       pintarClientes();
     }
     function dcFiltrados() {
@@ -3811,11 +3856,12 @@
       const fecha = (d) => { if (!d) return ""; const x = new Date(d.length <= 10 ? d + "T12:00:00" : d); return isNaN(x) ? d : x.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }); };
       box.innerHTML = L.map(c => {
         const sub = [c.empresa ? "Empresa" : "Persona física", c.doc, c.contrato ? "NIC " + c.contrato : "", fecha(c.fecha)].filter(Boolean).join(" • ");
-        const campos = DC_CAMPOS.map(([k, t, w]) => { const tit = typeof t === "function" ? t(c) : t, val = c[k] || ""; return `<div class="feg-dc-c${w ? " w" : ""}"><span>${tit}</span><b class="${val ? "" : "vacio"}">${val ? escapeHtml(val) : "—"}</b>${val ? `<button type="button" class="feg-dc-cp" title="Copiar ${escapeHtml(tit.toLowerCase())}" aria-label="Copiar ${escapeHtml(tit.toLowerCase())}" onclick="dcCopiar(this,'${c.id}','${k}')">${DC_CP}</button>` : ""}</div>`; }).join("");
+        const campos = DC_CAMPOS.map(([k, t, w]) => { const tit = typeof t === "function" ? t(c) : t, val = c[k] || ""; return `<div class="feg-dc-c${w ? " w" : ""}"><span>${tit}</span><b class="${val ? "" : "vacio"}">${val ? escapeHtml(val) : "—"}</b>${k === "ubicacion" && (c.mapa || val) ? `<a class="feg-dc-mapa" href="${escapeHtml(dcMapa(c))}" target="_blank" rel="noopener">Ver en el mapa ↗</a>` : ""}${val ? `<button type="button" class="feg-dc-cp" title="Copiar ${escapeHtml(tit.toLowerCase())}" aria-label="Copiar ${escapeHtml(tit.toLowerCase())}" onclick="dcCopiar(this,'${c.id}','${k}')">${DC_CP}</button>` : ""}</div>`; }).join("");
         return `<div class="feg-dc-i${dcAbierto === c.id ? " ab" : ""}" data-id="${escapeHtml(c.id)}"><button type="button" class="feg-dc-f" aria-expanded="${dcAbierto === c.id}" onclick="dcAbrir('${c.id}')"><span class="feg-dc-av">${escapeHtml(ini(c.nombre))}</span><span class="feg-dc-tx"><b>${escapeHtml(c.nombre || "(sin nombre)")}</b><small>${escapeHtml(sub)}</small></span>${c.estado ? `<span class="feg-dc-chip ${escapeHtml(c.estadoId)}">${escapeHtml(c.estado)}</span>` : ""}<span class="feg-dc-fl" aria-hidden="true">›</span></button>
           <div class="feg-dc-d"><div><div class="feg-dc-g">${campos}</div><div class="feg-dc-acc"><button type="button" onclick="dcCopiarTodo(this,'${c.id}')">Copiar todo</button></div></div></div></div>`;
       }).join("");
     }
+    const dcMapa = (c) => /^https?:/i.test(c.mapa || "") ? c.mapa : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([c.ubicacion || c.direccion, "República Dominicana"].filter(Boolean).join(", "));
     function dcAbrir(id) {
       dcAbierto = dcAbierto === id ? null : id;
       document.querySelectorAll("#dcLista .feg-dc-i").forEach(el => { const on = el.dataset.id === dcAbierto; el.classList.toggle("ab", on); el.querySelector(".feg-dc-f").setAttribute("aria-expanded", on); });
@@ -3842,8 +3888,8 @@
     }
     async function dcExcel() {
       const L = dcFiltrados(); if (!L.length) { showToast("No hay clientes para descargar", "info"); return; }
-      const cab = ["Cliente", "Tipo", "Cédula / RNC", "Contrato (NIC)", "Teléfono", "Celular", "Correo", "Dirección", "Medidor", "Tarifa", "Programa", "Equipos", "kWp", "Vendedor", "Estado", "Fecha"];
-      const filas = L.map(c => [c.nombre, c.empresa ? "Empresa" : "Persona física", c.doc, c.contrato, c.telefono, c.celular, c.email, c.direccion, c.medidor, c.tarifa, c.programa, c.equipos, Math.round((c.kwp || 0) * 100) / 100, c.vendedor, c.estado, c.fecha]);
+      const cab = ["Cliente", "Tipo", "Cédula / RNC", "Contrato (NIC)", "Teléfono", "Celular", "Correo", "Dirección del cliente", "Ubicación del proyecto", "Mapa", "Medidor", "Tarifa", "Programa", "Equipos", "kWp", "Vendedor", "Estado", "Fecha"];
+      const filas = L.map(c => [c.nombre, c.empresa ? "Empresa" : "Persona física", c.doc, c.contrato, c.telefono, c.celular, c.email, c.direccion, c.ubicacion, c.mapa ? c.mapa : (c.ubicacion || c.direccion ? dcMapa(c) : ""), c.medidor, c.tarifa, c.programa, c.equipos, Math.round((c.kwp || 0) * 100) / 100, c.vendedor, c.estado, c.fecha]);
       const nombre = `Datos clientes Freedom ${new Date().toISOString().slice(0, 10)}`;
       try {
         const X = await dcCargarXlsx();
@@ -4313,7 +4359,7 @@
     function cerrarPreliminar() { const o = document.getElementById("fegPre"); if (o) o.style.display = "none"; document.body.style.overflow = ""; }
     function imprimirPreliminar() {
       const t = document.title;
-      document.title = nombreArchivoCPQ().replace(/^Propuesta /, "Propuesta preliminar ");
+      document.title = nombreArchivoCPQ("Propuesta preliminar");
       document.body.classList.add("pre-imprimiendo");
       setTimeout(() => { window.print(); setTimeout(() => { document.title = t; document.body.classList.remove("pre-imprimiendo"); }, 500); }, 80);
     }
@@ -4322,10 +4368,18 @@
       if (window.FEGSometimiento && FEGSometimiento.abrirSolicitudes) FEGSometimiento.abrirSolicitudes();
       else showToast("Falta el archivo sometimiento.js actualizado", "error");
     }
-    function abrirSometimientos() {
-      if (!puede.verSometimientos()) return;
-      if (window.FEGSometimiento) FEGSometimiento.abrir();
-      else showToast("Falta el archivo propuesta/sometimiento.js", "error");
+    // Los módulos se cargan aparte; si alguien toca muy rápido (o la conexión está lenta) se espera a que lleguen
+    async function esperarModulo(nombre, max) {
+      if (window[nombre]) return window[nombre];
+      showToast("Cargando…", "info");
+      const t0 = Date.now();
+      while (!window[nombre] && Date.now() - t0 < (max || 20000)) await new Promise(r => setTimeout(r, 150));
+      return window[nombre] || null;
+    }
+    async function abrirSometimientos() {
+      if (!puede.verSometimientos()) { showToast("Tu usuario no tiene acceso a sometimientos", "info"); return; }
+      const M = await esperarModulo("FEGSometimiento");
+      if (M) M.abrir(); else showToast("No se pudo cargar sometimientos. Revisa la conexión y vuelve a intentar.", "error");
     }
     function showHome() {
       if (!puede.verPropuestas()) { showPortada(); return; }
@@ -5819,7 +5873,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-09-navidad";
+    const APP_VER = "2026-12-09-oscuro";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

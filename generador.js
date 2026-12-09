@@ -1410,7 +1410,7 @@
     // Nombre del PDF: "Propuesta híbrida de NOMBRE DEL CLIENTE"
     const tipoP = { hibrido: "híbrida", ongrid: "de inyección", integracion: "de integración" }[ctx && ctx.modalidad] || "híbrida";
     if (ctx) document.title = ("Propuesta " + (estado && estado.preliminar ? "preliminar " : "") + tipoP + " de " + ((ctx.prop.clientName || "").trim() || "cliente") + ((ctx.prop.options || []).length > 1 ? " - " + (ctx.opt.name || "") : ""))
-      .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
+      .replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().toLocaleUpperCase("es");
     setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 60);
   }
   // Mover textos
