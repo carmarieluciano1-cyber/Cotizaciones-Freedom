@@ -3684,7 +3684,67 @@
     // Cada página sale en tamaño carta en cualquier equipo (computadora, celular o tableta).
     // =========================================================================
     const PDF_LIBS = ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"];
-    let pdfLibsP = null;
+    const PDF_HTI = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
+    let pdfLibsP = null, htiP = null;
+    // html-to-image dibuja con el mismo motor del navegador: las letras quedan exactamente donde se ven en pantalla
+    function cargarHTI() {
+      if (window.htmlToImage) return Promise.resolve(true);
+      if (!htiP) htiP = new Promise(ok => {
+        const s = document.createElement("script"); s.src = PDF_HTI; s.onload = () => ok(!!window.htmlToImage); s.onerror = () => { htiP = null; s.remove(); ok(false); }; document.head.appendChild(s);
+      });
+      return htiP;
+    }
+    // Las letras (Montserrat, Inter…) se meten dentro del PDF para que no cambien de tamaño ni de lugar
+    let fuentesPDFP = null;
+    function fuentesPDF() {
+      if (fuentesPDFP) return fuentesPDFP;
+      fuentesPDFP = (async () => {
+        const aData = (b) => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.onerror = () => r(null); f.readAsDataURL(b); });
+        const links = [...document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis"]')].map(l => l.href);
+        let out = "";
+        for (const href of links) {
+          let css = "";
+          try { css = await (await fetch(href)).text(); } catch (e) { continue; }
+          // solo los bloques latinos (español e inglés): menos peso
+          const bloques = css.split(/(?=\/\*\s*[\w-]+\s*\*\/)/);
+          const usar = bloques.filter(b => !/^\/\*/.test(b.trim()) || /^\/\*\s*latin(-ext)?\s*\*\//.test(b.trim()));
+          for (let b of (usar.length ? usar : [css])) {
+            const urls = [...new Set((b.match(/url\(([^)]+)\)/g) || []).map(u => u.slice(4, -1).replace(/["']/g, "")))];
+            for (const u of urls) {
+              try { const d = await aData(await (await fetch(u)).blob()); if (d) b = b.split(u).join(d); } catch (e) { }
+            }
+            out += b + "\n";
+          }
+        }
+        return out;
+      })().catch(() => "");
+      return fuentesPDFP;
+    }
+    const PDF_SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+    // Copia de la página fuera de la vista, en colores claros, lista para dibujar
+    async function dibujarHTI(el, op, escala, fontCSS) {
+      const caja = document.createElement("div");
+      caja.setAttribute("aria-hidden", "true");
+      caja.style.cssText = "position:fixed;left:-30000px;top:0;pointer-events:none;z-index:-1;contain:layout style";
+      const c = el.cloneNode(true);
+      c.removeAttribute("id");
+      // los dibujos (canvas) no se copian solos
+      const co = el.querySelectorAll("canvas"), cc = c.querySelectorAll("canvas");
+      cc.forEach((k, i) => { try { k.width = co[i].width; k.height = co[i].height; k.getContext("2d").drawImage(co[i], 0, 0); } catch (e) { } });
+      const r = el.getBoundingClientRect(), w0 = el.offsetWidth || r.width;
+      c.style.transform = "none"; c.style.boxShadow = "none"; c.style.margin = "0";
+      c.style.width = (op.anchoVentana && op.modo === "hoja" ? Math.max(w0, Math.min(op.anchoVentana, 1100)) : w0) + "px";
+      if (op.modo !== "hoja" && el.offsetHeight) c.style.height = el.offsetHeight + "px";
+      caja.appendChild(c); document.body.appendChild(caja);
+      try {
+        if (op.preparar) op.preparar(c, document);
+        await new Promise(r2 => requestAnimationFrame(() => requestAnimationFrame(r2)));
+        const opciones = { pixelRatio: escala, backgroundColor: "#ffffff", cacheBust: false, fontEmbedCSS: fontCSS || "", skipAutoScale: true,
+          filter: (n) => !(n.nodeType === 1 && n.classList && (n.classList.contains("pp-sel") || n.classList.contains("no-print-pdf"))) };
+        if (PDF_SAFARI) { try { await window.htmlToImage.toCanvas(c, opciones); } catch (e) { } }   // Safari necesita una primera pasada para cargar las imágenes
+        return await window.htmlToImage.toCanvas(c, opciones);
+      } finally { caja.remove(); }
+    }
     function cargarLibsPDF() {
       if (window.html2canvas && window.jspdf) return Promise.resolve();
       if (!pdfLibsP) pdfLibsP = Promise.all(PDF_LIBS.map(src => new Promise((ok, mal) => {
@@ -3730,14 +3790,23 @@
         const movil = window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
         const escala = op.escala || (movil ? 1.7 : 2.2);
         const { jsPDF } = window.jspdf;
-        let doc = null;
+        let doc = null, canvas = null;
+        // dibujar en colores claros (el PDF nunca sale oscuro); la ventana de progreso tapa el cambio
+        const tema = document.documentElement.getAttribute("data-tema");
+        const usarHTI = await cargarHTI();
+        const fontCSS = usarHTI ? await fuentesPDF() : "";
+        if (usarHTI && tema) document.documentElement.removeAttribute("data-tema");
+        try {
         for (let i = 0; i < els.length; i++) {
           pdfProgreso(els.length > 1 ? `Armando el PDF… página ${i + 1} de ${els.length}` : "Armando el PDF…", i / els.length);
           await new Promise(r => setTimeout(r, 0));   // deja respirar la pantalla entre página y página
           const el = els[i];
+          if (usarHTI) {
+            try { canvas = await dibujarHTI(el, op, escala, fontCSS); } catch (e) { console.warn("html-to-image", e); canvas = null; }
+            if (canvas && canvas.width > 10) { agregar(canvas); continue; }
+          }
           const ancestros = new Set(); for (let e = el; e; e = e.parentElement) ancestros.add(e);
           el.setAttribute("data-pdf-obj", "1");
-          let canvas;
           try {
             canvas = await window.html2canvas(el, {
               scale: escala, useCORS: true, backgroundColor: "#ffffff", logging: false, imageTimeout: 20000,
@@ -3751,6 +3820,9 @@
               }
             });
           } finally { el.removeAttribute("data-pdf-obj"); }
+          agregar(canvas);
+        }
+        function agregar(canvas) {
           const pxW = canvas.width / escala, pxH = canvas.height / escala;
           let pw, ph, x = 0, y = 0, w, h;
           if (op.modo === "hoja") {
@@ -3765,6 +3837,7 @@
           doc.addImage(canvas.toDataURL("image/jpeg", .9), "JPEG", x, y, w, h, undefined, "FAST");
           canvas.width = canvas.height = 0;   // libera memoria (importante en el celular)
         }
+        } finally { if (tema) document.documentElement.setAttribute("data-tema", tema); }
         pdfProgreso("Guardando…", 1);
         // sin tildes en el nombre del archivo: algunos navegadores lo cambian por "download" si lleva tildes o ñ
         const limpio = (op.nombre || "Documento").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
@@ -6282,13 +6355,13 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-09-avisos-rev";
+    const APP_VER = "2026-12-09-pdf-exacto";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
       try {
         const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
-        const m = t.match(/const APP_VER = "([^"]+)"/);
+        const m = t.match(/const APP_VER = "2026-12-09-pdf-exacto"]+)"/);
         if (m && m[1] !== APP_VER) {
           avisoVersion = true;
           const d = document.createElement("div"); d.id = "fegNuevaVersion";
