@@ -971,6 +971,123 @@
     html[data-tema="oscuro"] .crm-alerta { background: #4a1d18; color: #fca5a5; }
     html[data-tema="oscuro"] .crm-vacio { border-color: #333; }
     .crm-etapas[hidden] { display: none !important; }
+    /* Pulido (estilo Emil): entradas cortas con ease-out y escalonado; nada de movimiento con "reducir movimiento" */
+    @keyframes fegSube { from { opacity: 0; transform: translateY(6px); } }
+    .crm-fin button { animation: fegSube 220ms cubic-bezier(.23,1,.32,1) both; }
+    .crm-fin button:nth-child(2) { animation-delay: 30ms; } .crm-fin button:nth-child(3) { animation-delay: 60ms; } .crm-fin button:nth-child(4) { animation-delay: 90ms; } .crm-fin button:nth-child(5) { animation-delay: 120ms; }
+    .feg-hist .ev { animation: fegSube 240ms cubic-bezier(.23,1,.32,1) both; }
+    .feg-hist .ev:nth-child(2) { animation-delay: 35ms; } .feg-hist .ev:nth-child(3) { animation-delay: 70ms; } .feg-hist .ev:nth-child(4) { animation-delay: 105ms; } .feg-hist .ev:nth-child(n+5) { animation-delay: 140ms; }
+    .crm-fin button .pt { transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+    @media (hover: hover) and (pointer: fine) { .crm-fin button:hover .pt { transform: scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) {
+      .crm-fin button, .feg-hist .ev { animation: fegPdfIn 150ms ease-out both; animation-delay: 0ms !important; }
+      .feg-crm-cot, .crm-fin button, .crm-fin button .pt { transition: none; }
+      .feg-crm-cot:active, .crm-fin button:active { transform: none; }
+      .crm-ficha-nueva, .crm-ficha-nueva .hoja, .crm-nuevo, .crm-nuevo .caja { animation-name: fegPdfIn; }
+    }
+    /* Cabecera de la cotización: los botones van en su propia fila, debajo del título */
+    #cotCab { flex-wrap: wrap; }
+    #cotCab > .min-w-0 { flex: 1 1 100%; }
+    #cotCab > .shrink-0 { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; order: -1; }
+    #cotCab > .shrink-0 > button[hidden] { display: none; }
+    /* Historial de actualizaciones */
+    .feg-hist .caja { width: min(680px, 100%); padding: 0; display: flex; flex-direction: column; }
+    .feg-hist .cab { display: flex; align-items: flex-start; gap: 10px; padding: 16px 18px; border-bottom: 1px solid #eef1f4; position: sticky; top: 0; background: #fff; z-index: 1; }
+    .feg-hist .cab > div { flex: 1; } .feg-hist h4 { margin: 0; } .feg-hist .cab small { font-size: 12px; color: #64748b; }
+    .feg-hist .lin { padding: 14px 18px 18px 34px; position: relative; }
+    .feg-hist .lin::before { content: ""; position: absolute; left: 22px; top: 20px; bottom: 24px; width: 2px; background: #eef1f4; }
+    .feg-hist .ev { position: relative; padding-bottom: 14px; }
+    .feg-hist .ev::before { content: ""; position: absolute; left: -17px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid #ffab00; }
+    .feg-hist .top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .feg-hist .top b { font-size: 13px; color: #1e293b; } .feg-hist .top span { font-size: 11.5px; color: #64748b; }
+    .feg-hist ul { margin: 6px 0 0; padding: 0; list-style: none; border: 1px solid #eef1f4; border-radius: 12px; overflow: hidden; }
+    .feg-hist li { padding: 8px 10px; font-size: 12.5px; color: #334155; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+    .feg-hist li + li { border-top: 1px solid #f1f5f9; }
+    .feg-hist li em { font-style: normal; font-weight: 700; color: #c27803; }
+    .feg-hist .ad { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-left: auto; }
+    .feg-hist s { color: #94a3b8; } .feg-hist s i, .feg-hist strong i { font-style: italic; font-weight: 400; color: #94a3b8; }
+    .feg-hist strong { color: #047857; } .feg-hist .fl { color: #cbd5e1; }
+    .feg-hist .vacio { font-size: 13px; color: #64748b; }
+    @media (max-width: 560px) { .feg-hist .ad { margin-left: 0; width: 100%; } }
+    html[data-tema="oscuro"] .feg-hist .cab { background: #1e1e1e; border-color: #2e2e2e; } html[data-tema="oscuro"] .feg-hist .top b, html[data-tema="oscuro"] .feg-hist li { color: #e5e5e2; }
+    html[data-tema="oscuro"] .feg-hist ul, html[data-tema="oscuro"] .feg-hist li + li { border-color: #2e2e2e; } html[data-tema="oscuro"] .feg-hist .lin::before { background: #2e2e2e; } html[data-tema="oscuro"] .feg-hist .ev::before { background: #1e1e1e; }
+    html[data-tema="oscuro"] .feg-hist strong { color: #6ee7b7; }
+    /* ===== Ajustes para el teléfono ===== */
+    .crm-filt-btn { display: none; }
+    @media (max-width: 640px) {
+      /* encabezado de la app */
+      header .feg-logo { width: 100px !important; height: 30px !important; }
+      #btnBackHomeTxt { display: none; }
+      #btnBackHome { padding-left: 10px; padding-right: 10px; }
+      header button[onclick="nuevaCotizacion()"] span { display: none; }
+      header button[onclick="nuevaCotizacion()"] { padding-left: 10px; padding-right: 10px; }
+      /* cabecera de la cotización: los botones van debajo del título */
+      #cotCab > .shrink-0 > button { flex: 1 1 auto; }
+      /* CRM */
+      #crmView .feg-sis { margin-bottom: 12px; }
+      .crm-top { flex-wrap: nowrap; gap: 8px; }
+      .crm-sw { font-size: 16px; gap: 7px; padding-right: 2px; letter-spacing: .03em; }
+      .crm-top .crm-acc { width: auto !important; flex-wrap: nowrap; }
+      .crm-top .crm-acc .crm-btn { flex: 0 0 auto !important; padding: 9px 11px; }
+      .crm-top .crm-acc .txt { display: none; }
+      .crm-filtros { margin-top: 12px; }
+      .crm-filt-btn { display: inline-flex; flex: 0 0 auto; padding: 9px 12px; }
+      .crm-buscar { flex: 1 1 0; order: -1; }
+      .crm-filtros > select { display: none; flex: 1 1 calc(50% - 4px); }
+      #crmView.filtros-on .crm-filtros > select { display: block; }
+      #crmView.filtros-on .crm-filt-btn { border-color: #ffab00; background: #fff7e6; }
+      .crm-lay { margin-top: 14px; }
+      .crm-cli { padding: 11px 12px; gap: 10px; }
+      .crm-volver { margin: 12px 0 0 12px; }
+      .crm-cab { padding: 14px; gap: 12px; }
+      .crm-id { gap: 12px; }
+      .crm-av.gr { width: 50px; height: 50px; font-size: 17px; border-radius: 15px; }
+      .crm-id h2 { font-size: 17px; }
+      .crm-kpis div { padding: 10px 12px; }
+      .crm-kpis b { font-size: 14px; }
+      .crm-tabs { padding: 0 8px; }
+      .crm-tabs button { padding: 11px 8px; font-size: 12px; }
+      .crm-cuerpo { padding: 10px; }
+      .crm-blq, .crm-sec, .crm-exp { border-radius: 14px; }
+      .crm-blq { padding: 12px; }
+      .crm-blq-t h5 { font-size: 13px; }
+      .crm-opc { padding: 11px 12px; }
+      .crm-opc-t { align-items: flex-start; }
+      .crm-opc-t > span { flex-wrap: wrap; }
+      .crm-datos { gap: 6px; }
+      .crm-subir .crm-in { flex: 1 1 100%; }
+      .crm-subir .crm-btn { flex: 1 1 100%; }
+      .crm-op { grid-template-columns: 1fr; }
+      .crm-acc-prop .crm-btn { width: 100%; }
+      .crm-exp summary { padding: 11px 12px; font-size: 11px; }
+      .crm-exp-cab { flex-direction: column; align-items: stretch; }
+      .crm-etapas { padding: 8px 12px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+      .crm-et { padding: 7px 10px; font-size: 12px; }
+      /* tabla de clientes como tarjetas */
+      .crm-tabla { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+      .crm-tabla .tt { background: #fff; border: 1px solid #e8ecf1; border-radius: 14px; margin-bottom: 8px; padding: 10px 12px; }
+      .crm-tabla .scroll { overflow: visible; }
+      .crm-tabla table { min-width: 0; display: block; }
+      .crm-tabla thead { display: none; }
+      .crm-tabla tbody { display: flex; flex-direction: column; gap: 8px; }
+      .crm-tabla tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 12px; background: #fff; border: 1px solid #e8ecf1; border-radius: 14px; }
+      .crm-tabla td { display: block; padding: 0; border: 0; }
+      .crm-tabla td:nth-child(1) { grid-column: 1; }
+      .crm-tabla td:nth-child(4) { grid-column: 2; grid-row: 1; text-align: right; }
+      .crm-tabla td:nth-child(2) { grid-column: 1 / -1; font-size: 12px; }
+      .crm-tabla td:nth-child(2) small { display: inline; margin-left: 4px; }
+      .crm-tabla td:nth-child(3), .crm-tabla td:nth-child(5) { display: inline-block; font-size: 11.5px; }
+      .crm-tabla td:nth-child(5):not(:empty)::before { content: "N° "; color: #94a3b8; }
+      .crm-tabla td:nth-child(6) { grid-column: 1; }
+      .crm-tabla td:nth-child(7) { grid-column: 2; grid-row: 4; text-align: right; align-self: center; }
+      .crm-tabla td[colspan] { grid-column: 1 / -1; }
+      .crm-tabla tbody tr:has(td[colspan]) { display: block; padding: 0; border: 0; background: transparent; }
+      html[data-tema="oscuro"] .crm-tabla .tt, html[data-tema="oscuro"] .crm-tabla tbody tr { background: #1e1e1e; border-color: #2e2e2e; }
+      /* formulario de cliente nuevo */
+      .crm-ficha-nueva header { padding: 12px 14px; }
+      .crm-ficha-nueva header small { display: block; }
+    }
+    @media (max-width: 380px) { .crm-sw .crm, .crm-sw .dot { display: none; } }
     /* Formulario de cliente nuevo */
     .crm-ficha-nueva { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 16px; background: rgb(20 20 20 / .45); animation: fegPdfIn 160ms ease-out; }
     .crm-ficha-nueva .hoja { width: min(980px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: #f8f7f4; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px -20px rgb(0 0 0 / .5); animation: fegPdfCaja 220ms cubic-bezier(.23,1,.32,1); }
@@ -1015,7 +1132,10 @@
     .crm-vend .ic { font-size: 16px; } .crm-vend p { flex: 1; font-size: 12.5px; color: #475569; } .crm-vend p b { color: #1e293b; }
     html[data-tema="oscuro"] .crm-vend { background: #221c10; border-color: #4a3a14; } html[data-tema="oscuro"] .crm-vend p { color: #cfcfcb; } html[data-tema="oscuro"] .crm-vend p b { color: #f2f2f0; }
     /* En el CPQ */
-    .feg-crm-cot { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #8a5a00; background: #fff4d6; border: 1px solid #ffd98a; cursor: pointer; transition: transform 140ms ease-out, background-color 150ms ease-out; }
+    .feg-crm-cot { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #8a5a00; background: #fff4d6; border: 1px solid #ffd98a; cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 150ms ease-out, border-color 150ms ease-out; }
+    .feg-crm-cot .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgb(255 255 255 / .7); }
+    .feg-crm-cot .pt.vacio { background: transparent; border: 1.5px solid currentColor; box-shadow: none; }
+    @media (hover: hover) and (pointer: fine) { .feg-crm-cot:hover { background: #ffecbf; border-color: #ffc95c; } .feg-crm-cot.pri:hover { background: #ffb81f; border-color: #ffb81f; } .feg-crm-cot.pri.hecha:hover { background: #ccf5db; border-color: #6ee7a0; } }
     .feg-crm-cot[hidden] { display: none; }
     .feg-crm-cot:active { transform: scale(.97); }
     .feg-crm-cot.pri { background: #ffab00; border-color: #ffab00; color: #2b2b2b; }
@@ -1096,7 +1216,9 @@
     .crm-sec h4 small { margin-left: auto; white-space: nowrap; font-size: 10.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #c2410c; background: #fff7ed; border-radius: 999px; padding: 2px 8px; }
     .crm-sec h4 small.ok { color: #047857; background: #ecfdf5; }
     .crm-sec h4 small:empty { display: none; }
-    .crm-campo.falta label::after { content: " •"; color: #f59e0b; }
+    .crm-sec h4 small.opc { color: #94a3b8; background: #f1f5f9; }
+    html[data-tema="oscuro"] .crm-sec h4 small.opc { color: #a3a3a0; background: #2a2a2a; }
+    .crm-campo.falta label::after { content: " *"; color: #e11d48; }
     .crm-campo.falta .crm-in { border-color: #fcd9a6; background: #fffbf3; }
     .crm-bloque { margin-top: 12px; border: 1px solid #eef1f4; border-radius: 16px; padding: 12px; background: #fbfbfa; }
     .crm-bloque .crm-sec { background: #fff; }
@@ -2234,11 +2356,12 @@
           </div>
         </div>
         <div class="crm-acc">
-          <button type="button" class="crm-btn" onclick="crmCargar(true)" title="Traer los cambios más recientes"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>Actualizar</button>
-          <button type="button" class="crm-btn pri" onclick="crmNuevo()">+ Nuevo cliente</button>
+          <button type="button" class="crm-btn" onclick="crmCargar(true)" title="Traer los cambios más recientes"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg><span class="txt">Actualizar</span></button>
+          <button type="button" class="crm-btn pri" onclick="crmNuevo()">+ Nuevo<span class="txt"> cliente</span></button>
         </div>
       </div>
       <div class="crm-filtros">
+        <button type="button" class="crm-btn crm-filt-btn" id="crmFiltBtn" onclick="document.getElementById('crmView').classList.toggle('filtros-on'); this.setAttribute('aria-expanded', document.getElementById('crmView').classList.contains('filtros-on'))" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros</button>
         <label class="crm-buscar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="crmBuscar" placeholder="Buscar nombre, empresa, teléfono o NIC…" oninput="crmPintarLista()" aria-label="Buscar cliente"></label>
         <select id="crmTipo" class="crm-in" onchange="crmPintar()" aria-label="Tipo de proyecto"><option value="">Todos los tipos</option><option value="hibrido">Híbrido</option><option value="ongrid">Inyección</option><option value="integracion">Integración</option></select>
         <select id="crmVend" class="crm-in" onchange="crmPintar()" aria-label="Vendedor"><option value="">Todos los vendedores</option></select>
@@ -2356,7 +2479,7 @@
 
         <!-- Tarjeta 0: Cotización actual y cotizaciones guardadas -->
         <div class="order-1 lg:order-none bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start justify-between gap-3" id="cotCab">
             <div class="min-w-0">
               <h2 id="quoteTitle" class="text-base font-bold text-slate-900 truncate">Nueva Cotización</h2>
               <p id="quoteStatus" class="text-[11px] text-slate-500 mt-0.5">Se guarda sola en cuanto escribas el nombre del cliente.</p>
@@ -2365,8 +2488,9 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" onclick="showHome()" title="Volver a la lista de cotizaciones" class="hidden lg:inline-block px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">← Lista</button>
+              <button type="button" onclick="verHistorial()" class="feg-crm-cot" title="Quién actualizó, a qué hora, qué cambió y cómo estaba antes">🕘 Historial</button>
               <button type="button" id="btnCrmAgregar" hidden onclick="crmAgregarDesdeCot()" class="feg-crm-cot">+ Agregar al CRM</button>
-              <button type="button" id="btnCrmTerminar" hidden onclick="crmTerminarCot()" class="feg-crm-cot pri">✓ Terminar cotización</button>
+              <button type="button" id="btnCrmTerminar" hidden onclick="crmTerminarCot()" class="feg-crm-cot pri" aria-haspopup="dialog">Etapa</button>
               <button type="button" onclick="guardarCotizacion(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Guardar</button>
             </div>
           </div>
@@ -2696,7 +2820,7 @@
               <div class="feg-espera-ico"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
               <b>Esperando respuesta de ingeniería</b>
               <span id="fegAvisoIngTxt"></span>
-              <small>Los vendedores pueden cotizar hasta 24 kW de inversor (en cualquier combinación) y hasta 4 baterías. Mientras tanto, puedes seguir trabajando en las otras opciones.</small>
+              <small>Los vendedores pueden cotizar hasta 24 kW de inversor (en cualquier combinación) y hasta 4 baterías. La revisión es por proyecto: cuando ingeniería lo apruebe, se libera todo junto.</small>
             </div>
           </div>
           <!-- Encabezado de la hoja de cotización: fecha, número y quién la trabajó -->
@@ -4967,7 +5091,7 @@
         const nums = [...new Set(o.cotizaciones.map(q => q.numero).filter(Boolean))].join(", ");
         return `<tr onclick="crmIrProyecto('${crmE(o.id)}')">
           <td><div class="tc"><span class="crm-av sm">${crmE(crmIni(o.nombre))}</span><div><b>${crmE(o.nombre)}</b><small>${crmE(o.vendedor || "Sin vendedor")}</small></div></div></td>
-          <td>${crmE(o.empresa || "—")}<small>${crmE(o.provincia || "")}</small></td>
+          <td>${o.empresa ? crmE(o.empresa) : ""}<small>${crmE(o.provincia || "")}</small></td>
           <td>${o.tipo ? `<span class="crm-tag">${CRM_TIPO[o.tipo] || crmE(o.tipo)}</span>` : "—"}</td>
           <td><span class="crm-pill" style="--c:${et.c}">${o.pausado ? "Pausado · " : ""}${et.n.split(" (")[0]}</span>${o.vencidas ? ` <span class="crm-alerta">${o.vencidas} vencida${o.vencidas > 1 ? "s" : ""}</span>` : ""}</td>
           <td class="num">${crmE(nums || "—")}</td>
@@ -5023,31 +5147,34 @@
     const CRM_SN = ["Sí", "No"];
     const crmSi = (v) => v === true || v === "Sí";
     function crmOpts(sel) { const s = document.getElementById(sel); return s ? [...s.options].filter(x => x.value).map(x => [x.value, x.textContent.trim()]) : []; }
+    const CRM_REQ_PROP = ["tipo", "consumo", "contrato", "provincia"];   // en "Datos para formular la propuesta"
+    const crmEsReq = (k) => (typeof CRM_REQ !== "undefined" && CRM_REQ[k]) || CRM_REQ_PROP.includes(k);
     function crmCampo(o, k, t, tipo, ops, ancho) {
       const v = o[k] == null ? "" : (o[k] === true ? "Sí" : o[k] === false ? "No" : o[k]);
       const id = crmE(o.id);
-      let inp, falta = tipo !== "fijo" && String(v).trim() === "";
+      const req = tipo !== "fijo" && crmEsReq(k);
+      let inp, falta = req && String(v).trim() === "";
       if (tipo === "fijo") inp = `<div class="fijo">${crmE(v) || "—"}</div>`;
       else if (tipo === "select" || tipo === "si") {
         const L = tipo === "si" ? CRM_SN : ops;
         inp = `<select class="crm-in" onchange="crmSet('${id}','${k}',this.value,this)"><option value="">—</option>${L.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${crmE(val)}"${String(val) === String(v) ? " selected" : ""}>${crmE(lab)}</option>`; }).join("")}</select>`;
       } else if (tipo === "area") inp = `<textarea class="crm-in" rows="2" onchange="crmSet('${id}','${k}',this.value.trim(),this)">${crmE(v)}</textarea>`;
       else inp = `<input class="crm-in" type="${tipo || "text"}" value="${crmE(v)}"${tipo === "number" ? ' inputmode="decimal"' : ""} onchange="crmSet('${id}','${k}',this.value.trim(),this)">`;
-      return `<div class="crm-campo${ancho ? " " + ancho : ""}${falta ? " falta" : ""}"><label>${t}</label>${inp}</div>`;
+      return `<div class="crm-campo${ancho ? " " + ancho : ""}${req ? " req" : ""}${falta ? " falta" : ""}"${req ? ` data-k="${k}"` : ""}><label>${t}</label>${inp}</div>`;
     }
     // Sección con título, número y cuántos campos están llenos
     function crmSeccion(num, titulo, campos, extra) {
-      const total = (campos.match(/class="crm-campo/g) || []).length, faltan = (campos.match(/ falta"/g) || []).length;
-      return `<div class="crm-sec"><h4>${num ? `<span class="n">${num}</span>` : ""}${titulo}<small class="${faltan ? "" : "ok"}">${faltan ? `${total - faltan} de ${total}` : "✓ Completo"}</small></h4><div class="crm-campos">${campos}</div>${extra || ""}</div>`;
+      const reqs = (campos.match(/ req[" ]/g) || []).length, faltan = (campos.match(/ falta"/g) || []).length;
+      const chip = reqs ? (faltan ? `<small>Faltan ${faltan} obligatorio${faltan > 1 ? "s" : ""}</small>` : `<small class="ok">✓ Obligatorios listos</small>`) : `<small class="opc">Opcional</small>`;
+      return `<div class="crm-sec"><h4>${num ? `<span class="n">${num}</span>` : ""}${titulo}${chip}</h4><div class="crm-campos">${campos}</div>${extra || ""}</div>`;
     }
     // Al guardar un campo no se vuelve a dibujar todo (así no se pierde el cursor al pasar al siguiente)
     function crmMarcar(el, v) {
       const c = el && el.closest(".crm-campo"); if (!c) return;
-      if (!/porque|batId|batQty/.test(el.getAttribute("onchange") || "")) c.classList.toggle("falta", String(v).trim() === "");
-      const sec = c.closest(".crm-sec"), sm = sec && sec.querySelector("h4 small"); if (!sm) return;
-      const total = sec.querySelectorAll(".crm-campo").length, f = sec.querySelectorAll(".crm-campo.falta").length;
-      const eqSec = !!sec.querySelector(".crm-eq");
-      sm.className = f ? "" : "ok"; sm.textContent = f ? (eqSec ? `${f} por llenar` : `${total - f} de ${total}`) : "✓ Completo";
+      if (c.classList.contains("req")) c.classList.toggle("falta", String(v).trim() === "");
+      const sec = c.closest(".crm-sec"), sm = sec && sec.querySelector("h4 small"); if (!sm || sm.classList.contains("opc")) return;
+      const f = sec.querySelectorAll(".crm-campo.req.falta").length;
+      sm.className = f ? "" : "ok"; sm.textContent = f ? `Faltan ${f} obligatorio${f > 1 ? "s" : ""}` : "✓ Obligatorios listos";
     }
     function crmRefrescarCab() {
       const tmp = document.createElement("div"), box = document.getElementById("crmPerfil");
@@ -5135,7 +5262,8 @@
         if (tipo === "select") inp = `<select class="crm-in" onchange="crmEqSet('${id}',${i},'${k}',this.value,this)"><option value="">—</option>${ops.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${crmE(val)}"${String(val) === String(v) ? " selected" : ""}>${crmE(lab)}</option>`; }).join("")}</select>`;
         else if (tipo === "area") inp = `<textarea class="crm-in" rows="2" onchange="crmEqSet('${id}',${i},'${k}',this.value.trim(),this)" placeholder="Ej.: el cliente quiere respaldo para la nevera y los aires de noche">${crmE(v)}</textarea>`;
         else inp = `<input class="crm-in" type="${tipo || "text"}" value="${crmE(v)}"${tipo === "number" ? ' inputmode="decimal" min="0"' : ""} onchange="crmEqSet('${id}',${i},'${k}',this.value.trim(),this)">`;
-        return `<div class="crm-campo${w ? " " + w : ""}${String(v).trim() === "" && !/porque|batId|batQty/.test(k) ? " falta" : ""}"><label>${t}</label>${inp}</div>`;
+        const rq = ["panelQty", "panelW", "invId", "estructura"].includes(k);
+        return `<div class="crm-campo${w ? " " + w : ""}${rq ? " req" : ""}${rq && String(v).trim() === "" ? " falta" : ""}"><label>${t}</label>${inp}</div>`;
       };
       return `<div class="crm-campos">${ce("panelQty", "Paneles (cantidad)", "number")}${ce("panelW", "Potencia del panel (W)", "number")}${ce("panelMarca", "Marca del panel", "select", crmOpts("panelMarca").map(x => x[1]))}
         ${ce("invId", "Inversor", "select", invs, "w2")}${ce("invQty", "Cantidad", "number")}${ce("batId", "Batería", "select", bats, "w2")}${ce("batQty", "Cantidad", "number")}
@@ -5522,7 +5650,7 @@
     function crmBotonesCot() {
       const q = typeof getCurrentProposal === "function" ? getCurrentProposal() : null;
       const t = document.getElementById("btnCrmTerminar"), a = document.getElementById("btnCrmAgregar");
-      if (t) { t.hidden = !q; if (q) t.textContent = q.crmEtapa && CRM_ET[q.crmEtapa] ? `✓ Terminada · ${CRM_ET[q.crmEtapa].n.split(" (")[0]}` : "✓ Terminar cotización"; t.classList.toggle("hecha", !!(q && q.crmEtapa)); }
+      if (t) { t.hidden = !q; if (q) t.innerHTML = q.crmEtapa && CRM_ET[q.crmEtapa] ? `<span class="pt" style="--c:${CRM_ET[q.crmEtapa].c}"></span>Etapa: ${CRM_ET[q.crmEtapa].n.split(" (")[0]}` : `<span class="pt vacio"></span>Etapa`; t.classList.toggle("hecha", !!(q && q.crmEtapa)); }
       if (a) {
         let enCrm = false;
         if (q && esAdminCRM() && !q.crmId) { const recs = Object.keys(CRM.recs).length ? CRM.recs : crmLeerLocal(); enCrm = Object.values(recs).some(r => !r.borrado && (r.cot === q.id || (r.cots || []).includes(q.id))); }
@@ -5548,7 +5676,7 @@
       const f = document.getElementById("crmFin"); if (f) f.remove();
       crmBotonesCot(); renderSavedQuotes && renderSavedQuotes();
       if (esAdminCRM()) { CRM.recs = Object.keys(CRM.recs).length ? CRM.recs : crmLeerLocal(); crmSincVend(); }
-      showToast(`Cotización terminada · ${CRM_ET[k].n}`, "success");
+      showToast(`Etapa: ${CRM_ET[k].n}`, "success");
     }
     function crmAgregarDesdeCot() {
       const q0 = getCurrentProposal(); if (!q0) return;
@@ -5564,12 +5692,13 @@
       showToast(`${q0.clientName || "Cliente"} agregado al CRM`, "success");
     }
     // Nuevo cliente: la ficha completa de Información, como un formulario
-    const CRM_REQ = { nombre: "Cliente / encargado", telefono: "Teléfono", vendedorId: "Asesor asignado", tipoProyecto: "Tipo de proyecto", provincia: "Provincia", direccion: "Dirección / ubicación" };
+    // Obligatorios: solo lo que hace falta para formular la propuesta
+    const CRM_REQ = { nombre: "Cliente / encargado", telefono: "Teléfono", vendedorId: "Asesor asignado", tipoProyecto: "Tipo de proyecto", distribuidora: "Distribuidora (EDE)", contrato: "NIC / Contrato", provincia: "Provincia" };
     function crmNuevo() {
       CRM.borrador = { id: "__nuevo", manual: true, subidoPor: crmYo(), cotizaciones: [], opciones: [] };
       const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "crmNuevo";
       d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="crmNuevoT">
-          <header><div><h4 id="crmNuevoT">Nuevo cliente</h4><small>Ficha del expediente · los campos con <b>*</b> son obligatorios</small></div>
+          <header><div><h4 id="crmNuevoT">Nuevo cliente</h4><small>Ficha del expediente · solo los campos con <b>*</b> son obligatorios (los que hacen falta para la propuesta)</small></div>
             <div class="prog"><span id="crmNuevoN"></span><i><b id="crmNuevoB"></b></i></div>
             <button type="button" class="crm-x" title="Cerrar" onclick="crmNuevoCerrar()">×</button></header>
           <div class="cuerpo" id="crmNuevoC">${crmHtmlInfo(CRM.borrador)}</div>
@@ -5578,14 +5707,13 @@
       d.addEventListener("keydown", e => { if (e.key === "Escape") crmNuevoCerrar(); });
       document.body.appendChild(d); document.body.style.overflow = "hidden";
       // obligatorios
-      d.querySelectorAll(".crm-campo").forEach(c => { const ctl = c.querySelector("[onchange]"); const m = ctl && /'__nuevo','(\w+)'/.exec(ctl.getAttribute("onchange")); if (m && CRM_REQ[m[1]]) { c.classList.add("req"); c.dataset.k = m[1]; } });
       crmNuevoProg();
       setTimeout(() => { const f = d.querySelector('[data-k="nombre"] input'); if (f) f.focus(); }, 60);
     }
     function crmNuevoProg() {
       const c = document.getElementById("crmNuevoC"); if (!c) return;
-      const tot = c.querySelectorAll(".crm-campo [onchange]").length, f = c.querySelectorAll(".crm-campo.falta").length;
-      document.getElementById("crmNuevoN").textContent = `${tot - f} de ${tot} campos`;
+      const tot = c.querySelectorAll(".crm-campo.req").length, f = c.querySelectorAll(".crm-campo.req.falta").length;
+      document.getElementById("crmNuevoN").textContent = f ? `${tot - f} de ${tot} obligatorios` : "✓ Obligatorios listos";
       document.getElementById("crmNuevoB").style.transform = `scaleX(${tot ? (tot - f) / tot : 0})`;
     }
     function crmNuevoCerrar(forzar) {
@@ -6200,12 +6328,95 @@
       const now = new Date().toISOString();
       // Lo que ya existía y cambió lleva la hora de ahora; lo nuevo conserva su hora (o la de ahora)
       changed.forEach(q => { if (beforeMap.has(q.id) || !q.updatedAt) q.updatedAt = now; });
+      changed.forEach(q => { try { histAnotar(beforeMap.has(q.id) ? JSON.parse(beforeMap.get(q.id)) : null, q); } catch (e) { console.warn("historial", e); } });
       const ids = new Set(list.map(q => q.id));
       const removed = before.filter(q => !ids.has(q.id)).map(q => q.id);
       if (!writeQuotesLocal(list)) return false;
       changed.forEach(q => cloudPushProposal(q));
       removed.forEach(id => cloudDeleteProposal(id));
       return true;
+    }
+    // =========================================================================
+    // HISTORIAL DE CAMBIOS de cada proyecto: quién, cuándo, qué cambió y cómo estaba antes
+    // =========================================================================
+    const HIST_MAX = 400, HIST_JUNTAR_MIN = 5;
+    function histNomEst(id) { const s = document.getElementById("quickStructureSelect"), o = s && [...s.options].find(x => x.value === id); return o ? o.textContent.trim() : (id || ""); }
+    // Lo que se vigila de cada opción ($ = tiene que ver con precios)
+    function histOpcion(o) {
+      const inv = (o.inverterRows || []).filter(r => +r.qty).map(r => `${r.qty} × ${(getInverter(r.invId) || {}).name || r.invId}`).join(" + ");
+      const bat = o.batteryId && o.batteryId !== "none" && +o.batteryQty ? `${o.batteryQty} × ${(getBattery(o.batteryId) || {}).name || o.batteryId}` : "Sin batería";
+      const p = o.params || {};
+      return {
+        "Nombre de la opción": o.name, "Nombre del proyecto": o.projectName,
+        "Consumo (kWh/mes)": o.consumo, "Título del consumo": (CONSUMO_TIT[o.consumoTit] || "") + (o.consumoTit === "prom" && o.consumoMeses ? ` (${o.consumoMeses} meses)` : ""),
+        "Provincia": o.province, "Tipo de sistema": ({ hibrido: "Híbrido", ongrid: "Inyección", integracion: "Integración" })[o.modalidad] || o.modalidad,
+        "Paneles": +o.panelQty ? `${o.panelQty} × ${o.panelW || "?"} W${o.panelMarca ? " " + o.panelMarca : ""}` : "Sin paneles",
+        "Inversores": inv || "Sin inversor", "Baterías": bat, "Estructura": histNomEst(o.structure),
+        "Partidas adicionales": (o.lineItems || []).filter(i => i.role === "custom").map(i => `${i.cant || 1} × ${i.concepto || "ítem"}`).join(", "),
+        "$Precio total": +o.total ? fmtUSD(o.total) : "", "$Tipo de precio": ({ standard: "Estándar", estandar: "Estándar", consensuado: "Consensuado", premium: "Premium", especial: "Especial" })[p.tipoPrecio] || p.tipoPrecio, "$Precio consensuado (US$)": p.precioConsensuado, "$Índice de costo": o.indiceCosto,
+        "Aprobación de ingeniería": o.aprobIng ? `Aprobada por ${o.aprobIng.por}` : "", "Propuesta guardada": o.propGuardada ? "Sí" : ""
+      };
+    }
+    function histProyecto(q) {
+      const d = q.datos || {};
+      return {
+        "Cliente": q.clientName, "NIC / Contrato": d.contrato, "Tipo de cliente": d.tipo === "comercial" ? "Comercial" : "Residencial",
+        "Ley 57-07": d.sinLey ? "No" : "Sí", "Financiamiento": d.sinFin ? "No" : "Sí", "Idioma": d.idioma === "en" ? "Inglés" : "Español", "Tarifa": d.tarifa,
+        "Vendedor": q.vendedorNombre || (q.vendedorId ? "" : "Propuestas Ingeniería"), "Número": q.numero,
+        "Verificación de ingeniería": q.verifIng ? `En verificación por ${q.verifIng.por}` : "",
+        "Etapa en el CRM": q.crmEtapa && typeof CRM_ET !== "undefined" && CRM_ET[q.crmEtapa] ? CRM_ET[q.crmEtapa].n : ""
+      };
+    }
+    function histDiff(antes, despues) {
+      const out = [], v = (x) => (x == null || x === "") ? "" : String(x);
+      const cmp = (op, a, b) => Object.keys(b).forEach(k => { if (v(a[k]) !== v(b[k])) out.push({ op, c: k, a: v(a[k]), d: v(b[k]) }); });
+      cmp("", histProyecto(antes), histProyecto(despues));
+      const ao = new Map((antes.options || []).map(o => [o.id, o]));
+      (despues.options || []).forEach(o => {
+        const x = ao.get(o.id);
+        if (!x) out.push({ op: o.name || "Opción", c: "Opción", a: "", d: "Se agregó" });
+        else cmp(o.name || x.name || "Opción", histOpcion(x), histOpcion(o));
+      });
+      const ids = new Set((despues.options || []).map(o => o.id));
+      (antes.options || []).forEach(o => { if (!ids.has(o.id)) out.push({ op: o.name || "Opción", c: "Opción", a: o.name || "", d: "Se eliminó" }); });
+      return out;
+    }
+    function histAnotar(antes, q) {
+      const quien = (PERFIL && (PERFIL.full_name || PERFIL.email)) || (SESION && SESION.user.email) || "Este equipo";
+      const ahora = new Date().toISOString();
+      const H = Array.isArray(q.historial) ? q.historial : (antes && Array.isArray(antes.historial) ? antes.historial : []);
+      if (!antes) { q.historial = [{ t: q.createdAt || ahora, quien, cambios: [{ op: "", c: "Proyecto", a: "", d: "Creado" }] }].concat(H).slice(0, HIST_MAX); return; }
+      const cambios = histDiff(antes, q); if (!cambios.length) { q.historial = H; return; }
+      const u = H[0];
+      // cambios seguidos de la misma persona (en pocos minutos) van en la misma actualización
+      if (u && u.quien === quien && Date.now() - Date.parse(u.t) < HIST_JUNTAR_MIN * 60000 && !(u.cambios || []).some(c => c.c === "Proyecto")) {
+        cambios.forEach(c => {
+          const e = u.cambios.find(x => x.op === c.op && x.c === c.c);
+          if (e) e.d = c.d; else u.cambios.push(c);
+        });
+        u.cambios = u.cambios.filter(x => x.a !== x.d); u.t = ahora;
+        q.historial = u.cambios.length ? H : H.slice(1);
+      } else q.historial = [{ t: ahora, quien, cambios }].concat(H).slice(0, HIST_MAX);
+    }
+    function verHistorial() {
+      flushSave();
+      const q = getCurrentProposal(); if (!q) { showToast("Abre o guarda una cotización primero", "info"); return; }
+      const precios = puede.verCostos();
+      const H = (q.historial || []).map(e => Object.assign({}, e, { cambios: (e.cambios || []).filter(c => precios || !c.c.startsWith("$")) })).filter(e => e.cambios.length);
+      const fecha = (t) => new Date(t).toLocaleString("es-DO", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+      const val = (x) => x ? escapeHtml(x) : `<i>vacío</i>`;
+      const d = document.createElement("div"); d.className = "crm-nuevo feg-hist"; d.id = "fegHist";
+      d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="fegHistT">
+          <div class="cab"><div><h4 id="fegHistT">Historial de actualizaciones</h4><small>${escapeHtml(q.clientName || "Proyecto")}${q.numero ? " · " + escapeHtml(q.numero) : ""} · ${H.length} actualizaci${H.length === 1 ? "ón" : "ones"}</small></div><button type="button" class="crm-x" title="Cerrar" onclick="document.getElementById('fegHist').remove()">×</button></div>
+          <div class="lin">${H.map((e, i) => `<div class="ev">
+              <div class="top"><b>${i === H.length - 1 && e.cambios[0].c === "Proyecto" ? "Creación" : "Actualización " + (H.length - i)}</b><span>${escapeHtml(e.quien)} · ${fecha(e.t)}</span></div>
+              <ul>${e.cambios.map(c => c.c === "Proyecto" ? `<li>Se creó el proyecto</li>` : c.c === "Opción" ? `<li><em>${escapeHtml(c.op)}</em>: ${c.d === "Se agregó" ? "se agregó la opción" : "se eliminó la opción"}</li>`
+                : `<li>${c.op ? `<em>${escapeHtml(c.op)}</em> · ` : ""}<b>${escapeHtml(c.c.replace(/^\$/, ""))}</b><span class="ad"><s>${val(c.a)}</s><span class="fl">→</span><strong>${val(c.d)}</strong></span></li>`).join("")}</ul>
+            </div>`).join("") || `<p class="vacio">Todavía no hay actualizaciones anotadas. Desde ahora, cada cambio que se guarde queda aquí con quién lo hizo, a qué hora y cómo estaba antes.</p>`}</div>
+        </div>`;
+      d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+      d.addEventListener("keydown", e => { if (e.key === "Escape") d.remove(); });
+      document.body.appendChild(d);
     }
     function getCurrentProposal() { return currentQuoteId ? readQuotes().find(x => x.id === currentQuoteId) || null : null; }
 
@@ -6412,6 +6623,28 @@
       if (o.aprobIng && o.aprobIng.firma === firmaDe(o.inverterRows, o.batteryId, o.batteryQty)) return "";
       return m.join(" y ");
     }
+    // ¿La opción pasa del límite de los vendedores? (sin importar si ya se aprobó)
+    function excedeOpcion(o) {
+      const rows = (o.inverterRows || []).map(r => ({ inv: getInverter(r.invId), qty: Number(r.qty) || 0 })).filter(c => c.inv && c.qty > 0);
+      const kw = rows.reduce((a, c) => a + Number(c.inv.kw) * c.qty, 0);
+      const bat = !o.batteryId || o.batteryId === "none" ? 0 : (parseInt(o.batteryQty, 10) || 0);
+      return kw > VEND_MAX_INV_KW || bat > VEND_MAX_BAT;
+    }
+    // Firma del proyecto: las opciones que esperan revisión y sus equipos
+    function firmaProy(q) { return (q.options || []).filter(o => opcionPendiente(o)).map(o => o.id + ":" + firmaDe(o.inverterRows, o.batteryId, o.batteryQty)).join(";"); }
+    const fechaCorta = (t) => t ? new Date(t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    // En cuanto un administrador abre el proyecto, queda "en verificación"
+    function marcarVerificacion(qid) {
+      if (!esAdminProp()) return;
+      const list = readQuotes(), q = list.find(x => x.id === qid); if (!q) return;
+      if (vendDe(q).id === "__ing__") return;
+      const f = firmaProy(q); if (!f) return;
+      if (q.verifIng && q.verifIng.firma === f) return;
+      q.verifIng = { por: (PERFIL && PERFIL.full_name) || (SESION && SESION.user.email) || "Ingeniería", fecha: new Date().toISOString(), firma: f };
+      writeQuotes(list);
+      showToast("Proyecto en verificación: ya no les sale pendiente a los demás administradores", "info");
+      avisarRevisiones();
+    }
     function opcionActual() { const p = getCurrentProposal(); return p && currentOptionId ? p.options.find(o => o.id === currentOptionId) : null; }
     function aprobacionVigente() { const o = opcionActual(); return o && o.aprobIng && o.aprobIng.firma === firmaEquipos() ? o.aprobIng : null; }
     function excedeLimite() {
@@ -6445,24 +6678,31 @@
     function aplicarBloqueoVend() {
       const r = vendFueraDeRango();
       document.body.classList.toggle("feg-precio-ing", !!r);
-      const a = document.getElementById("fegAvisoIngTxt"); if (a) a.textContent = r ? `Esta opción lleva ${r}. Cuando ingeniería la apruebe, aquí mismo verás el precio y podrás imprimirla.` : "";
+      const a = document.getElementById("fegAvisoIngTxt");
+      if (a) { const q = getCurrentProposal(), v = q && q.verifIng && q.verifIng.firma === firmaProy(q) ? q.verifIng : null;
+        a.textContent = !r ? "" : v ? `Ingeniería ya está verificando este proyecto (${v.por}, ${fechaCorta(v.fecha)}). Cuando lo apruebe, aquí mismo verás el precio y podrás imprimirlo.` : `Este proyecto tiene equipos que pasan del límite (${r}). Ingeniería lo va a revisar; cuando lo apruebe, aquí mismo verás el precio.`;
+        const t = document.querySelector("#fegAvisoIng .feg-espera > b"); if (t) t.textContent = v ? "Ingeniería está verificando este proyecto" : "Esperando respuesta de ingeniería"; }
       pintarRevisionIng();
     }
     // Revisión de ingeniería: los administradores aprueban la cotización para que el vendedor la pueda ver
     function pintarRevisionIng() {
       const box = document.getElementById("fegRevIng"); if (!box) return;
-      const exc = excedeLimite(), ap = aprobacionVigente(), o = opcionActual();
-      const fecha = (t) => t ? new Date(t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
-      if (!exc || !currentQuoteId) { box.hidden = true; return; }
+      const q = getCurrentProposal();
+      const exc = q ? (q.options || []).filter(excedeOpcion) : [];
+      if (!q || !exc.length) { box.hidden = true; return; }
+      const aprob = (o) => o.aprobIng && o.aprobIng.firma === firmaDe(o.inverterRows, o.batteryId, o.batteryQty);
+      const todas = exc.every(aprob), ap = todas ? exc.map(o => o.aprobIng).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))[0] : null;
+      const lista = exc.map(o => `${escapeHtml(o.name)}: ${escapeHtml(opcionPendiente(Object.assign({}, o, { aprobIng: null })))}`).join(" · ");
       if (puede.editarPrecios()) {
+        const v = q.verifIng && q.verifIng.firma === firmaProy(q) ? q.verifIng : null;
         box.hidden = false;
-        box.className = "feg-rev " + (ap ? "ok" : "pend");
-        box.innerHTML = ap
-          ? `<div class="ico">✓</div><div class="tx"><b>Aprobada para el vendedor</b><span>${escapeHtml(ap.por || "")} • ${fecha(ap.fecha)} — el vendedor ya puede ver el precio e imprimirla.</span></div><button type="button" class="b2" onclick="quitarAprobacionIng()">Quitar permiso</button>`
-          : `<div class="ico">!</div><div class="tx"><b>Revisión de ingeniería</b><span>Lleva ${escapeHtml(exc)}. El vendedor no puede ver el precio hasta que la apruebes.${o && o.aprobIng ? " (La aprobación anterior era para otros equipos.)" : ""}</span></div><button type="button" class="b1" onclick="aprobarParaVendedor()">Permitir al vendedor ver esta cotización</button>`;
-      } else if (document.body.classList.contains("feg-sin-costos") && ap) {
+        box.className = "feg-rev " + (todas ? "ok" : "pend");
+        box.innerHTML = todas
+          ? `<div class="ico">✓</div><div class="tx"><b>Proyecto aprobado para el vendedor</b><span>${escapeHtml(ap.por || "")} • ${fechaCorta(ap.fecha)} — el vendedor ya ve el precio de ${exc.length === 1 ? "la opción" : "las " + exc.length + " opciones"} que pasaban del límite.</span></div><button type="button" class="b2" onclick="quitarAprobacionIng()">Quitar</button>`
+          : `<div class="ico">!</div><div class="tx"><b>Revisión de ingeniería del proyecto</b><span>${lista}.${v ? ` En verificación por ${escapeHtml(v.por)} desde el ${fechaCorta(v.fecha)} —` : ""} El vendedor no ve el precio de esas opciones hasta que apruebes el proyecto.</span></div><button type="button" class="b1" onclick="aprobarParaVendedor()">Aprobar proyecto</button>`;
+      } else if (document.body.classList.contains("feg-sin-costos") && todas) {
         box.hidden = false; box.className = "feg-rev ok";
-        box.innerHTML = `<div class="ico">✓</div><div class="tx"><b>Revisada por ingeniería</b><span>Aprobada por ${escapeHtml(ap.por || "ingeniería")} • ${fecha(ap.fecha)}</span></div>`;
+        box.innerHTML = `<div class="ico">✓</div><div class="tx"><b>Revisado por ingeniería</b><span>Aprobado por ${escapeHtml(ap.por || "ingeniería")} • ${fechaCorta(ap.fecha)}</span></div>`;
       } else box.hidden = true;
     }
     function cambiarAprobacion(fn) {
@@ -6479,7 +6719,10 @@
       const out = [];
       readQuotes().forEach(q => {
         const v = vendDe(q); if (v.id === "__ing__") return;
-        (q.options || []).forEach(o => { const motivo = opcionPendiente(o); if (motivo) out.push({ q, o, v, motivo, clave: q.id + ":" + o.id + ":" + firmaDe(o.inverterRows, o.batteryId, o.batteryQty) }); });
+        const ops = (q.options || []).filter(o => opcionPendiente(o)); if (!ops.length) return;
+        const f = firmaProy(q);
+        if (q.verifIng && q.verifIng.firma === f) return;   // un administrador ya lo abrió: está en verificación
+        out.push({ q, o: ops[0], ops, v, motivo: ops.map(o => `${o.name}: ${opcionPendiente(o)}`).join(" · "), clave: q.id + ":" + f });
       });
       return out.sort((a, b) => (b.q.updatedAt || "").localeCompare(a.q.updatedAt || ""));
     }
@@ -6494,7 +6737,7 @@
       const nuevas = L.filter(x => !vistos.includes(x.clave));
       if (!nuevas.length) return;
       try { localStorage.setItem(REV_VISTOS, JSON.stringify(vistos.concat(nuevas.map(x => x.clave)).slice(-200))); } catch (e) { }
-      const t = nuevas.length === 1 ? `${nuevas[0].v.nombre} necesita revisión: ${nuevas[0].q.clientName || "cotización"} (${nuevas[0].o.name})` : `${nuevas.length} propuestas de vendedores esperan revisión`;
+      const t = nuevas.length === 1 ? `${nuevas[0].v.nombre} necesita revisión: ${nuevas[0].q.clientName || "cotización"} (${nuevas[0].ops.length === 1 ? "1 opción pasa del límite" : nuevas[0].ops.length + " opciones pasan del límite"})` : `${nuevas.length} proyectos de vendedores esperan revisión`;
       showToast(t, "info");
       // Aviso del sistema (aunque el CPQ esté en otra pestaña), si se dio permiso
       try {
@@ -6510,9 +6753,9 @@
       if (!L.length) { if (box) box.remove(); return; }
       if (!box) { box = document.createElement("div"); box.id = "fegRevPend"; box.className = "feg-rev-pend"; home.insertBefore(box, home.children[1] || null); }
       const permiso = "Notification" in window && Notification.permission === "default";
-      box.innerHTML = `<div class="cab"><span class="pt"></span><b>${L.length === 1 ? "1 propuesta espera" : L.length + " propuestas esperan"} revisión de ingeniería</b>
+      box.innerHTML = `<div class="cab"><span class="pt"></span><b>${L.length === 1 ? "1 proyecto espera" : L.length + " proyectos esperan"} revisión de ingeniería</b>
           ${permiso ? `<button type="button" class="act" onclick="activarAvisosRev()">Avisarme en este equipo</button>` : ""}</div>
-        ${L.slice(0, 6).map(x => `<button type="button" class="fila" onclick="abrirRevision('${x.q.id}','${x.o.id}')"><span class="tx"><b>${escapeHtml(x.q.clientName || "(sin cliente)")} • ${escapeHtml(x.o.name || "")}</b><small>${escapeHtml(x.v.nombre)} • lleva ${escapeHtml(x.motivo)} • ${fmtFecha(x.q.updatedAt)}</small></span><span class="ir">Revisar →</span></button>`).join("")}`;
+        ${L.slice(0, 6).map(x => `<button type="button" class="fila" onclick="abrirRevision('${x.q.id}','${x.o.id}')"><span class="tx"><b>${escapeHtml(x.q.clientName || "(sin cliente)")}</b><small>${escapeHtml(x.v.nombre)} • lleva ${escapeHtml(x.motivo)} • ${fmtFecha(x.q.updatedAt)}</small></span><span class="ir">Revisar →</span></button>`).join("")}`;
     }
     async function activarAvisosRev() {
       try { const r = await Notification.requestPermission(); showToast(r === "granted" ? "Listo: te avisará aunque el CPQ esté en otra pestaña" : "No se activaron los avisos del sistema", r === "granted" ? "success" : "info"); } catch (e) { }
@@ -6520,17 +6763,27 @@
     }
     function abrirRevision(qid, oid) {
       abrirCotizacion(qid);
-      if (currentOptionId !== oid) switchOption(oid);
+      if (oid && currentOptionId !== oid) switchOption(oid);
       setTimeout(() => { const b = document.getElementById("fegRevIng"); if (b && !b.hidden) b.scrollIntoView({ block: "center", behavior: "smooth" }); }, 250);
     }
     window.avisarRevisiones = avisarRevisiones;
     function aprobarParaVendedor() {
-      cambiarAprobacion(o => { o.aprobIng = { firma: firmaEquipos(), por: (PERFIL && PERFIL.full_name) || (SESION && SESION.user.email) || "Ingeniería", fecha: new Date().toISOString() }; });
-      showToast("Listo: el vendedor ya puede ver esta cotización", "success");
+      flushSave();
+      const list = readQuotes(), q = list.find(p => p.id === currentQuoteId); if (!q) return;
+      const por = (PERFIL && PERFIL.full_name) || (SESION && SESION.user.email) || "Ingeniería", fecha = new Date().toISOString();
+      (q.options || []).forEach(o => { if (excedeOpcion(o)) o.aprobIng = { firma: firmaDe(o.inverterRows, o.batteryId, o.batteryQty), por, fecha }; });
+      writeQuotes(list); aplicarBloqueoVend(); renderOptionsBar(); renderComparison();
+      showToast("Proyecto aprobado: el vendedor ya ve el precio de todas sus opciones", "success");
       if (typeof cloudSync === "function") cloudSync();
       avisarRevisiones();
     }
-    function quitarAprobacionIng() { cambiarAprobacion(o => { delete o.aprobIng; }); showToast("Se quitó el permiso al vendedor", "info"); }
+    function quitarAprobacionIng() {
+      flushSave();
+      const list = readQuotes(), q = list.find(p => p.id === currentQuoteId); if (!q) return;
+      (q.options || []).forEach(o => { delete o.aprobIng; });
+      writeQuotes(list); aplicarBloqueoVend(); renderOptionsBar(); renderComparison();
+      showToast("Se quitó la aprobación del proyecto", "info");
+    }
     window.fegBloqueoVend = () => { const r = vendFueraDeRango(); if (r) { showToast(`Este sistema lleva ${r}. Para el precio, consulta con ingeniería.`, "error"); return true; } return false; };
     // Incentivo Ley 57-07: cada propuesta puede llevarlo o no
     function aplicarLey57() { document.body.classList.toggle("feg-sin-ley", !document.getElementById("conLey57").checked); }
@@ -6582,6 +6835,7 @@
       showEditor();
       renderTasaPopular();
       showToast(`Abierta: ${prop.clientName || opt.projectName}`, "info");
+      setTimeout(() => { try { marcarVerificacion(prop.id); aplicarBloqueoVend(); } catch (e) { } }, 400);
     }
 
     function switchOption(optId) {
@@ -6675,7 +6929,7 @@
         <div class="inline-flex items-center rounded-lg border ${active ? "bg-slate-900 border-slate-900 text-white" : "bg-white border-slate-200 text-slate-700 hover:border-slate-400"}">
           <button type="button" onclick="switchOption('${o.id}')" class="pl-3 pr-2 py-1.5 text-left">
             <span class="block text-xs font-semibold leading-tight">${escapeHtml(o.name)}</span>
-            ${enRev ? `<span class="feg-chip-rev" ${active ? 'style="color:#fdba74"' : ""}>En revisión</span>` : `<span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>`}
+            ${enRev ? `<span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-400"}">—</span>` : `<span class="block text-[10px] ${active ? "text-slate-300" : "text-slate-500"}">${fmtUSD(total)}</span>`}
           </button>
           ${active ? `<button type="button" onclick="renameOption('${o.id}')" title="Cambiar nombre" class="px-1.5 text-[11px] text-slate-300 hover:text-white">✎</button>` : ""}
           ${opts.length > 1 ? `<button type="button" onclick="deleteOption('${o.id}')" title="Eliminar opción" class="pr-2 pl-1 font-bold ${active ? "text-slate-400 hover:text-rose-300" : "text-slate-300 hover:text-rose-600"}">&times;</button>` : ""}
@@ -6698,7 +6952,7 @@
         <tr onclick="switchOption('${o.id}')" class="cursor-pointer ${active ? "bg-emerald-50/70 font-semibold" : "hover:bg-slate-50"}">
           <td class="py-2 pr-2 text-slate-900">${escapeHtml(o.name)}${active ? ' <span class="text-[10px] text-emerald-700 no-print">• viendo</span>' : ""}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtKwp(d.potenciaKw)} kWp</td>
-          ${enRev ? `<td colspan="5" class="py-2 px-2 feg-opt-rev rounded-md">Esperando respuesta de ingeniería</td>` : `<td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
+          ${enRev ? `<td colspan="5" class="py-2 px-2 text-center text-slate-400">—</td>` : `<td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `${fmtInt(d.kwhMes || 0)} kWh<span class="block text-[10px] font-normal text-slate-500">${fmtInt((d.kwhMes || 0) / 30)} kWh/día</span>`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${sg ? "—" : `RD$ ${fmtInt(d.ahorroAnualDop || 0)}`}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">${fmtUSD(d.total || 0)}</td>
           <td class="py-2 px-2 text-right whitespace-nowrap">RD$ ${fmtInt(d.cuota70 || 0)}</td>
@@ -6716,7 +6970,7 @@
         <button type="button" onclick="switchOption('${o.id}')" class="w-full text-left p-3 rounded-xl border ${active ? "border-emerald-300 bg-emerald-50/60" : "border-slate-200 bg-white"}">
           <div class="flex items-center justify-between mb-2">
             <span class="text-sm font-bold text-slate-900">${escapeHtml(o.name)}</span>
-            ${enRev ? `<span class="feg-chip-rev">En revisión</span>` : `<span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>`}
+            ${enRev ? `<span class="text-sm font-bold text-slate-400">—</span>` : `<span class="text-sm font-bold text-slate-900">${fmtUSD(d.total || 0)}</span>`}
           </div>
           ${enRev ? `<div class="grid grid-cols-3 gap-2">${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}<div class="col-span-2 self-center text-[11px] font-medium text-orange-700">Esperando respuesta de ingeniería</div></div>` : `<div class="grid grid-cols-3 gap-2">
             ${cell("Potencia", `${fmtKwp(d.potenciaKw)} kWp`)}
@@ -7693,7 +7947,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-crm-ficha-nueva";
+    const APP_VER = "2026-12-10-etapa";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
