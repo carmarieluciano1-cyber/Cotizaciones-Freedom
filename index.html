@@ -2745,8 +2745,23 @@
         { id: "inv_sol100a", group: "Inyección Solis", name: "Solis 100K 208V",     type: "inyeccion", kw: 100, price: 5600 },
         { id: "inv_sol100", group: "Inyección Solis", name: "Solis 100K 480V",      type: "inyeccion", kw: 100, price: 3900 },
         { id: "inv_sol125", group: "Inyección Solis", name: "Solis 125K 480V",      type: "inyeccion", kw: 125, price: 4025 },
-        { id: "inv_solh30", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 30K 208V", type: "hibrido", kw: 30, price: 5265 },
-        { id: "inv_solh60", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 60K 480V", type: "hibrido", kw: 60, price: 6970 }
+        // Híbridos Solis (Solarator) — lista de Unitrade, octubre 2026
+        { id: "inv_solhm6",  group: "Híbrido Solis Monofásico", name: "Solis Híbrido 6K",  type: "hibrido", kw: 6,  price: 1765 },
+        { id: "inv_solhm8",  group: "Híbrido Solis Monofásico", name: "Solis Híbrido 8K",  type: "hibrido", kw: 8,  price: 1850 },
+        { id: "inv_solhm10", group: "Híbrido Solis Monofásico", name: "Solis Híbrido 10K", type: "hibrido", kw: 10, price: 2275 },
+        { id: "inv_solhm12", group: "Híbrido Solis Monofásico", name: "Solis Híbrido 12K", type: "hibrido", kw: 12, price: 2350 },
+        { id: "inv_solhm14", group: "Híbrido Solis Monofásico", name: "Solis Híbrido 14K", type: "hibrido", kw: 14, price: 2600 },
+        { id: "inv_solhm16", group: "Híbrido Solis Monofásico", name: "Solis Híbrido 16K", type: "hibrido", kw: 16, price: 2750 },
+        { id: "inv_solhm18", group: "Híbrido Solis Monofásico", name: "Solis Híbrido 18K", type: "hibrido", kw: 18, price: 2915 },
+        { id: "inv_solh10t", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 10K 208V", type: "hibrido", kw: 10, price: 2950 },
+        { id: "inv_solh30", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 30K 208V", type: "hibrido", kw: 30, price: 5015 },
+        { id: "inv_solh60t", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 60K 208V", type: "hibrido", kw: 60, price: 12350 },
+        { id: "inv_solh75t", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 75K 208V", type: "hibrido", kw: 75, price: 13585 },
+        { id: "inv_solh30hv", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 30K 480V", type: "hibrido", kw: 30, price: 5015 },
+        { id: "inv_solh40", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 40K 480V", type: "hibrido", kw: 40, price: 5395 },
+        { id: "inv_solh50", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 50K 480V", type: "hibrido", kw: 50, price: 5965 },
+        { id: "inv_solh60", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 60K 480V", type: "hibrido", kw: 60, price: 6350 },
+        { id: "inv_solh150", group: "Híbrido Trifásico", name: "Solis Híbrido Trifásico 150K 480V", type: "hibrido", kw: 150, price: 12350 }
       ],
 
       // Baterías (Excel: "Precios de Baterias"). Soluna ya incluye el 5% de descuento del Excel.
@@ -2946,6 +2961,20 @@
             }
           });
           settings.invSolisVer = 2;
+          setTimeout(saveSettings, 0);
+        }
+        // Híbridos Solis (Unitrade, oct 2026): se agregan los que faltan y se actualizan sus precios una sola vez
+        if ((settings.invSolisVer || 1) < 3 && Array.isArray(settings.inverters)) {
+          EXCEL_SETTINGS.inverters.filter(x => /^inv_solh/.test(x.id)).forEach(def => {
+            const i = settings.inverters.findIndex(x => x.id === def.id);
+            if (i >= 0) Object.assign(settings.inverters[i], { name: def.name, price: def.price, kw: def.kw, type: def.type, group: def.group });
+            else {
+              const ref = EXCEL_SETTINGS.inverters.findIndex(x => x.id === def.id);
+              let ant = -1; for (let k = ref - 1; k >= 0 && ant < 0; k--) ant = settings.inverters.findIndex(x => x.id === EXCEL_SETTINGS.inverters[k].id);
+              settings.inverters.splice(ant >= 0 ? ant + 1 : settings.inverters.length, 0, JSON.parse(JSON.stringify(def)));
+            }
+          });
+          settings.invSolisVer = 3;
           setTimeout(saveSettings, 0);
         }
         // Estructura calculada por materiales (como el Excel "Molde Estructura"): se carga una sola vez
@@ -5873,7 +5902,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-09-oscuro";
+    const APP_VER = "2026-12-09-solis-hibridos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
