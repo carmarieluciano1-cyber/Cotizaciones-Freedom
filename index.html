@@ -882,7 +882,7 @@
     .crm-it .chk { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; color: #2b2b2b; font-size: 12px; font-weight: 900; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
     .crm-it.hecha .chk { background: #ffab00; border-color: #ffab00; }
     .crm-x { border: 0; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 6px; }
-    @media (hover: hover) and (pointer: fine) { .crm-x:hover { color: #2b2b2b; background: #f1f1ef; } }
+    @media (hover: hover) and (pointer: fine) { .crm-x:hover { color: #e11d48; background: #fff1f2; } }
     .crm-op { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid #eef1f4; border-radius: 12px; }
     .crm-op + .crm-op { margin-top: 8px; }
     .crm-op b { font-size: 13px; color: #1e293b; } .crm-op small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }
@@ -1056,7 +1056,7 @@
     .crm-nota-et small { display: block; margin-top: 3px; font-size: 11px; opacity: .75; }
     .crm-nota-et.rojo { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; } .crm-nota-et.verde { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
     .crm-btn.crm-gana { background: #16a34a; border-color: #16a34a; color: #fff; } .crm-btn.crm-pierde { background: #fff; border-color: #fecdd3; color: #be123c; }
-    .crm-btn.peligro { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
+    .crm-btn.peligro { background: #e11d48; border-color: #e11d48; color: #fff; }
     @media (hover: hover) and (pointer: fine) { .crm-btn.crm-gana:hover { background: #15803d; } .crm-btn.crm-pierde:hover { background: #fff1f2; } .crm-btn.peligro:hover { background: #be123c; } .crm-seg2 button:not(.on):hover { color: #334155; } .crm-check:hover { border-color: #cbd5e1; } }
     .crm-mod-sub { font-size: 12.5px; color: #64748b; margin: -6px 0 12px; }
     .crm-mod-acc { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
@@ -1266,7 +1266,7 @@
     .crm-ficha-nueva .cuerpo { flex: 1; overflow-y: auto; padding: 16px 20px; overscroll-behavior: contain; }
     .crm-ficha-nueva .cuerpo .crm-sec { background: #fff; }
     .crm-ficha-nueva footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; background: #fff; border-top: 1px solid #eef1f4; }
-    .crm-campo.req label::after { content: " *" !important; color: #e07a00 !important; }
+    .crm-campo.req label::after { content: " *" !important; color: #e11d48 !important; }
     .crm-campo.error .crm-in { border-color: #f87171; box-shadow: 0 0 0 3px rgb(248 113 113 / .18); }
     @media (max-width: 640px) {
       .crm-ficha-nueva { padding: 0; } .crm-ficha-nueva .hoja { max-height: 100vh; height: 100%; border-radius: 0; }
@@ -1384,7 +1384,7 @@
     .crm-sec h4 small:empty { display: none; }
     .crm-sec h4 small.opc { color: #94a3b8; background: #f1f5f9; }
     html[data-tema="oscuro"] .crm-sec h4 small.opc { color: #a3a3a0; background: #2a2a2a; }
-    .crm-campo.falta label::after { content: " *"; color: #e07a00; }
+    .crm-campo.falta label::after { content: " *"; color: #e11d48; }
     .crm-campo.falta .crm-in { border-color: #fcd9a6; background: #fffbf3; }
     .crm-bloque { margin-top: 12px; border: 1px solid #eef1f4; border-radius: 16px; padding: 12px; background: #fbfbfa; }
     .crm-bloque .crm-sec { background: #fff; }
@@ -1758,16 +1758,18 @@
     .crm-tip.on { opacity: 1; }
     #crmView [data-tip] { cursor: help; } #crmView button[data-tip], #crmView .crm-emb-f, #crmView .crm-ult button { cursor: pointer; }
     #crmView .crm-pill[data-tip] { text-decoration: underline dotted color-mix(in srgb, var(--c) 60%, transparent); text-underline-offset: 2px; }
-    .crm-perd-chip { display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; color: #fff; background: #2b2b2b; border-radius: 999px; padding: 1px 7px; }
+    .crm-perd-chip { display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; color: #be123c; background: #ffe4e6; border-radius: 999px; padding: 1px 7px; }
     #crmView .crm-cli { overflow: visible; }
     body:has(#crmView.crm-vista-est) .crm-etapas { display: none !important; }
+    body.crm-abierto:has(#crmView.crm-vista-est) main { max-width: none !important; padding-left: 20px !important; padding-right: 20px !important; }
+    body.crm-abierto #crmView.crm-vista-est { max-width: none; }
+    @media (max-width: 640px) { body.crm-abierto:has(#crmView.crm-vista-est) main { padding-left: 12px !important; padding-right: 12px !important; } }
     #crmView.crm-vista-est #crmActivo, #crmView.crm-vista-est .crm-buscar { display: none; }
     .crm-stats { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
     .crm-kpis4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .crm-kpi { position: relative; background: #fff; border: 1px solid rgb(15 23 42 / .07); border-radius: 14px; padding: 14px 16px 13px; box-shadow: 0 1px 1px rgb(15 23 42 / .03); overflow: hidden; }
     .crm-kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--k); }
-    .crm-kpi.verde { --k: #ff9500; } .crm-kpi.rojo { --k: #2b2b2b; } .crm-kpi.azul { --k: #b5b5ae; } .crm-kpi.naranja { --k: #ffab00; }
-    #crmView { --crm-tinta: #2b2b2b; } html[data-tema="oscuro"] #crmView { --crm-tinta: #d6d6d2; } html[data-tema="oscuro"] .crm-kpi.rojo { --k: #8a8a85; }
+    .crm-kpi.verde { --k: #0f9f6e; } .crm-kpi.rojo { --k: #d9480f; } .crm-kpi.azul { --k: #3b82f6; } .crm-kpi.naranja { --k: #ff9500; }
     .crm-kpi small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a94a6; }
     .crm-kpi b { display: block; font-family: Montserrat, Inter, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #0f172a; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
     .crm-kpi span { font-size: 11.5px; color: #64748b; }
@@ -1779,8 +1781,9 @@
     .crm-st h4 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #475569; margin: 0; }
     .crm-st header > small { font-size: 11px; color: #94a3b8; }
     .crm-ley { display: flex; gap: 12px; font-size: 11.5px; color: #475569; } .crm-ley span { display: inline-flex; align-items: center; gap: 6px; }
-    .crm-ley i { width: 14px; height: 2px; border-radius: 2px; } .crm-ley i.raya { background: repeating-linear-gradient(90deg, #9a9a94 0 4px, transparent 4px 7px) !important; }
+    .crm-ley i { width: 14px; height: 2px; border-radius: 2px; } .crm-ley i.raya { background: repeating-linear-gradient(90deg, #d9480f 0 4px, transparent 4px 7px) !important; }
     .crm-chart { width: 100%; height: auto; display: block; overflow: visible; }
+    .crm-st-fila.a .crm-st { display: flex; flex-direction: column; } .crm-st-fila.a .crm-chart { margin-top: auto; margin-bottom: auto; }
     .crm-chart .g { stroke: rgb(15 23 42 / .07); } .crm-chart .ya, .crm-chart .xa { font-size: 10px; fill: #94a3b8; font-family: Inter, sans-serif; } .crm-chart .ya { text-anchor: end; } .crm-chart .xa { text-anchor: middle; text-transform: capitalize; }
     .crm-chart .cx { stroke: rgb(15 23 42 / .18); stroke-dasharray: 3 3; opacity: 0; transition: opacity 120ms ease-out; } .crm-chart .mes:hover .cx { opacity: 1; }
     .crm-chart .pt { stroke: #fff; stroke-width: 2; }
@@ -1798,10 +1801,10 @@
     .crm-rank .pos { flex: 0 0 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #64748b; background: rgb(15 23 42 / .05); }
     .crm-rank .pos.p1 { background: #ffab00; color: #1f1f1f; } .crm-rank .pos.p2 { background: #ffe3a3; color: #7a4f00; } .crm-rank .pos.p3 { background: #fff1d1; color: #8a5a00; }
     .crm-rank .tx { flex: 1; min-width: 0; } .crm-rank .tx b { display: block; font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crm-rank small { font-size: 11px; color: #8a94a6; }
-    .crm-rank .nums { text-align: right; } .crm-rank .nums b { display: block; font-size: 15px; font-weight: 800; color: #e07a00; font-variant-numeric: tabular-nums; }
+    .crm-rank .nums { text-align: right; } .crm-rank .nums b { display: block; font-size: 15px; font-weight: 800; color: #0f9f6e; font-variant-numeric: tabular-nums; }
     .crm-ult { display: flex; flex-direction: column; gap: 6px; }
     .crm-ult button { text-align: left; padding: 9px 11px; border-radius: 10px; border: 1px solid rgb(15 23 42 / .06); border-left: 3px solid var(--u); background: color-mix(in srgb, var(--u) 5%, #fff); transition: border-color 140ms ease-out, transform 120ms ease-out; }
-    .crm-ult button.per { --u: #2b2b2b; } .crm-ult button.gan { --u: #ff9500; } html[data-tema="oscuro"] .crm-ult button.per { --u: #8a8a85; }
+    .crm-ult button.per { --u: #d9480f; } .crm-ult button.gan { --u: #0f9f6e; }
     .crm-ult button:active { transform: scale(.98); }
     .crm-ult b { display: block; font-size: 12.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crm-ult small { display: block; font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
     .crm-st-vacio { font-size: 12px; color: #94a3b8; text-align: center; padding: 18px 8px; } .crm-st-vacio.alto { padding: 54px 12px; line-height: 1.6; } .crm-st-vacio small { font-size: 11px; }
@@ -1819,24 +1822,8 @@
     html[data-tema="oscuro"] .crm-rank .pos.p2 { background: #5a4415; color: #ffd27a; } html[data-tema="oscuro"] .crm-rank .pos.p3 { background: #3a2e12; color: #ffcf6b; }
     html[data-tema="oscuro"] .crm-ult button { background: color-mix(in srgb, var(--u) 9%, #1e1e1e); border-color: #2c2c2c; border-left-color: var(--u); }
     html[data-tema="oscuro"] .crm-chart .g { stroke: rgb(255 255 255 / .07); } html[data-tema="oscuro"] .crm-chart .pt { stroke: #1e1e1e; } html[data-tema="oscuro"] .crm-chart .cx { stroke: rgb(255 255 255 / .2); }
-    html[data-tema="oscuro"] .crm-perd-chip { background: #3a3a3a; color: #f2f2f0; }
+    html[data-tema="oscuro"] .crm-perd-chip { background: #4a1621; color: #fecdd3; }
     @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] .crm-emb-f:hover, html[data-tema="oscuro"] .crm-rank li:hover { background: rgb(255 255 255 / .04); } }
-    /* CRM con los colores de Freedom: blanco y negro, detalles en naranja */
-    .crm-falta-chip { color: #8a5200; background: #fff1d1; }
-    .crm-ent-chip { color: #2b2b2b; background: #ececea; }
-    .crm-alerta { color: #fff; background: #e07a00; }
-    .crm-faltan { background: #fffaf0; border-color: #f5d48a; } .crm-faltan .ic { background: #ff9500; } .crm-faltan p { color: #5c3d00; } .crm-faltan p b { color: #2b2b2b; }
-    .crm-som { background: #f7f7f5; border-color: #e2e2de; color: #2b2b2b; }
-    .crm-ganada { color: #8a5200; background: #fff1d1; }
-    .crm-ficha-nueva header small b { color: #e07a00; }
-    .crm-exp .crm-exp summary { color: #c26600; }
-    #crmView .crm-cli::before { opacity: 1; }
-    html[data-tema="oscuro"] .crm-falta-chip { background: #3a2e12; color: #ffcf6b; }
-    html[data-tema="oscuro"] .crm-ent-chip { background: #2e2e2e; color: #e5e5e2; }
-    html[data-tema="oscuro"] .crm-alerta { background: #c26600; color: #fff; }
-    html[data-tema="oscuro"] .crm-faltan { background: #241c0d; border-color: #5a4415; } html[data-tema="oscuro"] .crm-faltan p { color: #f0d9a8; } html[data-tema="oscuro"] .crm-faltan p b { color: #fff; }
-    html[data-tema="oscuro"] .crm-som { background: #222; border-color: #333; color: #e5e5e2; }
-    html[data-tema="oscuro"] .crm-pill[style*="#2b2b2b"], html[data-tema="oscuro"] .crm-seg-chip[style*="#3a3a3a"] { --c: #a3a39e; }
   </style>
 
   <style>
@@ -5182,9 +5169,9 @@
     // Cada cotización del CPQ es automáticamente un cliente del CRM.
     // =========================================================================
     const CRM_ETAPAS = [
-      ["prospecto", "Prospecto", "#a8a8a2"], ["revision", "Revisión", "#8c8c86"], ["ingenieria", "Ingeniería", "#6f6f69"], ["verificacion", "Verificación", "#52524d"],
-      ["listas", "Listas", "#ffc24d"], ["seguimiento", "Seguimiento", "#ffab00"], ["ganadas", "Ganadas", "#ff9500"], ["rechazada", "Rechazada", "#2b2b2b"],
-      ["financiamiento", "Financiamiento", "#f08700"], ["contrato", "Elaboración de contrato", "#dc7700"], ["instalacion", "Instalación", "#c26600"], ["finalizada", "Finalizada", "#9c5200"]
+      ["prospecto", "Prospecto", "#6366f1"], ["revision", "Revisión", "#0ea5e9"], ["ingenieria", "Ingeniería", "#f59e0b"], ["verificacion", "Verificación", "#14b8a6"],
+      ["listas", "Listas", "#3b82f6"], ["seguimiento", "Seguimiento", "#f97316"], ["ganadas", "Ganadas", "#16a34a"], ["rechazada", "Rechazada", "#e11d48"],
+      ["financiamiento", "Financiamiento", "#a855f7"], ["contrato", "Elaboración de contrato", "#65a30d"], ["instalacion", "Instalación", "#0d9488"], ["finalizada", "Finalizada", "#15803d"]
     ];
     const CRM_ET = Object.fromEntries(CRM_ETAPAS.map(([k, n, c], i) => [k, { k, n, c, i }]));
     // Etapas que se juntaron con otras (los clientes que estaban ahí se ven en su etapa nueva)
@@ -5192,7 +5179,7 @@
     Object.entries(CRM_ALIAS).forEach(([v, n]) => { CRM_ET[v] = CRM_ET[n]; });
     const CRM_CERRADAS = ["rechazada"];
     const CRM_CAMINO = CRM_ETAPAS.map(e => e[0]).filter(k => k !== "rechazada");   // para la barrita de avance
-    const CRM_SEG = { casi: ["Casi ganada", "#e07a00"], riesgo: ["Posible pérdida", "#3a3a3a"], respuesta: ["Respuesta del cliente", "#7a7a74"] };
+    const CRM_SEG = { casi: ["Casi ganada", "#db2777"], riesgo: ["Posible pérdida", "#dc2626"], respuesta: ["Respuesta del cliente", "#2563eb"] };
     const CRM_TIPO = { hibrido: "Híbrido", ongrid: "Inyección", integracion: "Integración" };
     const CRM_LOCAL = "feg_crm_v1";
     var CRM = { columnas: (() => { try { return !!localStorage.getItem("feg_crm_columnas"); } catch (e) { return false; } })(), vista: "proyectos", recs: {}, sel: null, tab: "propuesta", filtroEt: "prospecto", cargando: false, listo: false, pendVinc: null };
@@ -5443,6 +5430,7 @@
     const crmFechaGano = (o) => CRM_GANO.has(o.etapa) && o.etapaDesde && (!o.importado || o.etapaDesde > o.importado) ? o.etapaDesde : null;
     const crmFechaPerdio = (o) => o.etapa === "rechazada" && o.rechazo && o.rechazo.t && o.rechazo.quien !== "Sistema anterior" ? o.rechazo.t : null;
     const crmFechaNuevo = (o) => !o.importado ? (o.creado || o.desde || null) : null;
+    addEventListener("resize", () => { clearTimeout(crmPintarStats.t); crmPintarStats.t = setTimeout(() => { if (CRM.vista === "estadisticas" && document.getElementById("crmView").style.display !== "none") crmPintarStats(crmTodos()); }, 150); });
     function crmPintarStats(todos) {
       const box = document.getElementById("crmStats");
       const tipoF = document.getElementById("crmTipo").value, vend = document.getElementById("crmVend").value, prov = document.getElementById("crmProv").value;
@@ -5457,10 +5445,10 @@
       // Tendencia: últimos 8 meses
       const meses = Array.from({ length: 8 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth() - 7 + i, 15); return { k: crmMes(d), t: d.toLocaleDateString("es-DO", { month: "short" }).replace(".", ""), tl: d.toLocaleDateString("es-DO", { month: "long", year: "numeric" }) }; });
       const oscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
-      const SER = [["Nuevos", oscuro ? "#e5e5e2" : "#2b2b2b", crmFechaNuevo], ["Ganados", "#ff9500", crmFechaGano], ["Perdidos", "#9a9a94", crmFechaPerdio]];
+      const SER = [["Nuevos", oscuro ? "#5596f5" : "#3b82f6", crmFechaNuevo], ["Ganados", oscuro ? "#25ad7c" : "#0f9f6e", crmFechaGano], ["Perdidos", oscuro ? "#f0703a" : "#d9480f", crmFechaPerdio]];
       const datos = SER.map(([nom, c, f]) => meses.map(m => L.filter(o => crmMes(f(o)) === m.k).length));
       const hayTend = datos.some(a => a.some(Boolean));
-      const W = 640, H = 290, pl = 28, pr = 12, pt = 12, pb = 26, max = Math.max(4, ...datos.flat()), step = Math.ceil(max / 4);
+      const anchoBox = box.clientWidth || 900, W = Math.max(300, Math.round((innerWidth > 1100 ? (anchoBox - 12) * 2 / 3 : anchoBox) - 34)), H = innerWidth > 1100 ? 400 : innerWidth > 640 ? 280 : 220, pl = 28, pr = 12, pt = 12, pb = 26, max = Math.max(4, ...datos.flat()), step = Math.ceil(max / 4);
       const top = step * 4, X = (i) => pl + i * (W - pl - pr) / 7, Y = (v) => pt + (H - pt - pb) * (1 - v / top);
       const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${pl}" x2="${W - pr}" y1="${Y(k * step)}" y2="${Y(k * step)}" class="g"/><text x="${pl - 6}" y="${Y(k * step) + 3.5}" class="ya">${k * step}</text>`).join("");
       const lineas = SER.map(([nom, c], si) => `<polyline points="${datos[si].map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${si === 2 ? ' stroke-dasharray="5 4"' : ""}/>` + datos[si].map((v, i) => v ? `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}" class="pt"/>` : "").join("")).join("");
@@ -5498,10 +5486,10 @@
         <div class="crm-st-fila b">
           <section class="crm-st"><header><h4>Clientes por etapa</h4><small>toca una para verla</small></header>${embHtml}</section>
           <section class="crm-st"><header><h4>Tipo de proyecto</h4><small>clientes · ganados</small></header>${barras(porTipo.map(([k, xs]) => { const g = xs.filter(o => CRM_GANO.has(o.etapa)).length; return [k, xs.length, `${g} ganado${g === 1 ? "" : "s"} · ${pct(g, xs.length)}%`]; }), "#ff9500", n)}</section>
-          <section class="crm-st"><header><h4>Canal de adquisición</h4><small>de dónde llegan</small></header>${barras(porCanal.map(([k, xs]) => [k, xs.length, `${pct(xs.length, n)}% de los clientes`]), "var(--crm-tinta)", n)}</section>
+          <section class="crm-st"><header><h4>Canal de adquisición</h4><small>de dónde llegan</small></header>${barras(porCanal.map(([k, xs]) => [k, xs.length, `${pct(xs.length, n)}% de los clientes`]), "#3b82f6", n)}</section>
         </div>
         <div class="crm-st-fila c">
-          <section class="crm-st"><header><h4>Motivos de pérdida</h4><small>${per.length} perdidos</small></header>${barras(motivos.map(([k, v]) => [k, v, `${pct(v, per.length)}%`]), "#9a9a94", per.length)}</section>
+          <section class="crm-st"><header><h4>Motivos de pérdida</h4><small>${per.length} perdidos</small></header>${barras(motivos.map(([k, v]) => [k, v, `${pct(v, per.length)}%`]), "#d9480f", per.length)}</section>
           <section class="crm-st"><header><h4>Últimos perdidos</h4></header>${ult(ultPer, null, o => `${crmE((o.rechazo && o.rechazo.motivo) || "Sin motivo")}${o.vendedor ? " · " + crmE(o.vendedor) : ""}`, "per")}</section>
           <section class="crm-st"><header><h4>Últimos ganados</h4></header>${ult(ultGan, null, o => `${crmE(CRM_ET[o.etapa].n)}${o.tipoProyecto ? " · " + crmE(o.tipoProyecto) : ""}${o.vendedor ? " · " + crmE(o.vendedor) : ""}`, "gan")}</section>
         </div>
@@ -8893,7 +8881,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-crm-marca";
+    const APP_VER = "2026-12-10-crm-estadisticas2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
