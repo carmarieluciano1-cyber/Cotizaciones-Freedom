@@ -301,6 +301,8 @@
   let estado = null;        // { propId, optId }
   let ultimoCtx = null;
   let bloqueActivo = null;
+  // Edición total (Ctrl+E): tamaño, negrita, color y mover cualquier texto, también en la preliminar
+  let movDoc = {}, moverTextos = false, estDoc = {}, modoTotal = false;
 
   // ---------------------------------------------------------------------
   // Utilidades
@@ -805,8 +807,10 @@
     }
     if (b.wFijo) { width = b.wFijo; left = b.x; align = b.align; if (!String(texto).includes("\n")) ws = "normal"; }
     if (align === "justify") align = "left";   // nunca justificado: deja huecos entre palabras
-    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${width}pt;` : ""}font-family:'${b.family}';font-weight:${b.weight};font-size:${b.size}pt;line-height:${lh}pt;color:${b.color};text-align:${align};white-space:${ws}${b.ls ? `;letter-spacing:${b.ls}` : ""}`;
-    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}"${b.pegar ? ` data-pegar="${b.pegar}"${b.linea ? ` data-linea="${b.linea}"` : ""}` : ""} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
+    const mv = ((movDoc || {})[pagId] || {})[b.id], es = ((estDoc || {})[pagId] || {})[b.id] || {};
+    const fs = es.fs || b.size, k = fs / b.size;
+    const st = `left:${left}pt;top:${b.y - b.size}pt;${width ? `width:${(width * Math.max(1, k)).toFixed(1)}pt;` : ""}font-family:'${b.family}';font-weight:${es.fw || b.weight};font-size:${fs}pt;line-height:${(lh * k).toFixed(2)}pt;color:${es.c || b.color};text-align:${align};white-space:${ws}${b.ls ? `;letter-spacing:${b.ls}` : ""}${mv ? `;transform:translate(${mv[0]}pt,${mv[1]}pt)` : ""}`;
+    return `<div class="pp-t${editado ? " pp-ed" : ""}${auto ? " pp-auto" : ""}" data-pag="${esc(pagId)}" data-b="${b.id}" data-y="${b.y}" data-fs0="${b.size}" data-lhr="${(lh / b.size).toFixed(4)}" data-fw0="${b.weight}" data-c0="${b.color}"${mv ? ` data-dx="${mv[0]}" data-dy="${mv[1]}"` : ""}${b.pegar ? ` data-pegar="${b.pegar}"${b.linea ? ` data-linea="${b.linea}"` : ""}` : ""} contenteditable="plaintext-only" spellcheck="false" style="${st}">${esc(texto)}</div>`;
   }
 
   // Bloque de la plantilla en el idioma de la propuesta
@@ -1352,6 +1356,27 @@
 #ppTool{position:fixed;z-index:70;display:none;gap:6px;background:#0f172a;color:#fff;border-radius:8px;padding:5px 8px;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 #ppTool button{color:#fff;font-weight:600;background:none;border:0;cursor:pointer;font-size:11px}
 #ppTool span{color:#94a3b8}
+#ppTool{align-items:center}
+#ppTool .pp-tot{display:none;align-items:center;gap:2px}#ppTool.total .pp-tot{display:inline-flex}#ppTool.total .pp-simple{display:none}
+#ppTool.total{gap:2px;padding:4px;border-radius:10px}
+#ppTool.total button{border-radius:7px;padding:5px 8px;transition:background-color 120ms var(--pp-ease),transform 120ms var(--pp-ease)}
+#ppTool button:active{transform:scale(.95)}
+@media (hover:hover) and (pointer:fine){#ppTool.total button:hover{background:rgba(255,255,255,.12)}}
+#ppTool button.on{background:#ffab00;color:#0f172a}
+#ppTool .fs{min-width:44px;text-align:center;color:#cbd5e1;font-variant-numeric:tabular-nums}
+#ppTool .sep{width:1px;height:18px;background:rgba(255,255,255,.18);margin:0 4px}
+#ppTool .col{padding:5px}#ppTool .col span{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+#ppTool .col.on{background:rgba(255,255,255,.18)}#ppTool .col.on span{box-shadow:0 0 0 2px #ffab00}
+#ppPages.pp-moviendo .pp-t{cursor:grab;user-select:none;touch-action:none;box-shadow:0 0 0 1px rgba(249,115,22,.35)}
+#ppPages.pp-moviendo .pp-t.pp-sel{box-shadow:0 0 0 1.5px #f97316}
+#ppPages.pp-moviendo .pp-t.pp-arrastrando{cursor:grabbing;box-shadow:0 0 0 1.5px #f97316,0 8px 20px -8px rgba(0,0,0,.35)}
+#ppOverlay.pp-total .pp-t{cursor:text}
+@media (hover:hover) and (pointer:fine){#ppOverlay.pp-total #ppPages:not(.pp-moviendo) .pp-t:hover{box-shadow:0 0 0 1px rgba(255,171,0,.55)}}
+#ppOverlay .pp-top #ppEditTotal.on{background:#ffab00;color:#1f1f1f;border-color:#ffab00}
+@media (prefers-reduced-motion:reduce){#ppTool{animation:none}#ppTool button:active{transform:none}}
+html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#383838;color:#cfcfcb}
+@media (hover:hover) and (pointer:fine){html[data-tema="oscuro"] .pp-row:hover{background:#232323}}
+.pp-row-ficha span{overflow:hidden}.pp-row>span:not(.pp-nota):not(.pp-mover){overflow-wrap:anywhere}
 #ppCargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:13px}
 @media (max-width:900px){
   #ppOverlay .pp-body{flex-direction:column;overflow-y:auto}
@@ -1388,6 +1413,7 @@
           <div id="ppTitulo" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Propuesta</div>
           <div id="ppSub" style="font-size:11px;color:rgba(255,255,255,.55)">Toca cualquier texto de la propuesta para cambiarlo</div>
         </div>
+        <button type="button" id="ppEditTotal" class="pp-btn light" aria-pressed="false" onclick="FEGPropuesta.edicionTotal()" title="Edición total: tamaño, negrita, color y mover textos (Ctrl+E)">✎ <span class="pp-lg">Editar todo</span><span class="pp-sm">Editar</span></button>
         <button type="button" id="ppGuardarProp" class="pp-btn light" style="display:none" onclick="FEGPropuesta.guardarPropuesta()" title="Guarda la propuesta y le sale al vendedor en Propuestas guardadas">✓ <span class="pp-lg">Guardar propuesta</span><span class="pp-sm">Guardar</span></button>
         <button type="button" class="pp-btn orange" onclick="FEGPropuesta.imprimir()">⬇ <span class="pp-lg">Descargar PDF</span><span class="pp-sm">PDF</span></button>
       </div>
@@ -1398,14 +1424,20 @@
         </aside>
         <div id="ppPages"></div>
       </div>
-      <div id="ppTool"><span>Texto cambiado a mano</span><button type="button" id="ppToolBtn">↺ Volver al automático</button></div>`;
+      <div id="ppTool">
+        <span class="pp-simple">Texto cambiado a mano</span>
+        <span class="pp-tot"><button type="button" data-a="menos" title="Letra más pequeña">A−</button><span id="ppToolFs" class="fs">—</span><button type="button" data-a="mas" title="Letra más grande">A+</button>
+        <i class="sep"></i><button type="button" data-a="neg" id="ppToolNeg" title="Negrita"><b>B</b></button>
+        <i class="sep"></i>${[["#ffab00", "Naranja"], ["#2b2b2b", "Negro"], ["#6b6b6b", "Gris"], ["#ffffff", "Blanco"]].map(([c, t]) => `<button type="button" class="col" data-a="color" data-c="${c}" title="${t}"><span style="background:${c}"></span></button>`).join("")}
+        <i class="sep"></i><button type="button" data-a="mover" id="ppToolMov" title="Mover textos (arrastrar; flechas del teclado para afinar)">✥ Mover</button><i class="sep"></i></span>
+        <button type="button" id="ppToolBtn" data-a="orig" title="Volver este texto a como estaba">↺ <span class="pp-simple">Volver al automático</span><span class="pp-tot">Original</span></button></div>`;
     document.body.appendChild(div);
 
     // Guardar lo que se escribe en la propuesta
     const pages = $("ppPages");
     pages.addEventListener("focusin", (e) => { const el = e.target.closest(".pp-t"); if (el) { bloqueActivo = el; mostrarTool(el); } });
     pages.addEventListener("input", (e) => { const el = e.target.closest(".pp-t"); if (el) { el.classList.add("pp-ed"); mostrarTool(el); } });
-    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover")) $("ppTool").style.display = "none"; }, 150); } });
+    pages.addEventListener("focusout", (e) => { const el = e.target.closest(".pp-t"); if (el) { guardarBloque(el); setTimeout(() => { if (document.activeElement !== el && !$("ppTool").matches(":hover") && !moverTextos) $("ppTool").style.display = "none"; }, 150); } });
     pages.addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.closest(".pp-t")) e.target.blur(); });
     pages.addEventListener("paste", (e) => {
       const el = e.target.closest(".pp-t"); if (!el) return;
@@ -1414,19 +1446,117 @@
       document.execCommand("insertText", false, t);
     });
     pages.addEventListener("scroll", () => { if (bloqueActivo && document.activeElement === bloqueActivo) mostrarTool(bloqueActivo); });
-    $("ppToolBtn").addEventListener("mousedown", (e) => e.preventDefault());
-    $("ppToolBtn").addEventListener("click", () => { if (bloqueActivo) restaurarBloque(bloqueActivo); });
+    $("ppTool").addEventListener("mousedown", (e) => e.preventDefault());   // no le quita el foco al texto
+    $("ppTool").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-a]"); if (!b) return;
+      if (b.dataset.a === "orig" && !modoTotal) { if (bloqueActivo) restaurarBloque(bloqueActivo); return; }
+      accionTool(b.dataset.a, b);
+    });
+    // Mover textos: arrastrar con el ratón o el dedo (solo transform, para que sea fluido)
+    let arr = null;
+    pages.addEventListener("pointerdown", (e) => {
+      if (!moverTextos) return;
+      const el = e.target.closest(".pp-t"); if (!el || !el.dataset.pag) return;
+      e.preventDefault();
+      const pg = el.closest(".pp-page"), esc0 = pg.getBoundingClientRect().width / (612 * 96 / 72);
+      arr = { el, sx: e.clientX, sy: e.clientY, dx: parseFloat(el.dataset.dx) || 0, dy: parseFloat(el.dataset.dy) || 0, k: esc0 * 96 / 72 };
+      el.setPointerCapture(e.pointerId); el.classList.add("pp-arrastrando");
+      pages.querySelectorAll(".pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); el.classList.add("pp-sel");
+      bloqueActivo = el; mostrarTool(el);
+    });
+    pages.addEventListener("pointermove", (e) => {
+      if (!arr || e.pointerId === undefined) return;
+      const dx = arr.dx + (e.clientX - arr.sx) / arr.k, dy = arr.dy + (e.clientY - arr.sy) / arr.k;
+      arr.el.style.transform = `translate(${dx.toFixed(1)}pt,${dy.toFixed(1)}pt)`; arr.ndx = dx; arr.ndy = dy;
+    });
+    const soltar = () => {
+      if (!arr) return; const a = arr; arr = null; a.el.classList.remove("pp-arrastrando");
+      if (a.ndx === undefined) return;
+      guardarPos(a.el, Math.round(a.ndx * 2) / 2, Math.round(a.ndy * 2) / 2);
+      mostrarTool(a.el);
+    };
+    pages.addEventListener("pointerup", soltar); pages.addEventListener("pointercancel", soltar);
+    document.addEventListener("keydown", (e) => {
+      if ($("ppOverlay").style.display === "none") return;
+      // Ctrl+E (Cmd+E en Mac): activa o quita la edición total
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "e" || e.key === "E")) { e.preventDefault(); edicionTotal(); return; }
+      if (!moverTextos) return;
+      const el = pages.querySelector(".pp-t.pp-sel"); if (!el) return;
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+      e.preventDefault(); const k = e.shiftKey ? 5 : 1;
+      guardarPos(el, (parseFloat(el.dataset.dx) || 0) + d[0] * k, (parseFloat(el.dataset.dy) || 0) + d[1] * k);
+    });
+    // En modo mover, al tocar fuera de un texto se esconde la barra
+    document.addEventListener("pointerdown", (e) => { if (moverTextos && !e.target.closest(".pp-t") && !e.target.closest("#ppTool")) { $("ppTool").style.display = "none"; document.querySelectorAll("#ppPages .pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel")); } });
     window.addEventListener("resize", () => { if ($("ppOverlay").style.display !== "none") escalar(); });
     window.addEventListener("beforeprint", () => { if ($("ppOverlay").style.display !== "none") document.querySelectorAll(".pp-t:focus").forEach(el => el.blur()); });
   }
 
   function mostrarTool(el) {
     const t = $("ppTool");
-    if (!el.classList.contains("pp-ed")) { t.style.display = "none"; return; }
+    t.classList.toggle("total", modoTotal);
+    if (!el || (estado && estado.soloVer) || (!modoTotal && !el.classList.contains("pp-ed"))) { t.style.display = "none"; return; }
     const r = el.getBoundingClientRect();
     t.style.display = "flex";
-    t.style.left = Math.max(8, Math.min(window.innerWidth - 260, r.left)) + "px";
-    t.style.top = Math.max(8, r.top - 34) + "px";
+    const w = t.offsetWidth || (modoTotal ? 420 : 260);
+    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
+    t.style.top = (r.top > 52 ? r.top - (modoTotal ? 42 : 34) : r.bottom + 8) + "px";
+    if (!modoTotal) return;
+    $("ppToolFs").textContent = Math.round(parseFloat(el.style.fontSize) * 10) / 10 + " pt";
+    $("ppToolNeg").classList.toggle("on", Number(el.style.fontWeight) >= 700);
+    $("ppToolMov").classList.toggle("on", moverTextos);
+    t.querySelectorAll(".col").forEach(b => b.classList.toggle("on", el.style.color.replace(/\s/g, "") === hexRgb(b.dataset.c)));
+  }
+  const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16},${(n >> 8) & 255},${n & 255})`; };
+  function edicionTotal(on) {
+    if (!estado || estado.soloVer) return;
+    if (typeof window.esAdminCRM === "function" && !window.esAdminCRM()) { if (typeof showToast === "function") showToast("La edición total es solo para administradores", "info"); return; }
+    modoTotal = on === undefined ? !modoTotal : !!on;
+    if (!modoTotal && moverTextos) { moverTextos = false; activarMover(false); }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    $("ppTool").style.display = "none";
+    const b = $("ppEditTotal"); if (b) { b.classList.toggle("on", modoTotal); b.setAttribute("aria-pressed", modoTotal); }
+    if (typeof showToast === "function") showToast(modoTotal ? "Edición total activada (Ctrl+E para salir)" : "Edición total desactivada", "info");
+    dibujar();
+  }
+  // Cambia tamaño, negrita o color del texto marcado y lo guarda en la opción
+  function estiloBloque(el, cambio) {
+    const pag = el.dataset.pag, b = el.dataset.b, fs0 = parseFloat(el.dataset.fs0);
+    let cur = null;
+    cambiarDoc(doc => {
+      doc.est = doc.est || {}; doc.est[pag] = doc.est[pag] || {};
+      const e = Object.assign({}, doc.est[pag][b] || {});
+      cambio(e, fs0);
+      if (e.fs && Math.abs(e.fs - fs0) < 0.05) delete e.fs;
+      if (e.fw && String(e.fw) === el.dataset.fw0) delete e.fw;
+      if (e.c && e.c.toLowerCase() === (el.dataset.c0 || "").toLowerCase()) delete e.c;
+      if (Object.keys(e).length) doc.est[pag][b] = e; else delete doc.est[pag][b];
+      cur = e;
+    });
+    if (!cur) return;
+    estDoc[pag] = estDoc[pag] || {}; if (Object.keys(cur).length) estDoc[pag][b] = cur; else delete estDoc[pag][b];
+    const fs = cur.fs || fs0;   // se aplica en pantalla sin redibujar todo
+    el.style.fontSize = fs + "pt"; el.style.lineHeight = (fs * parseFloat(el.dataset.lhr || 1.2)).toFixed(2) + "pt";
+    el.style.fontWeight = cur.fw || el.dataset.fw0; el.style.color = cur.c || el.dataset.c0;
+    alinearBases(el.closest(".pp-page") || $("ppPages"));
+    mostrarTool(el);
+  }
+  function accionTool(a, btn) {
+    if (a === "mover") { mover(); return; }
+    const el = bloqueActivo; if (!el || !el.isConnected) return;
+    if (a === "mas" || a === "menos") estiloBloque(el, (e, fs0) => { const cur = e.fs || parseFloat(el.style.fontSize) || fs0; e.fs = Math.max(5, Math.min(120, Math.round((cur * (a === "mas" ? 1.08 : 1 / 1.08)) * 10) / 10)); });
+    else if (a === "neg") estiloBloque(el, (e) => { e.fw = Number(el.style.fontWeight) >= 700 ? 400 : 800; });
+    else if (a === "color") estiloBloque(el, (e) => { e.c = btn.dataset.c; });
+    else if (a === "orig") restaurarTodoBloque(el);
+  }
+  function restaurarTodoBloque(el) {
+    const pag = el.dataset.pag, b = el.dataset.b;
+    cambiarDoc(doc => { if (doc.est && doc.est[pag]) delete doc.est[pag][b]; if (doc.mov && doc.mov[pag]) delete doc.mov[pag][b]; });
+    if (estDoc[pag]) delete estDoc[pag][b];
+    if (movDoc[pag]) delete movDoc[pag][b];
+    if (el.classList.contains("pp-ed")) restaurarBloque(el);
+    $("ppTool").style.display = "none";
+    dibujar();
   }
 
   function textoDeBloque(el) { return (el.innerText || "").replace(/ /g, " ").replace(/\n$/, ""); }
@@ -1638,6 +1768,8 @@
     ctx.fichaPanel = fichaPanelId(ctx);
     ctx.paginas = listaPaginas(ctx);
     ultimoCtx = ctx;
+    movDoc = ctx.doc.mov || {};
+    estDoc = ctx.doc.est || {};
     const scroll = $("ppSide").scrollTop;
     $("ppSideBody").innerHTML = (estado && estado.preliminar) ? htmlLateralPre(ctx) : htmlLateral(ctx);
     $("ppSide").scrollTop = scroll;
@@ -1646,10 +1778,12 @@
     $("ppOverlay").classList.toggle("pp-pre", pre);
     $("ppTitulo").textContent = `${pre ? "Propuesta preliminar" : "Propuesta"} • ${ctx.prop.clientName || "Cliente"} • ${ctx.opt.name || ""}`;
     const activas = ctx.paginas.filter(p => p.on);
-    $("ppSub").textContent = solo ? `${activas.length} páginas • Lista para descargar` : pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
+    $("ppOverlay").classList.toggle("pp-total", modoTotal && !solo);
+    $("ppSub").textContent = modoTotal && !solo ? `Edición total activa · toca un texto para cambiar tamaño, negrita, color o moverlo · Ctrl+E para salir` : solo ? `${activas.length} páginas • Lista para descargar` : pre ? `${activas.length} páginas • Para presentar al cliente` : `${activas.length} páginas • Toca cualquier texto para cambiarlo`;
     let html = await Promise.all(activas.map(p => htmlPagina(p, ctx)));
     // En la preliminar no se cambian textos y cada página lleva la marca de agua
-    if (pre) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, "").replace(/<\/div>\s*$/, `<div class="pp-marca">${L("PRELIMINAR", "PRELIMINARY")}</div></div>`));
+    if (pre) html = html.map(h => (modoTotal ? h : h.replace(/ contenteditable="plaintext-only"/g, "")).replace(/<\/div>\s*$/, `<div class="pp-marca">${L("PRELIMINAR", "PRELIMINARY")}</div></div>`));
+    if (moverTextos) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, ""));
     if (solo) html = html.map(h => h.replace(/ contenteditable="plaintext-only"/g, ""));
     if (turno !== dibujando) return;
     const cont = $("ppPages");
@@ -1687,6 +1821,8 @@
     $("ppOverlay").classList.toggle("pp-solo", estado.soloVer);
     if (estado.preliminar && typeof pintarHojaCotizacion === "function") pintarHojaCotizacion();
     $("ppGuardarProp").style.display = window.fegPuedeGuardarProp && window.fegPuedeGuardarProp() ? "" : "none";
+    modoTotal = false; moverTextos = false; $("ppPages").classList.remove("pp-moviendo");
+    const be = $("ppEditTotal"); if (be) { be.style.display = !estado.soloVer && (typeof window.esAdminCRM !== "function" || window.esAdminCRM()) ? "" : "none"; be.classList.remove("on"); be.setAttribute("aria-pressed", "false"); }
     $("ppOverlay").style.display = "flex";
     $("ppOverlay").classList.remove("pp-anim"); void $("ppOverlay").offsetWidth; $("ppOverlay").classList.add("pp-anim");
     primeraVez = true;
@@ -1702,6 +1838,7 @@
     $("ppTool") && ($("ppTool").style.display = "none");
     document.body.style.overflow = "";
     document.body.classList.remove("pp-abierto");
+    modoTotal = false; moverTextos = false;
     estado = null;
   }
   // Celular o tableta: pantalla angosta o pantalla táctil sin ratón
@@ -1747,14 +1884,15 @@
     el.dataset.dx = dx; el.dataset.dy = dy; el.style.transform = `translate(${dx}pt,${dy}pt)`;
     const pag = el.dataset.pag, b = el.dataset.b;
     cambiarDoc(doc => { doc.mov = doc.mov || {}; doc.mov[pag] = doc.mov[pag] || {}; if (!dx && !dy) delete doc.mov[pag][b]; else doc.mov[pag][b] = [dx, dy]; });
-    movDoc = (readQuotes().find(p => p.id === estado.propId) || {}).options?.find(o => o.id === estado.optId)?.doc?.mov || movDoc;
+    movDoc[pag] = movDoc[pag] || {}; if (!dx && !dy) delete movDoc[pag][b]; else movDoc[pag][b] = [dx, dy];
   }
   function activarMover(on) {
-    document.querySelectorAll("#ppPages .pp-t").forEach(el => { if (on) el.removeAttribute("contenteditable"); else if (!(estado && (estado.preliminar || estado.soloVer))) el.setAttribute("contenteditable", "plaintext-only"); });
+    document.querySelectorAll("#ppPages .pp-t").forEach(el => { if (on) el.removeAttribute("contenteditable"); else if (!(estado && estado.soloVer) && (modoTotal || !(estado && estado.preliminar))) el.setAttribute("contenteditable", "plaintext-only"); });
     $("ppPages").classList.toggle("pp-moviendo", !!on);
     if (!on) document.querySelectorAll("#ppPages .pp-t.pp-sel").forEach(x => x.classList.remove("pp-sel"));
   }
   function mover() {
+    if (!modoTotal) { edicionTotal(true); }
     moverTextos = !moverTextos;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     activarMover(moverTextos); dibujar();
@@ -1857,9 +1995,21 @@
     cambiarDoc(doc => { doc[clave] = {}; });
     dibujar();
   }
+  // Mientras se procesa un archivo sale una tarjeta clara con su avance (la pantalla nunca queda en blanco ni oscura)
+  function espera(msg) {
+    let el = document.getElementById("fegEspera");
+    if (!el) {
+      el = document.createElement("div"); el.id = "fegEspera"; el.className = "feg-espera no-print"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+      el.innerHTML = `<div class="caja"><span class="giro" aria-hidden="true"></span><b></b><small>Esto toma unos segundos. No cierres la página.</small></div>`;
+      document.body.appendChild(el);
+    }
+    el.querySelector("b").textContent = msg; el.hidden = false; el.classList.remove("sale");
+    return { texto: (t) => { el.querySelector("b").textContent = t; }, fin: () => { el.classList.add("sale"); setTimeout(() => { if (el.classList.contains("sale")) el.hidden = true; }, 160); } };
+  }
   async function conEspera(msg, fn) {
-    showToast(msg, "info");
-    try { await fn(); } catch (e) { showToast(String(e.message || e), "error"); }
+    const w = espera(msg);
+    try { await fn(w); } catch (e) { showToast(String(e.message || e), "error"); }
+    finally { w.fin(); }
   }
   const datosProp = () => (readQuotes().find(p => p.id === estado.propId) || {}).datos || {};
   // Avisa al formulario del cotizador para que muestre los mismos contratos
@@ -1900,11 +2050,15 @@
     if (viejo) delArchivo(viejo);
     dibujar();
   }
-  async function agregarFicha(file) {
+  // Nombre limpio del archivo: sin extensión, sin código al inicio ("0a296e36-") y sin guiones bajos
+  const nombreLimpio = (n) => String(n || "Ficha").replace(/\.[^.]+$/, "").replace(/^[0-9a-f]{6,}[-_]/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim() || "Ficha";
+  async function agregarFicha(file, cat) {
+    if (!/^image\//.test(file.type) && !(file.type === "application/pdf" || /\.pdf$/i.test(file.name))) throw new Error(`"${file.name}" no es un PDF ni una imagen`);
     const imgs = await archivoAImagenes(file, 1275, 6);
-    const id = "f" + Date.now();
+    if (!imgs || !imgs.length || imgs.some(x => !x)) throw new Error(`No se pudo leer "${file.name}"`);
+    const id = "f" + Date.now() + Math.floor(Math.random() * 1000);
     await putArchivo("ficha_" + id, { tipo: "ficha", nombre: file.name, paginas: imgs });
-    biblio().fichas.push({ id, nombre: file.name.replace(/\.[^.]+$/, ""), cat: 6, paginas: imgs.length, completa: false, siempre: "", equipos: [] });
+    biblio().fichas.push({ id, nombre: nombreLimpio(file.name), cat: Number(cat) || 6, paginas: imgs.length, completa: false, siempre: "", equipos: [] });
     saveSettings();
     return id;
   }
@@ -2032,7 +2186,7 @@
       if (esPropia(f)) { const a = await getArchivo("ficha_" + f.id); return (a && a.paginas) || []; }
       return Array.from({ length: f.paginas || 1 }, (_, i) => `${BASE}fichas/${f.id}-${i + 1}.jpg`);
     },
-    abrir, cerrar, imprimir, refrescar, renderAjustes, setIdioma,
+    abrir, cerrar, imprimir, refrescar, renderAjustes, setIdioma, edicionTotal, mover, posicionesOriginales,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
     agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal, moverFicha, arrastre,
@@ -2045,6 +2199,18 @@
       const f = settings.fichas[i];
       if (!f || !esPropia(f) || !confirm(`¿Borrar la ficha "${f.nombre}"?`)) return;
       settings.fichas.splice(i, 1); delArchivo("ficha_" + f.id); trasCambioFicha();
+    },
+    async bdSubirFichas(files, cat) {
+      files = [...(files || [])]; if (!files.length) return 0;
+      let ok = 0;
+      await conEspera(files.length > 1 ? `Subiendo datasheet 1 de ${files.length}…` : "Subiendo el datasheet…", async (w) => {
+        for (let i = 0; i < files.length; i++) {
+          w.texto(files.length > 1 ? `Subiendo datasheet ${i + 1} de ${files.length}…` : "Subiendo el datasheet…");
+          try { await agregarFicha(files[i], cat); ok++; } catch (e) { showToast(String(e.message || e), "error"); }
+        }
+      });
+      if (ok) renderAjustes();
+      return ok;
     },
     subirFichaAjustes(input) {
       const file = input.files && input.files[0]; input.value = "";

@@ -690,6 +690,15 @@
     .feg-bd-grupo > h4 { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
     .feg-bd-grupo > h4 span { font-weight: 600; letter-spacing: 0; text-transform: none; color: #cbd5e1; }
     .feg-bd-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+    .feg-bd-subir { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 16px; border-radius: 14px; border: 1.5px dashed #f5c76b; background: #fffaf0; }
+    .feg-bd-subir .tx { flex: 1 1 220px; min-width: 0; } .feg-bd-subir .tx b { display: block; font-size: 13px; font-weight: 700; color: #1e293b; } .feg-bd-subir .tx small { font-size: 11.5px; color: #8a6a2a; }
+    .feg-bd-subir select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #e8dcc0; background: #fff; font-size: 12.5px; color: #334155; }
+    .feg-bd-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; background: #ffab00; color: #1f1f1f; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: transform 120ms ease-out, background-color 150ms ease-out; }
+    .feg-bd-btn:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .feg-bd-btn:hover { background: #ffbd1f; } }
+    @media (prefers-reduced-motion: reduce) { .feg-bd-btn { transition: none; } .feg-bd-btn:active { transform: none; } }
+    html[data-tema="oscuro"] .feg-bd-subir { background: #231d10; border-color: #5a4415; } html[data-tema="oscuro"] .feg-bd-subir .tx b { color: #f2f2f0; } html[data-tema="oscuro"] .feg-bd-subir .tx small { color: #d6b56b; }
+    html[data-tema="oscuro"] .feg-bd-subir select { background: #1e1e1e; border-color: #3a3a3a; color: #e5e5e2; }
     .feg-bd-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid #eef0f3; background: #fff; cursor: pointer; transition: border-color 150ms ease-out, box-shadow 150ms ease-out, transform 160ms ease-out; }
     .feg-bd-item:active { transform: scale(.98); }
     .feg-bd-item.fijo { cursor: default; }
@@ -1658,8 +1667,10 @@
     body.crm-abierto #crmView.crm-modo-col { max-width: none; }
     #crmView .crm-top { justify-content: flex-start; }
     #crmView .crm-top .crm-acc { margin-left: auto; }
-    #crmView .crm-top .feg-sis { margin: 0 6px 0 0; justify-content: flex-start; }
-    #crmView .crm-top .feg-sis button { min-width: 84px; padding-top: 7px; padding-bottom: 7px; }
+    /* Interruptor CPQ | CRM: siempre en la esquina superior izquierda, en el mismo lugar */
+    #fegSistemas.feg-sis { position: absolute; left: 20px; top: var(--sis-top, 78px); z-index: 25; margin: 0; justify-content: flex-start; }
+    #fegSistemas.feg-sis button { min-width: 84px; padding-top: 7px; padding-bottom: 7px; }
+    body.sis-on:not(.crm-abierto) main { padding-top: 76px !important; }
     #crmView .crm-filtros { margin-top: 10px; }
     #crmView .crm-kcard .pie span:last-child { white-space: nowrap; flex: 0 0 auto; }
     #crmView .crm-kanban { margin-top: 12px; }
@@ -1667,7 +1678,8 @@
     @media (max-width: 640px) {
       body.crm-abierto:has(#crmView.crm-modo-col) main { padding-left: 12px !important; padding-right: 12px !important; }
       #crmView .crm-top { flex-wrap: wrap; }
-      #crmView .crm-top .feg-sis { order: -1; flex: 1 0 100%; margin: 0 0 8px; }
+      #fegSistemas.feg-sis { position: static; margin: 12px 12px 0; width: auto; }
+      body.sis-on:not(.crm-abierto) main { padding-top: 14px !important; }
       #crmView .crm-kcol { flex: 0 0 82vw; max-height: none; }
     }
     /* ===== CRM · pulido fino (lista y columnas) ===== */
@@ -1732,6 +1744,15 @@
     html[data-tema="oscuro"] #crmView .crm-kvacio { background: transparent; border-color: #333; }
     @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] #crmView .crm-cli:hover { background-color: #222; } }
     @media (max-width: 640px) { #crmView .crm-cli { padding: 10px 12px 10px 15px; } #crmView .crm-kcards { -webkit-mask-image: none; mask-image: none; } }
+    /* Tarjeta "procesando archivo" (datasheets, facturas, fotos) */
+    .feg-espera{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(248,250,252,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:feg-esp-in 160ms cubic-bezier(.23,1,.32,1) both}
+    .feg-espera[hidden]{display:none!important}.feg-espera.sale{animation:feg-esp-out 140ms ease-out both}
+    .feg-espera .caja{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:240px;max-width:86vw;padding:22px 26px;border-radius:16px;background:#fff;border:1px solid rgba(15,23,42,.08);box-shadow:0 18px 40px -18px rgba(15,23,42,.35);text-align:center;font-family:Inter,system-ui,sans-serif;animation:feg-esp-caja 200ms cubic-bezier(.23,1,.32,1) both}
+    .feg-espera b{font-size:13.5px;font-weight:700;color:#1e293b}.feg-espera small{font-size:11.5px;color:#64748b}
+    .feg-espera .giro{width:26px;height:26px;border-radius:50%;border:3px solid #fde7b0;border-top-color:#ffab00;animation:feg-giro .8s linear infinite}
+    @keyframes feg-giro{to{transform:rotate(360deg)}}@keyframes feg-esp-in{from{opacity:0}}@keyframes feg-esp-out{to{opacity:0}}@keyframes feg-esp-caja{from{opacity:0;transform:scale(.96)}}
+    @media (prefers-reduced-motion:reduce){.feg-espera,.feg-espera .caja,.feg-espera.sale{animation:none}.feg-espera .giro{animation-duration:2.4s}}
+    html[data-tema="oscuro"] .feg-espera{background:rgba(10,10,10,.45)}html[data-tema="oscuro"] .feg-espera .caja{background:#1e1e1e;border-color:#2e2e2e}html[data-tema="oscuro"] .feg-espera b{color:#f2f2f0}html[data-tema="oscuro"] .feg-espera small{color:#a3a39e}html[data-tema="oscuro"] .feg-espera .giro{border-color:#3a2e12;border-top-color:#ffab00}
   </style>
 
   <style>
@@ -5426,7 +5447,7 @@
       CRM.columnas = !CRM.columnas;
       try { localStorage.setItem("feg_crm_columnas", CRM.columnas ? "1" : ""); } catch (e) { }
       document.getElementById("crmLay").classList.remove("abierto"); CRM.sel = null;
-      crmEntrando(); crmPintar();
+      crmEntrando(); crmPintar(); sisAjustar();
     }
     function crmEntrando() {
       const v = document.getElementById("crmView"); if (!v) return;
@@ -5460,7 +5481,7 @@
       if (on) setTimeout(() => document.addEventListener("pointerdown", crmMenuFuera), 0); else document.removeEventListener("pointerdown", crmMenuFuera);
     }
     function crmMenuFuera(e) { if (!e.target.closest(".crm-sel")) crmMenu(false); }
-    function crmVista(v) { CRM.vista = v; crmMenu(false); crmPintar(); window.scrollTo({ top: 0 }); }
+    function crmVista(v) { CRM.vista = v; crmMenu(false); crmPintar(); sisAjustar(); window.scrollTo({ top: 0 }); }
     async function crmExcel() {
       const L = crmFiltrados(crmTodos()); if (!L.length) { showToast("No hay clientes para exportar", "info"); return; }
       const cab = ["Cliente", "Empresa", "Provincia", "Tipo", "Etapa", "Pausado", "N° propuesta", "kWp", "Consumo (kWh)", "Vendedor", "Teléfono", "Correo", "NIC", "Dirección", "Canal", "Cliente desde"];
@@ -5482,11 +5503,25 @@
       s.querySelector(".caja").classList.toggle("crm", cual === "crm");
       s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
       document.body.classList.toggle("crm-abierto", cual === "crm");
-      // En el CRM el interruptor CPQ | CRM va en la esquina izquierda de la fila del título
-      const top = document.querySelector("#crmView .crm-top"), main = document.querySelector("main");
-      if (cual === "crm" && top && s.parentNode !== top) top.prepend(s);
-      else if (cual !== "crm" && main && s.parentNode !== main) main.prepend(s);
+      // El interruptor CPQ | CRM vive fijo en la esquina superior izquierda, igual en CPQ y CRM y en los dos modos
+      const main = document.querySelector("main");
+      if (main && s.nextElementSibling !== main) main.parentNode.insertBefore(s, main);
+      document.body.classList.toggle("sis-on", !s.hidden);
+      sisAjustar();
     }
+    function sisAjustar() {
+      requestAnimationFrame(() => {
+        const s = document.getElementById("fegSistemas"), h = document.querySelector("header.feg-header"), top = document.querySelector("#crmView .crm-top");
+        if (!s) return;
+        document.documentElement.style.setProperty("--sis-top", ((h ? h.offsetHeight : 64) + 14) + "px");
+        if (!top) return;
+        top.style.paddingLeft = "";
+        if (s.hidden || innerWidth <= 640 || !document.body.classList.contains("crm-abierto")) return;
+        const falta = s.getBoundingClientRect().right + 16 - top.getBoundingClientRect().left;
+        if (falta > 0) top.style.paddingLeft = falta + "px";
+      });
+    }
+    addEventListener("resize", () => { clearTimeout(sisAjustar.t); sisAjustar.t = setTimeout(sisAjustar, 80); });
     function sisIr(cual) { if (cual === "crm") abrirCRM(); else showPortada(); }
     function crmAbrir(id) {
       if (CRM.sel !== id) { CRM.editInfo = false; CRM.editEq = null; CRM.editDatos = false; CRM.nuevaAct = false; }
@@ -6721,6 +6756,21 @@
     const bdItem = (ic, nombre, sub, onclick, ver) => `<button type="button" title="${escapeHtml(nombre + (sub ? " — " + sub : ""))}" class="feg-bd-item${onclick ? "" : " fijo"}"${onclick ? ` onclick="${onclick}"` : ""}><span class="ic">${ic}</span><span class="tx"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(sub)}</small></span>${ver ? `<span class="ver">${ver}</span>` : ""}</button>`;
     const bdGrupo = (titulo, n, cuerpo) => `<div class="feg-bd-grupo"><h4>${escapeHtml(titulo)}${n !== null ? ` <span>${n}</span>` : ""}</h4>${cuerpo}</div>`;
     function bdHtmlFichas() {
+      const subir = puede.editarPrecios() && window.FEGPropuesta && FEGPropuesta.bdSubirFichas ? `<div class="feg-bd-subir">
+          <div class="tx"><b>Subir datasheets</b><small>PDF o imagen. Quedan listos para usarse en las propuestas.</small></div>
+          <select id="bdFichaCat" aria-label="Tipo de equipo"><option value="1">Panel</option><option value="2">Inversor</option><option value="3">Batería</option><option value="4">Estructura</option><option value="5">Cable</option><option value="6" selected>Otro</option></select>
+          <label class="feg-bd-btn">+ Elegir archivos<input type="file" accept="application/pdf,image/*" multiple hidden onchange="bdSubirFichas(this)"></label>
+        </div>` : "";
+      return subir + bdHtmlFichasLista();
+    }
+    async function bdSubirFichas(input) {
+      const files = [...(input.files || [])]; input.value = ""; if (!files.length) return;
+      const cat = (document.getElementById("bdFichaCat") || {}).value || 6;
+      const n = await FEGPropuesta.bdSubirFichas(files, cat);
+      bdPintar(false);
+      if (n) showToast(n === 1 ? "Datasheet subido. En Precios y Reglas eliges con qué equipos sale." : `${n} datasheets subidos. En Precios y Reglas eliges con qué equipos salen.`, "success");
+    }
+    function bdHtmlFichasLista() {
       const L = bdFiltra(window.FEGPropuesta && FEGPropuesta.bdFichas ? FEGPropuesta.bdFichas() : [], f => `${f.nombre} ${f.catTxt}`);
       const ICS = { 1: BD_IC.panel, 2: BD_IC.inv, 3: BD_IC.bat };
       const PL = { 1: "Paneles", 2: "Inversores", 3: "Baterías", 4: "Estructura", 5: "Cables", 6: "Otros" };
@@ -8662,7 +8712,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-crm-fino2";
+    const APP_VER = "2026-12-10-subir-fichas";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
