@@ -1651,6 +1651,23 @@
     html[data-tema="oscuro"] .feg-total-cot .lbl { color: #f2f2f0; }
     html[data-tema="oscuro"] .feg-total-cot .sub { color: #b9a67a; }
     @media print { .feg-total-cot { background: #fff7e6 !important; border-color: #ffe2a8 !important; } .feg-total-cot .lbl { color: #2b2b2b !important; } }
+    /* CRM a pantalla completa: menos márgenes, interruptor en la esquina izquierda */
+    body.crm-abierto main { max-width: none !important; padding-top: 14px !important; padding-left: 20px !important; padding-right: 20px !important; }
+    body.crm-abierto #crmView { max-width: none; }
+    #crmView .crm-top { justify-content: flex-start; }
+    #crmView .crm-top .crm-acc { margin-left: auto; }
+    #crmView .crm-top .feg-sis { margin: 0 6px 0 0; justify-content: flex-start; }
+    #crmView .crm-top .feg-sis button { min-width: 84px; padding-top: 7px; padding-bottom: 7px; }
+    #crmView .crm-filtros { margin-top: 10px; }
+    #crmView .crm-kcard .pie span:last-child { white-space: nowrap; flex: 0 0 auto; }
+    #crmView .crm-kanban { margin-top: 12px; }
+    #crmView .crm-kcol { flex: 1 0 250px; max-height: calc(100vh - 150px); }
+    @media (max-width: 640px) {
+      body.crm-abierto main { padding-left: 12px !important; padding-right: 12px !important; }
+      #crmView .crm-top { flex-wrap: wrap; }
+      #crmView .crm-top .feg-sis { order: -1; flex: 1 0 100%; margin: 0 0 8px; }
+      #crmView .crm-kcol { flex: 0 0 82vw; max-height: none; }
+    }
   </style>
 
   <style>
@@ -5396,6 +5413,10 @@
       s.querySelector(".caja").classList.toggle("crm", cual === "crm");
       s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
       document.body.classList.toggle("crm-abierto", cual === "crm");
+      // En el CRM el interruptor CPQ | CRM va en la esquina izquierda de la fila del título
+      const top = document.querySelector("#crmView .crm-top"), main = document.querySelector("main");
+      if (cual === "crm" && top && s.parentNode !== top) top.prepend(s);
+      else if (cual !== "crm" && main && s.parentNode !== main) main.prepend(s);
     }
     function sisIr(cual) { if (cual === "crm") abrirCRM(); else showPortada(); }
     function crmAbrir(id) {
@@ -8572,7 +8593,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-columnas-import";
+    const APP_VER = "2026-12-10-crm-ancho";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
