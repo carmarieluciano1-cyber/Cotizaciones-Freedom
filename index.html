@@ -882,7 +882,7 @@
     .crm-it .chk { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #cbd5e1; background: #fff; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: grid; place-items: center; color: #2b2b2b; font-size: 12px; font-weight: 900; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
     .crm-it.hecha .chk { background: #ffab00; border-color: #ffab00; }
     .crm-x { border: 0; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 6px; }
-    @media (hover: hover) and (pointer: fine) { .crm-x:hover { color: #e11d48; background: #fff1f2; } }
+    @media (hover: hover) and (pointer: fine) { .crm-x:hover { color: #2b2b2b; background: #f1f1ef; } }
     .crm-op { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid #eef1f4; border-radius: 12px; }
     .crm-op + .crm-op { margin-top: 8px; }
     .crm-op b { font-size: 13px; color: #1e293b; } .crm-op small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }
@@ -1056,7 +1056,7 @@
     .crm-nota-et small { display: block; margin-top: 3px; font-size: 11px; opacity: .75; }
     .crm-nota-et.rojo { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; } .crm-nota-et.verde { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
     .crm-btn.crm-gana { background: #16a34a; border-color: #16a34a; color: #fff; } .crm-btn.crm-pierde { background: #fff; border-color: #fecdd3; color: #be123c; }
-    .crm-btn.peligro { background: #e11d48; border-color: #e11d48; color: #fff; }
+    .crm-btn.peligro { background: #2b2b2b; border-color: #2b2b2b; color: #fff; }
     @media (hover: hover) and (pointer: fine) { .crm-btn.crm-gana:hover { background: #15803d; } .crm-btn.crm-pierde:hover { background: #fff1f2; } .crm-btn.peligro:hover { background: #be123c; } .crm-seg2 button:not(.on):hover { color: #334155; } .crm-check:hover { border-color: #cbd5e1; } }
     .crm-mod-sub { font-size: 12.5px; color: #64748b; margin: -6px 0 12px; }
     .crm-mod-acc { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
@@ -1266,7 +1266,7 @@
     .crm-ficha-nueva .cuerpo { flex: 1; overflow-y: auto; padding: 16px 20px; overscroll-behavior: contain; }
     .crm-ficha-nueva .cuerpo .crm-sec { background: #fff; }
     .crm-ficha-nueva footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; background: #fff; border-top: 1px solid #eef1f4; }
-    .crm-campo.req label::after { content: " *" !important; color: #e11d48 !important; }
+    .crm-campo.req label::after { content: " *" !important; color: #e07a00 !important; }
     .crm-campo.error .crm-in { border-color: #f87171; box-shadow: 0 0 0 3px rgb(248 113 113 / .18); }
     @media (max-width: 640px) {
       .crm-ficha-nueva { padding: 0; } .crm-ficha-nueva .hoja { max-height: 100vh; height: 100%; border-radius: 0; }
@@ -1384,7 +1384,7 @@
     .crm-sec h4 small:empty { display: none; }
     .crm-sec h4 small.opc { color: #94a3b8; background: #f1f5f9; }
     html[data-tema="oscuro"] .crm-sec h4 small.opc { color: #a3a3a0; background: #2a2a2a; }
-    .crm-campo.falta label::after { content: " *"; color: #e11d48; }
+    .crm-campo.falta label::after { content: " *"; color: #e07a00; }
     .crm-campo.falta .crm-in { border-color: #fcd9a6; background: #fffbf3; }
     .crm-bloque { margin-top: 12px; border: 1px solid #eef1f4; border-radius: 16px; padding: 12px; background: #fbfbfa; }
     .crm-bloque .crm-sec { background: #fff; }
@@ -1753,6 +1753,90 @@
     @keyframes feg-giro{to{transform:rotate(360deg)}}@keyframes feg-esp-in{from{opacity:0}}@keyframes feg-esp-out{to{opacity:0}}@keyframes feg-esp-caja{from{opacity:0;transform:scale(.96)}}
     @media (prefers-reduced-motion:reduce){.feg-espera,.feg-espera .caja,.feg-espera.sale{animation:none}.feg-espera .giro{animation-duration:2.4s}}
     html[data-tema="oscuro"] .feg-espera{background:rgba(10,10,10,.45)}html[data-tema="oscuro"] .feg-espera .caja{background:#1e1e1e;border-color:#2e2e2e}html[data-tema="oscuro"] .feg-espera b{color:#f2f2f0}html[data-tema="oscuro"] .feg-espera small{color:#a3a39e}html[data-tema="oscuro"] .feg-espera .giro{border-color:#3a2e12;border-top-color:#ffab00}
+    /* ===== CRM · motivo al pasar el ratón y Estadísticas ===== */
+    .crm-tip { position: fixed; left: 0; top: 0; z-index: 300; max-width: 300px; padding: 7px 10px; border-radius: 9px; background: #1f2937; color: #f8fafc; font-size: 11.5px; line-height: 1.4; font-weight: 500; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .5); pointer-events: none; opacity: 0; transition: opacity 120ms ease-out; }
+    .crm-tip.on { opacity: 1; }
+    #crmView [data-tip] { cursor: help; } #crmView button[data-tip], #crmView .crm-emb-f, #crmView .crm-ult button { cursor: pointer; }
+    #crmView .crm-pill[data-tip] { text-decoration: underline dotted color-mix(in srgb, var(--c) 60%, transparent); text-underline-offset: 2px; }
+    .crm-perd-chip { display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; color: #fff; background: #2b2b2b; border-radius: 999px; padding: 1px 7px; }
+    #crmView .crm-cli { overflow: visible; }
+    body:has(#crmView.crm-vista-est) .crm-etapas { display: none !important; }
+    #crmView.crm-vista-est #crmActivo, #crmView.crm-vista-est .crm-buscar { display: none; }
+    .crm-stats { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .crm-kpis4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .crm-kpi { position: relative; background: #fff; border: 1px solid rgb(15 23 42 / .07); border-radius: 14px; padding: 14px 16px 13px; box-shadow: 0 1px 1px rgb(15 23 42 / .03); overflow: hidden; }
+    .crm-kpi::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--k); }
+    .crm-kpi.verde { --k: #ff9500; } .crm-kpi.rojo { --k: #2b2b2b; } .crm-kpi.azul { --k: #b5b5ae; } .crm-kpi.naranja { --k: #ffab00; }
+    #crmView { --crm-tinta: #2b2b2b; } html[data-tema="oscuro"] #crmView { --crm-tinta: #d6d6d2; } html[data-tema="oscuro"] .crm-kpi.rojo { --k: #8a8a85; }
+    .crm-kpi small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a94a6; }
+    .crm-kpi b { display: block; font-family: Montserrat, Inter, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #0f172a; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .crm-kpi span { font-size: 11.5px; color: #64748b; }
+    .crm-st-fila { display: grid; gap: 12px; }
+    .crm-st-fila.a { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    .crm-st-fila.b, .crm-st-fila.c { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .crm-st { background: #fff; border: 1px solid rgb(15 23 42 / .07); border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 1px rgb(15 23 42 / .03); min-width: 0; }
+    .crm-st header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .crm-st h4 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #475569; margin: 0; }
+    .crm-st header > small { font-size: 11px; color: #94a3b8; }
+    .crm-ley { display: flex; gap: 12px; font-size: 11.5px; color: #475569; } .crm-ley span { display: inline-flex; align-items: center; gap: 6px; }
+    .crm-ley i { width: 14px; height: 2px; border-radius: 2px; } .crm-ley i.raya { background: repeating-linear-gradient(90deg, #9a9a94 0 4px, transparent 4px 7px) !important; }
+    .crm-chart { width: 100%; height: auto; display: block; overflow: visible; }
+    .crm-chart .g { stroke: rgb(15 23 42 / .07); } .crm-chart .ya, .crm-chart .xa { font-size: 10px; fill: #94a3b8; font-family: Inter, sans-serif; } .crm-chart .ya { text-anchor: end; } .crm-chart .xa { text-anchor: middle; text-transform: capitalize; }
+    .crm-chart .cx { stroke: rgb(15 23 42 / .18); stroke-dasharray: 3 3; opacity: 0; transition: opacity 120ms ease-out; } .crm-chart .mes:hover .cx { opacity: 1; }
+    .crm-chart .pt { stroke: #fff; stroke-width: 2; }
+    .crm-barras { display: flex; flex-direction: column; gap: 10px; }
+    .crm-bar .t { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #334155; } .crm-bar .t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .crm-bar .t b { font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .crm-bar .r, .crm-emb-f .r { display: block; height: 6px; border-radius: 6px; background: rgb(15 23 42 / .06); margin-top: 5px; overflow: hidden; } .crm-bar .r i, .crm-emb-f .r i { display: block; height: 100%; border-radius: 6px; transition: width 400ms cubic-bezier(.23, 1, .32, 1); }
+    .crm-bar small { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 3px; }
+    .crm-emb { display: flex; flex-direction: column; gap: 4px; }
+    .crm-emb-f { display: grid; grid-template-columns: 150px 1fr 34px; align-items: center; gap: 10px; width: 100%; padding: 4px 6px; border-radius: 8px; background: none; border: 0; text-align: left; transition: background-color 140ms ease-out; }
+    .crm-emb-f .nm { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crm-emb-f .nm i { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
+    .crm-emb-f .r { margin-top: 0; } .crm-emb-f b { font-size: 12px; font-weight: 700; color: #0f172a; text-align: right; font-variant-numeric: tabular-nums; }
+    .crm-emb-f:active { transform: scale(.99); }
+    .crm-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .crm-rank li { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 10px; transition: background-color 140ms ease-out; }
+    .crm-rank .pos { flex: 0 0 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #64748b; background: rgb(15 23 42 / .05); }
+    .crm-rank .pos.p1 { background: #ffab00; color: #1f1f1f; } .crm-rank .pos.p2 { background: #ffe3a3; color: #7a4f00; } .crm-rank .pos.p3 { background: #fff1d1; color: #8a5a00; }
+    .crm-rank .tx { flex: 1; min-width: 0; } .crm-rank .tx b { display: block; font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crm-rank small { font-size: 11px; color: #8a94a6; }
+    .crm-rank .nums { text-align: right; } .crm-rank .nums b { display: block; font-size: 15px; font-weight: 800; color: #e07a00; font-variant-numeric: tabular-nums; }
+    .crm-ult { display: flex; flex-direction: column; gap: 6px; }
+    .crm-ult button { text-align: left; padding: 9px 11px; border-radius: 10px; border: 1px solid rgb(15 23 42 / .06); border-left: 3px solid var(--u); background: color-mix(in srgb, var(--u) 5%, #fff); transition: border-color 140ms ease-out, transform 120ms ease-out; }
+    .crm-ult button.per { --u: #2b2b2b; } .crm-ult button.gan { --u: #ff9500; } html[data-tema="oscuro"] .crm-ult button.per { --u: #8a8a85; }
+    .crm-ult button:active { transform: scale(.98); }
+    .crm-ult b { display: block; font-size: 12.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .crm-ult small { display: block; font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .crm-st-vacio { font-size: 12px; color: #94a3b8; text-align: center; padding: 18px 8px; } .crm-st-vacio.alto { padding: 54px 12px; line-height: 1.6; } .crm-st-vacio small { font-size: 11px; }
+    .crm-st-nota { font-size: 11px; color: #94a3b8; margin: 0 2px; }
+    @media (hover: hover) and (pointer: fine) { .crm-emb-f:hover, .crm-rank li:hover { background: rgb(15 23 42 / .035); } .crm-ult button:hover { border-color: rgb(15 23 42 / .14); } }
+    #crmView.crm-entra .crm-kpi, #crmView.crm-entra .crm-st { animation: crmIn 260ms var(--crm-ease, ease-out) both; }
+    @media (prefers-reduced-motion: reduce) { .crm-tip, .crm-bar .r i, .crm-emb-f .r i { transition: none; } .crm-emb-f:active, .crm-ult button:active { transform: none; } }
+    @media (max-width: 1100px) { .crm-kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crm-st-fila.a, .crm-st-fila.b, .crm-st-fila.c { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 640px) { .crm-kpi b { font-size: 24px; } .crm-emb-f { grid-template-columns: 112px 1fr 28px; } .crm-ley { gap: 8px; } }
+    html[data-tema="oscuro"] .crm-kpi, html[data-tema="oscuro"] .crm-st { background: #1e1e1e; border-color: #2c2c2c; }
+    html[data-tema="oscuro"] .crm-kpi b, html[data-tema="oscuro"] .crm-bar .t b, html[data-tema="oscuro"] .crm-emb-f b, html[data-tema="oscuro"] .crm-rank .tx b, html[data-tema="oscuro"] .crm-ult b { color: #f2f2f0; }
+    html[data-tema="oscuro"] .crm-st h4, html[data-tema="oscuro"] .crm-bar .t, html[data-tema="oscuro"] .crm-emb-f .nm, html[data-tema="oscuro"] .crm-ley { color: #cfcfcb; }
+    html[data-tema="oscuro"] .crm-kpi span, html[data-tema="oscuro"] .crm-ult small { color: #a3a39e; }
+    html[data-tema="oscuro"] .crm-bar .r, html[data-tema="oscuro"] .crm-emb-f .r, html[data-tema="oscuro"] .crm-rank .pos:not(.p1):not(.p2):not(.p3) { background: rgb(255 255 255 / .07); }
+    html[data-tema="oscuro"] .crm-rank .pos.p2 { background: #5a4415; color: #ffd27a; } html[data-tema="oscuro"] .crm-rank .pos.p3 { background: #3a2e12; color: #ffcf6b; }
+    html[data-tema="oscuro"] .crm-ult button { background: color-mix(in srgb, var(--u) 9%, #1e1e1e); border-color: #2c2c2c; border-left-color: var(--u); }
+    html[data-tema="oscuro"] .crm-chart .g { stroke: rgb(255 255 255 / .07); } html[data-tema="oscuro"] .crm-chart .pt { stroke: #1e1e1e; } html[data-tema="oscuro"] .crm-chart .cx { stroke: rgb(255 255 255 / .2); }
+    html[data-tema="oscuro"] .crm-perd-chip { background: #3a3a3a; color: #f2f2f0; }
+    @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] .crm-emb-f:hover, html[data-tema="oscuro"] .crm-rank li:hover { background: rgb(255 255 255 / .04); } }
+    /* CRM con los colores de Freedom: blanco y negro, detalles en naranja */
+    .crm-falta-chip { color: #8a5200; background: #fff1d1; }
+    .crm-ent-chip { color: #2b2b2b; background: #ececea; }
+    .crm-alerta { color: #fff; background: #e07a00; }
+    .crm-faltan { background: #fffaf0; border-color: #f5d48a; } .crm-faltan .ic { background: #ff9500; } .crm-faltan p { color: #5c3d00; } .crm-faltan p b { color: #2b2b2b; }
+    .crm-som { background: #f7f7f5; border-color: #e2e2de; color: #2b2b2b; }
+    .crm-ganada { color: #8a5200; background: #fff1d1; }
+    .crm-ficha-nueva header small b { color: #e07a00; }
+    .crm-exp .crm-exp summary { color: #c26600; }
+    #crmView .crm-cli::before { opacity: 1; }
+    html[data-tema="oscuro"] .crm-falta-chip { background: #3a2e12; color: #ffcf6b; }
+    html[data-tema="oscuro"] .crm-ent-chip { background: #2e2e2e; color: #e5e5e2; }
+    html[data-tema="oscuro"] .crm-alerta { background: #c26600; color: #fff; }
+    html[data-tema="oscuro"] .crm-faltan { background: #241c0d; border-color: #5a4415; } html[data-tema="oscuro"] .crm-faltan p { color: #f0d9a8; } html[data-tema="oscuro"] .crm-faltan p b { color: #fff; }
+    html[data-tema="oscuro"] .crm-som { background: #222; border-color: #333; color: #e5e5e2; }
+    html[data-tema="oscuro"] .crm-pill[style*="#2b2b2b"], html[data-tema="oscuro"] .crm-seg-chip[style*="#3a3a3a"] { --c: #a3a39e; }
   </style>
 
   <style>
@@ -2613,6 +2697,7 @@
           <div class="crm-menu" id="crmMenu" role="menu" hidden>
             <button type="button" role="menuitem" data-v="proyectos" onclick="crmVista('proyectos')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg></span><span>Proyectos<small>Lista y perfil con su estado</small></span></button>
             <button type="button" role="menuitem" data-v="clientes" onclick="crmVista('clientes')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Clientes<small>Tabla de todos los clientes</small></span></button>
+            <button type="button" role="menuitem" data-v="estadisticas" onclick="crmVista('estadisticas')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><span><b>Estadísticas</b><small>Cierres, pérdidas y vendedores</small></span></button>
             <label class="crm-menu-imp" role="menuitem"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span>Importar desde Excel<small>Base de datos del sistema anterior</small></span><input type="file" accept=".xlsx,.xls" hidden onchange="crmImportarExcel(this)"></label>
           </div>
         </div>
@@ -2637,6 +2722,7 @@
         <div class="crm-perfil" id="crmPerfil"><div class="vacio">Elige un cliente de la lista para ver su perfil.</div></div>
       </div>
       <div class="crm-kanban" id="crmKanban" hidden></div>
+      <section class="crm-stats" id="crmStats" hidden aria-label="Estadísticas del CRM"></section>
       <section class="crm-tabla" id="crmTabla" hidden>
         <div class="tt"><span id="crmTablaN"></span><button type="button" class="crm-btn chico" onclick="crmExcel()">⤓ Exportar Excel</button></div>
         <div class="scroll"><table><thead><tr><th>Cliente</th><th>Empresa / Provincia</th><th>Tipo</th><th>Etapa</th><th>N° propuesta</th><th>Contacto</th><th>Acciones</th></tr></thead><tbody id="crmTablaB"></tbody></table></div>
@@ -5096,9 +5182,9 @@
     // Cada cotización del CPQ es automáticamente un cliente del CRM.
     // =========================================================================
     const CRM_ETAPAS = [
-      ["prospecto", "Prospecto", "#6366f1"], ["revision", "Revisión", "#0ea5e9"], ["ingenieria", "Ingeniería", "#f59e0b"], ["verificacion", "Verificación", "#14b8a6"],
-      ["listas", "Listas", "#3b82f6"], ["seguimiento", "Seguimiento", "#f97316"], ["ganadas", "Ganadas", "#16a34a"], ["rechazada", "Rechazada", "#e11d48"],
-      ["financiamiento", "Financiamiento", "#a855f7"], ["contrato", "Elaboración de contrato", "#65a30d"], ["instalacion", "Instalación", "#0d9488"], ["finalizada", "Finalizada", "#15803d"]
+      ["prospecto", "Prospecto", "#a8a8a2"], ["revision", "Revisión", "#8c8c86"], ["ingenieria", "Ingeniería", "#6f6f69"], ["verificacion", "Verificación", "#52524d"],
+      ["listas", "Listas", "#ffc24d"], ["seguimiento", "Seguimiento", "#ffab00"], ["ganadas", "Ganadas", "#ff9500"], ["rechazada", "Rechazada", "#2b2b2b"],
+      ["financiamiento", "Financiamiento", "#f08700"], ["contrato", "Elaboración de contrato", "#dc7700"], ["instalacion", "Instalación", "#c26600"], ["finalizada", "Finalizada", "#9c5200"]
     ];
     const CRM_ET = Object.fromEntries(CRM_ETAPAS.map(([k, n, c], i) => [k, { k, n, c, i }]));
     // Etapas que se juntaron con otras (los clientes que estaban ahí se ven en su etapa nueva)
@@ -5106,7 +5192,7 @@
     Object.entries(CRM_ALIAS).forEach(([v, n]) => { CRM_ET[v] = CRM_ET[n]; });
     const CRM_CERRADAS = ["rechazada"];
     const CRM_CAMINO = CRM_ETAPAS.map(e => e[0]).filter(k => k !== "rechazada");   // para la barrita de avance
-    const CRM_SEG = { casi: ["Casi ganada", "#db2777"], riesgo: ["Posible pérdida", "#dc2626"], respuesta: ["Respuesta del cliente", "#2563eb"] };
+    const CRM_SEG = { casi: ["Casi ganada", "#e07a00"], riesgo: ["Posible pérdida", "#3a3a3a"], respuesta: ["Respuesta del cliente", "#7a7a74"] };
     const CRM_TIPO = { hibrido: "Híbrido", ongrid: "Inyección", integracion: "Integración" };
     const CRM_LOCAL = "feg_crm_v1";
     var CRM = { columnas: (() => { try { return !!localStorage.getItem("feg_crm_columnas"); } catch (e) { return false; } })(), vista: "proyectos", recs: {}, sel: null, tab: "propuesta", filtroEt: "prospecto", cargando: false, listo: false, pendVinc: null };
@@ -5326,12 +5412,100 @@
       // embudo por etapa
       const base = crmFiltrados(todos, true);
       if (!CRM.filtroEt) CRM.filtroEt = "prospecto";
-      document.getElementById("crmEmbudo").hidden = CRM.vista === "clientes";
+      document.getElementById("crmEmbudo").hidden = CRM.vista !== "proyectos";
       document.getElementById("crmEmbudo").innerHTML = CRM_ETAPAS.map(([k, n, c]) => { const L = base.filter(o => o.etapa === k); return `<button type="button" class="crm-et${CRM.filtroEt === k ? " on" : ""}${L.length ? "" : " vacia"}" style="--c:${c}" onclick="crmEtapaFiltro('${k}')" aria-pressed="${CRM.filtroEt === k}"><span class="pt"></span>${n.split(" (")[0]}<i>${L.length}</i></button>`; }).join("");
       document.getElementById("crmColTit").innerHTML = `<span class="pt" style="--c:${CRM_ET[CRM.filtroEt].c}"></span>${CRM_ET[CRM.filtroEt].n}`;
       const onB = document.querySelector("#crmEmbudo .crm-et.on"); if (onB && !crmPintar.ya) { crmPintar.ya = 1; onB.scrollIntoView({ inline: "center", block: "nearest" }); }
       crmPintarLista(todos);
       crmPintarPerfil(todos);
+    }
+    // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
+    (function () {
+      let tip = null;
+      const mostrar = (el) => {
+        if (!tip) { tip = document.createElement("div"); tip.className = "crm-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip); }
+        tip.textContent = el.getAttribute("data-tip"); tip.classList.add("on");
+        const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        let x = r.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(innerWidth - w - 8, x));
+        let y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+        tip.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+      };
+      const ocultar = () => { if (tip) tip.classList.remove("on"); };
+      document.addEventListener("pointerover", (e) => { if (e.pointerType === "touch") return; const el = e.target.closest && e.target.closest("[data-tip]"); if (el && el.closest("#crmView")) mostrar(el); else ocultar(); });
+      document.addEventListener("focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el && el.closest("#crmView")) mostrar(el); });
+      document.addEventListener("focusout", ocultar); addEventListener("scroll", ocultar, true);
+    })();
+
+    // ---- Estadísticas del CRM (sin precios) ----
+    const CRM_GANO = new Set(["ganadas", "financiamiento", "contrato", "instalacion", "finalizada"]);
+    const crmMes = (d) => { const x = new Date(d); return isNaN(x) ? "" : x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); };
+    // Fechas reales de cada movimiento. Lo importado del sistema anterior no trae fechas, así que no entra en la tendencia.
+    const crmFechaGano = (o) => CRM_GANO.has(o.etapa) && o.etapaDesde && (!o.importado || o.etapaDesde > o.importado) ? o.etapaDesde : null;
+    const crmFechaPerdio = (o) => o.etapa === "rechazada" && o.rechazo && o.rechazo.t && o.rechazo.quien !== "Sistema anterior" ? o.rechazo.t : null;
+    const crmFechaNuevo = (o) => !o.importado ? (o.creado || o.desde || null) : null;
+    function crmPintarStats(todos) {
+      const box = document.getElementById("crmStats");
+      const tipoF = document.getElementById("crmTipo").value, vend = document.getElementById("crmVend").value, prov = document.getElementById("crmProv").value;
+      const L = todos.filter(o => (!tipoF || o.tipo === tipoF) && (!vend || o.vendedor === vend) && (!prov || o.provincia === prov));
+      const n = L.length, gan = L.filter(o => CRM_GANO.has(o.etapa)), per = L.filter(o => o.etapa === "rechazada"), act = L.filter(o => !CRM_GANO.has(o.etapa) && o.etapa !== "rechazada");
+      const cerr = gan.length + per.length, pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+      const hoy = new Date(), mesAct = crmMes(hoy), mesAnt = crmMes(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15));
+      const ganMes = L.filter(o => crmMes(crmFechaGano(o)) === mesAct).length, ganAnt = L.filter(o => crmMes(crmFechaGano(o)) === mesAnt).length;
+      const vsAnt = ganAnt ? `${ganMes >= ganAnt ? "+" : ""}${pct(ganMes - ganAnt, ganAnt)}% vs. el mes pasado` : ganMes ? "El mes pasado no hubo" : "Todavía sin cierres este mes";
+      const enSeg = act.filter(o => o.etapa === "seguimiento").length, casi = act.filter(o => o.etapa === "seguimiento" && o.seg && o.seg.tipo === "casi").length;
+      const kpi = (cls, tit, val, sub, tip) => `<div class="crm-kpi ${cls}"${tip ? ` data-tip="${crmE(tip)}" tabindex="0"` : ""}><small>${tit}</small><b>${val}</b><span>${sub}</span></div>`;
+      // Tendencia: últimos 8 meses
+      const meses = Array.from({ length: 8 }, (_, i) => { const d = new Date(hoy.getFullYear(), hoy.getMonth() - 7 + i, 15); return { k: crmMes(d), t: d.toLocaleDateString("es-DO", { month: "short" }).replace(".", ""), tl: d.toLocaleDateString("es-DO", { month: "long", year: "numeric" }) }; });
+      const oscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+      const SER = [["Nuevos", oscuro ? "#e5e5e2" : "#2b2b2b", crmFechaNuevo], ["Ganados", "#ff9500", crmFechaGano], ["Perdidos", "#9a9a94", crmFechaPerdio]];
+      const datos = SER.map(([nom, c, f]) => meses.map(m => L.filter(o => crmMes(f(o)) === m.k).length));
+      const hayTend = datos.some(a => a.some(Boolean));
+      const W = 640, H = 290, pl = 28, pr = 12, pt = 12, pb = 26, max = Math.max(4, ...datos.flat()), step = Math.ceil(max / 4);
+      const top = step * 4, X = (i) => pl + i * (W - pl - pr) / 7, Y = (v) => pt + (H - pt - pb) * (1 - v / top);
+      const grid = [0, 1, 2, 3, 4].map(k => `<line x1="${pl}" x2="${W - pr}" y1="${Y(k * step)}" y2="${Y(k * step)}" class="g"/><text x="${pl - 6}" y="${Y(k * step) + 3.5}" class="ya">${k * step}</text>`).join("");
+      const lineas = SER.map(([nom, c], si) => `<polyline points="${datos[si].map((v, i) => `${X(i)},${Y(v)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${si === 2 ? ' stroke-dasharray="5 4"' : ""}/>` + datos[si].map((v, i) => v ? `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}" class="pt"/>` : "").join("")).join("");
+      const cols = meses.map((m, i) => `<g class="mes" data-tip="${crmE(m.tl.charAt(0).toUpperCase() + m.tl.slice(1) + " · " + SER.map((s0, si) => s0[0] + ": " + datos[si][i]).join(" · "))}"><line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" class="cx"/><rect x="${X(i) - (W - pl - pr) / 14}" y="0" width="${(W - pl - pr) / 7}" height="${H}" fill="transparent"/><text x="${X(i)}" y="${H - 7}" class="xa">${m.t}</text></g>`).join("");
+      const tend = `<svg viewBox="0 0 ${W} ${H}" class="crm-chart" role="img" aria-label="Clientes nuevos, ganados y perdidos por mes, últimos 8 meses">${grid}${cols}${lineas}</svg>`;
+      // Barras horizontales
+      const barras = (filas, color, total) => filas.length ? `<div class="crm-barras">${filas.map(([nom, v, sub, tip]) => `<div class="crm-bar"${tip ? ` data-tip="${crmE(tip)}"` : ""}><div class="t"><span>${crmE(nom)}</span><b>${v}</b></div><div class="r"><i style="width:${Math.max(v ? 3 : 0, pct(v, total))}%;background:${color}"></i></div>${sub ? `<small>${sub}</small>` : ""}</div>`).join("")}</div>` : `<div class="crm-st-vacio">Sin datos todavía</div>`;
+      const agrupar = (f) => { const m = new Map(); L.forEach(o => { const k = f(o) || "Sin dato"; m.set(k, (m.get(k) || []).concat(o)); }); return [...m.entries()].sort((a, b) => (a[0] === "Sin dato") - (b[0] === "Sin dato") || b[1].length - a[1].length); };
+      const porTipo = agrupar(o => o.tipoProyecto || CRM_TIPO[o.tipo]);
+      const porCanal = agrupar(o => o.canal);
+      const motivos = (() => { const m = new Map(); per.forEach(o => { const k = ((o.rechazo && o.rechazo.motivo) || "Sin motivo").trim(); const kk = k.charAt(0).toUpperCase() + k.slice(1).toLowerCase(); m.set(kk, (m.get(kk) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7); })();
+      // Embudo: dónde están los clientes
+      const embudo = CRM_ETAPAS.map(([k, nom, c]) => [nom, L.filter(o => o.etapa === k).length, c, k]);
+      const maxE = Math.max(1, ...embudo.map(e => e[1]));
+      const embHtml = `<div class="crm-emb">${embudo.map(([nom, v, c, k]) => `<button type="button" class="crm-emb-f" onclick="crmEtapaFiltro('${k}')" data-tip="${crmE(nom + ": " + v + " cliente" + (v === 1 ? "" : "s") + " (" + pct(v, n) + "%)")}"><span class="nm"><i style="background:${c}"></i>${crmE(nom)}</span><span class="r"><i style="width:${Math.max(v ? 2 : 0, v / maxE * 100)}%;background:${c}"></i></span><b>${v}</b></button>`).join("")}</div>`;
+      // Ranking de vendedores
+      const vends = agrupar(o => o.vendedor).filter(([k]) => k !== "Sin dato").map(([k, xs]) => { const g = xs.filter(o => CRM_GANO.has(o.etapa)).length, p = xs.filter(o => o.etapa === "rechazada").length; return { k, n: xs.length, g, p, a: xs.length - g - p, t: pct(g, xs.length) }; }).sort((a, b) => b.g - a.g || b.t - a.t || b.n - a.n);
+      const rank = vends.length ? `<ol class="crm-rank">${vends.map((v, i) => `<li data-tip="${crmE(`${v.k}: ${v.n} clientes · ${v.g} ganados · ${v.p} perdidos · ${v.a} en proceso`)}"><span class="pos${i < 3 ? " p" + (i + 1) : ""}">${i + 1}</span><span class="tx"><b>${crmE(v.k)}</b><small>${v.n} clientes · ${v.a} en proceso</small></span><span class="nums"><b>${v.g}</b><small>ganados · ${v.t}%</small></span></li>`).join("")}</ol>` : `<div class="crm-st-vacio">Sin vendedores asignados</div>`;
+      // Últimos movimientos
+      const ult = (xs, fecha, sub, cls) => xs.length ? `<div class="crm-ult">${xs.slice(0, 5).map(o => `<button type="button" class="${cls}" onclick="crmVista('proyectos');crmAbrir('${crmE(o.id)}')"${cls === "per" ? ` data-tip="${crmE("Motivo: " + ((o.rechazo && o.rechazo.motivo) || "sin motivo registrado"))}"` : ""}><b>${crmE(o.nombre)}</b><small>${sub(o)}</small></button>`).join("")}</div>` : `<div class="crm-st-vacio">Nada todavía</div>`;
+      const ordF = (f) => (a, b) => String(f(b) || "").localeCompare(String(f(a) || ""));
+      const ultPer = per.slice().sort(ordF(o => o.rechazo && o.rechazo.t)), ultGan = gan.slice().sort(ordF(o => o.etapaDesde));
+      box.innerHTML = `
+        <div class="crm-kpis4">
+          ${kpi("verde", "Tasa de cierre", pct(gan.length, n) + "%", `${gan.length} ganados de ${n} clientes · ${pct(gan.length, cerr)}% de los cerrados`)}
+          ${kpi("rojo", "Tasa de pérdida", pct(per.length, n) + "%", `${per.length} perdidos de ${n} clientes · ${pct(per.length, cerr)}% de los cerrados`)}
+          ${kpi("azul", "En proceso", act.length, `${enSeg} en seguimiento${casi ? ` · ${casi} casi ganados` : ""}`)}
+          ${kpi("naranja", "Ganados este mes", ganMes, vsAnt, "Cuenta los clientes que pasaron a Ganadas (o más adelante) este mes en el CRM")}
+        </div>
+        <div class="crm-st-fila a">
+          <section class="crm-st"><header><h4>Tendencia mensual · últimos 8 meses</h4><div class="crm-ley">${SER.map(([nom, c], si) => `<span><i style="background:${c}"${si === 2 ? ' class="raya"' : ""}></i>${nom}</span>`).join("")}</div></header>
+            ${hayTend ? tend : `<div class="crm-st-vacio alto">Se irá llenando con los movimientos que se hagan en el CRM.<br><small>Los clientes importados del sistema anterior no traen fechas, por eso no salen aquí.</small></div>`}</section>
+          <section class="crm-st"><header><h4>Ranking de vendedores</h4><small>por clientes ganados</small></header>${rank}</section>
+        </div>
+        <div class="crm-st-fila b">
+          <section class="crm-st"><header><h4>Clientes por etapa</h4><small>toca una para verla</small></header>${embHtml}</section>
+          <section class="crm-st"><header><h4>Tipo de proyecto</h4><small>clientes · ganados</small></header>${barras(porTipo.map(([k, xs]) => { const g = xs.filter(o => CRM_GANO.has(o.etapa)).length; return [k, xs.length, `${g} ganado${g === 1 ? "" : "s"} · ${pct(g, xs.length)}%`]; }), "#ff9500", n)}</section>
+          <section class="crm-st"><header><h4>Canal de adquisición</h4><small>de dónde llegan</small></header>${barras(porCanal.map(([k, xs]) => [k, xs.length, `${pct(xs.length, n)}% de los clientes`]), "var(--crm-tinta)", n)}</section>
+        </div>
+        <div class="crm-st-fila c">
+          <section class="crm-st"><header><h4>Motivos de pérdida</h4><small>${per.length} perdidos</small></header>${barras(motivos.map(([k, v]) => [k, v, `${pct(v, per.length)}%`]), "#9a9a94", per.length)}</section>
+          <section class="crm-st"><header><h4>Últimos perdidos</h4></header>${ult(ultPer, null, o => `${crmE((o.rechazo && o.rechazo.motivo) || "Sin motivo")}${o.vendedor ? " · " + crmE(o.vendedor) : ""}`, "per")}</section>
+          <section class="crm-st"><header><h4>Últimos ganados</h4></header>${ult(ultGan, null, o => `${crmE(CRM_ET[o.etapa].n)}${o.tipoProyecto ? " · " + crmE(o.tipoProyecto) : ""}${o.vendedor ? " · " + crmE(o.vendedor) : ""}`, "gan")}</section>
+        </div>
+        <p class="crm-st-nota">Sin montos: el CRM no maneja precios. Los filtros de tipo, vendedor y provincia de arriba también aplican aquí.</p>`;
     }
     function crmEtapaFiltro(k) {
       CRM.filtroEt = k; CRM.vista = "proyectos"; CRM.sel = null; document.getElementById("crmLay").classList.remove("abierto");
@@ -5340,6 +5514,13 @@
     }
     function crmPintarLista(todos) {
       todos = Array.isArray(todos) ? todos : crmTodos();
+      const vistaEst = CRM.vista === "estadisticas", vw = document.getElementById("crmView");
+      document.getElementById("crmStats").hidden = !vistaEst; vw.classList.toggle("crm-vista-est", vistaEst);
+      if (vistaEst) {
+        ["crmLay", "crmTabla", "crmKanban", "crmOjo"].forEach(id => { document.getElementById(id).hidden = true; });
+        vw.classList.remove("crm-modo-col"); document.getElementById("crmSwTxt").textContent = "ESTADÍSTICAS";
+        crmPintarStats(todos); return;
+      }
       const vistaCli = CRM.vista === "clientes";
       const L = crmFiltrados(todos, vistaCli);
       document.getElementById("crmLay").hidden = vistaCli; document.getElementById("crmTabla").hidden = !vistaCli;
@@ -5362,7 +5543,7 @@
           <span class="tx"><b>${crmE(o.nombre)}${o.etapa === "seguimiento" ? " " + crmSegChip(o) : ""}${o.etapa === "listas" && o.entregada ? ` <em class="crm-ent-chip">✓ Entregada ${crmFecha(o.entregada.t)}</em>` : ""}${o.faltan && o.faltan.length ? ` <em class="crm-falta-chip">Faltan datos</em>` : ""}</b><span>${crmE([o.empresa, o.proyecto && o.proyecto !== o.nombre ? o.proyecto : "", o.telefono].filter(Boolean).join(" · ") || "Sin detalles")}</span></span>
           <span class="col v"><small>Vendedor</small>${crmE(o.vendedor || "—")}</span>
           <span class="col p"><small>Provincia</small>${crmE(o.provincia || "—")}</span>
-          <span class="der"><span class="crm-pill" style="--c:${et.c}">${o.pausado ? "Pausado · " : ""}${et.n}</span>${o.vencidas ? `<span class="crm-alerta">${o.vencidas} tarea${o.vencidas > 1 ? "s" : ""} vencida${o.vencidas > 1 ? "s" : ""}</span>` : `<em>${crmDias(o.etapaDesde)} d</em>`}</span>
+          <span class="der"><span class="crm-pill" style="--c:${et.c}"${o.etapa === "rechazada" ? ` data-tip="${crmE("Motivo de la pérdida: " + ((o.rechazo && o.rechazo.motivo) || "sin motivo registrado"))}"` : o.pausado && o.pausa && o.pausa.motivo ? ` data-tip="${crmE("Pausado: " + o.pausa.motivo)}"` : ""}>${o.pausado ? "Pausado · " : ""}${et.n}</span>${o.vencidas ? `<span class="crm-alerta">${o.vencidas} tarea${o.vencidas > 1 ? "s" : ""} vencida${o.vencidas > 1 ? "s" : ""}</span>` : `<em>${crmDias(o.etapaDesde)} d</em>`}</span>
         </button>`;
       };
       if (CRM.filtroEt === "ingenieria") {   // Ingeniería: dos columnas
@@ -5438,7 +5619,7 @@
         return `<section class="crm-kcol" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>
           <div class="crm-kcards">${L.map((o, i) => `<button type="button" class="crm-kcard" style="--i:${Math.min(i, 10)}" onclick="crmAbrirDesdeCol('${crmE(o.id)}')">
               <b>${crmE(o.nombre)}</b>${o.empresa ? `<small>${crmE(o.empresa)}</small>` : ""}
-              <span class="tags">${o.etapa === "seguimiento" ? crmSegChip(o) : ""}${k === "ingenieria" && o.ingSub === "act" ? `<em class="crm-ent-chip" style="color:#92400e;background:#fef3c7">Actualización</em>` : ""}${o.etapa === "listas" && o.entregada ? `<em class="crm-ent-chip">✓ Entregada</em>` : ""}${o.faltan && o.faltan.length ? `<em class="crm-falta-chip">Faltan datos</em>` : ""}${o.pausado ? `<em class="crm-falta-chip" style="color:#92400e;background:#fef3c7">Pausado</em>` : ""}</span>
+              <span class="tags">${o.etapa === "rechazada" ? `<em class="crm-perd-chip" data-tip="${crmE("Motivo de la pérdida: " + ((o.rechazo && o.rechazo.motivo) || "sin motivo registrado"))}">Motivo</em>` : ""}${o.etapa === "seguimiento" ? crmSegChip(o) : ""}${k === "ingenieria" && o.ingSub === "act" ? `<em class="crm-ent-chip" style="color:#92400e;background:#fef3c7">Actualización</em>` : ""}${o.etapa === "listas" && o.entregada ? `<em class="crm-ent-chip">✓ Entregada</em>` : ""}${o.faltan && o.faltan.length ? `<em class="crm-falta-chip">Faltan datos</em>` : ""}${o.pausado ? `<em class="crm-falta-chip" style="color:#92400e;background:#fef3c7">Pausado</em>` : ""}</span>
               <span class="pie"><span>${crmE(o.vendedor || "Sin vendedor")}${o.provincia ? " · " + crmE(o.provincia) : ""}</span><span>${crmDias(o.etapaDesde)} d</span></span>
             </button>`).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
       }).join("");
@@ -8712,7 +8893,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-subir-fichas";
+    const APP_VER = "2026-12-10-crm-marca";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
