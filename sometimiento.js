@@ -2098,6 +2098,7 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
           id: s.id, nombre: (c.nombre || "").trim(), empresa: s.persona === "empresa" || s.tipoCliente === "comercial",
           doc: (c.cedula || "").trim(), telefono: (c.telefono || "").trim(), celular: (c.celular || "").trim(), email: (c.email || "").trim(),
           direccion: [c.calle, c.sector, c.municipio, c.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", "),
+          municipio: String(c.municipio || "").trim(), provincia: String(c.provincia || "").trim(),
           ubicacion: (s.sum.direccion || "").trim() || [c.calle, c.sector, c.municipio, c.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", "),
           mapa: ((s.deSolicitud || {}).mapa || "").trim(),
           contrato: (s.sum.contrato || "").trim(), medidor: (s.sum.medidor || "").trim(), tarifa: (s.sum.tarifa || "").trim(),

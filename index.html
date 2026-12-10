@@ -971,6 +971,61 @@
     html[data-tema="oscuro"] .crm-alerta { background: #4a1d18; color: #fca5a5; }
     html[data-tema="oscuro"] .crm-vacio { border-color: #333; }
     .crm-etapas[hidden] { display: none !important; }
+    /* ===== Pendientes (arriba a la derecha) ===== */
+    .feg-pend { position: relative; }
+    .feg-pend-btn { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px; border: 0; font-size: 12px; font-weight: 700; color: #2b2b2b; background: #ffab00; cursor: pointer; white-space: nowrap; transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 150ms ease-out; }
+    .feg-pend-btn:active { transform: scale(.97); }
+    .feg-pend-btn i { font-style: normal; font-size: 10.5px; font-weight: 800; min-width: 18px; line-height: 18px; text-align: center; padding: 0 5px; border-radius: 999px; background: #2b2b2b; color: #fff; }
+    .feg-pend-btn i[hidden] { display: none; }
+    @media (hover: hover) and (pointer: fine) { .feg-pend-btn:hover { background: #ffb81f; } }
+    .feg-pend-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; width: min(370px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 90px)); display: flex; flex-direction: column; background: #fff; border: 1px solid rgb(15 23 42 / .08); border-radius: 16px; box-shadow: 0 24px 50px -20px rgb(15 23 42 / .35), 0 2px 6px rgb(15 23 42 / .06); transform-origin: top right; animation: fegPendIn 180ms cubic-bezier(.23,1,.32,1); overflow: hidden; color: #1e293b; text-align: left; }
+    .feg-pend-menu[hidden] { display: none; }
+    @keyframes fegPendIn { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+    .feg-pend-menu .cab { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid #f1f5f9; }
+    .feg-pend-menu .cab b { font-family: Montserrat, Inter, sans-serif; font-size: 15px; font-weight: 800; } .feg-pend-menu .cab small { font-size: 11.5px; color: #64748b; }
+    .feg-pend-menu .lista { overflow-y: auto; padding: 4px 6px 8px; overscroll-behavior: contain; }
+    .feg-pend-menu .g { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; padding: 10px 10px 4px; }
+    .feg-pend-menu .g i { font-style: normal; letter-spacing: 0; background: #f1f5f9; color: #475569; border-radius: 999px; padding: 0 6px; }
+    .feg-pend-menu .lista button { width: 100%; display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 8px 10px; border: 0; background: transparent; border-radius: 10px; cursor: pointer; transition: background-color 120ms ease-out; }
+    .feg-pend-menu .lista button .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-top: 5px; flex-shrink: 0; }
+    .feg-pend-menu .lista button .tx { min-width: 0; } .feg-pend-menu .lista button b { display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .feg-pend-menu .lista button small { display: block; font-size: 11px; color: #64748b; margin-top: 1px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    @media (hover: hover) and (pointer: fine) { .feg-pend-menu .lista button:hover { background: #f8fafc; } .feg-pend-menu .pie button:hover { background: #fff4d6; } }
+    .feg-pend-menu .mas { font-size: 11px; color: #94a3b8; padding: 2px 10px 6px 28px; }
+    .feg-pend-menu .nada { padding: 26px 16px; text-align: center; font-size: 12.5px; color: #64748b; } .feg-pend-menu .nada span { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 8px; border-radius: 50%; background: #dcfce7; color: #15803d; font-weight: 900; }
+    .feg-pend-menu .pie { border-top: 1px solid #f1f5f9; padding: 6px; } .feg-pend-menu .pie button { width: 100%; padding: 9px; border: 0; border-radius: 10px; background: transparent; font-size: 12.5px; font-weight: 700; color: #8a5a00; cursor: pointer; transition: background-color 120ms ease-out; }
+    html[data-tema="oscuro"] .feg-pend-menu { background: #1e1e1e; border-color: #2e2e2e; color: #f2f2f0; } html[data-tema="oscuro"] .feg-pend-menu .lista button b { color: #f2f2f0; }
+    html[data-tema="oscuro"] .feg-pend-menu .cab, html[data-tema="oscuro"] .feg-pend-menu .pie { border-color: #2a2a2a; } html[data-tema="oscuro"] .feg-pend-menu .lista button:hover { background: #262626; } html[data-tema="oscuro"] .feg-pend-menu .g i { background: #2a2a2a; color: #cfcfcb; }
+    /* Aviso de datos que faltan */
+    .crm-faltan { display: flex; align-items: center; gap: 10px; margin: 0 20px 14px; padding: 10px 12px; border-radius: 12px; background: #faf5ff; border: 1px solid #e9d5ff; }
+    .crm-faltan .ic { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #a855f7; color: #fff; font-size: 12px; font-weight: 900; }
+    .crm-faltan p { flex: 1; font-size: 12.5px; color: #4c1d95; } .crm-faltan p b { color: #3b0764; }
+    .crm-falta-chip { display: inline-block; vertical-align: middle; margin-left: 6px; font-style: normal; font-size: 10px; font-weight: 800; color: #7e22ce; background: #f3e8ff; border-radius: 999px; padding: 1px 7px; }
+    .crm-som { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #bae6fd; font-size: 12.5px; color: #075985; }
+    #crmCompOk:disabled { opacity: .45; pointer-events: none; }
+    html[data-tema="oscuro"] .crm-faltan { background: #241631; border-color: #4c2a6b; } html[data-tema="oscuro"] .crm-faltan p, html[data-tema="oscuro"] .crm-faltan p b { color: #e9d5ff; }
+    html[data-tema="oscuro"] .crm-som { background: #0c2231; border-color: #164e63; color: #bae6fd; } html[data-tema="oscuro"] .crm-falta-chip { background: #3b2052; color: #e9d5ff; }
+    @media (max-width: 640px) { .crm-faltan { margin: 0 12px 12px; flex-wrap: wrap; } .crm-faltan .crm-btn { width: 100%; } }
+
+    /* ===== Apariencia más profesional (sin cambiar el formato) ===== */
+    body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+    ::selection { background: #ffe2a3; color: #1e293b; }
+    :where(button, a, [role="tab"], summary):focus-visible { outline: 2px solid #ffab00; outline-offset: 2px; border-radius: 8px; }
+    :where(input, select, textarea):focus-visible { outline: none; }
+    .crm-sw, .crm-id h2, .crm-blq-t h5, .feg-ficha-nueva h4, .feg-opcion-titulo { letter-spacing: -.01em; }
+    .crm-cli, .crm-perfil, .crm-blq, .crm-exp, .crm-tabla, .feg-opcion, .crm-sec { box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -18px rgb(15 23 42 / .18); }
+    .crm-cli { border-color: rgb(15 23 42 / .08); }
+    .crm-kpis b, .crm-cli .der em, .crm-tabla .num, .feg-pend-menu .g i { font-variant-numeric: tabular-nums; }
+    @media (min-width: 900px) {
+      .crm-top { padding-bottom: 2px; }
+      .crm-filtros .crm-in, .crm-buscar { height: 40px; }
+      .crm-cli { min-height: 64px; }
+      .crm-cab { padding: 24px; }
+      .crm-cuerpo { padding: 20px; }
+    }
+    .crm-lista::-webkit-scrollbar, .feg-pend-menu .lista::-webkit-scrollbar, .crm-ficha-nueva .cuerpo::-webkit-scrollbar { width: 8px; }
+    .crm-lista::-webkit-scrollbar-thumb, .feg-pend-menu .lista::-webkit-scrollbar-thumb, .crm-ficha-nueva .cuerpo::-webkit-scrollbar-thumb { background: rgb(15 23 42 / .15); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+    @media (prefers-reduced-motion: reduce) { .feg-pend-menu { animation: fegPdfIn 120ms ease-out; } .feg-pend-btn { transition: none; } .feg-pend-btn:active { transform: none; } }
     /* Pulido (estilo Emil): entradas cortas con ease-out y escalonado; nada de movimiento con "reducir movimiento" */
     @keyframes fegSube { from { opacity: 0; transform: translateY(6px); } }
     .crm-fin button { animation: fegSube 220ms cubic-bezier(.23,1,.32,1) both; }
@@ -1019,8 +1074,8 @@
       header .feg-logo { width: 100px !important; height: 30px !important; }
       #btnBackHomeTxt { display: none; }
       #btnBackHome { padding-left: 10px; padding-right: 10px; }
-      header button[onclick="nuevaCotizacion()"] span { display: none; }
-      header button[onclick="nuevaCotizacion()"] { padding-left: 10px; padding-right: 10px; }
+      .feg-pend-btn .t { display: none; }
+      .feg-pend-btn { padding-left: 10px; padding-right: 10px; }
       /* cabecera de la cotización: los botones van debajo del título */
       #cotCab > .shrink-0 > button { flex: 1 1 auto; }
       /* CRM */
@@ -2190,13 +2245,13 @@
           class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-white/85 bg-white/10 hover:bg-white/15 transition-colors whitespace-nowrap">
           ← <span id="btnBackHomeTxt" class="ml-1">Cotizaciones</span>
         </button>
-        <button type="button" onclick="nuevaCotizacion()"
-          class="inline-flex items-center px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-orange-500 hover:bg-orange-400 shadow-sm transition-colors whitespace-nowrap">
-          <svg class="w-4 h-4 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
-          <span class="hidden sm:inline">Nueva Cotización</span><span class="sm:hidden ml-1">Nueva</span>
-        </button>
+        <div class="feg-pend" id="fegPend">
+          <button type="button" class="feg-pend-btn" id="fegPendBtn" onclick="pendAbrir(event)" aria-haspopup="true" aria-expanded="false" title="Tus pendientes">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="t">Pendientes</span><i id="fegPendN" hidden>0</i>
+          </button>
+          <div class="feg-pend-menu" id="fegPendMenu" role="menu" hidden></div>
+        </div>
 
       </div>
     </div>
@@ -4858,7 +4913,7 @@
     // ---- Datos: nube (solo administradores) + copia en este equipo ----
     function crmLeerLocal() { try { return JSON.parse(localStorage.getItem(CRM_LOCAL) || "{}") || {}; } catch (e) { return {}; } }
     function crmGuardarLocal() { try { localStorage.setItem(CRM_LOCAL, JSON.stringify(CRM.recs)); } catch (e) { } }
-    async function crmCargar(manual) {
+    async function crmCargar(manual, sinMudanza) {
       if (CRM.cargando) return;
       CRM.cargando = true;
       if (!CRM.listo) CRM.recs = crmLeerLocal();
@@ -4872,7 +4927,7 @@
           CRM.recs = recs; crmGuardarLocal();
           Object.values(recs).filter(r => r._pend).forEach(crmSubir);
         }
-        crmMudanza();
+        if (!sinMudanza) crmMudanza();
         crmSincVend();
         if (manual) showToast("CRM actualizado", "success");
       } catch (e) { console.warn("CRM", e); if (manual) showToast("Sin conexión: se muestra lo guardado en este equipo", "info"); }
@@ -5000,11 +5055,13 @@
         desdeCot(o, [q]); out.push(o);
       });
       out.forEach(o => {
+        if (!o.tipo && CRM_PROY_A_TIPO[o.tipoProyecto]) o.tipo = CRM_PROY_A_TIPO[o.tipoProyecto];
         o.ley = o.ley57 ? crmSi(o.ley57) : o.ley;
         o.vendedor = o.asesor || o.vendedor; o.asesor = o.asesor || o.vendedor || "";
         o.etapa = CRM_ET[o.etapa] ? o.etapa : "prospecto";
         o.etapaDesde = o.etapaDesde || o.desde;
         o.vencidas = (o.tareas || []).filter(t => !t.hecha && t.fecha && t.fecha < crmHoy()).length;
+        o.faltan = crmFaltan(o, (CRM_ET[o.etapa] || {}).i > CRM_I_VERIF && !CRM_CERRADAS.includes(o.etapa));
       });
       return out.sort((a, b) => (b.mod || b.desde || "").localeCompare(a.mod || a.desde || ""));
     }
@@ -5040,6 +5097,7 @@
       });
     }
     function crmPintar() {
+      pendPintar();
       if (document.getElementById("crmView").style.display === "none") { crmPortada(); return; }
       const todos = crmTodos();
       // listas de filtros
@@ -5075,7 +5133,7 @@
         const et = CRM_ET[o.etapa], sub = [o.empresa || o.proyecto, o.vendedor, o.provincia].filter(Boolean).join(" · ");
         return `<button type="button" role="listitem" class="crm-cli${CRM.sel === o.id ? " on" : ""}" onclick="crmAbrir('${crmE(o.id)}')">
           <span class="crm-av">${crmE(crmIni(o.nombre))}</span>
-          <span class="tx"><b>${crmE(o.nombre)}</b><span>${crmE([o.empresa, o.proyecto && o.proyecto !== o.nombre ? o.proyecto : "", o.telefono].filter(Boolean).join(" · ") || "Sin detalles")}</span></span>
+          <span class="tx"><b>${crmE(o.nombre)}${o.faltan && o.faltan.length ? ` <em class="crm-falta-chip">Faltan datos</em>` : ""}</b><span>${crmE([o.empresa, o.proyecto && o.proyecto !== o.nombre ? o.proyecto : "", o.telefono].filter(Boolean).join(" · ") || "Sin detalles")}</span></span>
           <span class="col v"><small>Vendedor</small>${crmE(o.vendedor || "—")}</span>
           <span class="col p"><small>Provincia</small>${crmE(o.provincia || "—")}</span>
           <span class="der"><span class="crm-pill" style="--c:${et.c}">${o.pausado ? "Pausado · " : ""}${et.n}</span>${o.vencidas ? `<span class="crm-alerta">${o.vencidas} tarea${o.vencidas > 1 ? "s" : ""} vencida${o.vencidas > 1 ? "s" : ""}</span>` : `<em>${crmDias(o.etapaDesde)} d</em>`}</span>
@@ -5147,8 +5205,10 @@
     const CRM_SN = ["Sí", "No"];
     const crmSi = (v) => v === true || v === "Sí";
     function crmOpts(sel) { const s = document.getElementById(sel); return s ? [...s.options].filter(x => x.value).map(x => [x.value, x.textContent.trim()]) : []; }
-    const CRM_REQ_PROP = ["tipo", "consumo", "contrato", "provincia"];   // en "Datos para formular la propuesta"
-    const crmEsReq = (k) => (typeof CRM_REQ !== "undefined" && CRM_REQ[k]) || CRM_REQ_PROP.includes(k);
+    const CRM_REQ_PROP = ["tipo", "consumo", "contrato", "provincia"];
+    const CRM_TIPOS_PROY = ["Inyección a red", "Híbrido", "Integración de almacenamiento", "Aislado"];
+    const CRM_PROY_A_TIPO = { "Inyección a red": "ongrid", "Híbrido": "hibrido", "Integración de almacenamiento": "integracion", "Aislado": "hibrido" };   // en "Datos para formular la propuesta"
+    const crmEsReq = (k) => (typeof CRM_REQ !== "undefined" && CRM_REQ[k]) || CRM_REQ_PROP.includes(k) || k === "etapa";
     function crmCampo(o, k, t, tipo, ops, ancho) {
       const v = o[k] == null ? "" : (o[k] === true ? "Sí" : o[k] === false ? "No" : o[k]);
       const id = crmE(o.id);
@@ -5185,7 +5245,7 @@
     function crmSet(id, k, v, el) {
       if (id === "__nuevo") {   // formulario de cliente nuevo: todavía no se guarda
         const b = CRM.borrador; if (!b) return;
-        b[k] = v; if (k === "vendedorId") { const p = PERFILES[v]; b.asesor = p ? (p.full_name || p.email) : ""; }
+        b[k] = v; if (k === "tipoProyecto" && CRM_PROY_A_TIPO[v]) b.tipo = CRM_PROY_A_TIPO[v]; if (k === "vendedorId") { const p = PERFILES[v]; b.asesor = p ? (p.full_name || p.email) : ""; }
         crmMarcar(el, v); crmNuevoProg();
         const c = el && el.closest(".crm-campo"); if (c && String(v).trim()) c.classList.remove("error");
         return;
@@ -5196,10 +5256,11 @@
         crmPintar(); showToast("Guardado", "success");
         return;
       }
-      crmCambiar(id, r => { r[k] = v; });
+      crmCambiar(id, r => { r[k] = v; if (k === "tipoProyecto" && CRM_PROY_A_TIPO[v]) r.tipo = CRM_PROY_A_TIPO[v]; });
       crmMarcar(el, v);
       crmPintarLista();
-      if (["tipo", "consumoTit"].includes(k)) { const st = window.scrollY; crmPintarPerfil(); window.scrollTo({ top: st }); }
+      if (document.getElementById("crmComp")) { crmCompPintar(id); showToast("Guardado", "success"); return; }
+      if (["tipo", "consumoTit", "tipoProyecto"].includes(k)) { const st = window.scrollY; crmPintarPerfil(); window.scrollTo({ top: st }); }
       else crmRefrescarCab();
       showToast("Guardado", "success");
     }
@@ -5216,7 +5277,7 @@
           `<div class="crm-campo"><label>Subido por</label><div class="fijo">${crmE(subido) || "—"}</div></div>`) +
         `<div class="crm-bloque"><div class="crm-bloque-t"><span class="n">2</span>Ficha técnica (levantamiento solar)</div>` +
         crmSeccion("2.1", "Propósito y proyecto solar",
-          crmCampo(o, "tipoProyecto", "Tipo de proyecto", "select", ["Autoconsumo (inyección)", "Autoconsumo + Backup", "Solo backup", "Aislado (off-grid)"]) +
+          crmCampo(o, "tipoProyecto", "Tipo de proyecto", "select", CRM_TIPOS_PROY) +
           crmCampo(o, "proposito", "Propósito / objetivo solar", "select", ["Reducir factura", "Respaldo (apagones)", "Reducir factura + respaldo", "Independencia total", "Otro"]) +
           crmCampo(o, "urgente", "¿Propuesta urgente?", "si")) +
         crmSeccion("2.2", "Suministro eléctrico y mediciones",
@@ -5227,7 +5288,7 @@
           crmCampo(o, "techoTipo", "Tipo de techo", "select", ["Concreto (losa)", "Zinc", "Aluzinc", "Teja", "Asbesto", "Madera", "Suelo", "Otro"]) +
           crmCampo(o, "techoForma", "Forma del techo", "select", ["Plano", "Una caída", "Dos aguas", "Curvo", "Irregular"]) +
           crmCampo(o, "techoCalidad", "Calidad del techo", "select", ["Buena", "Regular", "Mala (requiere reparación)"]) +
-          crmCampo(o, "baseEstructural", "Base estructural", "select", crmOpts("quickStructureSelect").map(x => x[1]).concat(["Otra"])) +
+          crmCampo(o, "baseEstructural", "Tipo de estructura", "select", crmOpts("quickStructureSelect").map(x => x[1]).concat(["Otra"])) +
           crmCampo(o, "techoObs", "Observación del techo", "area", null, "w2")) +
         crmSeccion("2.4", "Ubicación y levantamiento",
           crmCampo(o, "direccion", "Dirección / ubicación") + crmCampo(o, "provincia", "Provincia", "select", provs) + crmCampo(o, "municipio", "Ciudad / municipio") +
@@ -5315,7 +5376,7 @@
         `<details class="crm-exp" open><summary><span class="n">2</span>Ficha técnica (levantamiento solar)<svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></summary><div class="crm-exp-in">` +
           crmBloqueVer("2.1", "Propósito y proyecto solar", crmDato("Tipo de proyecto", o.tipoProyecto) + crmDato("Propósito / objetivo solar", o.proposito) + crmDato("¿Propuesta urgente?", o.urgente)) +
           crmBloqueVer("2.2", "Suministro eléctrico y mediciones", crmDato("Distribuidora EDE", o.distribuidora) + crmDato("Titular del contrato", o.titular) + crmDato("NIC / Contrato", o.contrato) + crmDato("Voltaje de servicio", o.voltaje) + crmDato("Cantidad de fases", o.fases) + crmDato("Calibre de acometida", o.acometida) + crmDato("Horario mayor uso energía", o.horario) + crmDato("¿Se midió la carga?", o.cargaMedida) + crmDato("¿Formulario de equipos lleno?", o.formEquipos)) +
-          crmBloqueVer("2.3", "Techo y estructura", crmDato("Tipo de techo", o.techoTipo) + crmDato("Forma del techo", o.techoForma) + crmDato("Calidad del techo", o.techoCalidad) + crmDato("Base estructural", o.baseEstructural) + crmDato("Observación del techo", o.techoObs, "w2")) +
+          crmBloqueVer("2.3", "Techo y estructura", crmDato("Tipo de techo", o.techoTipo) + crmDato("Forma del techo", o.techoForma) + crmDato("Calidad del techo", o.techoCalidad) + crmDato("Tipo de estructura", o.baseEstructural) + crmDato("Observación del techo", o.techoObs, "w2")) +
           crmBloqueVer("2.4", "Ubicación y levantamiento", crmDato("Dirección / ubicación", o.direccion) + crmDato("Provincia", o.provincia) + crmDato("Ciudad / municipio", o.municipio) +
             `<div class="crm-dato"><span>Enlace Google Maps:</span> ${o.mapa ? `<a class="crm-link" href="${crmE(o.mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : `<span class="nada">—</span>`}</div>` +
             `<div class="crm-dato"><span>Carpeta levantamiento:</span> ${o.carpeta ? `<a class="crm-link" href="${crmE(o.carpeta)}" target="_blank" rel="noopener">Abrir carpeta ↗</a>` : `<span class="nada">—</span>`}</div>` + crmDato("¿Se realizó diagrama?", o.diagrama)) +
@@ -5492,6 +5553,7 @@
             ${o.pausado ? `<div class="crm-pausa">En pausa desde ${crmFecha(o.pausado)}</div>` : ""}
           </div>
         </div>
+        ${o.faltan && o.faltan.length ? `<div class="crm-faltan" role="status"><span class="ic">!</span><p><b>Faltan datos${(CRM_ET[o.etapa] || {}).i > CRM_I_VERIF ? " (después de Verificación va la ficha completa)" : ""}:</b> ${o.faltan.slice(0, 6).map(x => crmE(x[1])).join(", ")}${o.faltan.length > 6 ? ` y ${o.faltan.length - 6} más` : ""}.</p><button type="button" class="crm-btn chico" onclick="crmTab('info');crmEditarInfo(true)">Completar</button></div>` : ""}
         <div class="crm-kpis">
           <div><span>Consumo</span><b>${o.consumo ? crmE(o.consumo) + " kWh" : "—"}</b></div>
           <div><span>Sistema</span><b>${o.kwp ? (+o.kwp).toFixed(2) + " kWp" : "—"}</b></div>
@@ -5560,12 +5622,64 @@
       }
     }
     // ---- Acciones ----
-    function crmEtapa(id, k) {
+    function crmEtapa(id, k, forzar) {
       const o = crmTodos().find(x => x.id === id); if (!o || o.etapa === k) return;
+      if (!forzar && CRM_ET[k].i > CRM_I_VERIF && !CRM_CERRADAS.includes(k) && crmFaltan(o, true).length) { crmCompletar(id, k); crmPintarPerfil(); return; }
       const de = CRM_ET[o.etapa].n, a = CRM_ET[k];
       crmCambiar(id, r => { r.etapa = k; r.etapaDesde = new Date().toISOString(); }, { txt: `Etapa: ${de} → ${a.n}`, c: a.c });
       showToast(`${o.nombre}: ${a.n}`, "success");
       crmPintar();
+    }
+    // Para pasar de Verificación: completar la ficha (a mano o con los datos de sometimiento)
+    async function crmCompletar(id, k) {
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "crmComp";
+      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="crmCompT">
+          <header><div><h4 id="crmCompT">Para pasar a ${crmE(CRM_ET[k].n)} falta completar la ficha</h4><small>${crmE(o.nombre)} · después de Verificación todos los datos son obligatorios</small></div>
+            <div class="prog"><span id="crmCompN"></span><i><b id="crmCompB"></b></i></div>
+            <button type="button" class="crm-x" title="Cerrar" onclick="crmCompCerrar()">×</button></header>
+          <div class="cuerpo"><div id="crmCompSom" class="crm-som"><span>Buscando datos en sometimientos…</span></div><div id="crmCompC"></div></div>
+          <footer><button type="button" class="crm-btn" onclick="crmCompCerrar()">Ahora no</button><button type="button" class="crm-btn pri" id="crmCompOk" onclick="crmCompPasar('${crmE(id)}','${k}')">Pasar a ${crmE(CRM_ET[k].n)}</button></footer>
+        </div>`;
+      document.body.appendChild(d); document.body.style.overflow = "hidden";
+      crmCompPintar(id);
+      // ¿Tiene sometimiento? Se busca por NIC o por nombre
+      let som = null;
+      try { const M = await esperarModulo("FEGSometimiento"); const L = M && M.clientes ? await M.clientes() : [];
+        const nic = String(o.contrato || "").replace(/\D/g, ""), nom = crmNorm(o.nombre);
+        som = L.find(c => nic && String(c.contrato || "").replace(/\D/g, "") === nic) || L.find(c => nom && crmNorm(c.nombre) === nom) || null; } catch (e) { }
+      const box = document.getElementById("crmCompSom"); if (!box) return;
+      CRM.somComp = som;
+      box.innerHTML = som ? `<span>Este cliente tiene sometimiento${som.fecha ? " del " + crmFecha(som.fecha) : ""}${som.estado ? " (" + crmE(som.estado) + ")" : ""}.</span><button type="button" class="crm-btn chico pri" onclick="crmCompSom('${crmE(id)}')">Rellenar con los datos de sometimiento</button>`
+        : `<span>No se encontró sometimiento con este NIC o nombre. Llena los datos a mano.</span>`;
+    }
+    function crmCompPintar(id) {
+      const o = crmTodos().find(x => x.id === id), c = document.getElementById("crmCompC"); if (!o || !c) return;
+      const f = crmFaltan(o, true), tot = Object.keys(CRM_FICHA_TODA).length + (o.clasificacion && o.clasificacion !== "Residencial" ? 1 : 0);
+      const tmp = document.createElement("div"); tmp.innerHTML = crmHtmlInfo(o);
+      const campos = [...tmp.querySelectorAll(".crm-campo")].filter(x => { const ctl = x.querySelector("[onchange]"); return ctl && f.some(([k]) => ctl.getAttribute("onchange").includes(`'${k}',`)); }).map(x => { x.classList.remove("w2", "w3"); return x.outerHTML; }).join("");
+      c.innerHTML = f.length ? `<div class="crm-sec"><h4>Datos que faltan<small>Faltan ${f.length}</small></h4><div class="crm-campos">${campos}</div></div>`
+        : `<div class="crm-vacio" style="border-style:solid">✓ La ficha está completa. Ya puedes pasarlo de etapa.</div>`;
+      c.querySelectorAll(".crm-campo").forEach(x => x.classList.add("req"));
+      document.getElementById("crmCompN").textContent = `${tot - f.length} de ${tot} datos`;
+      document.getElementById("crmCompB").style.transform = `scaleX(${(tot - f.length) / tot})`;
+      document.getElementById("crmCompOk").disabled = !!f.length;
+    }
+    function crmCompSom(id) {
+      const s = CRM.somComp; if (!s) return;
+      const o = crmTodos().find(x => x.id === id) || {};
+      const mapa = { titular: s.nombre, doc: s.doc, telefono: s.telefono || s.celular, correo: s.email, direccion: s.ubicacion || s.direccion, mapa: s.mapa, contrato: s.contrato, municipio: s.municipio, provincia: s.provincia };
+      let n = 0;
+      crmCambiar(id, r => { Object.entries(mapa).forEach(([k, v]) => { if (v && !String(o[k] || "").trim()) { r[k] = v; n++; } }); }, { txt: "Ficha completada con los datos de sometimiento", c: "#0ea5e9" });
+      showToast(n ? `Se llenaron ${n} datos desde sometimiento` : "Sometimiento no tenía datos nuevos para esta ficha", n ? "success" : "info");
+      crmCompPintar(id);
+    }
+    function crmCompCerrar() { const d = document.getElementById("crmComp"); if (d) d.remove(); document.body.style.overflow = ""; CRM.somComp = null; crmPintar(); }
+    function crmCompPasar(id, k) {
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      if (crmFaltan(o, true).length) { showToast("Todavía faltan datos", "error"); crmCompPintar(id); return; }
+      const d = document.getElementById("crmComp"); if (d) d.remove(); document.body.style.overflow = "";
+      crmEtapa(id, k, true);
     }
     function crmPausar(id) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -5645,6 +5759,62 @@
       if (q) { q.crmId = id; writeQuotes(list); updateQuoteHeader(); }
       showToast("Cotización creada con los datos del CRM", "success");
     }
+    // =========================================================================
+    // PENDIENTES de cada usuario (arriba a la derecha)
+    // =========================================================================
+    function pendLista() {
+      const out = [], yo = (PERFIL && (PERFIL.full_name || PERFIL.email)) || "", hoy = typeof crmHoy === "function" ? crmHoy() : new Date().toISOString().slice(0, 10);
+      const e = (x) => escapeHtml(String(x || ""));
+      if (typeof esAdminProp === "function" && esAdminProp()) revisionesPendientes().forEach(x => out.push({ g: "Proyectos por revisar", c: "#ea580c", t: x.q.clientName || "(sin cliente)", s: `${x.v.nombre} · ${x.motivo}`, go: `abrirRevision('${x.q.id}')` }));
+      if (esAdminCRM() && cloudOn() && Object.keys(CRM.recs || {}).length) {
+        const T = crmTodos();
+        T.forEach(o => {
+          (o.tareas || []).forEach(t => { if (!t.hecha && t.fecha && t.fecha <= hoy && (!t.resp || t.resp === yo)) out.push({ g: "Tareas y visitas", c: t.fecha < hoy ? "#dc2626" : "#f59e0b", t: t.txt, s: `${o.nombre} · ${t.fecha < hoy ? "vencida (" + crmFecha(t.fecha) + ")" : "para hoy"}`, go: `pendCRM('${o.id}','tareas')` }); });
+          (o.visitas || []).forEach(v => { if (!v.hecha && String(v.fecha || "").slice(0, 10) === hoy && (!v.resp || v.resp === yo || v.resp === o.vendedor)) out.push({ g: "Tareas y visitas", c: "#3b82f6", t: `Visita: ${v.tipo}`, s: `${o.nombre} · hoy ${new Date(v.fecha).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" })}`, go: `pendCRM('${o.id}','agenda')` }); });
+        });
+        T.filter(o => o.faltan && o.faltan.length && !o.pausado && !CRM_CERRADAS.includes(o.etapa)).forEach(o => out.push({ g: "Clientes con datos que faltan", c: "#a855f7", t: o.nombre, s: `Falta${o.faltan.length > 1 ? "n" : ""}: ${o.faltan.slice(0, 3).map(x => x[1]).join(", ")}${o.faltan.length > 3 ? ` y ${o.faltan.length - 3} más` : ""}`, go: `pendCRM('${o.id}','info',1)` }));
+      }
+      if (permiso("propuestas") === "propias") {
+        readQuotes().forEach(q => {
+          if (!q.crmEtapa) out.push({ g: "Cotizaciones sin etapa", c: "#6366f1", t: q.clientName || "(sin cliente)", s: "Ponle en qué etapa quedó con el cliente", go: `abrirCotizacion('${q.id}')` });
+          if ((q.options || []).some(o => opcionPendiente(o))) out.push({ g: "Esperando a ingeniería", c: "#94a3b8", t: q.clientName || "(sin cliente)", s: q.verifIng ? `En verificación por ${q.verifIng.por}` : "Pendiente de revisión", go: `abrirCotizacion('${q.id}')`, info: 1 });
+        });
+      }
+      return out;
+    }
+    let pendT = null;
+    function pendPintar() { clearTimeout(pendT); pendT = setTimeout(pendPintarYa, 60); }
+    function pendPintarYa() {
+      const btn = document.getElementById("fegPendBtn"); if (!btn) return;
+      let L = []; try { L = SESION || !cloudOn() ? pendLista() : []; } catch (e) { console.warn("pendientes", e); }
+      const n = L.filter(x => !x.info).length, i = document.getElementById("fegPendN");
+      i.hidden = !n; i.textContent = n > 99 ? "99+" : n;
+      btn.classList.toggle("hay", !!n);
+      const m = document.getElementById("fegPendMenu");
+      if (!m.hidden) pendMenu(L);
+    }
+    function pendMenu(L) {
+      const m = document.getElementById("fegPendMenu"), e = (x) => escapeHtml(String(x || ""));
+      const grupos = {}; L.forEach(x => (grupos[x.g] || (grupos[x.g] = [])).push(x));
+      m.innerHTML = `<div class="cab"><b>Pendientes</b><small>${L.filter(x => !x.info).length || "Nada"} por atender</small></div>` +
+        (L.length ? `<div class="lista">${Object.entries(grupos).map(([g, xs]) => `<div class="g">${e(g)}<i>${xs.length}</i></div>` + xs.slice(0, 8).map(x => `<button type="button" role="menuitem" onclick="pendIr(${JSON.stringify(x.go).replace(/"/g, "&quot;")})"><span class="pt" style="--c:${x.c}"></span><span class="tx"><b>${e(x.t)}</b><small>${e(x.s)}</small></span></button>`).join("") + (xs.length > 8 ? `<div class="mas">y ${xs.length - 8} más</div>` : "")).join("")}</div>`
+          : `<div class="nada"><span>✓</span>Estás al día. No tienes pendientes.</div>`) +
+        `<div class="pie"><button type="button" onclick="pendIr('nuevaCotizacion()')">+ Nueva cotización</button></div>`;
+    }
+    function pendAbrir(ev) {
+      if (ev) ev.stopPropagation();
+      const m = document.getElementById("fegPendMenu"), b = document.getElementById("fegPendBtn");
+      const abrir = m.hidden;
+      if (abrir) { let L = []; try { L = pendLista(); } catch (e) { } pendMenu(L); }
+      m.hidden = !abrir; b.setAttribute("aria-expanded", abrir);
+      if (abrir) setTimeout(() => { document.addEventListener("pointerdown", pendFuera); document.addEventListener("keydown", pendEsc); }, 0);
+      else { document.removeEventListener("pointerdown", pendFuera); document.removeEventListener("keydown", pendEsc); }
+    }
+    function pendFuera(e) { if (!e.target.closest("#fegPend")) pendAbrir(); }
+    function pendEsc(e) { if (e.key === "Escape") { pendAbrir(); document.getElementById("fegPendBtn").focus(); } }
+    function pendIr(js) { const m = document.getElementById("fegPendMenu"); if (!m.hidden) pendAbrir(); try { (new Function(js))(); } catch (e) { console.warn(e); } }
+    function pendCRM(id, tab, editar) { abrirCRM(); setTimeout(() => { crmIrProyecto(id); crmTab(tab); if (editar) crmEditarInfo(true); }, 120); }
+    setInterval(pendPintar, 60000);
     // ---- En el CPQ: terminar la cotización (el vendedor dice en qué etapa quedó) y agregar al CRM ----
     const CRM_ETAPAS_VEND = ["prospecto", "revision", "actualizacion", "ingenieria", "verificacion"];
     function crmBotonesCot() {
@@ -5693,7 +5863,17 @@
     }
     // Nuevo cliente: la ficha completa de Información, como un formulario
     // Obligatorios: solo lo que hace falta para formular la propuesta
-    const CRM_REQ = { nombre: "Cliente / encargado", telefono: "Teléfono", vendedorId: "Asesor asignado", tipoProyecto: "Tipo de proyecto", distribuidora: "Distribuidora (EDE)", contrato: "NIC / Contrato", provincia: "Provincia" };
+    const CRM_REQ = { nombre: "Cliente / encargado", clasificacion: "Clasificación comercial", vendedorId: "Asesor asignado", tipoProyecto: "Tipo de proyecto", distribuidora: "Distribuidora (EDE)", contrato: "NIC / Contrato", provincia: "Provincia", techoTipo: "Tipo de techo", baseEstructural: "Tipo de estructura" };
+    // Para pasar de Verificación hace falta la ficha completa
+    const CRM_FICHA_TODA = { proyecto: "Proyecto", nombre: "Cliente / encargado", telefono: "Teléfono", correo: "Correo", doc: "Cédula / RNC", clasificacion: "Clasificación comercial", canal: "Canal de adquisición", vendedorId: "Asesor asignado",
+      tipoProyecto: "Tipo de proyecto", proposito: "Propósito / objetivo solar", urgente: "¿Propuesta urgente?", distribuidora: "Distribuidora (EDE)", titular: "Titular del contrato", contrato: "NIC / Contrato", voltaje: "Voltaje de servicio", fases: "Cantidad de fases",
+      acometida: "Calibre de acometida", horario: "Horario de mayor uso", cargaMedida: "¿Se midió la carga?", formEquipos: "¿Formulario de equipos lleno?", techoTipo: "Tipo de techo", techoForma: "Forma del techo", techoCalidad: "Calidad del techo",
+      baseEstructural: "Tipo de estructura", techoObs: "Observación del techo", direccion: "Dirección / ubicación", provincia: "Provincia", municipio: "Ciudad / municipio", mapa: "Enlace de Google Maps", carpeta: "Carpeta del levantamiento", diagrama: "¿Se realizó el diagrama?" };
+    const CRM_I_VERIF = 4;   // índice de Verificación en CRM_ETAPAS
+    function crmFaltan(o, toda) {
+      const L = toda ? Object.assign({}, CRM_FICHA_TODA, o.clasificacion && o.clasificacion !== "Residencial" ? { empresa: "Empresa" } : {}) : CRM_REQ;
+      return Object.keys(L).filter(k => !String(o[k] == null ? "" : o[k]).trim()).map(k => [k, L[k]]);
+    }
     function crmNuevo() {
       CRM.borrador = { id: "__nuevo", manual: true, subidoPor: crmYo(), cotizaciones: [], opciones: [] };
       const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "crmNuevo";
@@ -5701,7 +5881,7 @@
           <header><div><h4 id="crmNuevoT">Nuevo cliente</h4><small>Ficha del expediente · solo los campos con <b>*</b> son obligatorios (los que hacen falta para la propuesta)</small></div>
             <div class="prog"><span id="crmNuevoN"></span><i><b id="crmNuevoB"></b></i></div>
             <button type="button" class="crm-x" title="Cerrar" onclick="crmNuevoCerrar()">×</button></header>
-          <div class="cuerpo" id="crmNuevoC">${crmHtmlInfo(CRM.borrador)}</div>
+          <div class="cuerpo" id="crmNuevoC">${crmSeccion("", "Etapa del cliente", crmCampo(CRM.borrador, "etapa", "¿En qué etapa está?", "select", CRM_ETAPAS.slice(0, CRM_I_VERIF + 1).map(e => [e[0], e[1]])))}${crmHtmlInfo(CRM.borrador)}</div>
           <footer><button type="button" class="crm-btn" onclick="crmNuevoCerrar()">Cancelar</button><button type="button" class="crm-btn pri" onclick="crmCrear()">Guardar cliente</button></footer>
         </div>`;
       d.addEventListener("keydown", e => { if (e.key === "Escape") crmNuevoCerrar(); });
@@ -5723,19 +5903,19 @@
     }
     function crmCrear() {
       const b = CRM.borrador; if (!b) return;
-      const faltan = Object.keys(CRM_REQ).filter(k => !String(b[k] || "").trim());
+      const faltan = Object.keys(CRM_REQ).concat(["etapa"]).filter(k => !String(b[k] || "").trim());
       if (faltan.length) {
-        showToast("Falta: " + faltan.map(k => CRM_REQ[k]).join(", "), "error");
+        showToast("Falta: " + faltan.map(k => CRM_REQ[k] || "Etapa").join(", "), "error");
         const c = document.querySelector(`#crmNuevoC [data-k="${faltan[0]}"]`); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); const f = c.querySelector("input, select, textarea"); if (f) setTimeout(() => f.focus(), 300); }
         document.querySelectorAll("#crmNuevoC .crm-campo.req").forEach(c => c.classList.toggle("error", faltan.includes(c.dataset.k)));
         return;
       }
       const id = "m:" + crmId(), now = new Date().toISOString();
-      const r = Object.assign({}, b, { id, etapa: "prospecto", etapaDesde: now, creado: now, desde: now, mod: now, _pend: true, actividad: [{ t: now, quien: crmYo(), txt: "Cliente creado con su ficha", c: "#6366f1" }] });
+      const r = Object.assign({}, b, { id, etapa: CRM_ET[b.etapa] ? b.etapa : "prospecto", etapaDesde: now, creado: now, desde: now, mod: now, _pend: true, actividad: [{ t: now, quien: crmYo(), txt: "Cliente creado con su ficha", c: "#6366f1" }] });
       delete r.cotizaciones; delete r.opciones;
       CRM.recs[id] = r; crmGuardarLocal(); crmSubir(r);
       crmNuevoCerrar(true);
-      CRM.sel = id; CRM.tab = "propuesta"; CRM.filtroEt = "prospecto"; CRM.vista = "proyectos"; CRM.editInfo = false;
+      CRM.sel = id; CRM.tab = "propuesta"; CRM.filtroEt = r.etapa; CRM.vista = "proyectos"; CRM.editInfo = false;
       crmPintar(); crmAbrir(id);
       showToast("Cliente creado", "success");
     }
@@ -6095,6 +6275,8 @@
     function actualizarPortada() {
       try { avisarRevisiones(); } catch (e) { }
       try { crmPortada(); } catch (e) { }
+      try { if (esAdminCRM() && cloudOn() && SESION && !CRM.listo && !CRM.cargando) crmCargar(false, true); } catch (e) { }
+      pendPintar();
       const nc = readQuotes().length;
       let ns = 0;
       try { ns = (JSON.parse(localStorage.getItem("feg_sometimientos_v1") || "[]") || []).length; } catch (e) { }
@@ -6727,6 +6909,7 @@
       return out.sort((a, b) => (b.q.updatedAt || "").localeCompare(a.q.updatedAt || ""));
     }
     function avisarRevisiones() {
+      pendPintar();
       const L = revisionesPendientes();
       // número en la tarjeta de Propuestas
       const chip = document.getElementById("portadaCotAviso");
@@ -7059,6 +7242,7 @@
       setTimeout(() => pdfHoja("viewComercial", nombreArchivoCPQ()), 60);
     }
     function updateQuoteHeader() {
+      pendPintar();
       try { crmBotonesCot(); } catch (e) { }
       pintarHojaCotizacion();
       pintarVendAsig();
@@ -7947,7 +8131,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-etapa";
+    const APP_VER = "2026-12-10-pendientes";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
