@@ -1652,8 +1652,10 @@
     html[data-tema="oscuro"] .feg-total-cot .sub { color: #b9a67a; }
     @media print { .feg-total-cot { background: #fff7e6 !important; border-color: #ffe2a8 !important; } .feg-total-cot .lbl { color: #2b2b2b !important; } }
     /* CRM a pantalla completa: menos márgenes, interruptor en la esquina izquierda */
-    body.crm-abierto main { max-width: none !important; padding-top: 14px !important; padding-left: 20px !important; padding-right: 20px !important; }
-    body.crm-abierto #crmView { max-width: none; }
+    body.crm-abierto main { padding-top: 14px !important; }
+    /* Ojito abierto (columnas): a todo lo ancho. Ojito cerrado: con sus márgenes de siempre */
+    body.crm-abierto:has(#crmView.crm-modo-col) main { max-width: none !important; padding-left: 20px !important; padding-right: 20px !important; }
+    body.crm-abierto #crmView.crm-modo-col { max-width: none; }
     #crmView .crm-top { justify-content: flex-start; }
     #crmView .crm-top .crm-acc { margin-left: auto; }
     #crmView .crm-top .feg-sis { margin: 0 6px 0 0; justify-content: flex-start; }
@@ -1663,11 +1665,73 @@
     #crmView .crm-kanban { margin-top: 12px; }
     #crmView .crm-kcol { flex: 1 0 250px; max-height: calc(100vh - 150px); }
     @media (max-width: 640px) {
-      body.crm-abierto main { padding-left: 12px !important; padding-right: 12px !important; }
+      body.crm-abierto:has(#crmView.crm-modo-col) main { padding-left: 12px !important; padding-right: 12px !important; }
       #crmView .crm-top { flex-wrap: wrap; }
       #crmView .crm-top .feg-sis { order: -1; flex: 1 0 100%; margin: 0 0 8px; }
       #crmView .crm-kcol { flex: 0 0 82vw; max-height: none; }
     }
+    /* ===== CRM · pulido fino (lista y columnas) ===== */
+    #crmView { --crm-ease: cubic-bezier(.23, 1, .32, 1); --crm-line: rgb(15 23 42 / .07); }
+    #crmView .crm-sw { font-weight: 800; letter-spacing: .04em; }
+    #crmView .crm-col-tit { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #8a94a6; padding: 2px 4px 10px; }
+    /* Lista */
+    #crmView .crm-lista { gap: 6px; }
+    #crmView .crm-cli { position: relative; border-radius: 14px; border: 1px solid var(--crm-line); padding: 10px 16px 10px 18px; box-shadow: 0 1px 1px rgb(15 23 42 / .03); transition: transform 140ms var(--crm-ease), border-color 160ms ease-out, box-shadow 200ms ease-out, background-color 160ms ease-out; overflow: hidden; }
+    #crmView .crm-cli::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c, #e2e8f0); opacity: .85; }
+    #crmView .crm-cli:active { transform: scale(.99); }
+    #crmView .crm-cli.on { border-color: rgb(255 171 0 / .7); box-shadow: 0 0 0 3px rgb(255 171 0 / .12), 0 6px 18px -14px rgb(15 23 42 / .3); }
+    #crmView .crm-av { width: 38px; height: 38px; border-radius: 11px; font-size: 12.5px; letter-spacing: .02em; color: #8a5200; background: linear-gradient(180deg, #fff6e0, #ffeec6); box-shadow: inset 0 0 0 1px rgb(255 171 0 / .18); }
+    #crmView .crm-cli .tx b { font-size: 13.5px; font-weight: 700; color: #0f172a; letter-spacing: -.005em; }
+    #crmView .crm-cli .tx span { font-size: 11.5px; color: #7b8595; margin-top: 2px; }
+    #crmView .crm-cli .col { font-size: 12.5px; font-weight: 600; color: #334155; }
+    #crmView .crm-cli .col small { font-size: 9.5px; font-weight: 600; letter-spacing: .09em; color: #a3acb9; margin-bottom: 1px; }
+    #crmView .crm-cli .der em { font-size: 11.5px; font-weight: 600; color: #64748b; }
+    #crmView .crm-pill { font-weight: 700; padding: 3px 9px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent); }
+    #crmView .crm-falta-chip, #crmView .crm-ent-chip { font-weight: 700; letter-spacing: .01em; padding: 1px 7px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .04); }
+    @media (hover: hover) and (pointer: fine) {
+      #crmView .crm-cli:hover { border-color: rgb(15 23 42 / .13); background-color: #fffefb; box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 24px -18px rgb(15 23 42 / .35); }
+      #crmView .crm-cli.on:hover { border-color: rgb(255 171 0 / .8); }
+    }
+    /* Columnas */
+    #crmView .crm-kanban { gap: 10px; }
+    #crmView .crm-kcol { border-radius: 14px; background: rgb(15 23 42 / .025); border: 1px solid rgb(15 23 42 / .05); }
+    #crmView .crm-kcol header { background: transparent; border-bottom: 0; box-shadow: none; padding: 12px 12px 8px; position: relative; }
+    #crmView .crm-kcol header::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 0%, transparent)); opacity: .55; }
+    #crmView .crm-kcol header b { font-size: 12.5px; font-weight: 700; color: #1e293b; letter-spacing: .005em; }
+    #crmView .crm-kcol header i { font-weight: 700; font-size: 10.5px; background: #fff; color: #475569; box-shadow: inset 0 0 0 1px var(--crm-line); }
+    #crmView .crm-kcards { gap: 7px; padding: 10px 10px 12px; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); }
+    #crmView .crm-kcard { border-radius: 11px; border: 1px solid var(--crm-line); padding: 10px 11px 9px; box-shadow: 0 1px 1px rgb(15 23 42 / .03); transition: transform 140ms var(--crm-ease), border-color 160ms ease-out, box-shadow 200ms ease-out; }
+    #crmView .crm-kcard:active { transform: scale(.98); }
+    #crmView .crm-kcard > b { font-size: 12.5px; font-weight: 700; color: #0f172a; letter-spacing: -.005em; }
+    #crmView .crm-kcard > small { font-size: 10.5px; color: #8a94a6; }
+    #crmView .crm-kcard .pie { border-top: 1px solid rgb(15 23 42 / .05); font-size: 10.5px; color: #8a94a6; margin-top: 7px; padding-top: 6px; }
+    #crmView .crm-kcard .pie span:last-child { font-weight: 600; color: #64748b; }
+    #crmView .crm-kvacio { border: 1px dashed rgb(15 23 42 / .09); background: rgb(255 255 255 / .4); font-size: 11px; color: #a3acb9; }
+    @media (hover: hover) and (pointer: fine) { #crmView .crm-kcard:hover { border-color: color-mix(in srgb, var(--c) 40%, rgb(15 23 42 / .1)); box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 22px -16px rgb(15 23 42 / .35); } }
+    /* Barra de etapas */
+    .crm-et { font-weight: 600; transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 120ms var(--crm-ease, ease-out); }
+    .crm-et:active { transform: scale(.97); }
+    /* Entrada escalonada, solo al abrir el CRM o cambiar de modo */
+    @keyframes crmIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    #crmView.crm-entra .crm-cli, #crmView.crm-entra .crm-kcard { animation: crmIn 240ms var(--crm-ease) both; animation-delay: calc(var(--i, 0) * 18ms); }
+    #crmView.crm-entra .crm-kcol { animation: crmIn 260ms var(--crm-ease) both; }
+    @media (prefers-reduced-motion: reduce) {
+      #crmView.crm-entra .crm-cli, #crmView.crm-entra .crm-kcard, #crmView.crm-entra .crm-kcol { animation: crmFade 160ms ease-out both; animation-delay: 0ms; }
+      #crmView .crm-cli, #crmView .crm-kcard, .crm-et { transition: none; } #crmView .crm-cli:active, #crmView .crm-kcard:active, .crm-et:active { transform: none; }
+    }
+    @keyframes crmFade { from { opacity: 0; } to { opacity: 1; } }
+    /* Oscuro */
+    html[data-tema="oscuro"] #crmView { --crm-line: rgb(255 255 255 / .07); }
+    html[data-tema="oscuro"] #crmView .crm-cli .tx b, html[data-tema="oscuro"] #crmView .crm-kcard > b, html[data-tema="oscuro"] #crmView .crm-kcol header b { color: #f2f2f0; }
+    html[data-tema="oscuro"] #crmView .crm-cli .col { color: #d6d6d2; }
+    html[data-tema="oscuro"] #crmView .crm-cli .tx span, html[data-tema="oscuro"] #crmView .crm-kcard > small, html[data-tema="oscuro"] #crmView .crm-kcard .pie, html[data-tema="oscuro"] #crmView .crm-cli .der em { color: #a8a8a3; }
+    html[data-tema="oscuro"] #crmView .crm-av { background: linear-gradient(180deg, #3d3014, #33280f); color: #ffcf6b; box-shadow: inset 0 0 0 1px rgb(255 171 0 / .2); }
+    html[data-tema="oscuro"] #crmView .crm-kcol { background: rgb(255 255 255 / .025); border-color: #2a2a2a; }
+    html[data-tema="oscuro"] #crmView .crm-kcol header i { background: #262626; color: #cfcfcb; }
+    html[data-tema="oscuro"] #crmView .crm-kcard .pie { border-color: #2c2c2c; }
+    html[data-tema="oscuro"] #crmView .crm-kvacio { background: transparent; border-color: #333; }
+    @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] #crmView .crm-cli:hover { background-color: #222; } }
+    @media (max-width: 640px) { #crmView .crm-cli { padding: 10px 12px 10px 15px; } #crmView .crm-kcards { -webkit-mask-image: none; mask-image: none; } }
   </style>
 
   <style>
@@ -5204,7 +5268,7 @@
     function abrirCRM() {
       if (!esAdminCRM()) { showToast("El CRM es solo para administradores", "info"); return; }
       flushSave(); ocultarVistas();
-      const v = document.getElementById("crmView"); v.style.display = ""; animarEntrada(v);
+      const v = document.getElementById("crmView"); v.style.display = ""; animarEntrada(v); crmEntrando();
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 });
       CRM.volverDeCot = false;
@@ -5270,9 +5334,9 @@
       const box = document.getElementById("crmLista");
       const ct = document.getElementById("crmColTit"); if (ct) { const sp = ct.querySelector("small") || ct.appendChild(document.createElement("small")); sp.textContent = `${L.length} de ${todos.length}`; }
       if (!L.length) { box.innerHTML = `<div class="crm-vacio">${todos.length ? "Ningún cliente coincide con los filtros." : "Todavía no hay clientes. Cada cotización nueva aparece aquí sola, o crea uno con “+ Nuevo cliente”."}</div>`; return; }
-      const fila = (o) => {
+      const fila = (o, i = 0) => {
         const et = CRM_ET[o.etapa], sub = [o.empresa || o.proyecto, o.vendedor, o.provincia].filter(Boolean).join(" · ");
-        return `<button type="button" role="listitem" class="crm-cli${CRM.sel === o.id ? " on" : ""}" onclick="crmAbrir('${crmE(o.id)}')">
+        return `<button type="button" role="listitem" class="crm-cli${CRM.sel === o.id ? " on" : ""}" style="--c:${et.c};--i:${Math.min(i, 14)}" onclick="crmAbrir('${crmE(o.id)}')">
           <span class="crm-av">${crmE(crmIni(o.nombre))}</span>
           <span class="tx"><b>${crmE(o.nombre)}${o.etapa === "seguimiento" ? " " + crmSegChip(o) : ""}${o.etapa === "listas" && o.entregada ? ` <em class="crm-ent-chip">✓ Entregada ${crmFecha(o.entregada.t)}</em>` : ""}${o.faltan && o.faltan.length ? ` <em class="crm-falta-chip">Faltan datos</em>` : ""}</b><span>${crmE([o.empresa, o.proyecto && o.proyecto !== o.nombre ? o.proyecto : "", o.telefono].filter(Boolean).join(" · ") || "Sin detalles")}</span></span>
           <span class="col v"><small>Vendedor</small>${crmE(o.vendedor || "—")}</span>
@@ -5351,7 +5415,7 @@
       box.innerHTML = CRM_ETAPAS.map(([k, n, c]) => {
         const L = base.filter(o => o.etapa === k);
         return `<section class="crm-kcol" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>
-          <div class="crm-kcards">${L.map(o => `<button type="button" class="crm-kcard" onclick="crmAbrirDesdeCol('${crmE(o.id)}')">
+          <div class="crm-kcards">${L.map((o, i) => `<button type="button" class="crm-kcard" style="--i:${Math.min(i, 10)}" onclick="crmAbrirDesdeCol('${crmE(o.id)}')">
               <b>${crmE(o.nombre)}</b>${o.empresa ? `<small>${crmE(o.empresa)}</small>` : ""}
               <span class="tags">${o.etapa === "seguimiento" ? crmSegChip(o) : ""}${k === "ingenieria" && o.ingSub === "act" ? `<em class="crm-ent-chip" style="color:#92400e;background:#fef3c7">Actualización</em>` : ""}${o.etapa === "listas" && o.entregada ? `<em class="crm-ent-chip">✓ Entregada</em>` : ""}${o.faltan && o.faltan.length ? `<em class="crm-falta-chip">Faltan datos</em>` : ""}${o.pausado ? `<em class="crm-falta-chip" style="color:#92400e;background:#fef3c7">Pausado</em>` : ""}</span>
               <span class="pie"><span>${crmE(o.vendedor || "Sin vendedor")}${o.provincia ? " · " + crmE(o.provincia) : ""}</span><span>${crmDias(o.etapaDesde)} d</span></span>
@@ -5362,7 +5426,12 @@
       CRM.columnas = !CRM.columnas;
       try { localStorage.setItem("feg_crm_columnas", CRM.columnas ? "1" : ""); } catch (e) { }
       document.getElementById("crmLay").classList.remove("abierto"); CRM.sel = null;
-      crmPintar();
+      crmEntrando(); crmPintar();
+    }
+    function crmEntrando() {
+      const v = document.getElementById("crmView"); if (!v) return;
+      v.classList.remove("crm-entra"); void v.offsetWidth; v.classList.add("crm-entra");
+      clearTimeout(crmEntrando.t); crmEntrando.t = setTimeout(() => v.classList.remove("crm-entra"), 700);
     }
     function crmAbrirDesdeCol(id) { const o = crmTodos().find(x => x.id === id); if (o) CRM.filtroEt = o.etapa; crmAbrir(id); document.getElementById("crmKanban").hidden = true; crmPintarPerfil(); }
     function crmPintarTabla(L, todos) {
@@ -8593,7 +8662,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-10-crm-ancho";
+    const APP_VER = "2026-12-10-crm-fino2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
