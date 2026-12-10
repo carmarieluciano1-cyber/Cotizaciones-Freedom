@@ -427,9 +427,26 @@
   // PDF o imagen → imágenes JPG (una por página). Optimizado: tamaño justo, compresión asíncrona y páginas en paralelo.
   const blobADataUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
   const canvasAJpg = (c, q) => new Promise(res => {
-    if (c.toBlob) c.toBlob(b => b ? blobADataUrl(b).then(res) : res(c.toDataURL("image/jpeg", q)), "image/jpeg", q);
-    else res(c.toDataURL("image/jpeg", q));
+    const seguro = () => { try { const u = c.toDataURL("image/jpeg", q); return u.length > 2000 ? u : c.toDataURL("image/png"); } catch (e) { return ""; } };
+    if (c.toBlob) c.toBlob(b => b && b.size > 1500 ? blobADataUrl(b).then(res, () => res(seguro())) : res(seguro()), "image/jpeg", q);
+    else res(seguro());
   });
+  // ¿La página salió negra o vacía? (pasa en algunos equipos con aceleración gráfica)
+  function paginaNegra(c) {
+    try {
+      const m = document.createElement("canvas"); m.width = 48; m.height = 64;
+      const x = m.getContext("2d"); x.drawImage(c, 0, 0, 48, 64);
+      const d = x.getImageData(0, 0, 48, 64).data; let osc = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k] + d[k + 1] + d[k + 2] < 60) osc++;
+      return osc / (d.length / 4) > 0.82;
+    } catch (e) { return false; }
+  }
+  // Lienzo blanco normal (sin "alpha: false": en algunos navegadores eso deja la ficha en negro)
+  function lienzoBlanco(w, h) {
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    const cx = c.getContext("2d", { willReadFrequently: false }); cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, c.width, c.height);
+    return [c, cx];
+  }
   // pdf.js se carga antes de que haga falta, cuando la página está tranquila
   const cargarPdfJs = () => window.pdfjsLib ? Promise.resolve() : cargarScript(PDFJS + "pdf.min.js").then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; });
   setTimeout(() => { (window.requestIdleCallback || setTimeout)(() => cargarPdfJs().catch(() => { })); }, 6000);
@@ -442,14 +459,19 @@
       const pagina = async (i) => {
         const pg = await pdf.getPage(i);
         const v1 = pg.getViewport({ scale: 1 });
-        const vp = pg.getViewport({ scale: Math.min(W / v1.width, 3) });
-        const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-        const cx = c.getContext("2d", { alpha: false }); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
-        await pg.render({ canvasContext: cx, viewport: vp }).promise;
-        out[i - 1] = await canvasAJpg(c, Q);
-        c.width = c.height = 0; pg.cleanup && pg.cleanup();
+        // 1.º intento normal; si sale negra, 2.º intento más liviano y en modo impresión
+        for (const [ancho, intent] of [[W, "display"], [Math.min(W, 1000), "print"]]) {
+          const vp = pg.getViewport({ scale: Math.min(ancho / v1.width, 3) });
+          const [c, cx] = lienzoBlanco(vp.width, vp.height);
+          await pg.render({ canvasContext: cx, viewport: vp, intent, background: "rgb(255,255,255)" }).promise;
+          const negra = paginaNegra(c);
+          if (!negra || intent === "print") { out[i - 1] = await canvasAJpg(c, Q); if (negra) out.negras = (out.negras || 0) + 1; }
+          c.width = c.height = 0;
+          if (!negra) break;
+        }
+        pg.cleanup && pg.cleanup();
       };
-      for (let i = 1; i <= n; i += 3) await Promise.all([i, i + 1, i + 2].filter(k => k <= n).map(pagina));   // de 3 en 3
+      for (let i = 1; i <= n; i++) await pagina(i);   // una por una: más seguro en equipos con poca memoria
       try { pdf.destroy(); } catch (e) { }
       return out;
     }
@@ -460,8 +482,7 @@
     if (bmp && /jpe?g$/i.test(file.type) && ancho <= W && file.size < 700 * 1024) { bmp.close && bmp.close(); return [await blobADataUrl(file)]; }
     if (bmp) {
       const sc = Math.min(1, W / bmp.width);
-      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
-      const cx = c.getContext("2d", { alpha: false }); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+      const [c, cx] = lienzoBlanco(bmp.width * sc, bmp.height * sc);
       cx.imageSmoothingQuality = "high"; cx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
       const r = await canvasAJpg(c, Q); c.width = c.height = 0; return [r];
     }
@@ -2056,6 +2077,7 @@ html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#38383
     if (!/^image\//.test(file.type) && !(file.type === "application/pdf" || /\.pdf$/i.test(file.name))) throw new Error(`"${file.name}" no es un PDF ni una imagen`);
     const imgs = await archivoAImagenes(file, 1275, 6);
     if (!imgs || !imgs.length || imgs.some(x => !x)) throw new Error(`No se pudo leer "${file.name}"`);
+    if (imgs.negras) showToast(`"${file.name}": ${imgs.negras === 1 ? "una página salió" : imgs.negras + " páginas salieron"} muy oscura${imgs.negras === 1 ? "" : "s"}. Si se ve mal, súbela como imagen (captura o JPG).`, "info");
     const id = "f" + Date.now() + Math.floor(Math.random() * 1000);
     await putArchivo("ficha_" + id, { tipo: "ficha", nombre: file.name, paginas: imgs });
     biblio().fichas.push({ id, nombre: nombreLimpio(file.name), cat: Number(cat) || 6, paginas: imgs.length, completa: false, siempre: "", equipos: [] });
