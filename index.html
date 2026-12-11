@@ -1935,6 +1935,44 @@
     html[data-tema="oscuro"] .feg-crm-perm { background: #231d10; border-color: #5a4415; } html[data-tema="oscuro"] .feg-crm-perm .t { color: #f2f2f0; } html[data-tema="oscuro"] .feg-crm-ck { background: #1e1e1e; border-color: #3a3a3a; color: #e5e5e2; }
     html[data-tema="oscuro"] .crm-tipo-chip { background: color-mix(in srgb, var(--t) 18%, #1e1e1e); } html[data-tema="oscuro"] .crm-urg-chip { background: #3a1616; border-color: #5c2121; color: #fca5a5; }
     @media (prefers-reduced-motion: reduce) { .crm-kmenu { animation: none; } .crm-kb:active { transform: none; } }
+    /* Arrastrar tarjetas, Agenda, accesos directos y fuente de los pendientes */
+    #crmView .crm-kcard.arr { touch-action: pan-x pan-y; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    @media (hover: hover) and (pointer: fine) { #crmView .crm-kcard.arr { cursor: grab; } }
+    body.crm-arrastrando, body.crm-arrastrando * { cursor: grabbing !important; user-select: none !important; }
+    .crm-kcard.crm-karr { opacity: .35; transform: scale(.97); }
+    .crm-kghost { position: fixed !important; left: 0; top: 0; z-index: 400; pointer-events: none; margin: 0 !important; box-shadow: 0 18px 40px -12px rgb(15 23 42 / .35), 0 2px 6px rgb(15 23 42 / .12) !important; border-color: #f59e0b !important; animation: crmLevanta 160ms cubic-bezier(.23,1,.32,1) both; background: #fff; }
+    @keyframes crmLevanta { from { scale: .98; } to { scale: 1.03; } }
+    .crm-kghost { scale: 1.03; }
+    #crmKanban .crm-kcol { transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
+    #crmKanban .crm-kcol.crm-kdrop { background: color-mix(in srgb, var(--c) 9%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
+    .crm-kph { height: 52px; border-radius: 11px; border: 2px dashed color-mix(in srgb, var(--c, #f59e0b) 55%, transparent); background: color-mix(in srgb, var(--c, #f59e0b) 7%, transparent); flex: 0 0 auto; }
+    .crm-portal { position: relative; } .crm-portal svg { color: #f59e0b; }
+    .crm-portal.on { border-color: #f59e0b; box-shadow: inset 0 0 0 1px #f59e0b; color: #9a3412; }
+    .crm-portal i { position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font: 800 10.5px/19px Inter, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px #fff; }
+    .crm-portal i[hidden] { display: none; }
+    .crm-ag-nueva { grid-template-columns: 1.4fr 1fr 1fr .8fr auto !important; }
+    .crm-ag-dia { margin-top: 16px; } .crm-ag-dia h5 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 12px Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+    .crm-ag-dia h5 i { font-style: normal; letter-spacing: 0; background: #f1f5f9; color: #475569; border-radius: 999px; padding: 0 7px; font-size: 11px; }
+    .crm-ag-dia.hoy h5 { color: #c2410c; } .crm-ag-dia.hoy h5 i { background: #ffedd5; color: #9a3412; }
+    .crm-ag { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin-bottom: 6px; border-radius: 12px; background: #fff; border: 1px solid rgb(15 23 42 / .08); }
+    .crm-ag .hr { flex: 0 0 74px; font: 700 13px Inter, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; }
+    .crm-ag .ck { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid #cbd5e1; background: #fff; color: #fff; font-weight: 800; font-size: 12px; cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1), background-color 150ms ease-out; }
+    .crm-ag .ck:active { transform: scale(.94); }
+    .crm-ag.hecha .ck { background: #16a34a; border-color: #16a34a; } .crm-ag.hecha .tx b { text-decoration: line-through; color: #94a3b8; }
+    .crm-ag .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .crm-ag .tx b { font-size: 13.5px; color: #0f172a; }
+    .crm-ag .tx b em { font-style: normal; font-weight: 600; font-size: 11px; color: #64748b; margin-left: 8px; } .crm-ag .tx small { font-size: 12px; color: #64748b; } .crm-ag .tx small a { color: #c2410c; font-weight: 700; text-decoration: none; }
+    .crm-ag .tx .ob { color: #475569; }
+    .feg-pend-menu .g .src { font-style: normal; letter-spacing: .04em; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; }
+    .feg-pend-menu .g .src.crm { background: #eef2ff; color: #4338ca; } .feg-pend-menu .g .src.cpq { background: #fff7ed; color: #c2410c; }
+    .feg-pend-btn.nuevo { animation: fegPendSuena 700ms cubic-bezier(.23,1,.32,1); }
+    @keyframes fegPendSuena { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(5deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
+    @media (max-width: 640px) { .crm-ag-nueva { grid-template-columns: 1fr !important; } .crm-ag { flex-wrap: wrap; } .crm-ag .hr { flex-basis: auto; } .crm-ag .crm-btn { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .crm-kghost, .feg-pend-btn.nuevo { animation: none; } .crm-kghost { scale: 1; } }
+    html[data-tema="oscuro"] .crm-kghost { background: #1e1e1e; }
+    html[data-tema="oscuro"] .crm-ag { background: #1e1e1e; border-color: #2a2a2a; } html[data-tema="oscuro"] .crm-ag .hr, html[data-tema="oscuro"] .crm-ag .tx b { color: #f1f1ee; }
+    html[data-tema="oscuro"] .crm-ag .ck { background: #262626; border-color: #4a4a4a; } html[data-tema="oscuro"] .crm-ag-dia h5 i { background: #262626; color: #cfcfcb; }
+    html[data-tema="oscuro"] .crm-portal i { box-shadow: 0 0 0 2px #1e1e1e; } html[data-tema="oscuro"] .crm-portal.on { color: #fdba74; }
+    html[data-tema="oscuro"] .feg-pend-menu .g .src.crm { background: #1e1b4b; color: #a5b4fc; } html[data-tema="oscuro"] .feg-pend-menu .g .src.cpq { background: #3a2410; color: #fdba74; }
   </style>
 
   <style>
@@ -2797,6 +2835,7 @@
             <button type="button" role="menuitem" data-v="clientes" onclick="crmVista('clientes')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Clientes<small>Tabla de todos los clientes</small></span></button>
             <button type="button" role="menuitem" data-v="estadisticas" onclick="crmVista('estadisticas')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></span><span><b>Estadísticas</b><small>Cierres, pérdidas y vendedores</small></span></button>
             <button type="button" role="menuitem" data-v="tareas" onclick="crmVista('tareas')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tareas</b><small>Pendientes de todos los clientes</small></span></button>
+            <button type="button" role="menuitem" data-v="agenda" onclick="crmVista('agenda')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></span>Agenda</button>
             <button type="button" role="menuitem" data-v="elaboracion" onclick="crmVista('elaboracion')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><span><b>Elaboración</b><small>Contratos pendientes y listos</small></span></button>
             <button type="button" role="menuitem" data-v="garantia" onclick="crmVista('garantia')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Garantía</b><small>Visitas cada 6 meses por 2 años</small></span></button>
             <button type="button" role="menuitem" data-v="metas" onclick="crmVista('metas')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span><b>Metas</b><small>Metas por vendedor y su avance</small></span></button>
@@ -2807,6 +2846,8 @@
           </div>
         </div>
         <div class="crm-acc">
+          <button type="button" class="crm-btn crm-portal" data-v="tareas" onclick="crmVista(CRM.vista === 'tareas' ? 'proyectos' : 'tareas')" title="Tareas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg><span class="txt">Tareas</span><i hidden>0</i></button>
+          <button type="button" class="crm-btn crm-portal" data-v="agenda" onclick="crmVista(CRM.vista === 'agenda' ? 'proyectos' : 'agenda')" title="Agenda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg><span class="txt">Agenda</span><i hidden>0</i></button>
           <button type="button" class="crm-btn" onclick="crmCargar(true)" title="Traer los cambios más recientes"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg><span class="txt">Actualizar</span></button>
           <button type="button" class="crm-btn pri" onclick="crmNuevo()">+ Nuevo<span class="txt"> cliente</span></button>
         </div>
@@ -6036,10 +6077,8 @@
       const tp = CRM_TIPO_IC[o.tipoProyecto] || (o.tipo ? ["⚡", CRM_TIPO[o.tipo] || o.tipo, "#d97706"] : null), urg = crmSi(o.urgente) || /urgent/i.test(String(o.urgente || ""));
       const btn = (a, t, svg) => `<button type="button" class="crm-kb" title="${t}" aria-label="${t}" onclick="event.stopPropagation();crmKAccion(event,'${id}','${a}')">${svg}</button>`;
       const sv = (p) => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-      return `<div class="crm-kcard" role="button" tabindex="0" style="--i:${Math.min(i, 10)}" onclick="crmAbrirDesdeCol('${id}')" onkeydown="if(event.key==='Enter')crmAbrirDesdeCol('${id}')">
+      return `<div class="crm-kcard${crmPuede("etapa") ? " arr" : ""}" role="button" tabindex="0" data-id="${id}" style="--i:${Math.min(i, 10)}" onclick="crmAbrirDesdeCol('${id}')" onkeydown="if(event.key==='Enter')crmAbrirDesdeCol('${id}')">
         <div class="kt"><span class="kd ${dc}" title="${d} días en esta etapa">${d}d</span><span class="kbs">
-          ${btn("orden", "Cambiar prioridad en esta etapa", sv('<path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/>'))}
-          ${crmPuede("editar") ? btn("act", "Actualizar propuesta", sv('<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>')) : ""}
           ${btn("tarea", "Crear tarea rápida", sv('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>'))}
           ${crmPuede("etapa") ? btn("mover", "Mover a otra etapa", sv('<path d="M4 8h14l-3-3M20 16H6l3 3"/>')) : ""}</span></div>
         <b>${crmE(o.nombre)}</b>${o.empresa && o.empresa !== o.nombre ? `<small class="ke">🏢 ${crmE(o.empresa)}</small>` : ""}
@@ -6070,6 +6109,187 @@
       }
     }
     const crmOrdenCol = (a, b) => (a.orden ?? 1e9) - (b.orden ?? 1e9);
+    // ---- 14. Arrastrar las tarjetas entre etapas (ratón y dedo) ----
+    (function () {
+      let st = null, raf = 0;
+      const colEn = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest("#crmKanban .crm-kcol") : null; };
+      const marcar = (c) => { document.querySelectorAll("#crmKanban .crm-kcol.crm-kdrop").forEach(x => { if (x !== c) x.classList.remove("crm-kdrop"); }); if (c) c.classList.add("crm-kdrop"); };
+      function lugar(c, y) {
+        const box = c.querySelector(".crm-kcards"); if (!box) return;
+        let ph = document.querySelector(".crm-kph"); if (!ph) { ph = document.createElement("div"); ph.className = "crm-kph"; }
+        const cards = [...box.querySelectorAll(".crm-kcard:not(.crm-karr)")];
+        const antes = cards.find(cd => { const r = cd.getBoundingClientRect(); return y < r.top + r.height / 2; });
+        if (antes) { if (ph.nextSibling !== antes) box.insertBefore(ph, antes); } else if (ph.parentNode !== box || ph.nextSibling) box.appendChild(ph);
+        const v = box.querySelector(".crm-kvacio"); if (v) v.hidden = true;
+      }
+      function quitarPh() { const ph = document.querySelector(".crm-kph"); if (ph) ph.remove(); document.querySelectorAll("#crmKanban .crm-kvacio[hidden]").forEach(v => v.hidden = false); }
+      function empezar() {
+        const r = st.card.getBoundingClientRect(), g = st.card.cloneNode(true);
+        g.className = "crm-kcard crm-kghost"; g.removeAttribute("onclick"); g.removeAttribute("onkeydown"); g.style.width = r.width + "px";
+        document.body.appendChild(g); st.g = g; st.dx = st.x0 - r.left; st.dy = st.y0 - r.top; st.on = true;
+        st.card.classList.add("crm-karr"); document.body.classList.add("crm-arrastrando");
+        try { if (st.touch && navigator.vibrate) navigator.vibrate(12); } catch (e) { }
+        mover(st.x, st.y); bucle();
+      }
+      function mover(x, y) {
+        st.x = x; st.y = y; st.g.style.transform = `translate(${Math.round(x - st.dx)}px,${Math.round(y - st.dy)}px) rotate(1.5deg)`;
+        const c = colEn(x, y); marcar(c); if (c) lugar(c, y); else quitarPh();
+      }
+      function bucle() {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function paso() {
+          if (!st || !st.on) return;
+          const k = document.getElementById("crmKanban"), r = k.getBoundingClientRect(), z = 70;
+          if (st.x < r.left + z) k.scrollLeft -= Math.ceil((r.left + z - st.x) / 5); else if (st.x > r.right - z) k.scrollLeft += Math.ceil((st.x - r.right + z) / 5);
+          if (st.y < 70) window.scrollBy(0, -8); else if (st.y > innerHeight - 70) window.scrollBy(0, 8);
+          raf = requestAnimationFrame(paso);
+        });
+      }
+      function terminar(soltar) {
+        if (!st) return; clearTimeout(st.timer); cancelAnimationFrame(raf);
+        const s = st; st = null; document.removeEventListener("touchmove", frenar, { passive: false });
+        if (!s.on) return;
+        const c = soltar ? colEn(s.x, s.y) : null, ph = document.querySelector(".crm-kph");
+        let orden = null;
+        const vieja = [...(s.card.parentNode ? s.card.parentNode.children : [])].filter(x => x.classList.contains("crm-kcard")).indexOf(s.card);
+        if (c && ph && ph.parentNode) orden = [...ph.parentNode.children].filter(x => x === ph || (x.classList.contains("crm-kcard") && !x.classList.contains("crm-karr"))).map(x => x === ph ? s.id : x.dataset.id).filter(Boolean);
+        s.g.remove(); s.card.classList.remove("crm-karr"); document.body.classList.remove("crm-arrastrando"); marcar(null); quitarPh();
+        const f = (e) => { e.stopPropagation(); e.preventDefault(); document.removeEventListener("click", f, true); };
+        document.addEventListener("click", f, true); setTimeout(() => document.removeEventListener("click", f, true), 0);
+        const ordenar = (lim) => { orden.forEach((id, i) => { if (i <= lim && ((CRM.recs[id] || {}).orden !== i || id === s.id)) crmCambiar(id, r => { r.orden = i; }); }); crmPintar(); };
+        if (!c) return;
+        const k = c.dataset.k;
+        if (k === s.k) {   // misma etapa: cambia el orden
+          if (orden && orden.indexOf(s.id) !== vieja) ordenar(Math.max(orden.indexOf(s.id), vieja) + 1);
+          return;
+        }
+        crmEtapa(s.id, k);
+        const r = CRM.recs[s.id]; if (r && r.etapa === k && orden) ordenar(orden.indexOf(s.id) + 1);
+      }
+      const frenar = (e) => { if (st && st.on) e.preventDefault(); };
+      document.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || st) return;
+        const card = e.target.closest && e.target.closest("#crmKanban .crm-kcard");
+        if (!card || e.target.closest(".crm-kb, button, a, input, select, textarea") || !crmPuede("etapa")) return;
+        const col = card.closest(".crm-kcol");
+        st = { card, id: card.dataset.id, k: col && col.dataset.k, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
+        if (st.touch) { document.addEventListener("touchmove", frenar, { passive: false }); st.timer = setTimeout(() => { if (st && !st.on) empezar(); }, 320); }
+      });
+      document.addEventListener("pointermove", (e) => {
+        if (!st) return;
+        const d = Math.hypot(e.clientX - st.x0, e.clientY - st.y0);
+        if (!st.on) { if (st.touch) { if (d > 8) terminar(false); else { st.x = e.clientX; st.y = e.clientY; } return; } if (d < 6) return; st.x = e.clientX; st.y = e.clientY; empezar(); }
+        mover(e.clientX, e.clientY);
+      });
+      document.addEventListener("pointerup", () => terminar(true));
+      document.addEventListener("pointercancel", () => terminar(false));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && st && st.on) terminar(false); });
+      document.addEventListener("contextmenu", (e) => { if (st && e.target.closest && e.target.closest("#crmKanban .crm-kcard")) e.preventDefault(); });
+    })();
+    // ---- 15. Agenda: todas las visitas en un solo lugar ----
+    CRM.agFiltro = CRM.agFiltro || "prox"; CRM.agMias = !!CRM.agMias;
+    function crmPintarAgenda(todos) {
+      const box = document.getElementById("crmStats"), yo = crmYo(), ahora = new Date(), hoy = crmHoy();
+      const L = []; crmFiltroBase(todos).forEach(o => (o.visitas || []).forEach(v => L.push({ o, v })));
+      const mias = L.filter(x => !CRM.agMias || !x.v.resp || x.v.resp === yo || x.v.resp === x.o.vendedor && x.o.vendedorId === (SESION && SESION.user && SESION.user.id));
+      const dia = (x) => String(x.v.fecha || "").slice(0, 10);
+      const F = { prox: x => !x.v.hecha && dia(x) >= hoy, venc: x => !x.v.hecha && dia(x) < hoy, hechas: x => x.v.hecha };
+      const n = (k) => mias.filter(F[k]).length;
+      const V = mias.filter(F[CRM.agFiltro]).sort((a, b) => CRM.agFiltro === "prox" ? String(a.v.fecha).localeCompare(String(b.v.fecha)) : String(b.v.fecha).localeCompare(String(a.v.fecha)));
+      const grupos = {}; V.forEach(x => (grupos[dia(x)] || (grupos[dia(x)] = [])).push(x));
+      const man = new Date(ahora.getTime() + 864e5); const manK = new Date(man.getTime() - man.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const titDia = (d) => { const f = new Date(d + "T12:00:00"), larga = f.toLocaleDateString("es-DO", { weekday: "long", day: "numeric", month: "long" }); return d === hoy ? `Hoy · ${larga}` : d === manK ? `Mañana · ${larga}` : larga.charAt(0).toUpperCase() + larga.slice(1); };
+      const clientes = crmTodos().filter(o => !CRM_CERRADAS.includes(o.etapa)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+      const ah = new Date(); ah.setMinutes(ah.getMinutes() - ah.getTimezoneOffset());
+      box.innerHTML = `<section class="crm-st">
+        <div class="crm-tar-nueva crm-ag-nueva"><select class="crm-in" id="crmAGc" aria-label="Cliente"><option value="">Cliente…</option>${clientes.map(o => `<option value="${crmE(o.id)}">${crmE(o.nombre)}</option>`).join("")}</select>
+          <input class="crm-in" type="datetime-local" id="crmAGf" value="${ah.toISOString().slice(0, 16)}" aria-label="Fecha y hora">
+          <select class="crm-in" id="crmAGt" aria-label="Tipo"><option>Levantamiento técnico</option><option>Presentación de propuesta</option><option>Seguimiento</option><option>Firma de contrato</option><option>Instalación</option><option>Otra</option></select>
+          <select class="crm-in" id="crmAGm" aria-label="Modalidad"><option>Presencial</option><option>Llamada</option><option>Videollamada</option></select>
+          <button type="button" class="crm-btn pri" onclick="crmAgendaNueva()">+ Agendar visita</button></div>
+        <div class="crm-tar-filtros"><div class="crm-seg2">${[["prox", "Próximas"], ["venc", "Sin marcar"], ["hechas", "Realizadas"]].map(([k, t]) => `<button type="button" class="${CRM.agFiltro === k ? "on" : ""}" onclick="CRM.agFiltro='${k}';crmPintar()">${t}<i>${n(k)}</i></button>`).join("")}</div>
+          <label class="crm-check${CRM.agMias ? " on" : ""}"><input type="checkbox"${CRM.agMias ? " checked" : ""} onchange="CRM.agMias=this.checked;crmPintar()"> Solo las mías</label></div>
+        ${V.length ? Object.entries(grupos).map(([d, xs]) => `<div class="crm-ag-dia${d === hoy ? " hoy" : ""}"><h5>${crmE(titDia(d))}<i>${xs.length}</i></h5>${xs.map(({ o, v }) => {
+          const h = new Date(v.fecha), hora = isNaN(h) ? "—" : h.toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" });
+          return `<div class="crm-ag${v.hecha ? " hecha" : ""}"><span class="hr">${crmE(hora)}</span>
+            <button type="button" class="ck" title="${v.hecha ? "Marcar como no realizada" : "Marcar realizada"}" onclick="crmVisita('${crmE(o.id)}','${crmE(v.id)}')">${v.hecha ? "✓" : ""}</button>
+            <span class="tx"><b>${crmE(v.tipo || "Visita")}<em>${crmE(v.modalidad || "")}</em></b><small><a href="#" onclick="event.preventDefault();${crmAbrirCli(o.id, "agenda")}">${crmE(o.nombre)}</a>${v.resp ? " · " + crmE(v.resp) : ""}${o.provincia ? " · " + crmE(o.provincia) : ""}</small>${v.obj ? `<small class="ob">${crmE(v.obj)}</small>` : ""}</span>
+            ${o.mapa ? `<a class="crm-btn" href="${crmE(o.mapa)}" target="_blank" rel="noopener">Mapa</a>` : ""}</div>`; }).join("")}</div>`).join("")
+          : `<div class="crm-st-vacio">${CRM.agFiltro === "prox" ? "No hay visitas próximas. Agenda una arriba." : CRM.agFiltro === "venc" ? "Todas las visitas pasadas están marcadas." : "Todavía no hay visitas realizadas."}</div>`}
+      </section>`;
+    }
+    function crmAgendaNueva() {
+      const v = (i) => document.getElementById(i).value, id = v("crmAGc"), f = v("crmAGf");
+      if (!id) { showToast("Elige el cliente", "error"); document.getElementById("crmAGc").focus(); return; }
+      if (!f) { showToast("Pon la fecha y la hora", "error"); return; }
+      const o = crmTodos().find(x => x.id === id), tipo = v("crmAGt");
+      crmCambiar(id, r => { r.visitas = (r.visitas || []).concat([{ id: "v" + Date.now(), fecha: f, tipo, modalidad: v("crmAGm"), resp: (o && o.vendedor) || crmYo(), obj: "", hecha: false, t: new Date().toISOString(), quien: crmYo() }]); }, { txt: `Visita agendada: ${tipo} · ${crmFecha(f, 1)}`, c: "#3b82f6" });
+      showToast("Visita agendada", "success"); crmPintar();
+    }
+    CRM_VISTAS.agenda = ["AGENDA", (t) => crmPintarAgenda(t)];
+    if (!CRM_VISTAS_TODAS.some(v => v[0] === "agenda")) CRM_VISTAS_TODAS.splice(CRM_VISTAS_TODAS.findIndex(v => v[0] === "tareas") + 1, 0, ["agenda", "Agenda"]);
+    if (!CRM_PRESETS.vendedor.vistas.includes("agenda")) CRM_PRESETS.vendedor.vistas.push("agenda");
+    CRM_PRESETS.admin.vistas = CRM_VISTAS_TODAS.map(v => v[0]);
+    // Accesos directos arriba (Tareas y Agenda) con su número
+    function crmPortales() {
+      const hoy = crmHoy(), yo = crmYo(), T = CRM.listo ? crmTodos() : [];
+      const nt = T.reduce((s, o) => s + (o.tareas || []).filter(t => !t.hecha && t.fecha && t.fecha <= hoy && (!t.resp || t.resp === yo)).length, 0);
+      const na = T.reduce((s, o) => s + (o.visitas || []).filter(v => !v.hecha && String(v.fecha || "").slice(0, 10) === hoy).length, 0);
+      [["tareas", nt], ["agenda", na]].forEach(([v, n]) => {
+        const b = document.querySelector(`#crmView .crm-portal[data-v="${v}"]`); if (!b) return;
+        b.hidden = !crmVistaOk(v); b.classList.toggle("on", CRM.vista === v);
+        const i = b.querySelector("i"); i.hidden = !n; i.textContent = n > 99 ? "99+" : n;
+      });
+    }
+    const crmPintar0 = crmPintar;
+    crmPintar = function () { const r = crmPintar0.apply(this, arguments); try { crmPortales(); } catch (e) { } return r; };
+    // ---- 16. Notificaciones siempre activas: llegan a Pendientes, dicen si son del CRM o del CPQ, y suenan ----
+    const PEND_DATOS_CRM = new Set(["Tareas y visitas", "Entregas de ingeniería (48 h)", "Clientes con datos que faltan"]);
+    const PEND_SRC_CRM = new Set([...PEND_DATOS_CRM, "Comprobante fiscal"]);
+    function pendFuente(L) { L.forEach(x => { x.src = PEND_SRC_CRM.has(x.g) ? "CRM" : "CPQ"; }); return L; }
+    const pendClave = (x) => [x.src, x.g, x.t, x.go].join("|");
+    function pendNotificar(L) {
+      const uid = (SESION && SESION.user && SESION.user.id) || "local", K = "feg_pend_vistos_" + uid;
+      let guard = {}; try { guard = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { }
+      const nuevos = [];
+      [["cpq", x => !PEND_DATOS_CRM.has(x.g), true], ["crm", x => PEND_DATOS_CRM.has(x.g), !!CRM.listo]].forEach(([b, f, listo]) => {
+        if (!listo) return;
+        const act = L.filter(x => !x.info && f(x)), claves = act.map(pendClave);
+        if (Array.isArray(guard[b])) act.forEach(x => { if (!guard[b].includes(pendClave(x))) nuevos.push(x); });
+        guard[b] = claves;
+      });
+      try { localStorage.setItem(K, JSON.stringify(guard)); } catch (e) { }
+      if (!nuevos.length) return;
+      try { crmSonido(); } catch (e) { }
+      const btn = document.getElementById("fegPendBtn"); if (btn) { btn.classList.remove("nuevo"); void btn.offsetWidth; btn.classList.add("nuevo"); }
+      const uno = nuevos.length === 1 ? nuevos[0] : null;
+      const fuentes = [...new Set(nuevos.map(x => x.src))].join(" y ");
+      showToast(uno ? `Nuevo pendiente del ${uno.src}: ${uno.t}` : `${nuevos.length} pendientes nuevos (${fuentes})`, "info");
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          const n = new Notification(uno ? `Freedom ${uno.src} · ${uno.g}` : `Freedom · ${nuevos.length} pendientes nuevos`, { body: uno ? `${uno.t}${uno.s ? " — " + uno.s : ""}` : nuevos.slice(0, 5).map(x => `[${x.src}] ${x.t}`).join("\n"), tag: "feg-pend-" + Date.now() });
+          n.onclick = () => { window.focus(); n.close(); if (uno) pendIr(uno.go); else { const m = document.getElementById("fegPendMenu"); if (m && m.hidden) pendAbrir(); } };
+        }
+      } catch (e) { }
+    }
+    // Permiso de avisos y sonido: se piden solos con el primer toque o tecla
+    (function () {
+      const f = () => {
+        try { const A = window.AudioContext || window.webkitAudioContext; if (A) { const c = crmSonido.ctx || (crmSonido.ctx = new A()); if (c.state === "suspended") c.resume(); } } catch (e) { }
+        try { if ("Notification" in window && Notification.permission === "default" && SESION) Notification.requestPermission().then(() => { const b = document.querySelector("#fegRevPend .act"); if (b) b.remove(); }); } catch (e) { }
+        if (!("Notification" in window) || Notification.permission !== "default" || SESION) { document.removeEventListener("pointerdown", f, true); document.removeEventListener("keydown", f, true); }
+      };
+      document.addEventListener("pointerdown", f, true); document.addEventListener("keydown", f, true);
+    })();
+    // El CRM se actualiza solo cada minuto para que sus avisos lleguen (sin molestar si se está escribiendo)
+    setInterval(() => {
+      try {
+        if (!SESION || !cloudOn() || !crmAcceso() || !CRM.listo || CRM.cargando) return;
+        const v = document.getElementById("crmView"), visible = v && v.style.display !== "none" && document.visibilityState === "visible";
+        if (visible) { const a = document.activeElement; if (document.querySelector(".crm-nuevo, .crm-kghost") || (a && a.closest && a.closest("#crmView") && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return; }
+        crmCargar(false, true).then(() => pendPintar());
+      } catch (e) { }
+    }, 60000);
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -6273,7 +6493,7 @@
       const base = crmFiltrados(todos, true), box = document.getElementById("crmKanban");
       box.innerHTML = crmEtapasVis().map(([k, n, c]) => {
         const L = base.filter(o => o.etapa === k).sort(crmOrdenCol);
-        return `<section class="crm-kcol" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>
+        return `<section class="crm-kcol" data-k="${k}" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>
           <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
       }).join("");
     }
@@ -6822,7 +7042,7 @@
         if (k === "finalizada") { crmFinalizarModal(id); return; }
       }
       const de = CRM_ET[o.etapa].n, a = CRM_ET[k];
-      crmCambiar(id, r => { r.etapa = k; r.etapaDesde = new Date().toISOString(); if (k !== "rechazada") delete r.rechazo; if (k === "ingenieria") crmSlaEntrar(r, r.ingSub === "act" || /actualizaci/i.test(op.nota || "")); else crmSlaSalir(r, k); }, { txt: `Etapa: ${de} → ${a.n}${op.nota ? " · " + op.nota : ""}`, c: a.c });
+      crmCambiar(id, r => { r.etapa = k; delete r.orden; r.etapaDesde = new Date().toISOString(); if (k !== "rechazada") delete r.rechazo; if (k === "ingenieria") crmSlaEntrar(r, r.ingSub === "act" || /actualizaci/i.test(op.nota || "")); else crmSlaSalir(r, k); }, { txt: `Etapa: ${de} → ${a.n}${op.nota ? " · " + op.nota : ""}`, c: a.c });
       showToast(`${o.nombre}: ${a.n}`, "success");
       if (k === "listas") crmPedirComprobante(id);
       crmPintar();
@@ -6922,7 +7142,6 @@
       let vistos = []; try { vistos = JSON.parse(sessionStorage.getItem("feg_comp_vistos") || "[]"); } catch (e) { }
       const nuevo = L.find(q => !vistos.includes(q.id + q.crmComp.pedido)); if (!nuevo) return;
       try { sessionStorage.setItem("feg_comp_vistos", JSON.stringify(vistos.concat(nuevo.id + nuevo.crmComp.pedido))); } catch (e) { }
-      try { if ("Notification" in window && Notification.permission === "granted") { const n = new Notification("Freedom CPQ • Comprobante fiscal", { body: `${nuevo.crmComp.cliente || nuevo.clientName} está en Listas: ¿quiere comprobante fiscal y acogerse a la Ley 57-07?`, tag: "feg-comp" }); n.onclick = () => { window.focus(); crmCompPreguntar(nuevo.id); n.close(); }; } } catch (e) { }
       if (!document.querySelector(".crm-nuevo")) crmCompPreguntar(nuevo.id);
     }
     // Para pasar de Verificación: completar la ficha (a mano o con los datos de sometimiento)
@@ -7194,7 +7413,7 @@
           if ((q.options || []).some(o => opcionPendiente(o))) out.push({ g: "Esperando a ingeniería", c: "#94a3b8", t: q.clientName || "(sin cliente)", s: q.verifIng ? `En verificación por ${q.verifIng.por}` : "Pendiente de revisión", go: `abrirCotizacion('${q.id}')`, info: 1 });
         });
       }
-      return out;
+      return pendFuente(out);
     }
     let pendT = null;
     function pendPintar() { clearTimeout(pendT); pendT = setTimeout(pendPintarYa, 60); }
@@ -7204,7 +7423,7 @@
       const btn = document.getElementById("fegPendBtn"); if (!btn) return;
       let L = []; try { L = SESION || !cloudOn() ? pendLista() : []; } catch (e) { console.warn("pendientes", e); }
       const n = L.filter(x => !x.info).length, i = document.getElementById("fegPendN");
-      try { crmAvisarSiSube(n); } catch (e) { }
+      try { pendNotificar(L); } catch (e) { console.warn(e); }
       i.hidden = !n; i.textContent = n > 99 ? "99+" : n;
       btn.classList.toggle("hay", !!n);
       const m = document.getElementById("fegPendMenu");
@@ -7214,7 +7433,7 @@
       const m = document.getElementById("fegPendMenu"), e = (x) => escapeHtml(String(x || ""));
       const grupos = {}; L.forEach(x => (grupos[x.g] || (grupos[x.g] = [])).push(x));
       m.innerHTML = `<div class="cab"><b>Pendientes</b><small>${L.filter(x => !x.info).length || "Nada"} por atender</small></div>` +
-        (L.length ? `<div class="lista">${Object.entries(grupos).map(([g, xs]) => `<div class="g">${e(g)}<i>${xs.length}</i></div>` + xs.slice(0, 8).map(x => `<button type="button" role="menuitem" onclick="pendIr(${JSON.stringify(x.go).replace(/"/g, "&quot;")})"><span class="pt" style="--c:${x.c}"></span><span class="tx"><b>${e(x.t)}</b><small>${e(x.s)}</small></span></button>`).join("") + (xs.length > 8 ? `<div class="mas">y ${xs.length - 8} más</div>` : "")).join("")}</div>`
+        (L.length ? `<div class="lista">${Object.entries(grupos).map(([g, xs]) => `<div class="g"><em class="src ${xs[0].src === "CRM" ? "crm" : "cpq"}">${xs[0].src}</em>${e(g)}<i>${xs.length}</i></div>` + xs.slice(0, 8).map(x => `<button type="button" role="menuitem" onclick="pendIr(${JSON.stringify(x.go).replace(/"/g, "&quot;")})"><span class="pt" style="--c:${x.c}"></span><span class="tx"><b>${e(x.t)}</b><small>${e(x.s)}</small></span></button>`).join("") + (xs.length > 8 ? `<div class="mas">y ${xs.length - 8} más</div>` : "")).join("")}</div>`
           : `<div class="nada"><span>✓</span>Estás al día. No tienes pendientes.</div>`) +
         `<div class="pie"><button type="button" onclick="pendIr('nuevaCotizacion()')">+ Nueva cotización</button></div>`;
     }
@@ -8368,14 +8587,6 @@
       if (!nuevas.length) return;
       try { localStorage.setItem(REV_VISTOS, JSON.stringify(vistos.concat(nuevas.map(x => x.clave)).slice(-200))); } catch (e) { }
       const t = nuevas.length === 1 ? `${nuevas[0].v.nombre} necesita revisión: ${nuevas[0].q.clientName || "cotización"} (${nuevas[0].ops.length === 1 ? "1 opción pasa del límite" : nuevas[0].ops.length + " opciones pasan del límite"})` : `${nuevas.length} proyectos de vendedores esperan revisión`;
-      showToast(t, "info");
-      // Aviso del sistema (aunque el CPQ esté en otra pestaña), si se dio permiso
-      try {
-        if ("Notification" in window && Notification.permission === "granted") {
-          const n = new Notification("Freedom CPQ • Revisión pendiente", { body: t, tag: "feg-rev", icon: "favicon.ico" });
-          n.onclick = () => { window.focus(); abrirRevision(nuevas[0].q.id, nuevas[0].o.id); n.close(); };
-        }
-      } catch (e) { }
     }
     function pintarAvisoRevisiones(L) {
       const home = document.getElementById("homeView"); if (!home) return;
@@ -9578,7 +9789,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-11-crm-permisos";
+    const APP_VER = "2026-12-11-crm-arrastrar";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
