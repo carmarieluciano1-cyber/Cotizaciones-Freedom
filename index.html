@@ -6496,15 +6496,20 @@
       }
       OD.via = via;
       if (!item) throw new Error("OneDrive no confirmó el archivo");
-      const fila = await odLlamar("finalizar", { item, ruta: ini.ruta, carpeta: meta.carpeta || meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null, vendedor_id: meta.vendedorId || null });
+      const fila = await odLlamar("finalizar", { item, renombrar: ini.renombrar || "", ruta: ini.ruta, carpeta: meta.carpeta || meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null, vendedor_id: meta.vendedorId || null });
       OD.archivos = null;
       return fila;
     }
     // Copia automática (en fila, para no saturar el celular); avisa solo si falla
     function odCopiar(blob, meta, aviso) {
       if (!odListo()) return Promise.resolve(null);
-      const tarea = OD.cola.then(() => odSubir(blob, meta)).then(f => { if (aviso) showToast(aviso, "success"); try { if (CRM.sel && document.getElementById("crmOD")) crmODPintar(CRM.sel); } catch (e) { } return f; })
+      const clave = meta.carpetas.concat(meta.nombre).join("/");
+      OD.enCurso = OD.enCurso || new Set();
+      if (OD.enCurso.has(clave)) { showToast("Ya se está guardando en OneDrive", "info"); return Promise.resolve(null); }
+      OD.enCurso.add(clave);
+      const tarea = OD.cola.then(() => odSubir(blob, meta)).then(f => { try { localStorage.removeItem("feg_od_error"); } catch (x) { } if (aviso) showToast(aviso, "success"); try { if (CRM.sel && document.getElementById("crmOD")) crmODPintar(CRM.sel); } catch (e) { } return f; })
         .catch(e => { console.warn("OneDrive", e); const m = String(e.message || e); try { localStorage.setItem("feg_od_error", JSON.stringify({ t: new Date().toISOString(), m, a: meta.nombre })); } catch (x) { } showToast("No se pudo guardar en OneDrive: " + m.slice(0, 140), "error"); return null; });
+      tarea.finally(() => OD.enCurso.delete(clave));
       OD.cola = tarea; return tarea;
     }
     // Lo que sale del CPQ (propuesta, preliminar, hoja de cotización, informe)
@@ -10094,7 +10099,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-onedrive-rapido2";
+    const APP_VER = "2026-12-12-onedrive-orden";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
