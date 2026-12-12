@@ -1982,6 +1982,22 @@
     .crm-kmes { margin: 8px 10px 2px; width: calc(100% - 20px); font: 600 12px Inter, sans-serif; padding: 7px 10px; border-radius: 9px; border: 1px solid rgb(225 29 72 / .25); background: #fff1f2; color: #9f1239; cursor: pointer; }
     html[data-tema="oscuro"] .crm-meses button { background: #1e1e1e; border-color: #3a3a3a; color: #cfcfcb; } html[data-tema="oscuro"] .crm-meses button i { background: #262626; color: #a3a3a3; }
     html[data-tema="oscuro"] .crm-meses button.on { background: #e11d48; border-color: #e11d48; color: #fff; } html[data-tema="oscuro"] .crm-kmes { background: #2a1418; border-color: #5b1a2a; color: #fda4af; }
+    .od-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 14px 16px; margin: 4px 0 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .od-cab b { font-size: 13.5px; color: #0f172a; } .od-cab small { flex: 1 1 100%; order: 2; font-size: 12px; color: #64748b; line-height: 1.5; } .od-cab .feg-bd-ver { margin-left: auto; }
+    .od-cab.ok { background: #f0fdf4; border-color: #bbf7d0; } .od-cab.ok b { color: #166534; } .od-cab.mal { background: #fff7ed; border-color: #fed7aa; } .od-cab.mal b { color: #9a3412; }
+    .od-cab .feg-bd-ver, .od-fila .feg-bd-ver { flex: 0 0 auto; font: 700 12px Inter, sans-serif; padding: 7px 14px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1), border-color 150ms ease-out; }
+    .od-cab .feg-bd-ver:active, .od-fila .feg-bd-ver:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .od-cab .feg-bd-ver:hover, .od-fila .feg-bd-ver:hover { border-color: #f59e0b; } }
+    .od-cab .feg-bd-ver.pri { background: #f59e0b; border-color: #f59e0b; color: #1f1300; }
+    html[data-tema="oscuro"] .od-cab .feg-bd-ver, html[data-tema="oscuro"] .od-fila .feg-bd-ver { background: #262626; border-color: #3a3a3a; color: #e5e5e2; }
+    .od-fila { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid #f1f5f9; } .od-fila:last-child { border-bottom: 0; }
+    .od-fila .ic { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: #fef2f2; color: #b91c1c; font: 800 10px Inter, sans-serif; }
+    .od-fila .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; } .od-fila .tx b { font-size: 13px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .od-fila .tx small { font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .od-crm { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #cbd5e1; } .od-crm .t { display: flex; align-items: center; gap: 8px; font: 700 12px Inter, sans-serif; color: #334155; margin-bottom: 4px; }
+    .od-crm .t i { font-style: normal; background: #e0f2fe; color: #0369a1; border-radius: 999px; padding: 0 7px; font-size: 11px; } .od-crm .nada { font-size: 12px; color: #94a3b8; }
+    html[data-tema="oscuro"] .od-cab { background: #1e1e1e; border-color: #2e2e2e; } html[data-tema="oscuro"] .od-cab b, html[data-tema="oscuro"] .od-fila .tx b { color: #f1f1ee; }
+    html[data-tema="oscuro"] .od-cab.ok { background: #10261a; border-color: #1f4d33; } html[data-tema="oscuro"] .od-cab.ok b { color: #86efac; } html[data-tema="oscuro"] .od-cab.mal { background: #2a1d10; border-color: #5a3a17; } html[data-tema="oscuro"] .od-cab.mal b { color: #fdba74; }
+    html[data-tema="oscuro"] .od-fila { border-color: #2a2a2a; } html[data-tema="oscuro"] .od-fila .ic { background: #3a1616; color: #fca5a5; } html[data-tema="oscuro"] .od-crm { border-color: #3a3a3a; } html[data-tema="oscuro"] .od-crm .t { color: #d4d4d0; }
   </style>
 
   <style>
@@ -2900,6 +2916,7 @@
           <button type="button" role="tab" data-t="docs" onclick="bdVer('docs')">Documentos de sometimiento</button>
           <button type="button" role="tab" data-t="precios" onclick="bdVer('precios')">Precios de equipos</button>
           <button type="button" role="tab" data-t="reglas" onclick="bdVer('reglas')">Reglas eléctricas</button>
+          <button type="button" role="tab" data-t="onedrive" onclick="bdVer('onedrive')">☁ OneDrive</button>
         </div>
         <div id="bdCuerpo" class="feg-bd-cuerpo" role="tabpanel"></div>
       </section>
@@ -4888,9 +4905,12 @@
         pdfProgreso("Guardando…", 1);
         // sin tildes en el nombre del archivo: algunos navegadores lo cambian por "download" si lleva tildes o ñ
         const limpio = (op.nombre || "Documento").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
-        descargarArchivo(doc.output("blob"), (limpio || "Documento") + ".pdf");
+        const blob = doc.output("blob");
+        if (op.soloSubir) { pdfProgreso("Guardando en OneDrive…", 1); const f = await odDesdePDF(blob, op); pdfProgreso(null); return !!f; }
+        descargarArchivo(blob, (limpio || "Documento") + ".pdf");
         pdfProgreso(null);
         showToast("PDF descargado", "success");
+        odDesdePDF(blob, op).catch(() => { });
         return true;
       } catch (e) {
         console.error(e); pdfProgreso(null);
@@ -6416,6 +6436,128 @@
       const M = crmMesesRech();
       return `<select class="crm-kmes" aria-label="Mes de las rechazadas" onclick="event.stopPropagation()" onchange="CRM.mesRech=this.value;crmPintar()"><option value="todos"${CRM.mesRech === "todos" ? " selected" : ""}>Todos los meses (${M.total})</option>${M.meses.map(k => `<option value="${k}"${CRM.mesRech === k ? " selected" : ""}>${crmE(crmMesNombre(k))} (${M.c[k]})</option>`).join("")}</select>`;
     }
+    // =========================================================================
+    // ONEDRIVE DEL CPQ: todo lo que el CPQ guarda se copia solo a una carpeta de OneDrive exclusiva del CPQ
+    // (el puente "onedrive" de Supabase guarda la llave de Microsoft; la página nunca la ve)
+    // =========================================================================
+    const OD = { est: null, cargando: null, cola: Promise.resolve(), archivos: null };
+    const OD_FN = () => NUBE.url.replace(/\/$/, "") + "/functions/v1/onedrive";
+    async function odLlamar(accion, body) {
+      await tokenVigente();
+      const r = await fetch(OD_FN(), { method: "POST", headers: cloudHeaders(), body: JSON.stringify(Object.assign({ accion }, body || {})) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ("Error " + r.status));
+      return d;
+    }
+    async function odEstado(forzar) {
+      if (!cloudOn() || !SESION) return null;
+      if (OD.est && !forzar) return OD.est;
+      if (!OD.cargando || forzar) OD.cargando = odLlamar("estado").then(d => (OD.est = d)).catch(e => { console.warn("OneDrive", e); OD.est = { error: String(e.message || e) }; return OD.est; });
+      return OD.cargando;
+    }
+    const odListo = () => !!(OD.est && OD.est.conectado);
+    window.odListo = odListo;
+    function odCarpetaDe(nombre) {
+      const n = String(nombre || "").toUpperCase();
+      if (/PRELIMINAR/.test(n)) return "Propuestas preliminares";
+      if (/^PROPUESTA|PROPOSAL/.test(n)) return "Propuestas";
+      if (/COTIZACI|QUOTE/.test(n)) return "Cotizaciones";
+      if (/INFORME/.test(n)) return "Informes internos";
+      return "Documentos";
+    }
+    // Sube un archivo en partes de 3.1 MB (múltiplos de 320 KB, como pide Microsoft)
+    async function odSubir(blob, meta) {
+      const ini = await odLlamar("iniciar", { carpetas: meta.carpetas, nombre: meta.nombre });
+      const T = 10 * 327680, tot = blob.size; let item = null;
+      for (let a = 0; a < tot || (tot === 0 && !item); a += T) {
+        const b = Math.min(tot, a + T), parte = blob.slice(a, b);
+        await tokenVigente();
+        const h = cloudHeaders({ "Content-Type": "application/octet-stream", "x-upload-url": ini.uploadUrl, "x-rango": `bytes ${a}-${Math.max(a, b - 1)}/${tot}` });
+        const r = await fetch(OD_FN(), { method: "PUT", headers: h, body: parte });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok && r.status !== 202) throw new Error((d.error && (d.error.message || d.error)) || "OneDrive rechazó una parte (" + r.status + ")");
+        if (d.id) item = d;
+        if (meta.progreso) meta.progreso(b / (tot || 1));
+        if (tot === 0) break;
+      }
+      if (!item) throw new Error("OneDrive no confirmó el archivo");
+      const fila = await odLlamar("finalizar", { item, ruta: ini.ruta, carpeta: meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null });
+      OD.archivos = null;
+      return fila;
+    }
+    // Copia automática (en fila, para no saturar el celular); avisa solo si falla
+    function odCopiar(blob, meta, aviso) {
+      if (!odListo()) return Promise.resolve(null);
+      const tarea = OD.cola.then(() => odSubir(blob, meta)).then(f => { if (aviso) showToast(aviso, "success"); try { if (CRM.sel && document.getElementById("crmOD")) crmODPintar(CRM.sel); } catch (e) { } return f; })
+        .catch(e => { console.warn("OneDrive", e); showToast("No se pudo guardar en OneDrive: " + String(e.message || e).slice(0, 90), "error"); return null; });
+      OD.cola = tarea; return tarea;
+    }
+    // Lo que sale del CPQ (propuesta, preliminar, hoja de cotización, informe)
+    async function odDesdePDF(blob, op) {
+      const e = await odEstado(); if (!e || !e.conectado) return null;
+      const q = typeof getCurrentProposal === "function" ? getCurrentProposal() : null;
+      const cliente = (q && q.clientName) || "Sin cliente", carpeta = op.carpetaOD || odCarpetaDe(op.nombre);
+      const crmId = q && (q.crmId || (Object.values(CRM.recs || {}).find(r => !r.borrado && (r.cot === q.id || (r.cots || []).includes(q.id))) || {}).id);
+      return odCopiar(blob, { carpetas: [carpeta, String(new Date().getFullYear()), cliente], nombre: (op.nombre || "Documento") + ".pdf", cliente, quoteId: q && q.id, crmId }, op.soloSubir ? "Guardado en OneDrive" : null);
+    }
+    window.odDesdePDF = odDesdePDF;
+    async function odAbrir(id) {
+      const w = window.open("", "_blank");
+      try {
+        await tokenVigente();
+        const r = await fetch(OD_FN(), { method: "POST", headers: cloudHeaders(), body: JSON.stringify({ accion: "abrir", id }) });
+        if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || r.status); }
+        const u = URL.createObjectURL(await r.blob());
+        if (w) w.location = u; else window.open(u, "_blank");
+        setTimeout(() => URL.revokeObjectURL(u), 120000);
+      } catch (e) { if (w) w.close(); showToast("No se pudo abrir: " + String(e.message || e).slice(0, 80), "error"); }
+    }
+    async function odConectar() {
+      try { const d = await odLlamar("conectar", { volver: location.href.split("?")[0].split("#")[0] }); location.href = d.url; }
+      catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    async function odDesconectar() {
+      if (!confirm("¿Desconectar OneDrive? Los archivos que ya están allá no se borran, pero el CPQ deja de guardar copias.")) return;
+      try { await odLlamar("desconectar"); await odEstado(true); bdPintar(false); showToast("OneDrive desconectado", "info"); } catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    async function odLista(filtro) {
+      if (!OD.archivos) OD.archivos = await cloudFetch("cpq_archivos?select=*&order=creado.desc&limit=500").catch(() => []);
+      return filtro ? OD.archivos.filter(filtro) : OD.archivos;
+    }
+    const odTam = (n) => !n ? "" : n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+    const odFila = (f) => `<div class="od-fila"><span class="ic">PDF</span><span class="tx"><b>${escapeHtml(f.nombre || "Archivo")}</b><small>${escapeHtml(f.ruta ? f.ruta.split("/").slice(0, -1).join(" › ") : "")} · ${escapeHtml(f.subido_nombre || "")} · ${new Date(f.creado).toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" })}${f.tam ? " · " + odTam(f.tam) : ""}</small></span><button type="button" class="feg-bd-ver" onclick="odAbrir(${Number(f.id)})">Abrir</button></div>`;
+    // Pestaña de la Base de datos
+    async function odBdHtml() {
+      const e = await odEstado(true);
+      const adm = esAdminProp();
+      let cab;
+      if (!e || e.error) cab = `<div class="od-cab mal"><b>No se pudo revisar OneDrive</b><small>${escapeHtml((e && e.error) || "Sin conexión")}. Si todavía no instalas el puente, sigue la guía.</small></div>`;
+      else if (!e.configurado) cab = `<div class="od-cab mal"><b>Falta configurar OneDrive</b><small>Faltan los secretos de Microsoft en Supabase (MS_CLIENT_ID y MS_CLIENT_SECRET). Sigue la guía.</small></div>`;
+      else if (!e.conectado) cab = `<div class="od-cab"><b>OneDrive sin conectar</b><small>Conéctalo una vez con la cuenta dueña de la carpeta. El CPQ solo tendrá acceso a su propia carpeta: Aplicaciones › Freedom CPQ.</small>${adm ? `<button type="button" class="feg-bd-ver pri" onclick="odConectar()">Conectar OneDrive</button>` : ""}</div>`;
+      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Cada PDF que sale del CPQ y cada propuesta guardada se copia sola a <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
+      if (!e || !e.conectado) return cab;
+      const L = bdFiltra(await odLista(), f => [f.nombre, f.cliente, f.ruta, f.subido_nombre].join(" "));
+      const grupos = {}; L.forEach(f => (grupos[f.carpeta || "Documentos"] || (grupos[f.carpeta || "Documentos"] = [])).push(f));
+      return cab + (L.length ? Object.entries(grupos).map(([g, xs]) => bdGrupo(g, xs.length, xs.slice(0, 80).map(odFila).join(""))).join("") : `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay archivos guardados en OneDrive."}</div>`);
+    }
+    // En el perfil del cliente (CRM)
+    async function crmODPintar(id) {
+      const box = document.getElementById("crmOD"); if (!box) return;
+      const e = await odEstado(); if (!e || !e.conectado) { box.innerHTML = ""; return; }
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const qs = new Set((o.cotizaciones || []).map(q => q.id)), n = crmNorm(o.nombre);
+      const L = await odLista(f => f.crm_id === id || (f.quote_id && qs.has(f.quote_id)) || crmNorm(f.cliente) === n);
+      if (document.getElementById("crmOD") !== box) return;
+      box.innerHTML = `<div class="od-crm"><div class="t">☁ En OneDrive <i>${L.length}</i></div>${L.length ? L.slice(0, 20).map(odFila).join("") : `<small class="nada">Todavía no hay archivos de este cliente en OneDrive.</small>`}</div>`;
+    }
+    // Al volver de Microsoft
+    (function () {
+      const p = new URLSearchParams(location.search), r = p.get("onedrive"); if (!r) return;
+      history.replaceState(null, "", location.pathname + location.hash);
+      setTimeout(() => showToast(r === "ok" ? "¡OneDrive conectado! Desde ahora el CPQ guarda una copia de todo" : r === "cancelado" ? "No se conectó OneDrive (se canceló)" : "El enlace venció: vuelve a darle a Conectar OneDrive", r === "ok" ? "success" : "info"), 2500);
+      OD.volvio = r;
+    })();
+    window.odEstadoListo = () => odEstado();
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -6858,11 +7000,12 @@
     }
     function crmHtmlArchivos(o) {
       const id = crmE(o.id), arch = (o.archivos || []);
+      setTimeout(() => crmODPintar(o.id), 0);
       return `<div class="crm-subir">
           <select class="crm-in" id="crmArchTipo" aria-label="Tipo de archivo"><option>Propuesta (PDF)</option><option>Factura de luz</option><option>Levantamiento / fotos</option><option>Otro</option></select>
           <label class="crm-btn chico pri" style="cursor:pointer">⤒ Subir archivo<input type="file" accept="application/pdf,image/*" multiple hidden onchange="crmSubirArchivo('${id}', this)"></label>
         </div>
-        <div class="crm-items">${arch.map(a => `<div class="crm-it crm-arch"><span class="ic">${/pdf/i.test(a.nombre) ? "PDF" : "IMG"}</span><div class="c"><p><button type="button" class="crm-link" onclick="crmVerArchivo('${id}','${a.id}')">${crmE(a.nombre)}</button></p><small>${crmE(a.tipo)} · ${crmE(a.quien)} · ${crmFecha(a.t)}${a.tam ? " · " + (a.tam / 1048576).toFixed(1) + " MB" : ""}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmBorrarArchivo('${id}','${a.id}')">×</button></div>`).join("")}</div>`;
+        <div class="crm-items">${arch.map(a => `<div class="crm-it crm-arch"><span class="ic">${/pdf/i.test(a.nombre) ? "PDF" : "IMG"}</span><div class="c"><p><button type="button" class="crm-link" onclick="crmVerArchivo('${id}','${a.id}')">${crmE(a.nombre)}</button></p><small>${crmE(a.tipo)} · ${crmE(a.quien)} · ${crmFecha(a.t)}${a.tam ? " · " + (a.tam / 1048576).toFixed(1) + " MB" : ""}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmBorrarArchivo('${id}','${a.id}')">×</button></div>`).join("")}</div><div id="crmOD"></div>`;
     }
     // ---- Vista resumida (como el expediente) ----
     const CRM_TIT = { max: "Consumo máximo mensual", prom: "Promedio de consumo mensual", prev: "Consumo previsto" };
@@ -7006,6 +7149,7 @@
         try {
           await crmStorage("POST", `object/${CRM_BUCKET}/${crmRuta(path)}`, f, { "Content-Type": f.type || "application/octet-stream", "x-upsert": "true" });
           crmCambiar(id, r => { (r.archivos || (r.archivos = [])).unshift({ id: aid, tipo, nombre: f.name, path, t: new Date().toISOString(), quien: crmYo(), tam: f.size }); }, { txt: `Archivo subido: ${tipo} (${f.name})`, c: "#3b82f6" });
+          { const oo = crmTodos().find(x => x.id === id) || {}; if ((await odEstado()) && odListo()) odCopiar(f, { carpetas: ["Archivos de clientes", oo.nombre || "Sin nombre"], nombre: f.name, cliente: oo.nombre || "", crmId: id }); }
           showToast("Archivo subido", "success");
         } catch (e) {
           console.warn("CRM archivo", e);
@@ -7961,6 +8105,7 @@
         html = bdHtmlDocs();
       }
       else if (bdTab === "precios") html = bdHtmlPrecios();
+      else if (bdTab === "onedrive") { box.innerHTML = `<div class="feg-bd-vacio">Revisando OneDrive…</div>`; html = await odBdHtml(); if (bdTab !== "onedrive") return; }
       else html = bdHtmlReglas();
       box.innerHTML = html || `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay nada aquí."}</div>`;
       if (anim) { box.classList.remove("entra"); void box.offsetWidth; box.classList.add("entra"); }
@@ -9918,7 +10063,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-11-crm-ficha-vend";
+    const APP_VER = "2026-12-11-onedrive";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

@@ -2198,6 +2198,13 @@ html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#38383
   function guardarPropuesta() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (estado && window.fegGuardarPropuesta) window.fegGuardarPropuesta(estado.optId, estado.preliminar);
+    // copia en PDF a OneDrive (si está conectado)
+    if (window.odEstadoListo && window.fegPDF) setTimeout(async () => {
+      const e = await window.odEstadoListo(); if (!e || !e.conectado) return;
+      const paginas = [...document.querySelectorAll("#ppPages .pp-page")]; if (!paginas.length) return;
+      await window.fegPDF({ elementos: paginas, nombre: nombrePDF(ultimoCtx), ancho: 612, alto: 792, soloSubir: true,
+        preparar: (c) => { c.querySelectorAll(".pp-sel").forEach(x => x.classList.remove("pp-sel")); c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable")); } });
+    }, 80);
   }
   window.FEGPropuesta = {
     guardarPropuesta,
