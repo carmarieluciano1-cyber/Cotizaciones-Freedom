@@ -6481,7 +6481,7 @@
         if (tot === 0) break;
       }
       if (!item) throw new Error("OneDrive no confirmó el archivo");
-      const fila = await odLlamar("finalizar", { item, ruta: ini.ruta, carpeta: meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null });
+      const fila = await odLlamar("finalizar", { item, ruta: ini.ruta, carpeta: meta.carpeta || meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null, vendedor_id: meta.vendedorId || null });
       OD.archivos = null;
       return fila;
     }
@@ -6496,9 +6496,15 @@
     async function odDesdePDF(blob, op) {
       const e = await odEstado(); if (!e || !e.conectado) return null;
       const q = typeof getCurrentProposal === "function" ? getCurrentProposal() : null;
-      const cliente = (q && q.clientName) || "Sin cliente", carpeta = op.carpetaOD || odCarpetaDe(op.nombre);
+      const cliente = (q && q.clientName) || "Sin cliente", tipo = op.carpetaOD || odCarpetaDe(op.nombre);
       const crmId = q && (q.crmId || (Object.values(CRM.recs || {}).find(r => !r.borrado && (r.cot === q.id || (r.cots || []).includes(q.id))) || {}).id);
-      return odCopiar(blob, { carpetas: [carpeta, String(new Date().getFullYear()), cliente], nombre: (op.nombre || "Documento") + ".pdf", cliente, quoteId: q && q.id, crmId }, op.soloSubir ? "Guardado en OneDrive" : null);
+      // Propuestas → carpeta de su vendedor · Cotizaciones → Contabilidad · lo demás, aparte
+      const v = q && typeof vendDe === "function" ? vendDe(q) : { id: "__ing__" };
+      let carpetas, carpeta, vendedorId = null;
+      if (/^Propuestas/.test(tipo)) { const vn = v.id === "__ing__" ? "Ingeniería" : v.nombre; carpetas = [vn, cliente]; carpeta = "Vendedores"; vendedorId = v.id === "__ing__" ? null : v.id; }
+      else if (tipo === "Cotizaciones") { carpetas = ["Contabilidad", cliente]; carpeta = "Contabilidad"; }
+      else { carpetas = [tipo, cliente]; carpeta = tipo; }
+      return odCopiar(blob, { carpetas, carpeta, vendedorId, nombre: (op.nombre || "Documento") + ".pdf", cliente, quoteId: q && q.id, crmId }, op.soloSubir ? "Guardado en OneDrive" : null);
     }
     window.odDesdePDF = odDesdePDF;
     async function odAbrir(id) {
@@ -6534,10 +6540,11 @@
       if (!e || e.error) cab = `<div class="od-cab mal"><b>No se pudo revisar OneDrive</b><small>${escapeHtml((e && e.error) || "Sin conexión")}. Si todavía no instalas el puente, sigue la guía.</small></div>`;
       else if (!e.configurado) cab = `<div class="od-cab mal"><b>Falta configurar OneDrive</b><small>Faltan los secretos de Microsoft en Supabase (MS_CLIENT_ID y MS_CLIENT_SECRET). Sigue la guía.</small></div>`;
       else if (!e.conectado) cab = `<div class="od-cab"><b>OneDrive sin conectar</b><small>Conéctalo una vez con la cuenta dueña de la carpeta. El CPQ solo tendrá acceso a su propia carpeta: Aplicaciones › Freedom CPQ.</small>${adm ? `<button type="button" class="feg-bd-ver pri" onclick="odConectar()">Conectar OneDrive</button>` : ""}</div>`;
-      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Cada PDF que sale del CPQ y cada propuesta guardada se copia sola a <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
+      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Las propuestas se guardan solas en la carpeta de su vendedor y las cotizaciones en <b>Contabilidad</b>, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
       if (!e || !e.conectado) return cab;
       const L = bdFiltra(await odLista(), f => [f.nombre, f.cliente, f.ruta, f.subido_nombre].join(" "));
-      const grupos = {}; L.forEach(f => (grupos[f.carpeta || "Documentos"] || (grupos[f.carpeta || "Documentos"] = [])).push(f));
+      const gk = (f) => f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · cotizaciones" : (f.carpeta || "Documentos");
+      const grupos = {}; L.forEach(f => (grupos[gk(f)] || (grupos[gk(f)] = [])).push(f));
       return cab + (L.length ? Object.entries(grupos).map(([g, xs]) => bdGrupo(g, xs.length, xs.slice(0, 80).map(odFila).join(""))).join("") : `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay archivos guardados en OneDrive."}</div>`);
     }
     // En el perfil del cliente (CRM)
@@ -10063,7 +10070,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-11-onedrive";
+    const APP_VER = "2026-12-12-onedrive-vend";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
