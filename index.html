@@ -3618,6 +3618,11 @@
                   class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
                   PDF Hoja 1
                 </button>
+                <button type="button" id="btnInformeOD" onclick="guardarInformeContable()" title="Guarda este informe en la carpeta Contabilidad de OneDrive"
+                  class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold transition-colors" style="background:#ffb400;color:#1f1300">
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 0 8H7z"/><path d="M12 11v6m0-6-2.5 2.5M12 11l2.5 2.5"/></svg>
+                  Guardar en Contabilidad
+                </button>
               </div>
             </div>
 
@@ -4921,9 +4926,10 @@
     }
     window.fegPDF = fegPDF;
     // Hoja de cotización (Propuesta al Cliente) o informe interno: una sola hoja carta, con las columnas de la computadora
-    function pdfHoja(viewId, nombre) {
+    const fegPDFcon = (extra, op) => fegPDF(Object.assign(op, extra || {}));
+    function pdfHoja(viewId, nombre, extra) {
       const v = document.getElementById(viewId); if (!v) return;
-      return fegPDF({
+      return fegPDFcon(extra, {
         elementos: [v], nombre, modo: "hoja", anchoVentana: 1280,
         preparar: (c, d) => {
           c.classList.add("feg-pdf-hoja"); if (viewId === "viewComercial") c.classList.add("feg-pdf-marca");
@@ -6522,7 +6528,7 @@
       const v = q && typeof vendDe === "function" ? vendDe(q) : { id: "__ing__" };
       let carpetas, carpeta, vendedorId = null;
       if (/^Propuestas/.test(tipo)) { const vn = v.id === "__ing__" ? "Ingeniería" : v.nombre; carpetas = [vn, cliente]; carpeta = "Vendedores"; vendedorId = v.id === "__ing__" ? null : v.id; }
-      else if (tipo === "Cotizaciones") { carpetas = ["Contabilidad", cliente]; carpeta = "Contabilidad"; }
+      else if (tipo === "Cotizaciones" || tipo === "Contabilidad") { carpetas = ["Contabilidad", cliente]; carpeta = "Contabilidad"; }
       else { carpetas = [tipo, cliente]; carpeta = tipo; }
       return odCopiar(blob, { carpetas, carpeta, vendedorId, nombre: (op.nombre || "Documento") + ".pdf", cliente, quoteId: q && q.id, crmId }, op.soloSubir ? "Guardado en OneDrive" : null);
     }
@@ -6543,6 +6549,13 @@
       try { const d = await odLlamar("probar"); out.innerHTML = `<b style="color:#15803d">✓ Funciona.</b> Se escribió un archivo de prueba en ${escapeHtml(d.carpeta || "la carpeta del CPQ")}.`; try { localStorage.removeItem("feg_od_error"); } catch (x) { } }
       catch (e) { out.innerHTML = `<b style="color:#b91c1c">No funcionó:</b> ${escapeHtml(String(e.message || e))}`; }
       b.disabled = false;
+    }
+    // Informe interno → carpeta Contabilidad (para la contable)
+    async function guardarInformeContable() {
+      const e = await odEstado(true);
+      if (!e || !e.conectado) { showToast("OneDrive no está conectado: conéctalo en Base de datos → ☁ OneDrive", "error"); return; }
+      if (typeof flushSave === "function") flushSave();
+      pdfHoja("viewContabilidad", nombreArchivoCPQ("Informe interno"), { soloSubir: true, carpetaOD: "Contabilidad" });
     }
     async function odConectar() {
       try { const d = await odLlamar("conectar", { volver: location.href.split("?")[0].split("#")[0] }); location.href = d.url; }
@@ -6566,12 +6579,12 @@
       if (!e || e.error) cab = `<div class="od-cab mal"><b>No se pudo revisar OneDrive</b><small>${escapeHtml((e && e.error) || "Sin conexión")}. Si todavía no instalas el puente, sigue la guía.</small></div>`;
       else if (!e.configurado) cab = `<div class="od-cab mal"><b>Falta configurar OneDrive</b><small>Faltan los secretos de Microsoft en Supabase (MS_CLIENT_ID y MS_CLIENT_SECRET). Sigue la guía.</small></div>`;
       else if (!e.conectado) cab = `<div class="od-cab"><b>OneDrive sin conectar</b><small>Conéctalo una vez con la cuenta dueña de la carpeta. El CPQ solo tendrá acceso a su propia carpeta: Aplicaciones › Freedom CPQ.</small>${adm ? `<button type="button" class="feg-bd-ver pri" onclick="odConectar()">Conectar OneDrive</button>` : ""}</div>`;
-      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Al darle <b>"Guardar propuesta"</b>, el PDF se guarda en la carpeta de su vendedor, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
+      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Al darle <b>"Guardar propuesta"</b>, el PDF se guarda en la carpeta de su vendedor, y con <b>"Guardar en Contabilidad"</b> el informe interno va a la carpeta de la contable, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
       if (!e || !e.conectado) return cab;
       let ue = null; try { ue = JSON.parse(localStorage.getItem("feg_od_error") || "null"); } catch (x) { }
       if (adm) cab += `<div class="od-prueba"><button type="button" class="feg-bd-ver" onclick="odProbar(this)">Probar conexión</button><span id="odPruebaR">${ue ? `Último error en este equipo (${escapeHtml(new Date(ue.t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}): <b>${escapeHtml(ue.m)}</b>` : ""}</span></div>`;
       const L = bdFiltra(await odLista(), f => [f.nombre, f.cliente, f.ruta, f.subido_nombre].join(" "));
-      const gk = (f) => f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · cotizaciones" : (f.carpeta || "Documentos");
+      const gk = (f) => f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · informes internos" : (f.carpeta || "Documentos");
       const grupos = {}; L.forEach(f => (grupos[gk(f)] || (grupos[gk(f)] = [])).push(f));
       return cab + (L.length ? Object.entries(grupos).map(([g, xs]) => bdGrupo(g, xs.length, xs.slice(0, 80).map(odFila).join(""))).join("") : `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay archivos guardados en OneDrive."}</div>`);
     }
@@ -10099,7 +10112,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-onedrive-orden";
+    const APP_VER = "2026-12-12-onedrive-contable";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
