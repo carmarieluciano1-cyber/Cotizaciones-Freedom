@@ -4853,7 +4853,7 @@
         }
         try { await document.fonts.ready; } catch (e) { }
         const movil = window.matchMedia("(max-width: 900px), (hover: none) and (pointer: coarse)").matches;
-        const escala = op.escala || (movil ? 1.7 : 2.2);
+        const escala = op.escala || (op.soloSubir ? (movil ? 1.4 : 1.6) : (movil ? 1.7 : 2.2));
         const { jsPDF } = window.jspdf;
         let doc = null, canvas = null;
         // dibujar en colores claros (el PDF nunca sale oscuro); la ventana de progreso tapa el cambio
@@ -4899,7 +4899,7 @@
           const ori = pw > ph ? "l" : "p";
           if (!doc) doc = new jsPDF({ unit: "pt", format: [pw, ph], orientation: ori, compress: true });
           else doc.addPage([pw, ph], ori);
-          doc.addImage(canvas.toDataURL("image/jpeg", .9), "JPEG", x, y, w, h, undefined, "FAST");
+          doc.addImage(canvas.toDataURL("image/jpeg", op.soloSubir ? .82 : .9), "JPEG", x, y, w, h, undefined, "FAST");
           canvas.width = canvas.height = 0;   // libera memoria (importante en el celular)
         }
         } finally { if (tema) document.documentElement.setAttribute("data-tema", tema); }
@@ -4907,11 +4907,10 @@
         // sin tildes en el nombre del archivo: algunos navegadores lo cambian por "download" si lleva tildes o ñ
         const limpio = (op.nombre || "Documento").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
         const blob = doc.output("blob");
-        if (op.soloSubir) { pdfProgreso("Guardando en OneDrive…", 1); const f = await odDesdePDF(blob, op); pdfProgreso(null); return !!f; }
+        if (op.soloSubir) { pdfProgreso(null); showToast("Guardando en OneDrive… puedes seguir trabajando", "info"); odDesdePDF(blob, op).catch(() => { }); return true; }
         descargarArchivo(blob, (limpio || "Documento") + ".pdf");
         pdfProgreso(null);
         showToast("PDF descargado", "success");
-        odDesdePDF(blob, op).catch(() => { });
         return true;
       } catch (e) {
         console.error(e); pdfProgreso(null);
@@ -6469,18 +6468,33 @@
     // Sube un archivo en partes de 3.1 MB (múltiplos de 320 KB, como pide Microsoft)
     async function odSubir(blob, meta) {
       const ini = await odLlamar("iniciar", { carpetas: meta.carpetas, nombre: meta.nombre });
-      const T = 10 * 327680, tot = blob.size; let item = null;
+      // Partes de 1.6 MB (múltiplos de 320 KB). Primero directo a OneDrive (más rápido); si el navegador no lo permite, por el puente.
+      const T = 5 * 327680, tot = blob.size; let item = null;
+      const espera = (ms) => new Promise(r => setTimeout(r, ms));
+      const directo = async (parte, rango) => fetch(ini.uploadUrl, { method: "PUT", headers: { "Content-Range": rango }, body: parte });
+      const puente = async (parte, rango) => { await tokenVigente(); return fetch(OD_FN(), { method: "PUT", headers: cloudHeaders({ "Content-Type": "application/octet-stream", "x-upload-url": ini.uploadUrl, "x-rango": rango }), body: parte }); };
+      let via = OD.via || "directo";
       for (let a = 0; a < tot || (tot === 0 && !item); a += T) {
-        const b = Math.min(tot, a + T), parte = blob.slice(a, b);
-        await tokenVigente();
-        const h = cloudHeaders({ "Content-Type": "application/octet-stream", "x-upload-url": ini.uploadUrl, "x-rango": `bytes ${a}-${Math.max(a, b - 1)}/${tot}` });
-        const r = await fetch(OD_FN(), { method: "PUT", headers: h, body: parte });
+        const b = Math.min(tot, a + T), parte = blob.slice(a, b), rango = `bytes ${a}-${Math.max(a, b - 1)}/${tot}`;
+        let r = null, ultimo = null;
+        for (let intento = 0; intento < 4 && !r; intento++) {
+          try {
+            r = await (via === "directo" ? directo(parte, rango) : puente(parte, rango));
+            if (r.status >= 500 || r.status === 429) { ultimo = new Error("OneDrive ocupado (" + r.status + ")"); r = null; await espera(1500 * (intento + 1)); }
+          } catch (e) {
+            ultimo = e;
+            if (via === "directo") { via = "puente"; intento--; continue; }   // el navegador bloqueó el envío directo
+            await espera(1500 * (intento + 1));
+          }
+        }
+        if (!r) throw ultimo || new Error("No se pudo enviar el archivo");
         const d = await r.json().catch(() => ({}));
         if (!r.ok && r.status !== 202) throw new Error((d.error && (d.error.message || d.error)) || "OneDrive rechazó una parte (" + r.status + ")");
         if (d.id) item = d;
         if (meta.progreso) meta.progreso(b / (tot || 1));
         if (tot === 0) break;
       }
+      OD.via = via;
       if (!item) throw new Error("OneDrive no confirmó el archivo");
       const fila = await odLlamar("finalizar", { item, ruta: ini.ruta, carpeta: meta.carpeta || meta.carpetas[0], cliente: meta.cliente || "", quote_id: meta.quoteId || null, crm_id: meta.crmId || null, vendedor_id: meta.vendedorId || null });
       OD.archivos = null;
@@ -6547,7 +6561,7 @@
       if (!e || e.error) cab = `<div class="od-cab mal"><b>No se pudo revisar OneDrive</b><small>${escapeHtml((e && e.error) || "Sin conexión")}. Si todavía no instalas el puente, sigue la guía.</small></div>`;
       else if (!e.configurado) cab = `<div class="od-cab mal"><b>Falta configurar OneDrive</b><small>Faltan los secretos de Microsoft en Supabase (MS_CLIENT_ID y MS_CLIENT_SECRET). Sigue la guía.</small></div>`;
       else if (!e.conectado) cab = `<div class="od-cab"><b>OneDrive sin conectar</b><small>Conéctalo una vez con la cuenta dueña de la carpeta. El CPQ solo tendrá acceso a su propia carpeta: Aplicaciones › Freedom CPQ.</small>${adm ? `<button type="button" class="feg-bd-ver pri" onclick="odConectar()">Conectar OneDrive</button>` : ""}</div>`;
-      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Las propuestas se guardan solas en la carpeta de su vendedor y las cotizaciones en <b>Contabilidad</b>, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
+      else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Al darle <b>"Guardar propuesta"</b>, el PDF se guarda en la carpeta de su vendedor, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
       if (!e || !e.conectado) return cab;
       let ue = null; try { ue = JSON.parse(localStorage.getItem("feg_od_error") || "null"); } catch (x) { }
       if (adm) cab += `<div class="od-prueba"><button type="button" class="feg-bd-ver" onclick="odProbar(this)">Probar conexión</button><span id="odPruebaR">${ue ? `Último error en este equipo (${escapeHtml(new Date(ue.t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}): <b>${escapeHtml(ue.m)}</b>` : ""}</span></div>`;
@@ -7707,6 +7721,7 @@
     let pendT = null;
     function pendPintar() { clearTimeout(pendT); pendT = setTimeout(pendPintarYa, 60); }
     function pendPintarYa() {
+      try { if (SESION && cloudOn() && !OD.cargando && esAdminProp()) odEstado(); } catch (e) { }
       try { compAvisar(); } catch (e) { }
       try { if (esAdminCRM() && CRM.listo) crmSincVend(); } catch (e) { }
       const btn = document.getElementById("fegPendBtn"); if (!btn) return;
@@ -10079,7 +10094,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-onedrive-arreglo";
+    const APP_VER = "2026-12-12-onedrive-rapido2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
