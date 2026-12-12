@@ -1990,6 +1990,10 @@
     @media (hover: hover) and (pointer: fine) { .od-cab .feg-bd-ver:hover, .od-fila .feg-bd-ver:hover { border-color: #f59e0b; } }
     .od-cab .feg-bd-ver.pri { background: #f59e0b; border-color: #f59e0b; color: #1f1300; }
     html[data-tema="oscuro"] .od-cab .feg-bd-ver, html[data-tema="oscuro"] .od-fila .feg-bd-ver { background: #262626; border-color: #3a3a3a; color: #e5e5e2; }
+    .od-resp { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin: -4px 0 14px; border-radius: 12px; border: 1px dashed #cbd5e1; }
+    .od-resp .tx { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; } .od-resp .tx > b { font-size: 13px; color: #0f172a; } .od-resp .tx small { font-size: 12px; color: #64748b; line-height: 1.55; }
+    .od-resp .feg-bd-ver { font: 700 12px Inter, sans-serif; padding: 7px 14px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; } .od-resp .feg-bd-ver:disabled { opacity: .5; cursor: default; }
+    html[data-tema="oscuro"] .od-resp { border-color: #3a3a3a; } html[data-tema="oscuro"] .od-resp .tx > b { color: #f1f1ee; } html[data-tema="oscuro"] .od-resp .feg-bd-ver { background: #262626; border-color: #3a3a3a; color: #e5e5e2; }
     .od-prueba { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: -6px 0 14px; font-size: 12px; color: #475569; } .od-prueba .feg-bd-ver { font: 700 12px Inter, sans-serif; padding: 7px 14px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; }
     .od-fila { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid #f1f5f9; } .od-fila:last-child { border-bottom: 0; }
     .od-fila .ic { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: #fef2f2; color: #b91c1c; font: 800 10px Inter, sans-serif; }
@@ -6632,6 +6636,30 @@
         setTimeout(() => URL.revokeObjectURL(u), 120000);
       } catch (e) { if (w) w.close(); showToast("No se pudo abrir: " + String(e.message || e).slice(0, 80), "error"); }
     }
+    // Respaldo semanal de la base de datos
+    function odRespaldoHtml(r) {
+      r = r || {};
+      const f = (t) => new Date(t).toLocaleString("es-DO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+      const enCurso = r.enCurso && Date.now() - new Date(r.enCurso).getTime() < 10 * 60000;
+      const estado = enCurso ? `<b style="color:#b45309">⏳ Haciendo el respaldo…</b> tarda 1 o 2 minutos.`
+        : r.ultimo ? `Último respaldo: <b>${escapeHtml(f(r.ultimo))}</b> · ${odTam(r.tam)} · ${escapeHtml(r.quien || "")}` : `Todavía no se ha hecho ningún respaldo.`;
+      const err = r.error && (!r.ultimo || (r.errorT || "") > r.ultimo) ? `<br><b style="color:#b91c1c">Falló el último intento:</b> ${escapeHtml(r.error)}` : "";
+      return `<div class="od-resp"><div class="tx"><b>🛟 Respaldo de la base de datos</b><small>${r.programado ? "Se hace solo <b>cada domingo a las 3:00 a. m.</b> y se guarda en <b>Respaldos</b> (se quedan los 8 más recientes)." : "<b>Falta programar el respaldo semanal</b> (código SQL de la guía)."}<br>${estado}${err}</small></div>
+        <button type="button" class="feg-bd-ver" onclick="odRespaldar(this)"${enCurso ? " disabled" : ""}>Hacer respaldo ahora</button></div>`;
+    }
+    async function odRespaldar(b) {
+      b.disabled = true;
+      try {
+        const d = await odLlamar("respaldo");
+        showToast(d.yaEnCurso ? "Ya se está haciendo un respaldo" : "Haciendo el respaldo… tarda 1 o 2 minutos", "info");
+        bdPintar(false);
+        let n = 0; const t = setInterval(async () => {
+          n++; const e = await odEstado(true); const r = (e && e.respaldo) || {};
+          const listo = !r.enCurso || n > 24;
+          if (listo) { clearInterval(t); OD.archivos = null; if (bdTab === "onedrive") bdPintar(false); if (r.error && (r.errorT || "") > (r.ultimo || "")) showToast("No se pudo hacer el respaldo: " + r.error, "error"); else if (r.ultimo) showToast("Respaldo guardado en OneDrive", "success"); }
+        }, 8000);
+      } catch (e) { showToast(String(e.message || e), "error"); b.disabled = false; }
+    }
     async function odProbar(b) {
       const out = document.getElementById("odPruebaR"); b.disabled = true; out.textContent = "Probando…";
       try { const d = await odLlamar("probar"); out.innerHTML = `<b style="color:#15803d">✓ Funciona.</b> Se escribió un archivo de prueba en ${escapeHtml(d.carpeta || "la carpeta del CPQ")}.`; try { localStorage.removeItem("feg_od_error"); } catch (x) { } }
@@ -6671,8 +6699,9 @@
       if (!e || !e.conectado) return cab;
       let ue = null; try { ue = JSON.parse(localStorage.getItem("feg_od_error") || "null"); } catch (x) { }
       if (adm) cab += `<div class="od-prueba"><button type="button" class="feg-bd-ver" onclick="odProbar(this)">Probar conexión</button><span id="odPruebaR">${ue ? `Último error en este equipo (${escapeHtml(new Date(ue.t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}): <b>${escapeHtml(ue.m)}</b>` : ""}</span></div>`;
+      if (adm) cab += odRespaldoHtml(e.respaldo);
       const L = bdFiltra(await odLista(), f => [f.nombre, f.cliente, f.ruta, f.subido_nombre].join(" "));
-      const gk = (f) => f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · informes internos" : (f.carpeta || "Documentos");
+      const gk = (f) => f.carpeta === "Respaldos" ? "Respaldos de la base de datos" : f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · informes internos" : (f.carpeta || "Documentos");
       const grupos = {}; L.forEach(f => (grupos[gk(f)] || (grupos[gk(f)] = [])).push(f));
       return cab + (L.length ? Object.entries(grupos).map(([g, xs]) => bdGrupo(g, xs.length, xs.slice(0, 80).map(odFila).join(""))).join("") : `<div class="feg-bd-vacio">${bdTermino() ? "Nada coincide con la búsqueda." : "Todavía no hay archivos guardados en OneDrive."}</div>`);
     }
@@ -10425,7 +10454,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-martillo";
+    const APP_VER = "2026-12-12-respaldo";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
