@@ -1990,6 +1990,7 @@
     @media (hover: hover) and (pointer: fine) { .od-cab .feg-bd-ver:hover, .od-fila .feg-bd-ver:hover { border-color: #f59e0b; } }
     .od-cab .feg-bd-ver.pri { background: #f59e0b; border-color: #f59e0b; color: #1f1300; }
     html[data-tema="oscuro"] .od-cab .feg-bd-ver, html[data-tema="oscuro"] .od-fila .feg-bd-ver { background: #262626; border-color: #3a3a3a; color: #e5e5e2; }
+    .od-prueba { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: -6px 0 14px; font-size: 12px; color: #475569; } .od-prueba .feg-bd-ver { font: 700 12px Inter, sans-serif; padding: 7px 14px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; }
     .od-fila { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid #f1f5f9; } .od-fila:last-child { border-bottom: 0; }
     .od-fila .ic { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: #fef2f2; color: #b91c1c; font: 800 10px Inter, sans-serif; }
     .od-fila .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; } .od-fila .tx b { font-size: 13px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .od-fila .tx small { font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -6489,7 +6490,7 @@
     function odCopiar(blob, meta, aviso) {
       if (!odListo()) return Promise.resolve(null);
       const tarea = OD.cola.then(() => odSubir(blob, meta)).then(f => { if (aviso) showToast(aviso, "success"); try { if (CRM.sel && document.getElementById("crmOD")) crmODPintar(CRM.sel); } catch (e) { } return f; })
-        .catch(e => { console.warn("OneDrive", e); showToast("No se pudo guardar en OneDrive: " + String(e.message || e).slice(0, 90), "error"); return null; });
+        .catch(e => { console.warn("OneDrive", e); const m = String(e.message || e); try { localStorage.setItem("feg_od_error", JSON.stringify({ t: new Date().toISOString(), m, a: meta.nombre })); } catch (x) { } showToast("No se pudo guardar en OneDrive: " + m.slice(0, 140), "error"); return null; });
       OD.cola = tarea; return tarea;
     }
     // Lo que sale del CPQ (propuesta, preliminar, hoja de cotización, informe)
@@ -6518,6 +6519,12 @@
         setTimeout(() => URL.revokeObjectURL(u), 120000);
       } catch (e) { if (w) w.close(); showToast("No se pudo abrir: " + String(e.message || e).slice(0, 80), "error"); }
     }
+    async function odProbar(b) {
+      const out = document.getElementById("odPruebaR"); b.disabled = true; out.textContent = "Probando…";
+      try { const d = await odLlamar("probar"); out.innerHTML = `<b style="color:#15803d">✓ Funciona.</b> Se escribió un archivo de prueba en ${escapeHtml(d.carpeta || "la carpeta del CPQ")}.`; try { localStorage.removeItem("feg_od_error"); } catch (x) { } }
+      catch (e) { out.innerHTML = `<b style="color:#b91c1c">No funcionó:</b> ${escapeHtml(String(e.message || e))}`; }
+      b.disabled = false;
+    }
     async function odConectar() {
       try { const d = await odLlamar("conectar", { volver: location.href.split("?")[0].split("#")[0] }); location.href = d.url; }
       catch (e) { showToast(String(e.message || e), "error"); }
@@ -6542,6 +6549,8 @@
       else if (!e.conectado) cab = `<div class="od-cab"><b>OneDrive sin conectar</b><small>Conéctalo una vez con la cuenta dueña de la carpeta. El CPQ solo tendrá acceso a su propia carpeta: Aplicaciones › Freedom CPQ.</small>${adm ? `<button type="button" class="feg-bd-ver pri" onclick="odConectar()">Conectar OneDrive</button>` : ""}</div>`;
       else cab = `<div class="od-cab ok"><b>✓ OneDrive conectado</b><small>Las propuestas se guardan solas en la carpeta de su vendedor y las cotizaciones en <b>Contabilidad</b>, dentro de <b>Aplicaciones › Freedom CPQ</b>${e.cuenta ? ` de ${escapeHtml(e.cuenta.correo || e.cuenta.nombre || "")}` : ""}.</small>${adm ? `<button type="button" class="feg-bd-ver" onclick="odDesconectar()">Desconectar</button>` : ""}</div>`;
       if (!e || !e.conectado) return cab;
+      let ue = null; try { ue = JSON.parse(localStorage.getItem("feg_od_error") || "null"); } catch (x) { }
+      if (adm) cab += `<div class="od-prueba"><button type="button" class="feg-bd-ver" onclick="odProbar(this)">Probar conexión</button><span id="odPruebaR">${ue ? `Último error en este equipo (${escapeHtml(new Date(ue.t).toLocaleString("es-DO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))}): <b>${escapeHtml(ue.m)}</b>` : ""}</span></div>`;
       const L = bdFiltra(await odLista(), f => [f.nombre, f.cliente, f.ruta, f.subido_nombre].join(" "));
       const gk = (f) => f.carpeta === "Vendedores" ? "Propuestas · " + String(f.ruta || "").split("/")[0] : f.carpeta === "Contabilidad" ? "Contabilidad · cotizaciones" : (f.carpeta || "Documentos");
       const grupos = {}; L.forEach(f => (grupos[gk(f)] || (grupos[gk(f)] = [])).push(f));
@@ -10070,7 +10079,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-onedrive-vend";
+    const APP_VER = "2026-12-12-onedrive-arreglo";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
