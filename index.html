@@ -2066,6 +2066,9 @@
     html[data-tema="oscuro"] .obra-lin { color: #d4d4d0; } html[data-tema="oscuro"] .obra-card footer { border-color: #333; } html[data-tema="oscuro"] .obra-tit .ic { background: #2a2416; box-shadow: inset 0 0 0 1px #4a3a16; }
     html[data-tema="oscuro"] .obra-est { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: color-mix(in srgb, var(--c) 60%, #fff); } html[data-tema="oscuro"] .obra-et { background: color-mix(in srgb, var(--e) 20%, #1e1e1e); color: color-mix(in srgb, var(--e) 55%, #fff); }
     html[data-tema="oscuro"] .obra-ev { background: color-mix(in srgb, var(--c) 25%, #1e1e1e); color: color-mix(in srgb, var(--c) 55%, #fff); } html[data-tema="oscuro"] .obra-elegir button { background: #1e1e1e; border-color: #3a3a3a; } html[data-tema="oscuro"] .obra-elegir button b { color: #f1f1ee; }
+    #fegSistemas.feg-sis button.sis-martillo { min-width: 56px; color: #111; }
+    #fegSistemas.feg-sis button.sis-martillo svg { display: block; }
+    html[data-tema="oscuro"] #fegSistemas.feg-sis button.sis-martillo { color: #f2f2f0; }
   </style>
 
   <style>
@@ -2820,7 +2823,7 @@
       <div class="caja" role="tablist" aria-label="Sistema"><span class="ind" aria-hidden="true"></span>
         <button type="button" role="tab" data-s="crm" onclick="sisIr('crm')">CRM <i id="sisCrmAviso" hidden></i></button>
         <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')">CPQ</button>
-        <button type="button" role="tab" data-s="obra" onclick="sisIr('obra')" hidden><span aria-hidden="true">🔨</span> Construcción</button>
+        <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg></button>
       </div>
     </div>
 
@@ -10422,7 +10425,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-construccion";
+    const APP_VER = "2026-12-12-martillo";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
