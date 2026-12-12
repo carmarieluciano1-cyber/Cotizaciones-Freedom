@@ -1999,6 +1999,73 @@
     html[data-tema="oscuro"] .od-cab { background: #1e1e1e; border-color: #2e2e2e; } html[data-tema="oscuro"] .od-cab b, html[data-tema="oscuro"] .od-fila .tx b { color: #f1f1ee; }
     html[data-tema="oscuro"] .od-cab.ok { background: #10261a; border-color: #1f4d33; } html[data-tema="oscuro"] .od-cab.ok b { color: #86efac; } html[data-tema="oscuro"] .od-cab.mal { background: #2a1d10; border-color: #5a3a17; } html[data-tema="oscuro"] .od-cab.mal b { color: #fdba74; }
     html[data-tema="oscuro"] .od-fila { border-color: #2a2a2a; } html[data-tema="oscuro"] .od-fila .ic { background: #3a1616; color: #fca5a5; } html[data-tema="oscuro"] .od-crm { border-color: #3a3a3a; } html[data-tema="oscuro"] .od-crm .t { color: #d4d4d0; }
+    .crm-op-acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
+    .crm-op-acc .crm-btn svg { flex: 0 0 auto; }
+    .crm-prep { font: 600 11.5px Inter, sans-serif; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+    @media (max-width: 640px) { .crm-op-acc { width: 100%; justify-content: stretch; } .crm-op-acc .crm-btn { flex: 1; } }
+    html[data-tema="oscuro"] .crm-prep { background: #3a2a10; color: #fcd34d; }
+    /* 🔨 Construcción */
+    #obraView { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; --ob-line: rgb(15 23 42 / .08); --ob-ease: cubic-bezier(.23,1,.32,1); }
+    .obra-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .obra-tit { display: flex; align-items: center; gap: 12px; } .obra-tit .ic { width: 44px; height: 44px; display: grid; place-items: center; font-size: 22px; border-radius: 13px; background: #fff7e6; box-shadow: inset 0 0 0 1px #fde3a7; }
+    .obra-tit h2 { margin: 0; font: 800 22px Montserrat, Inter, sans-serif; letter-spacing: -.01em; color: #1e293b; } .obra-tit small { font-size: 12.5px; color: #64748b; }
+    .obra-acc { display: flex; gap: 8px; align-items: center; }
+    .obra-filtros { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .obra-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .obra-kpi { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--ob-line); box-shadow: inset 3px 0 0 var(--c); cursor: pointer; transition: transform 140ms var(--ob-ease), border-color 160ms ease-out, box-shadow 160ms ease-out; }
+    .obra-kpi span { font: 700 11px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #64748b; } .obra-kpi b { font: 800 24px Montserrat, Inter, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; } .obra-kpi small { font-size: 11.5px; color: #94a3b8; }
+    .obra-kpi.on { border-color: var(--c); box-shadow: inset 3px 0 0 var(--c), 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
+    .obra-kpi:active { transform: scale(.97); }
+    .obra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+    .obra-grid > *, .obra-card header > div { min-width: 0; }
+    .obra-card { display: flex; flex-direction: column; gap: 7px; padding: 14px 15px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--ob-line); box-shadow: inset 0 3px 0 var(--c), 0 1px 2px rgb(15 23 42 / .04); animation: obraIn 240ms var(--ob-ease) both; animation-delay: calc(var(--i) * 25ms); }
+    @keyframes obraIn { from { opacity: 0; transform: translateY(6px); } }
+    .obra-card header { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .obra-card header b { font: 800 14.5px Inter, sans-serif; color: #0f172a; display: block; } .obra-card header small { font-size: 11.5px; color: #64748b; }
+    .obra-chips { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+    .obra-est, .obra-et { font-style: normal; font: 700 10.5px Inter, sans-serif; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .obra-est { background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 75%, #000); } .obra-et { background: color-mix(in srgb, var(--e) 10%, #fff); color: color-mix(in srgb, var(--e) 70%, #000); }
+    .obra-lin { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: #334155; } .obra-lin .ic { flex: 0 0 18px; } .obra-lin > span:nth-child(2) { flex: 1; min-width: 0; }
+    .obra-mini { flex: 0 0 auto; font: 700 11.5px Inter, sans-serif; color: #c2410c; text-decoration: none; white-space: nowrap; }
+    @media (hover: hover) and (pointer: fine) { .obra-mini:hover { text-decoration: underline; } .obra-kpi:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); } }
+    .obra-eq { list-style: none; margin: 2px 0 0; padding: 9px 11px; border-radius: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #1e293b; }
+    .obra-eq li::before { content: "▸ "; color: #f59e0b; } .obra-eq li.nada::before { content: ""; } .obra-eq.grande { font-size: 13px; padding: 12px 14px; }
+    .obra-card .nada, .obra-eq .nada, .obra-fecha.nada { color: #94a3b8; font-style: normal; }
+    .obra-card footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
+    .obra-fecha { font-size: 12px; color: #475569; } .obra-fecha b { color: #0f172a; }
+    .obra-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; } .obra-obs { font-size: 12px; color: #64748b; } .obra-mod { display: block; margin-top: 8px; font-size: 11.5px; color: #94a3b8; }
+    .obra-cal-lay { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: start; }
+    .obra-cal { background: #fff; border: 1px solid var(--ob-line); border-radius: 14px; padding: 12px; }
+    .obra-cal-cab { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; } .obra-cal-cab b { font: 800 16px Montserrat, Inter, sans-serif; color: #1e293b; min-width: 170px; text-align: center; }
+    .obra-sem, .obra-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .obra-sem span { font: 700 10.5px Inter, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; text-align: center; padding: 4px 0; }
+    .obra-dia { min-height: 96px; border-radius: 10px; border: 1px solid #f1f5f9; padding: 5px; display: flex; flex-direction: column; gap: 3px; background: #fff; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+    .obra-dia.finde { background: #fafafa; } .obra-dia.fuera { border: 0; background: transparent; } .obra-dia.hoy { border-color: #f59e0b; box-shadow: inset 0 0 0 1px #f59e0b; } .obra-dia.sobre { background: #fff7e6; border-color: #f59e0b; }
+    .obra-dia[data-dia] { cursor: pointer; } .obra-dia .n { font: 700 11.5px Inter, sans-serif; color: #64748b; } .obra-dia.hoy .n { color: #c2410c; }
+    .obra-ev { text-align: left; font: 600 11px Inter, sans-serif; padding: 3px 6px; border-radius: 6px; border: 0; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 75%, #000); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: transform 140ms var(--ob-ease); }
+    .obra-ev.ini { box-shadow: inset 3px 0 0 var(--c); } .obra-ev:active { transform: scale(.97); } .obra-dia .mas { font-size: 10.5px; color: #64748b; }
+    .obra-sin { background: #fff; border: 1px solid var(--ob-line); border-radius: 14px; padding: 12px; position: sticky; top: 80px; max-height: calc(100vh - 110px); overflow: auto; }
+    .obra-sin h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font: 800 13px Inter, sans-serif; color: #1e293b; } .obra-sin h4 i { font-style: normal; font-size: 11px; background: #f1f5f9; color: #475569; border-radius: 999px; padding: 0 7px; }
+    .obra-sin p { margin: 0 0 8px; font-size: 11.5px; color: #64748b; }
+    .obra-pend { display: flex; flex-direction: column; width: 100%; text-align: left; padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; cursor: grab; transition: transform 140ms var(--ob-ease), border-color 150ms ease-out; }
+    .obra-pend b { font-size: 12.5px; color: #0f172a; } .obra-pend small { font-size: 11px; color: #64748b; } .obra-pend:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .obra-pend:hover { border-color: #f59e0b; } .obra-dia[data-dia]:hover { border-color: #fde3a7; } }
+    .obra-elegir { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; } .obra-elegir button { text-align: left; display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; cursor: pointer; } .obra-elegir button b { font-size: 13px; color: #0f172a; } .obra-elegir button small { font-size: 11.5px; color: #64748b; }
+    #obraFicha .crm-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; }
+    @media (max-width: 1000px) { .obra-cal-lay { grid-template-columns: 1fr; } .obra-sin { position: static; max-height: none; } .obra-kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) {
+      #obraView { padding: 0 12px 30px; }
+      .obra-filtros { grid-template-columns: 1fr 1fr; } .obra-filtros input { grid-column: 1 / -1; }
+      .obra-grid { grid-template-columns: minmax(0, 1fr); } #fegSistemas.feg-sis button { font-size: 12px; letter-spacing: .02em; padding-left: 6px; padding-right: 6px; } .obra-tit h2 { font-size: 19px; } .obra-acc { width: 100%; } .obra-acc .crm-seg2 { flex: 1; }
+      .obra-dia { min-height: 58px; padding: 3px; } .obra-ev { font-size: 0; padding: 0; height: 6px; border-radius: 3px; } .obra-dia .mas { font-size: 9px; }
+      #obraFicha .crm-datos { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .obra-card { animation: none; } }
+    #fegSistemas button[hidden] { display: none; }
+    html[data-tema="oscuro"] .obra-tit h2, html[data-tema="oscuro"] .obra-card header b, html[data-tema="oscuro"] .obra-kpi b, html[data-tema="oscuro"] .obra-cal-cab b, html[data-tema="oscuro"] .obra-fecha b, html[data-tema="oscuro"] .obra-pend b, html[data-tema="oscuro"] .obra-sin h4 { color: #f1f1ee; }
+    html[data-tema="oscuro"] .obra-kpi, html[data-tema="oscuro"] .obra-card, html[data-tema="oscuro"] .obra-cal, html[data-tema="oscuro"] .obra-sin, html[data-tema="oscuro"] .obra-dia { background: #1e1e1e; border-color: #2c2c2c; }
+    html[data-tema="oscuro"] .obra-dia.finde { background: #1a1a1a; } html[data-tema="oscuro"] .obra-eq, html[data-tema="oscuro"] .obra-pend { background: #262626; border-color: #3a3a3a; } html[data-tema="oscuro"] .obra-eq { color: #e5e5e2; }
+    html[data-tema="oscuro"] .obra-lin { color: #d4d4d0; } html[data-tema="oscuro"] .obra-card footer { border-color: #333; } html[data-tema="oscuro"] .obra-tit .ic { background: #2a2416; box-shadow: inset 0 0 0 1px #4a3a16; }
+    html[data-tema="oscuro"] .obra-est { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: color-mix(in srgb, var(--c) 60%, #fff); } html[data-tema="oscuro"] .obra-et { background: color-mix(in srgb, var(--e) 20%, #1e1e1e); color: color-mix(in srgb, var(--e) 55%, #fff); }
+    html[data-tema="oscuro"] .obra-ev { background: color-mix(in srgb, var(--c) 25%, #1e1e1e); color: color-mix(in srgb, var(--c) 55%, #fff); } html[data-tema="oscuro"] .obra-elegir button { background: #1e1e1e; border-color: #3a3a3a; } html[data-tema="oscuro"] .obra-elegir button b { color: #f1f1ee; }
   </style>
 
   <style>
@@ -2751,8 +2818,9 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="feg-sis no-print" id="fegSistemas" hidden>
       <div class="caja" role="tablist" aria-label="Sistema"><span class="ind" aria-hidden="true"></span>
-        <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')">CPQ</button>
         <button type="button" role="tab" data-s="crm" onclick="sisIr('crm')">CRM <i id="sisCrmAviso" hidden></i></button>
+        <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')">CPQ</button>
+        <button type="button" role="tab" data-s="obra" onclick="sisIr('obra')" hidden><span aria-hidden="true">🔨</span> Construcción</button>
       </div>
     </div>
 
@@ -2851,6 +2919,23 @@
     </div>
 
     <!-- ===================== CRM (solo administradores) ===================== -->
+    <!-- ===================== 🔨 CONSTRUCCIÓN ===================== -->
+    <div id="obraView" class="no-print" style="display:none">
+      <div class="obra-top">
+        <div class="obra-tit"><span class="ic" aria-hidden="true">🔨</span><div><h2>Construcción</h2><small>Proyectos ganados: dirección del cliente, equipos y calendario de obras</small></div></div>
+        <div class="obra-acc"><div class="crm-seg2" role="group" aria-label="Vista"><button type="button" data-ov="lista" class="on" onclick="OBRA.vista='lista';obraPintar()">Proyectos</button><button type="button" data-ov="cal" onclick="OBRA.vista='cal';obraPintar()">Calendario</button></div>
+          <button type="button" class="crm-btn" onclick="crmCargar(true)">↻ Actualizar</button></div>
+      </div>
+      <div class="obra-filtros">
+        <input type="search" class="crm-in" id="obraBuscar" placeholder="Buscar cliente, dirección o ingeniero…" oninput="OBRA.filtro=this.value;obraPintar()" aria-label="Buscar">
+        <select class="crm-in" id="obraEst" onchange="obraPintar()" aria-label="Estado de la obra"><option value="">Todas las obras</option><option value="por">Por programar</option><option value="prog">Programadas</option><option value="curso">En ejecución</option><option value="hecha">Terminadas</option></select>
+        <select class="crm-in" id="obraEt" onchange="obraPintar()" aria-label="Etapa"><option value="">Todas las etapas</option><option value="ganadas">Ganadas</option><option value="financiamiento">Financiamiento</option><option value="contrato">Elaboración de contrato</option><option value="instalacion">Instalación</option><option value="finalizada">Finalizada</option></select>
+        <label class="crm-check"><input type="checkbox" onchange="OBRA.mias=this.checked;obraPintar()"> Solo las mías</label>
+      </div>
+      <div class="obra-kpis" id="obraKpis"></div>
+      <div id="obraCuerpo"></div>
+    </div>
+
     <div id="crmView" class="no-print" style="display:none">
       <div class="crm-top">
         <div class="crm-sel">
@@ -5183,7 +5268,7 @@
       b.classList.toggle("feg-solo-lectura", puede.verPropuestas() && !puede.crearPropuestas());
       document.querySelectorAll(".feg-portada-opciones [data-modulo]").forEach(el => {
         const m = el.dataset.modulo;
-        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "basedatos" ? puede.algo() : m === "clientes" ? puede.verSometimientos() : m === "crm" ? crmAcceso() : puede.usuarios());
+        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "basedatos" ? puede.algo() : m === "clientes" ? puede.verSometimientos() : m === "crm" ? crmTabOk() : puede.usuarios());
       });
       setTimeout(() => { if (window.FEGSometimiento && FEGSometimiento.avisos) FEGSometimiento.avisos(); }, 300);
       const u = document.getElementById("fegUsuario");
@@ -5278,7 +5363,7 @@
       return j;
     }
     function ocultarVistas() {
-      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       sisMostrar(null);
       document.getElementById("liveBar").style.display = "none";
     }
@@ -5560,7 +5645,7 @@
 
     // ---- Abrir el CRM ----
     function abrirCRM() {
-      if (!crmAcceso()) { showToast("No tienes acceso al CRM. Pídeselo a un administrador.", "info"); return; }
+      if (!crmTabOk()) { if (obraPerm() !== "no") { abrirObra(); return; } showToast("No tienes acceso al CRM. Pídeselo a un administrador.", "info"); return; }
       flushSave(); ocultarVistas();
       const v = document.getElementById("crmView"); v.style.display = ""; animarEntrada(v); crmEntrando();
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
@@ -6072,7 +6157,7 @@
     }
     // Sección "CRM" en el editor de usuarios
     function crmPermEditorHtml(perms) {
-      const c = Object.assign({}, perms.crm && perms.crm.acceso ? perms.crm : (perms.crm_rol ? { acceso: "no", rol: perms.crm_rol } : { acceso: "no" }));
+      const c = Object.assign({}, perms.crm && perms.crm.acceso && !perms.crm.soloObra ? perms.crm : (perms.crm_rol ? { acceso: "no", rol: perms.crm_rol } : { acceso: "no" }));
       const base = c.acceso === "admin" ? CRM_PRESETS.admin : CRM_PRESETS.vendedor;
       const et = Array.isArray(c.etapas) ? c.etapas : (c.acceso === "vendedor" && !c.etapas ? base.etapas : CRM_ETAPAS.map(e => e[0]));
       const vi = c.vistas || base.vistas, ac = c.acciones || base.acciones || {};
@@ -6606,6 +6691,209 @@
       OD.volvio = r;
     })();
     window.odEstadoListo = () => odEstado();
+    // =========================================================================
+    // 🔨 CONSTRUCCIÓN: los proyectos ganados, con dirección, equipos y calendario de obras
+    // =========================================================================
+    const CRM_OBRA_ET = ["ganadas", "financiamiento", "contrato", "instalacion", "finalizada"];
+    const OBRA_EST = { por: ["Por programar", "#94a3b8"], prog: ["Programada", "#3b82f6"], curso: ["En ejecución", "#f59e0b"], hecha: ["Terminada", "#16a34a"] };
+    const OBRA = { vista: "lista", mes: null, filtro: "", mias: false };
+    function obraPerm() {
+      if (!cloudOn() || (PERFIL && PERFIL.active !== false && PERFIL.role === "admin")) return "editar";
+      const p = (PERFIL && PERFIL.permisos) || {}; return ["ver", "editar"].includes(p.construccion) ? p.construccion : "no";
+    }
+    const crmTabOk = () => crmAcceso() && !crmPerm().soloObra;
+    const obraPuedeEditar = () => obraPerm() === "editar";
+    function obraEstado(o) {
+      const b = o.obra || {};
+      if (b.estado === "hecha" || o.etapa === "finalizada") return "hecha";
+      if (!b.inicio) return "por";
+      return b.inicio <= crmHoy() ? "curso" : "prog";
+    }
+    function obraEquipos(o, sinFoto) {
+      const eqs = Array.isArray(o.eq) ? o.eq : [], i = o.ganada ?? 0, e = eqs[i] || eqs[0];
+      if (e) { const r = crmResumenEq(e); const L = [r.pan && "Paneles: " + r.pan, r.inv && "Inversor: " + r.inv, r.bat && "Baterías: " + r.bat, r.est && "Estructura: " + r.est].filter(Boolean); if (L.length) return L; }
+      const ops = o.opciones || [], op = ops.find(x => x.propGuardada) || ops[0];
+      if (op) { const L = crmEqCot(op); if (L.length) return L; }
+      if (!sinFoto && o.obraEq && o.obraEq.length) return o.obraEq;
+      return o.eqAnterior ? [o.eqAnterior] : [];
+    }
+    function obraTodos() { return crmTodos().filter(o => CRM_OBRA_ET.includes(o.etapa)); }
+    // El administrador (que sí ve las cotizaciones) deja guardados los equipos para que construcción los vea
+    function obraFoto(L) {
+      if (!esAdminProp()) return;
+      L.forEach(o => {
+        const eq = obraEquipos(o, true), kw = +o.kwp || 0;
+        if (!eq.length) return;
+        const r = CRM.recs[o.id] || {};
+        if (JSON.stringify(r.obraEq || []) === JSON.stringify(eq) && (+r.obraKwp || 0) === kw) return;
+        crmCambiar(o.id, rr => { rr.obraEq = eq; rr.obraKwp = kw; });
+      });
+    }
+    function obraIngenieros() {
+      const L = Object.values(PERFILES || {}).filter(p => p.active !== false && (p.role === "admin" || ["ver", "editar"].includes((p.permisos || {}).construccion) || (p.permisos || {}).depto === "construccion")).map(p => p.full_name || p.email);
+      obraTodos().forEach(o => { if (o.obra && o.obra.ing) L.push(o.obra.ing); });
+      return [...new Set(L.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+    }
+    const obraF = (d, op) => { if (!d) return "—"; const f = new Date(d + "T12:00:00"); return isNaN(f) ? d : f.toLocaleDateString("es-DO", op || { weekday: "short", day: "numeric", month: "short" }).replace(".", ""); };
+    async function abrirObra() {
+      if (obraPerm() === "no") { showToast("No tienes acceso a Construcción. Pídeselo a un administrador.", "info"); return; }
+      flushSave(); ocultarVistas();
+      const v = document.getElementById("obraView"); v.style.display = ""; animarEntrada(v);
+      document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
+      window.scrollTo({ top: 0 });
+      sisMostrar("obra");
+      obraPintar();
+      if (cloudOn() && SESION) { await crmCargar(false, true); obraPintar(); }
+    }
+    const obraVisible = () => { const v = document.getElementById("obraView"); return v && v.style.display !== "none"; };
+    function obraFiltrados() {
+      const t = crmNorm(OBRA.filtro || ""), est = (document.getElementById("obraEst") || {}).value || "", et = (document.getElementById("obraEt") || {}).value || "", yo = crmYo();
+      return obraTodos().filter(o => {
+        if (est && obraEstado(o) !== est) return false;
+        if (et && o.etapa !== et) return false;
+        if (OBRA.mias && (!o.obra || o.obra.ing !== yo)) return false;
+        if (!t) return true;
+        return crmNorm([o.nombre, o.empresa, o.direccion, o.municipio, o.provincia, o.vendedor, o.obra && o.obra.ing].join(" ")).includes(t);
+      });
+    }
+    function obraPintar() {
+      if (!obraVisible()) return;
+      const todos = obraTodos(); obraFoto(todos);
+      const L = obraFiltrados(), cuenta = (k) => todos.filter(o => obraEstado(o) === k).length;
+      const mes = crmHoy().slice(0, 7), hechasMes = todos.filter(o => obraEstado(o) === "hecha" && String((o.obra && (o.obra.finReal || o.obra.fin)) || (o.finalizada && o.finalizada.fecha) || "").slice(0, 7) === mes).length;
+      document.getElementById("obraKpis").innerHTML = [["por", "Por programar", cuenta("por"), "ganados sin fecha de inicio"], ["prog", "Programadas", cuenta("prog"), "con fecha de inicio"], ["curso", "En ejecución", cuenta("curso"), "obras abiertas"], ["hecha", "Terminadas este mes", hechasMes, "de " + cuenta("hecha") + " en total"]]
+        .map(([k, t, n, s]) => `<button type="button" class="obra-kpi${(document.getElementById("obraEst") || {}).value === k ? " on" : ""}" style="--c:${OBRA_EST[k][1]}" onclick="obraFiltrarEst('${k}')"><span>${t}</span><b>${n}</b><small>${s}</small></button>`).join("");
+      document.querySelectorAll("#obraView [data-ov]").forEach(b => b.classList.toggle("on", b.dataset.ov === OBRA.vista));
+      const box = document.getElementById("obraCuerpo");
+      box.innerHTML = OBRA.vista === "cal" ? obraHtmlCal(L) : obraHtmlLista(L, todos.length);
+    }
+    function obraFiltrarEst(k) { const s = document.getElementById("obraEst"); s.value = s.value === k ? "" : k; obraPintar(); }
+    function obraTarjeta(o, i) {
+      const id = crmE(o.id), b = o.obra || {}, est = obraEstado(o), [et, ec] = OBRA_EST[est], E = CRM_ET[o.etapa] || {};
+      const dir = [o.direccion, o.municipio, o.provincia].filter(Boolean).join(", "), tel = String(o.telefono || "").replace(/\D/g, "");
+      const eq = obraEquipos(o), kw = +o.kwp || +o.obraKwp || 0;
+      const mapa = o.mapa || (dir ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(dir + ", República Dominicana") : "");
+      return `<article class="obra-card" style="--c:${ec};--i:${Math.min(i, 12)}">
+        <header><div><b>${crmE(o.nombre)}</b><small>${crmE([o.empresa && o.empresa !== o.nombre ? o.empresa : "", o.vendedor ? "Vendedor: " + o.vendedor : ""].filter(Boolean).join(" · "))}</small></div>
+          <span class="obra-chips"><em class="obra-est">${et}</em><em class="obra-et" style="--e:${E.c || "#64748b"}">${crmE(E.n || o.etapa)}</em></span></header>
+        <div class="obra-lin"><span class="ic">📍</span><span>${dir ? crmE(dir) : `<i class="nada">Sin dirección</i>`}</span>${mapa ? `<a class="obra-mini" href="${crmE(mapa)}" target="_blank" rel="noopener">Mapa ↗</a>` : ""}</div>
+        <div class="obra-lin"><span class="ic">📞</span><span>${o.telefono ? crmE(o.telefono) : `<i class="nada">Sin teléfono</i>`}</span>${tel.length >= 10 ? `<a class="obra-mini" href="https://wa.me/${tel.length === 10 ? "1" + tel : tel}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</div>
+        <div class="obra-lin"><span class="ic">⚡</span><span>${kw ? kw.toFixed(2) + " kWp" : "Sistema"}${o.tipoProyecto ? " · " + crmE(o.tipoProyecto) : ""}${o.techoTipo ? " · Techo " + crmE(o.techoTipo) : ""}</span></div>
+        <ul class="obra-eq">${eq.length ? eq.map(x => `<li>${crmE(x)}</li>`).join("") : `<li class="nada">Sin equipos registrados</li>`}</ul>
+        <footer>${b.inicio ? `<span class="obra-fecha"><b>🗓 ${obraF(b.inicio)}</b>${b.fin ? ` → ${obraF(b.fin)}` : ""}${b.ing ? ` · ${crmE(b.ing)}` : ""}</span>` : `<span class="obra-fecha nada">Sin fecha de inicio</span>`}
+          <button type="button" class="crm-btn chico${!b.inicio && obraPuedeEditar() ? " pri" : ""}" onclick="obraModal('${id}')">${!obraPuedeEditar() ? "Ver obra" : b.inicio ? "Editar obra" : "Programar inicio"}</button></footer>
+      </article>`;
+    }
+    function obraHtmlLista(L, total) {
+      if (!L.length) return `<div class="crm-st-vacio">${total ? "Ningún proyecto coincide con los filtros." : "Todavía no hay proyectos ganados. Cuando un cliente pase a Ganadas aparece aquí con su dirección y sus equipos."}</div>`;
+      const orden = { curso: 0, prog: 1, por: 2, hecha: 3 };
+      L = L.slice().sort((a, b) => (orden[obraEstado(a)] - orden[obraEstado(b)]) || String((a.obra || {}).inicio || "9").localeCompare(String((b.obra || {}).inicio || "9")) || a.nombre.localeCompare(b.nombre, "es"));
+      return `<div class="obra-grid">${L.map(obraTarjeta).join("")}</div>`;
+    }
+    // Calendario del mes: cada obra ocupa sus días (inicio → fin)
+    function obraHtmlCal(L) {
+      const hoy = crmHoy(); OBRA.mes = OBRA.mes || hoy.slice(0, 7);
+      const [y, m] = OBRA.mes.split("-").map(Number), primero = new Date(y, m - 1, 1), dias = new Date(y, m, 0).getDate();
+      const off = (primero.getDay() + 6) % 7, celdas = [];
+      const k = (d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const prog = L.filter(o => o.obra && o.obra.inicio);
+      for (let i = 0; i < off; i++) celdas.push(`<div class="obra-dia fuera"></div>`);
+      for (let d = 1; d <= dias; d++) {
+        const f = k(d), hay = prog.filter(o => o.obra.inicio <= f && (o.obra.fin || o.obra.inicio) >= f);
+        celdas.push(`<div class="obra-dia${f === hoy ? " hoy" : ""}${[5, 6].includes((off + d - 1) % 7) ? " finde" : ""}" data-dia="${f}"${obraPuedeEditar() ? ` ondragover="event.preventDefault();this.classList.add('sobre')" ondragleave="this.classList.remove('sobre')" ondrop="obraSoltar(event,'${f}')" onclick="if(event.target===this||event.target.classList.contains('n'))obraElegirDia('${f}')"` : ""}>
+          <span class="n">${d}</span>${hay.slice(0, 3).map(o => `<button type="button" class="obra-ev${o.obra.inicio === f ? " ini" : ""}" style="--c:${OBRA_EST[obraEstado(o)][1]}" title="${crmE(o.nombre + (o.obra.ing ? " · " + o.obra.ing : ""))}" onclick="obraModal('${crmE(o.id)}')">${crmE(o.nombre)}</button>`).join("")}${hay.length > 3 ? `<small class="mas">+${hay.length - 3} más</small>` : ""}</div>`);
+      }
+      const titulo = primero.toLocaleDateString("es-DO", { month: "long", year: "numeric" }).replace(" de ", " ");
+      const sin = L.filter(o => obraEstado(o) === "por");
+      return `<div class="obra-cal-lay"><section class="obra-cal">
+          <div class="obra-cal-cab"><button type="button" class="crm-btn chico" onclick="obraMes(-1)" aria-label="Mes anterior">‹</button><b>${crmE(titulo.charAt(0).toUpperCase() + titulo.slice(1))}</b><button type="button" class="crm-btn chico" onclick="obraMes(1)" aria-label="Mes siguiente">›</button><button type="button" class="crm-btn chico" onclick="OBRA.mes=null;obraPintar()">Hoy</button></div>
+          <div class="obra-sem">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => `<span>${d}</span>`).join("")}</div>
+          <div class="obra-mes">${celdas.join("")}</div></section>
+        <aside class="obra-sin"><h4>Por programar <i>${sin.length}</i></h4>${obraPuedeEditar() ? `<p>Arrastra un proyecto a un día del calendario, o toca el día para escoger.</p>` : ""}
+          ${sin.map(o => `<button type="button" class="obra-pend" ${obraPuedeEditar() ? `draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${crmE(o.id)}')"` : ""} onclick="obraModal('${crmE(o.id)}')"><b>${crmE(o.nombre)}</b><small>${crmE([o.municipio || o.provincia, CRM_ET[o.etapa] && CRM_ET[o.etapa].n].filter(Boolean).join(" · "))}</small></button>`).join("") || `<small class="nada">Todo está programado. 👌</small>`}</aside></div>`;
+    }
+    function obraMes(d) { const [y, m] = (OBRA.mes || crmHoy().slice(0, 7)).split("-").map(Number), f = new Date(y, m - 1 + d, 1); OBRA.mes = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0"); obraPintar(); }
+    function obraSoltar(ev, dia) { ev.preventDefault(); ev.currentTarget.classList.remove("sobre"); const id = ev.dataTransfer.getData("text/plain"); if (id) obraModal(id, dia); }
+    function obraElegirDia(dia) {
+      if (!obraPuedeEditar()) return;
+      const sin = obraFiltrados().filter(o => obraEstado(o) === "por");
+      if (!sin.length) { showToast("No hay proyectos por programar", "info"); return; }
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "obraElegir";
+      d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="obraElegirT"><h4 id="obraElegirT">¿Qué obra empieza el ${crmE(obraF(dia, { weekday: "long", day: "numeric", month: "long" }))}?</h4>
+        <div class="obra-elegir">${sin.map(o => `<button type="button" onclick="document.getElementById('obraElegir').remove();obraModal('${crmE(o.id)}','${dia}')"><b>${crmE(o.nombre)}</b><small>${crmE([o.direccion, o.municipio || o.provincia].filter(Boolean).join(", "))}</small></button>`).join("")}</div>
+        <div style="text-align:right;margin-top:12px"><button type="button" class="crm-btn" onclick="document.getElementById('obraElegir').remove()">Cancelar</button></div></div>`;
+      d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+      document.body.appendChild(d);
+    }
+    // Ficha de la obra: datos del cliente + programación
+    function obraModal(id, diaInicio) {
+      const o = obraTodos().find(x => x.id === id); if (!o) return;
+      const b = Object.assign({}, o.obra || {}), ed = obraPuedeEditar(), e = crmE;
+      if (diaInicio) { b.inicio = diaInicio; if (b.fin && b.fin < diaInicio) b.fin = ""; }
+      const dir = [o.direccion, o.municipio, o.provincia].filter(Boolean).join(", ");
+      const mapa = o.mapa || (dir ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(dir + ", República Dominicana") : "");
+      const dato = (t, v) => `<div class="crm-dato"><span>${t}:</span> ${v ? `<b>${e(v)}</b>` : `<span class="nada">—</span>`}</div>`;
+      const ings = obraIngenieros(), dis = ed ? "" : " disabled";
+      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "obraFicha";
+      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="obraFichaT">
+          <header><div><h4 id="obraFichaT">🔨 ${e(o.nombre)}</h4><small>${e((CRM_ET[o.etapa] || {}).n || "")} · ${OBRA_EST[obraEstado(o)][0]}${o.vendedor ? " · Vendedor: " + e(o.vendedor) : ""}</small></div>
+            <button type="button" class="crm-x" title="Cerrar" onclick="obraCerrar()">×</button></header>
+          <div class="cuerpo">
+            <div class="crm-sec"><h4>📍 Cliente y ubicación</h4><div class="crm-datos">
+              ${dato("Cliente / encargado", o.nombre)}${dato("Teléfono", o.telefono)}${dato("Correo", o.correo)}${dato("Dirección", o.direccion)}${dato("Ciudad / municipio", o.municipio)}${dato("Provincia", o.provincia)}
+              ${dato("NIC / Contrato", o.contrato)}${dato("Distribuidora", o.distribuidora)}${dato("Voltaje", o.voltaje)}${dato("Fases", o.fases)}${dato("Tipo de techo", o.techoTipo)}${dato("Tipo de estructura", o.baseEstructural)}</div>
+              <div class="obra-links">${mapa ? `<a class="crm-btn chico" href="${e(mapa)}" target="_blank" rel="noopener">Ver en el mapa ↗</a>` : ""}${o.carpeta ? `<a class="crm-btn chico" href="${e(o.carpeta)}" target="_blank" rel="noopener">Carpeta del levantamiento ↗</a>` : ""}${o.techoObs ? `<span class="obra-obs">Techo: ${e(o.techoObs)}</span>` : ""}</div></div>
+            <div class="crm-sec"><h4>⚡ Equipos del proyecto${(+o.kwp || +o.obraKwp) ? ` · ${(+o.kwp || +o.obraKwp).toFixed(2)} kWp` : ""}</h4><ul class="obra-eq grande">${obraEquipos(o).map(x => `<li>${e(x)}</li>`).join("") || `<li class="nada">Sin equipos registrados</li>`}</ul></div>
+            <div class="crm-sec"><h4>🗓 Programación de la obra</h4><div class="crm-campos">
+              <div class="crm-campo req${b.inicio ? "" : " falta"}"><label>Fecha de inicio</label><input class="crm-in" type="date" id="obInicio" value="${e(b.inicio || "")}"${dis}></div>
+              <div class="crm-campo"><label>Fecha de terminación estimada</label><input class="crm-in" type="date" id="obFin" value="${e(b.fin || "")}"${dis}></div>
+              <div class="crm-campo"><label>Ingeniero encargado</label><input class="crm-in" id="obIng" list="obIngL" value="${e(b.ing || (ed && !b.inicio ? crmYo() : ""))}" placeholder="Nombre del ingeniero"${dis}><datalist id="obIngL">${ings.map(x => `<option value="${e(x)}">`).join("")}</datalist></div>
+              <div class="crm-campo"><label>Cuadrilla / técnicos</label><input class="crm-in" id="obCuad" value="${e(b.cuadrilla || "")}" placeholder="Ej.: Juan, Pedro y Luis"${dis}></div>
+              <div class="crm-campo"><label>Estado de la obra</label><select class="crm-in" id="obEst"${dis}><option value="">Automático (según la fecha)</option><option value="hecha"${b.estado === "hecha" ? " selected" : ""}>Terminada</option></select></div>
+              <div class="crm-campo w2"><label>Notas de la obra</label><textarea class="crm-in" id="obNotas" rows="2" placeholder="Materiales pendientes, acceso al techo, permisos, coordinación con el cliente…"${dis}>${e(b.notas || "")}</textarea></div>
+            </div>${b.t ? `<small class="obra-mod">Última actualización: ${e(b.quien || "")} · ${crmFecha(b.t, 1)}</small>` : ""}</div>
+          </div>
+          <footer>${ed && (o.obra || {}).inicio ? `<button type="button" class="crm-btn" style="color:#e11d48;margin-right:auto" onclick="obraQuitar('${e(id)}')">Quitar fecha</button>` : ""}<button type="button" class="crm-btn" onclick="obraCerrar()">${ed ? "Cancelar" : "Cerrar"}</button>${ed ? `<button type="button" class="crm-btn pri" onclick="obraGuardar('${e(id)}')">Guardar</button>` : ""}</footer>
+        </div>`;
+      d.addEventListener("keydown", ev => { if (ev.key === "Escape") obraCerrar(); });
+      d.addEventListener("click", ev => { if (ev.target === d) obraCerrar(); });
+      document.body.appendChild(d); document.body.style.overflow = "hidden";
+      setTimeout(() => { const f = document.getElementById(diaInicio ? "obFin" : "obInicio"); if (f && ed) f.focus(); }, 60);
+    }
+    function obraCerrar() { const d = document.getElementById("obraFicha"); if (d) d.remove(); document.body.style.overflow = ""; }
+    function obraGuardar(id) {
+      const v = (i) => (document.getElementById(i).value || "").trim();
+      const ini = v("obInicio"), fin = v("obFin");
+      if (!ini) { showToast("Pon la fecha de inicio", "error"); document.getElementById("obInicio").focus(); return; }
+      if (fin && fin < ini) { showToast("La fecha de terminación no puede ser antes del inicio", "error"); return; }
+      const antes = (CRM.recs[id] && CRM.recs[id].obra) || {};
+      const ob = { inicio: ini, fin, ing: v("obIng"), cuadrilla: v("obCuad"), estado: v("obEst"), notas: v("obNotas"), t: new Date().toISOString(), quien: crmYo() };
+      if (ob.estado === "hecha" && antes.estado !== "hecha") ob.finReal = crmHoy(); else if (antes.finReal && ob.estado === "hecha") ob.finReal = antes.finReal;
+      const txt = antes.inicio && antes.inicio !== ini ? `Obra reprogramada: ${obraF(antes.inicio)} → ${obraF(ini)}` : !antes.inicio ? `Obra programada: inicio ${obraF(ini)}${ob.ing ? " · " + ob.ing : ""}` : ob.estado === "hecha" && antes.estado !== "hecha" ? "Obra terminada" : "Obra actualizada";
+      crmCambiar(id, r => { r.obra = ob; }, { txt, c: "#0d9488" });
+      obraCerrar(); showToast("Obra guardada", "success"); obraPintar();
+    }
+    function obraQuitar(id) {
+      if (!confirm("¿Quitar la fecha de esta obra? Vuelve a \"Por programar\".")) return;
+      crmCambiar(id, r => { r.obra = Object.assign({}, r.obra, { inicio: "", fin: "", estado: "", t: new Date().toISOString(), quien: crmYo() }); }, { txt: "Se quitó la fecha de la obra", c: "#64748b" });
+      obraCerrar(); obraPintar();
+    }
+    // El interruptor de arriba: CRM · CPQ · 🔨 Construcción (el resaltado se mueve al que está activo)
+    function sisInd() {
+      const s = document.getElementById("fegSistemas"); if (!s || s.hidden) return;
+      const on = s.querySelector("button.on:not([hidden])"), ind = s.querySelector(".ind"); if (!on || !ind || !on.offsetWidth) return;
+      ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft - 4}px)`;
+    }
+    addEventListener("resize", () => requestAnimationFrame(sisInd));
+    // Pintar de nuevo cuando llegan datos
+    const crmPintar1 = crmPintar;
+    crmPintar = function () { const r = crmPintar1.apply(this, arguments); try { if (obraVisible() && !document.getElementById("obraFicha")) obraPintar(); } catch (e) { } return r; };
+    // Permiso de construcción en el editor de usuarios
+    function obraPermHtml(perms) {
+      const v = ["ver", "editar"].includes(perms.construccion) ? perms.construccion : "no";
+      return `<div class="feg-crm-perm"><div class="t">🔨 Construcción <small>proyectos ganados, equipos y calendario de obras</small></div>
+        <div class="feg-perm-grid"><label class="feg-campo"><span>Acceso a Construcción</span><select data-obra>${[["no", "Sin acceso"], ["ver", "Solo ver"], ["editar", "Ver y programar obras"]].map(([k, t]) => `<option value="${k}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></div>`;
+    }
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -6872,9 +7160,10 @@
     // Pestañas de entrada CPQ | CRM (solo administradores)
     function sisMostrar(cual) {
       const s = document.getElementById("fegSistemas"); if (!s) return;
-      s.hidden = !(cual && crmAcceso() && cloudOn());
-      s.querySelector(".caja").classList.toggle("crm", cual === "crm");
-      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+      const okCrm = crmTabOk(), okObra = obraPerm() !== "no";
+      s.hidden = !(cual && cloudOn() && (okCrm || okObra));
+      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; });
+      requestAnimationFrame(sisInd);
       document.body.classList.toggle("crm-abierto", cual === "crm");
       // El interruptor CPQ | CRM vive fijo en la esquina superior izquierda, igual en CPQ y CRM y en los dos modos
       const main = document.querySelector("main");
@@ -6895,7 +7184,7 @@
       });
     }
     addEventListener("resize", () => { clearTimeout(sisAjustar.t); sisAjustar.t = setTimeout(sisAjustar, 80); });
-    function sisIr(cual) { if (cual === "crm") abrirCRM(); else showPortada(); }
+    function sisIr(cual) { if (cual === "crm") abrirCRM(); else if (cual === "obra") abrirObra(); else showPortada(); }
     function crmAbrir(id) {
       if (CRM.sel !== id) { CRM.editInfo = false; CRM.editEq = null; CRM.editDatos = false; CRM.nuevaAct = false; }
       CRM.sel = id; CRM.tab = CRM.tab || "propuesta";
@@ -7043,7 +7332,7 @@
         return `<div class="crm-op"><div><b>${crmE(op.name || "Opción")}${op._q.numero ? ` · ${crmE(op._q.numero)}` : ""}${op.potenciaKw ? ` · ${(+op.potenciaKw).toFixed(2)} kWp` : ""}</b>
           <small>${crmEqCot(op).map(crmE).join(" · ") || "Sin equipos"}</small>
           <small>${rev ? `<span style="color:#c2410c;font-weight:700">En revisión de ingeniería</span>` : op.propGuardada ? `<span style="color:#047857;font-weight:700">✓ Propuesta guardada</span>` : "Actualizada " + crmFecha(op.updatedAt || op._q.updatedAt)}</small></div>
-          <button type="button" class="crm-btn chico" onclick="crmVerCot('${crmE(op._q.id)}','${crmE(op.id)}')">Abrir →</button></div>`;
+          <span class="crm-op-acc">${crmBotonesOp(op)}</span></div>`;
       }).join("");
     }
     function crmHtmlArchivos(o) {
@@ -7665,6 +7954,20 @@
       crmCambiar(id, r => { r.borrado = new Date().toISOString(); });
       CRM.sel = null; crmPintar();
     }
+    // Administradores: portal a la cotización y a la propuesta. Vendedores: solo la propuesta.
+    function crmBotonesOp(op) {
+      const q = crmE(op._q.id), o = crmE(op.id), g = op.propGuardada;
+      const prop = (txt, pri) => `<button type="button" class="crm-btn chico${pri ? " pri" : ""}" onclick="crmVerProp('${q}','${o}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>${txt}</button>`;
+      if (esAdminProp()) return prop(g ? "Propuesta" : "Propuesta (sin guardar)") + `<button type="button" class="crm-btn chico" onclick="crmVerCot('${q}','${o}')">Cotización →</button>`;
+      return g ? prop("Ver propuesta", true) : `<span class="crm-prep" title="Ingeniería todavía no ha guardado la propuesta de esta opción">Propuesta en preparación</span>`;
+    }
+    function crmVerProp(qid, oid) {
+      CRM.volverDeCot = true;
+      const q = readQuotes().find(x => x.id === qid), op = q && q.options.find(x => x.id === oid);
+      if (!op) { showToast("No se encontró esa opción", "error"); return; }
+      if (!esAdminProp() && !op.propGuardada) { showToast("La propuesta todavía no está lista", "info"); return; }
+      abrirPropGuardada(qid, oid);
+    }
     function crmVerCot(qid, oid) {
       CRM.volverDeCot = true;
       abrirCotizacion(qid);
@@ -7950,6 +8253,7 @@
           <label class="feg-campo"><span>Departamento</span><select data-depto><option value="">Sin departamento</option>${(typeof crmDeptos === "function" ? crmDeptos() : []).filter(d => d.activo !== false || d.id === perms.depto).map(d => `<option value="${d.id}" ${perms.depto === d.id ? "selected" : ""}>${escapeHtml(d.nombre)}</option>`).join("")}</select></label>
         </div>
         ${crmPermEditorHtml(perms)}
+        ${obraPermHtml(perms)}
         <div class="text-[12px] font-semibold text-slate-600" style="margin-bottom:6px">Perfil en el CPQ</div>
         <div class="feg-perfiles">
           ${Object.entries(PERFILES_TIPO).map(([k, t]) => `<button type="button" data-tipo="${k}" class="${tipo === k ? "on" : ""}" onclick="ponerPerfil(this, '${k}')" ${yo && k !== "admin" ? "disabled style='opacity:.45'" : ""}>${t.nombre}</button>`).join("")}
@@ -7996,6 +8300,12 @@
       const val = (f) => { const el = ed.querySelector(`[data-f="${f}"]`); return el ? el.value.trim() : ""; };
       const permisos = {}; ed.querySelectorAll("[data-perm]").forEach(s => permisos[s.dataset.perm] = s.value);
       const crmP = crmPermLeer(ed); if (crmP) { permisos.crm = crmP; permisos.crm_rol = crmP.rol; }
+      const obraSel = ed.querySelector("[data-obra]");
+      if (obraSel) {   // Construcción necesita leer los proyectos ganados del CRM, aunque la persona no use el CRM
+        permisos.construccion = obraSel.value;
+        if (obraSel.value !== "no" && (!permisos.crm || permisos.crm.acceso === "no" || permisos.crm.soloObra)) permisos.crm = { acceso: "personal", alcance: "todos", rol: "vendedor", etapas: CRM_OBRA_ET.slice(), vistas: [], acciones: { editar: true }, soloObra: true };
+        else if (obraSel.value === "no" && permisos.crm && permisos.crm.soloObra) permisos.crm = { acceso: "no" };
+      }
       const deptoSel = ed.querySelector("[data-depto]"); if (deptoSel) permisos.depto = deptoSel.value;
       const tipo = tipoDePerfil(permisos);
       const rol = tipo === "personalizado" ? (permisos.usuarios === "si" ? "admin" : "consulta") : PERFILES_TIPO[tipo].rol;
@@ -8096,7 +8406,7 @@
       document.getElementById("portadaView").style.display = "";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "none";
       document.getElementById("liveBar").style.display = "none";
@@ -8408,7 +8718,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
       document.getElementById("homeView").style.display = "";
       animarEntrada(document.getElementById("homeView"));
       const hero = document.getElementById("fegHero");
@@ -8428,7 +8738,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "";
       animarEntrada(document.getElementById("editorView"));
@@ -10112,7 +10422,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-onedrive-contable";
+    const APP_VER = "2026-12-12-construccion";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
