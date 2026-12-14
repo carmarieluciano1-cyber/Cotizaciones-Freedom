@@ -11,7 +11,7 @@
       document.documentElement.setAttribute("data-tema", oscuro ? "oscuro" : "claro");
     })();
   </script>
-  <title>Freedom CPQ | Configure · Price · Quote</title>
+  <title>Portal Freedom</title>
   <meta name="description" content="Portal de cotizaciones solares y control contable de Freedom Energy Group." />
   <!-- App instalable (PWA) -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +20,7 @@
   <meta name="theme-color" content="#2b2b2b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Freedom CPQ">
+  <meta name="apple-mobile-web-app-title" content="Portal Freedom">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Los efectos al pasar el mouse solo en computadora (en el teléfono no se quedan "pegados") -->
@@ -101,6 +101,33 @@
       transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out); overflow: hidden; }
     .feg-opcion::before { content: ""; position: absolute; left: 0; top: 22px; width: 4px; height: 0; background: #ffab00; border-radius: 0 3px 3px 0; transition: height 220ms var(--ease-out); }
     .feg-opcion:active { transform: scale(.98); }
+
+    .feg-portal { padding-top: 8px; }
+    .feg-portal .pt-hero { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: calc(100vh - 170px); padding: 20px 16px; margin: -8px 0 6px; overflow: hidden; }
+    .feg-portal .pt-fondo { position: absolute; left: 50%; top: 46%; width: min(760px, 92vw); aspect-ratio: 140 / 40; transform: translate(-50%, -50%); background-color: transparent; filter: invert(1) brightness(.3) blur(12px); opacity: .13; pointer-events: none; }
+    html[data-tema="oscuro"] .feg-portal .pt-fondo { filter: blur(12px); opacity: .09; }
+    .feg-portal .pt-sis { position: relative; margin-top: 26px; min-height: 64px; display: flex; justify-content: center; width: 100%; }
+    #fegSistemas.feg-sis.en-portal { position: relative; left: auto; top: auto; margin: 0; justify-content: center; width: auto; }
+    #fegSistemas.feg-sis.en-portal .caja { padding: 6px; border-radius: 18px; box-shadow: inset 0 1px 2px rgb(0 0 0 / .06), 0 10px 30px -18px rgb(0 0 0 / .35); }
+    #fegSistemas.feg-sis.en-portal .ind { display: none; }
+    #fegSistemas.feg-sis.en-portal button { min-width: 132px; padding: 15px 22px; font-size: 16px; border-radius: 13px; transition: background-color .18s ease-out, color .18s ease-out, transform .15s ease-out; }
+    #fegSistemas.feg-sis.en-portal button.sis-martillo { min-width: 76px; }
+    #fegSistemas.feg-sis.en-portal button svg { width: 24px; height: 24px; }
+    #fegSistemas.feg-sis.en-portal button:active { transform: scale(.96); }
+    @media (hover: hover) and (pointer: fine) { #fegSistemas.feg-sis.en-portal button:hover { background: #fff; color: #2b2b2b; box-shadow: 0 1px 3px rgb(15 23 42 / .14), inset 0 -2px 0 #ffab00; } html[data-tema="oscuro"] #fegSistemas.feg-sis.en-portal button:hover { background: #2e2e2e; color: #f2f2f0; } }
+    @media (max-width: 640px) { #fegSistemas.feg-sis.en-portal { width: 100%; } #fegSistemas.feg-sis.en-portal .caja { width: 100%; } #fegSistemas.feg-sis.en-portal button { min-width: 0; flex: 1; padding: 14px 6px; font-size: 14px; } }
+    .feg-portal .pt-ring, .feg-portal .pt-ring2 { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+    .feg-portal .pt-ring { width: 400px; height: 400px; border: 1px solid rgb(255 171 0 / .45); background: radial-gradient(circle, rgb(255 171 0 / .10), transparent 65%); }
+    .feg-portal .pt-ring2 { width: 520px; height: 520px; border: 1px solid rgb(0 0 0 / .06); }
+    .feg-portal .pt-logo { position: relative; width: 190px; height: 54px; background-color: transparent; filter: invert(1) hue-rotate(180deg) brightness(.35); }
+    .feg-portal .pt-tt { position: relative; margin-top: 14px; font-family: Montserrat, Inter, sans-serif; font-size: 34px; font-weight: 800; color: #2a2a2a; letter-spacing: -.01em; }
+    .feg-portal .pt-tt b { color: #ffab00; font-weight: 800; }
+    .feg-portal .pt-sub { position: relative; margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #8a8a8a; }
+    .feg-portal .pt-lin { position: relative; display: block; width: 110px; height: 3px; border-radius: 3px; background: #ffab00; margin: 16px 0 14px; }
+    .feg-portal .pt-pregunta { position: relative; font-size: 14px; color: #555; }
+    @media (max-width: 640px) { .feg-portal .pt-hero { min-height: calc(100vh - 150px); } .feg-portal .pt-tt { font-size: 28px; } .feg-portal .pt-ring { width: 330px; height: 330px; } .feg-portal .pt-ring2 { width: 420px; height: 420px; } .feg-portal .pt-pregunta { max-width: 240px; } }
+    html[data-tema="oscuro"] .feg-portal .pt-tt { color: #f1f1ef; } html[data-tema="oscuro"] .feg-portal .pt-logo { filter: none; }
+    html[data-tema="oscuro"] .feg-portal .pt-ring2 { border-color: rgb(255 255 255 / .08); } html[data-tema="oscuro"] .feg-portal .pt-pregunta { color: #b5b5b0; }
     .feg-logo-portada { width: 210px; height: 58px; }
     @media (min-width: 640px) { .feg-logo-portada { width: 240px; height: 66px; } }
     .feg-opcion-titulo { display: block; margin-top: 16px; font-family: Montserrat, Inter, sans-serif; font-size: 19px; font-weight: 800; color: #2e2e2e; }
@@ -2108,6 +2135,7 @@
     #contaView { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; }
     .conta-bar { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; } .conta-suma { font: 700 12.5px Inter, sans-serif; color: #475569; white-space: nowrap; }
 
+    .conta-atras { margin-bottom: 10px; } .conta-sec-t { font-family: Montserrat, Inter, sans-serif; font-size: 18px; font-weight: 800; color: #2a2a2a; margin: 0 0 12px; } html[data-tema="oscuro"] .conta-sec-t { color: #f1f1ef; }
     .conta-volver { all: unset; box-sizing: border-box; position: sticky; top: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 14px; border-radius: 10px; background: #1f1f1f; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .45); transition: transform .15s ease-out; }
     .conta-volver:active { transform: scale(.97); } .conta-volver:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
     @media (hover: hover) and (pointer: fine) { .conta-volver:hover { background: #000; } }
@@ -2192,10 +2220,8 @@
   <div id="fegSplash" aria-hidden="true">
     <div class="sp-glow"></div><div class="sp-ring2"></div><div class="sp-ring"></div><div class="sp-orbita"><div class="sp-dot"></div></div>
     <div class="sp-logo"></div>
-    <div class="sp-tt">Freedom <b>CPQ</b></div>
-    <div class="sp-sub">Configure · Price · Quote</div>
+    <div class="sp-tt">Portal <b>Freedom</b></div>
     <div class="sp-lin"></div>
-    <div class="sp-pie">Freedom Energy Group · República Dominicana</div>
   </div>
   <script>
     (function () {
@@ -2774,10 +2800,9 @@
         <div class="barra" aria-hidden="true"></div>
         <div>
           <div class="feg-logo logo" aria-label="Freedom Energy Group"></div>
-          <h2>Freedom <span>CPQ</span></h2>
-          <p>Configure · Price · Quote. Propuestas, cotizaciones y sometimientos en un solo lugar.</p>
+          <h2>Portal <span>Freedom</span></h2>
+          <p>CRM, cotizaciones, construcción y contabilidad en un solo lugar.</p>
         </div>
-        <div class="pie">Freedom Energy Group</div>
       </div>
       <div class="feg-login-form">
         <form id="fegLoginForm" onsubmit="enviarLogin(event)" autocomplete="on">
@@ -2814,10 +2839,10 @@
   <header class="feg-header sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <button type="button" onclick="showPortada()" title="Ir al inicio" class="feg-logo block shrink-0 w-[118px] h-[34px] sm:w-[140px] sm:h-[40px]" aria-label="Freedom Energy Group"></button>
+        <button type="button" onclick="abrirPortal()" title="Ir al inicio" class="feg-logo block shrink-0 w-[118px] h-[34px] sm:w-[140px] sm:h-[40px]" aria-label="Freedom Energy Group"></button>
         <div class="min-w-0 hidden md:block pl-3 border-l border-white/15">
-          <p class="text-[12px] font-bold text-white leading-tight tracking-wide">Freedom <span style="color:#ffab00">CPQ</span></p>
-          <p class="text-[10px] text-white/45 tracking-wide">Configure · Price · Quote</p>
+          <p class="text-[12px] font-bold text-white leading-tight tracking-wide" id="fegCabTit">Portal <span style="color:#ffab00">Freedom</span></p>
+          <p class="text-[10px] text-white/45 tracking-wide" id="fegCabSub" hidden></p>
         </div>
       </div>
 
@@ -2916,6 +2941,15 @@
     <!-- ===================================================================== -->
     <!-- PORTADA: primera pantalla al entrar (Propuestas o Sometimientos)        -->
     <!-- ===================================================================== -->
+    <div id="portalView" class="max-w-3xl mx-auto no-print feg-portal" style="display:none">
+      <div class="pt-hero">
+        <div class="feg-logo pt-fondo" aria-hidden="true"></div>
+        <h1 class="pt-tt">Portal <b>Freedom</b></h1>
+        <span class="pt-lin" aria-hidden="true"></span>
+        <p class="pt-pregunta" id="portalHola">¿Con qué quieres empezar?</p>
+        <div class="pt-sis" id="portalSis"></div>
+      </div>
+    </div>
     <div id="portadaView" class="max-w-3xl mx-auto space-y-5 no-print" style="display:none">
       <div id="fegHeroPortada" class="feg-hero feg-hero-portada shadow-sm">
         <div class="f-gigante" aria-hidden="true">
@@ -3011,7 +3045,7 @@
     <!-- ===================== 📄 CONTABILIDAD ===================== -->
     <div id="contaView" class="no-print" style="display:none">
       <div class="obra-top">
-        <div class="obra-tit"><span class="ic" aria-hidden="true">📄</span><div><h2>Contabilidad</h2><small>Presupuestos anteriores de cada cliente</small></div></div>
+        <div class="obra-tit"><span class="ic" aria-hidden="true">📄</span><div><h2>Contabilidad</h2><small>Documentos y presupuestos de los clientes</small></div></div>
         <div class="obra-acc"><button type="button" class="crm-btn" onclick="contaCargar(true).then(contaPintar)">↻ Actualizar</button></div>
       </div>
       <div id="contaCuerpo"></div>
@@ -5332,7 +5366,7 @@
       if (cloudOn() && !puede.algo() && !crmAcceso() && obraPerm() === "no") { mostrarSinPermisos(); return; }
       ocultarLogin();
       aplicarPermisos();
-      showPortada();
+      abrirPortal();
       if (recienEntro && PERFIL) showToast(`Hola${PERFIL.full_name ? ", " + PERFIL.full_name.split(" ")[0] : ""}`, "success");
       cloudSync().finally(() => actualizarTasaPopular(false));
       renderTasaPopular(tasaPopular ? "ok" : "buscando");
@@ -5461,8 +5495,56 @@
       if (!res.ok || !j || j.error) throw new Error((j && j.error) || ("Error " + res.status));
       return j;
     }
+
+    // =========================================================================
+    // PORTAL FREEDOM: la entrada general; cada quien elige la sección con la que empieza
+    // =========================================================================
+    const PORTAL_SEC = [
+      { k: "crm", t: "CRM", d: "Clientes, etapas de venta, tareas y seguimiento.", ok: () => crmTabOk(), ir: () => abrirCRM(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>` },
+      { k: "cpq", t: "CPQ", d: "Cotizaciones, propuestas y sometimientos de sistemas solares.", ok: () => !cloudOn() || puede.algo(), ir: () => showPortada(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 8h18M3 12h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg>` },
+      { k: "obra", t: "Construcción", d: "Proyectos ganados, datos de la obra y calendario de instalación.", ok: () => obraPerm() !== "no", ir: () => abrirObra(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10M12.5 6l5.5 5.5M4 20l8.5-8.5M15 3l6 6-2.5 2.5-6-6z"/></svg>` },
+      { k: "conta", t: "Contabilidad", d: "Presupuestos de cada cliente y documentos contables.", ok: () => contaPerm(), ir: () => abrirConta(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>` }
+    ];
+    const portalSecciones = () => PORTAL_SEC.filter(x => { try { return x.ok(); } catch (e) { return false; } });
+    function portalTitulo(cual) {
+      const t = document.getElementById("fegCabTit"), sub = document.getElementById("fegCabSub"); if (!t) return;
+      if (cual === "cpq") { t.innerHTML = 'Freedom <span style="color:#ffab00">CPQ</span>'; sub.textContent = "Configure · Price · Quote"; sub.hidden = false; }
+      else { t.innerHTML = 'Portal <span style="color:#ffab00">Freedom</span>'; sub.textContent = ""; sub.hidden = true; }
+    }
+    function abrirPortal() {
+      const S = portalSecciones();
+      if (S.length === 1) { S[0].ir(); return; }
+      flushSave(); ocultarVistas(); portalTitulo(null);
+      const v = document.getElementById("portalView"); v.style.display = "";
+      document.getElementById("btnBackHome").style.display = "none";
+      const nombre = PERFIL && PERFIL.full_name ? PERFIL.full_name.split(" ")[0] : "";
+      document.getElementById("portalHola").textContent = nombre ? `Hola, ${nombre}. ¿Con qué quieres empezar?` : "¿Con qué quieres empezar?";
+      // El mismo interruptor de las secciones, grande y en el centro
+      const sw = document.getElementById("fegSistemas"), ok = new Set(S.map(x => x.k));
+      document.getElementById("portalSis").appendChild(sw);
+      sw.hidden = false; sw.classList.add("en-portal"); sw.style.transform = ""; sw.style.transition = "";
+      sw.querySelectorAll("button").forEach(b => { b.hidden = !ok.has(b.dataset.s); b.classList.remove("on"); b.setAttribute("aria-selected", "false"); b.setAttribute("onclick", `portalIr('${b.dataset.s}')`); });
+      document.body.classList.remove("sis-on", "crm-abierto");
+      animarEntrada(v); window.scrollTo({ top: 0 });
+    }
+    // Al elegir: el interruptor viaja del centro a la esquina izquierda
+    function portalIr(k) {
+      const x = PORTAL_SEC.find(s => s.k === k); if (!x) return;
+      const sw = document.getElementById("fegSistemas"), enPortal = sw.classList.contains("en-portal");
+      const r1 = enPortal ? sw.getBoundingClientRect() : null;
+      sw.querySelectorAll("button").forEach(b => b.setAttribute("onclick", `sisIr('${b.dataset.s}')`));
+      x.ir();
+      if (!r1 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r2 = sw.getBoundingClientRect(); if (!r2.width || sw.hidden) return;
+      const dx = r1.left - r2.left, dy = r1.top - r2.top, sc = r1.width / r2.width;
+      sw.style.transformOrigin = "top left"; sw.style.transition = "none";
+      sw.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`;
+      sw.getBoundingClientRect();
+      requestAnimationFrame(() => { sw.style.transition = "transform 560ms cubic-bezier(.2,.8,.2,1)"; sw.style.transform = ""; });
+      setTimeout(() => { sw.style.transition = ""; sw.style.transformOrigin = ""; }, 650);
+    }
     function ocultarVistas() {
-      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       sisMostrar(null);
       document.getElementById("liveBar").style.display = "none";
     }
@@ -7032,20 +7114,20 @@
     const esIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     function appBoton() { const b = document.getElementById("btnInstalarApp"); if (b) b.hidden = appInstalada() || !(fegInstalar || esIphone()); }
     addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); fegInstalar = e; appBoton(); });
-    addEventListener("appinstalled", () => { fegInstalar = null; appBoton(); showToast("¡Listo! Freedom CPQ quedó instalada como app", "success"); });
+    addEventListener("appinstalled", () => { fegInstalar = null; appBoton(); showToast("¡Listo! Portal Freedom quedó instalado como app", "success"); });
     addEventListener("DOMContentLoaded", appBoton); setTimeout(appBoton, 1500);
     async function instalarApp() {
       const m = document.getElementById("fegTema"); if (m) m.classList.remove("abierto");
       if (fegInstalar) { fegInstalar.prompt(); try { await fegInstalar.userChoice; } catch (e) { } fegInstalar = null; appBoton(); return; }
       if (esIphone()) {
         const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "appIos";
-        d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="appIosT"><h4 id="appIosT">Instalar Freedom CPQ en el iPhone</h4>
+        d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="appIosT"><h4 id="appIosT">Instalar Portal Freedom en el iPhone</h4>
           <ol class="app-ios"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> <span class="ic">⬆︎</span> (abajo en el centro, o arriba en el iPad).</li><li>Baja y toca <b>"Agregar a inicio"</b>.</li><li>Toca <b>Agregar</b>. El ícono de Freedom queda en tu pantalla de inicio.</li></ol>
           <div style="text-align:right;margin-top:12px"><button type="button" class="crm-btn pri" onclick="document.getElementById('appIos').remove()">Entendido</button></div></div>`;
         d.addEventListener("click", e => { if (e.target === d) d.remove(); });
         document.body.appendChild(d); return;
       }
-      showToast("En este navegador abre el menú (⋮) y elige \"Instalar Freedom CPQ\" o \"Agregar a pantalla de inicio\"", "info");
+      showToast("En este navegador abre el menú (⋮) y elige \"Instalar Portal Freedom\" o \"Agregar a pantalla de inicio\"", "info");
     }
     // Sin internet: todo se guarda en este equipo y se sube solo al volver la conexión
     function offAviso() {
@@ -7253,7 +7335,7 @@
     // =========================================================================
     // 📄 CONTABILIDAD: los presupuestos (Excel) de todas las propuestas en un solo lugar
     // =========================================================================
-    const CONTA = { lista: null, error: null, filtro: "", est: "", tipo: "", lote: null, abiertos: new Set() };
+    const CONTA = { lista: null, error: null, filtro: "", est: "", tipo: "", lote: null, abiertos: new Set(), vista: null };
     const PRESU_EST = { completo: ["Completo", "#16a34a"], parcial: ["Parcial", "#f59e0b"], revisar: ["Por revisar", "#dc2626"], revisado: ["Revisado", "#2563eb"] };
     function contaPerm() { return !cloudOn() || (PERFIL && PERFIL.active !== false && (PERFIL.role === "admin" || PERFIL.role === "contabilidad")) || puede.verCostos(); }
     const contaVisible = () => { const v = document.getElementById("contaView"); return v && v.style.display !== "none"; };
@@ -7261,7 +7343,7 @@
     const rdf = (n) => n == null || n === "" ? "—" : "RD$" + Math.round(+n).toLocaleString("en-US");
     async function abrirConta() {
       if (!contaPerm()) { showToast("No tienes acceso a Contabilidad", "info"); return; }
-      flushSave(); ocultarVistas();
+      flushSave(); ocultarVistas(); CONTA.vista = null;
       const v = document.getElementById("contaView"); v.style.display = ""; animarEntrada(v);
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 }); sisMostrar("conta");
@@ -7291,11 +7373,22 @@
     function contaPintar() {
       if (!contaVisible()) return;
       const box = document.getElementById("contaCuerpo"), L = CONTA.lista;
+      if (!CONTA.vista) {
+        const nC = L ? contaGrupos(L).length : 0;
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada">
+          <button type="button" class="feg-opcion group" onclick="CONTA.vista='presu';contaPintar();window.scrollTo({top:0})">
+            <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/><path d="M15.5 15.5h1.5"/></svg></span>
+            <span class="feg-opcion-titulo">Presupuestos</span>
+            <span class="feg-opcion-texto">Los presupuestos de cada cliente: materiales, totales y precio final.</span>
+            <span class="feg-opcion-pie"><span>${L === null ? "Cargando…" : `${nC} cliente${nC === 1 ? "" : "s"} · ${L.length} presupuesto${L.length === 1 ? "" : "s"}`}</span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
+          </button></div>`;
+        return;
+      }
       if (CONTA.error === "falta") { box.innerHTML = `<div class="crm-st-vacio">Falta instalar la tabla de presupuestos en Supabase (código <b>presupuestos.sql</b>).</div>`; return; }
       if (L === null) { box.innerHTML = `<div class="crm-st-vacio">Cargando presupuestos…</div>`; return; }
       const G = contaGrupos(L), enl = G.filter(g => g.lista.some(p => p.crm_id)).length;
       const tipos = [...new Set(L.map(p => p.tipo).filter(Boolean))].sort();
-      box.innerHTML = `<div class="obra-kpis">${[["", "Clientes", G.length, "con presupuesto"], ["", "Presupuestos", L.length, "contando variantes"], ["", "En el CRM", enl, "clientes enlazados"], ["revisar", "Por revisar", L.filter(p => p.estado === "revisar" || p.estado === "parcial").length, "les falta algún dato"]]
+      box.innerHTML = `<button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista=null;contaTodos()">← Contabilidad</button><h3 class="conta-sec-t">Presupuestos</h3><div class="obra-kpis">${[["", "Clientes", G.length, "con presupuesto"], ["", "Presupuestos", L.length, "contando variantes"], ["", "En el CRM", enl, "clientes enlazados"], ["revisar", "Por revisar", L.filter(p => p.estado === "revisar" || p.estado === "parcial").length, "les falta algún dato"]]
           .map(([k, t, v, sub]) => `<button type="button" class="obra-kpi${CONTA.est === k && k ? " on" : ""}" style="--c:${k ? PRESU_EST[k][1] : "#64748b"}" ${k ? `onclick="CONTA.est=CONTA.est?'':'${k}';contaPintar()"` : `onclick="contaTodos()"`}><span>${t}</span><b>${v}</b><small>${sub}</small></button>`).join("")}</div>
         <div class="conta-bar"><input type="search" class="crm-in" placeholder="Buscar cliente, provincia o equipo…" value="${crmE(CONTA.filtro)}" oninput="CONTA.filtro=this.value;CONTA.cerradoAuto=false;contaPintarTabla()" aria-label="Buscar">
           <select class="crm-in" onchange="CONTA.tipo=this.value;contaPintar()" aria-label="Tipo"><option value="">Todos los tipos</option>${tipos.map(t => `<option${CONTA.tipo === t ? " selected" : ""}>${crmE(t)}</option>`).join("")}</select>
@@ -7688,7 +7781,9 @@
     }
     // Pestañas de entrada CPQ | CRM (solo administradores)
     function sisMostrar(cual) {
+      portalTitulo(cual);
       const s = document.getElementById("fegSistemas"); if (!s) return;
+      if (cual && s.classList.contains("en-portal")) { s.classList.remove("en-portal"); s.querySelectorAll("button").forEach(b => b.setAttribute("onclick", `sisIr('${b.dataset.s}')`)); }
       const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo(), okConta = contaPerm();
       s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) + (okConta ? 1 : 0) >= 2));
       s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); if (b.dataset.s === "conta") b.hidden = !okConta; });
@@ -8912,7 +9007,7 @@
       } catch (e) { err.textContent = String(e.message || e); btn.disabled = false; btn.textContent = txt; }
     }
     function mostrarCredenciales(nombre, email, clave) {
-      const texto = `Freedom CPQ\nUsuario: ${email}\nContraseña: ${clave}\nEntra a la plataforma y cambia tu contraseña desde el menú de tu usuario.`;
+      const texto = `Portal Freedom\nUsuario: ${email}\nContraseña: ${clave}\nEntra a la plataforma y cambia tu contraseña desde el menú de tu usuario.`;
       abrirModal(`<h3>Usuario creado</h3><p class="sub">Comparte estos datos con ${escapeHtml(nombre)}. Después podrá cambiar su contraseña.</p>
         <div class="feg-credenciales"><b>Usuario:</b> ${escapeHtml(email)}<br><b>Contraseña:</b> ${escapeHtml(clave)}</div>
         <div class="botones"><button type="button" class="feg-btn-sec" onclick='navigator.clipboard.writeText(${JSON.stringify(texto)}).then(() => showToast("Copiado", "success"))'>Copiar</button>
@@ -8970,8 +9065,9 @@
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaGuardado() === "auto") aplicarTema(true); });
 
     function showPortada() {
-      if (cloudOn() && SESION && !puede.algo()) { if (crmTabOk()) { abrirCRM(); return; } if (obraPerm() !== "no") { abrirObra(); return; } }
+      if (cloudOn() && SESION && !puede.algo()) { abrirPortal(); return; }
       flushSave();
+      { const pv = document.getElementById("portalView"); if (pv) pv.style.display = "none"; }
       document.getElementById("portadaView").style.display = "";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
@@ -8979,7 +9075,7 @@
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "none";
       document.getElementById("liveBar").style.display = "none";
-      document.getElementById("btnBackHome").style.display = "none";
+      { const bb = document.getElementById("btnBackHome"); const varias = portalSecciones().length > 1; bb.style.display = varias ? "" : "none"; if (varias) document.getElementById("btnBackHomeTxt").textContent = "Portal"; }
       animarEntrada(document.getElementById("portadaView"));
       sisMostrar("cpq");
       const hero = document.getElementById("fegHeroPortada");
@@ -9153,6 +9249,8 @@
       if (b) b.textContent = ns === 1 ? "1 trabajado" : `${ns} trabajados`;
     }
     function volverAtras() {
+      const vis = (id) => { const e = document.getElementById(id); return e && e.style.display !== "none"; };
+      if (vis("portadaView") || vis("crmView") || vis("obraView") || vis("contaView")) { abrirPortal(); return; }
       if (document.getElementById("editorView").style.display !== "none" && CRM.volverDeCot && crmAcceso()) { abrirCRM(); return; }
       if (document.getElementById("editorView").style.display !== "none" && puede.verPropuestas()) showHome(); else showPortada();
     }
@@ -10994,7 +11092,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-presupuestos2";
+    const APP_VER = "2026-12-14-portal2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
