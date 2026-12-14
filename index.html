@@ -2105,6 +2105,51 @@
     .crm-inv-fila { display: grid; grid-template-columns: 1fr 96px 32px; gap: 8px; align-items: center; margin-bottom: 6px; }
     .crm-inv-fila .crm-x, .crm-inv-fila .crm-x-v { width: 32px; height: 32px; } .crm-inv-mas { margin-top: 2px; }
     @media (max-width: 640px) { .crm-inv-fila { grid-template-columns: 1fr 70px 32px; } }
+    #contaView { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; }
+    .conta-bar { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; } .conta-suma { font: 700 12.5px Inter, sans-serif; color: #475569; white-space: nowrap; }
+
+    .conta-clis { display: flex; flex-direction: column; gap: 8px; }
+    .conta-cli { background: #fff; border: 1px solid rgb(15 23 42 / .08); border-radius: 14px; overflow: hidden; transition: box-shadow .2s ease-out, border-color .2s ease-out; }
+    .conta-cli.ab { border-color: rgb(245 158 11 / .45); box-shadow: 0 6px 18px -12px rgb(15 23 42 / .35); }
+    .conta-cli-h, .conta-var { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; cursor: pointer; }
+    .conta-cli-h .crm-ini { flex: none; }
+    .conta-cli-h .tx, .conta-var .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .conta-cli-h .tx b, .conta-var .tx b { font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .conta-cli-h .tx small, .conta-var .tx small { color: #64748b; font-size: 12px; }
+    .conta-cli-h .pr, .conta-var .pr { font-weight: 600; color: #0f172a; text-align: right; white-space: nowrap; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+    .conta-var .pr small { font-weight: 500; color: #94a3b8; font-size: 11px; }
+    .conta-cli-h .fl { color: #94a3b8; font-size: 20px; transition: transform .2s ease-out; }
+    .conta-cli.ab .conta-cli-h .fl { transform: rotate(90deg); }
+    .conta-et { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); white-space: nowrap; }
+    .conta-et.nada { --c: #94a3b8; }
+    .conta-cli-b { border-top: 1px solid rgb(15 23 42 / .06); background: #fafaf9; padding: 4px 0; animation: contaAb .2s ease-out; }
+    @keyframes contaAb { from { opacity: 0; transform: translateY(-4px); } }
+    .conta-var { padding: 10px 16px 10px 64px; }
+    .conta-var .fl { font-size: 12px; font-weight: 600; color: #b45309; padding: 4px 10px; border-radius: 8px; border: 1px solid rgb(180 83 9 / .25); }
+    .conta-cli-h:active, .conta-var:active { transform: scale(.99); }
+    @media (hover: hover) and (pointer: fine) { .conta-cli-h:hover, .conta-var:hover { background: rgb(245 158 11 / .06); } }
+    .conta-cli-h:focus-visible, .conta-var:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+    @media (max-width: 640px) { .conta-cli-h .pr { display: none; } .conta-var { padding-left: 16px; } .conta-cli-h { gap: 10px; } }
+    @media (prefers-reduced-motion: reduce) { .conta-cli-b { animation: none; } .conta-cli-h .fl { transition: none; } }
+    html[data-tema="oscuro"] .conta-cli { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .conta-cli-b { background: #181818; border-color: #2a2a2a; }
+    html[data-tema="oscuro"] .conta-cli-h .tx b, html[data-tema="oscuro"] .conta-var .tx b, html[data-tema="oscuro"] .conta-cli-h .pr, html[data-tema="oscuro"] .conta-var .pr { color: #ececea; }
+    .conta-tabla { overflow-x: auto; background: #fff; border: 1px solid rgb(15 23 42 / .08); border-radius: 14px; }
+    .conta-tabla table { width: 100%; border-collapse: collapse; font-size: 13px; } .conta-tabla th { text-align: left; font: 700 10.5px Inter, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #94a3b8; padding: 10px 12px; border-bottom: 1px solid #eef1f4; white-space: nowrap; }
+    .conta-tabla td { padding: 9px 12px; border-bottom: 1px solid #f4f5f7; color: #334155; vertical-align: top; } .conta-tabla tr:last-child td { border-bottom: 0; } .conta-tabla .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .conta-tabla td small { display: block; font-size: 11px; color: #94a3b8; } .conta-tabla td b { color: #0f172a; } .conta-tabla tbody tr { cursor: pointer; transition: background-color 120ms ease-out; } .conta-tabla tr.ya td { opacity: .55; }
+    @media (hover: hover) and (pointer: fine) { .conta-tabla tbody tr:hover { background: #fffaf0; } }
+    .conta-tabla.mini { border-radius: 10px; } .conta-tabla.mini tbody tr { cursor: default; }
+    .conta-est { font-style: normal; font: 700 10.5px Inter, sans-serif; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 75%, #000); }
+    .conta-final { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fffaf0; font-size: 13px; color: #334155; } .conta-final b { font-size: 16px; color: #0f172a; }
+    .conta-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 180px; border: 2px dashed #cbd5e1; border-radius: 14px; cursor: pointer; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
+    .conta-drop b { font-size: 14px; color: #0f172a; } .conta-drop small { color: #64748b; } .conta-drop.sobre { border-color: #f59e0b; background: #fffaf0; }
+    @media (hover: hover) and (pointer: fine) { .conta-drop:hover { border-color: #f59e0b; } }
+    .conta-res { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .conta-res span { font-size: 12.5px; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c, #0f172a) 8%, #fff); color: color-mix(in srgb, var(--c, #0f172a) 80%, #000); }
+    @media (max-width: 640px) { #contaView { padding: 0 12px 30px; } .conta-bar { grid-template-columns: 1fr 1fr; } .conta-bar input { grid-column: 1 / -1; } }
+    html[data-tema="oscuro"] .conta-tabla { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .conta-tabla td { color: #d4d4d0; border-color: #2a2a2a; } html[data-tema="oscuro"] .conta-tabla td b { color: #f1f1ee; } html[data-tema="oscuro"] .conta-tabla th { border-color: #2c2c2c; }
+    html[data-tema="oscuro"] .conta-est { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: color-mix(in srgb, var(--c) 60%, #fff); } html[data-tema="oscuro"] .conta-final { background: #2a2416; color: #d4d4d0; } html[data-tema="oscuro"] .conta-final b { color: #f1f1ee; }
+    html[data-tema="oscuro"] .conta-drop b { color: #f1f1ee; } html[data-tema="oscuro"] .conta-res span { background: color-mix(in srgb, var(--c, #fff) 14%, #1e1e1e); color: color-mix(in srgb, var(--c, #fff) 60%, #fff); }
+    @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] .conta-tabla tbody tr:hover { background: #262116; } }
   </style>
 
   <style>
@@ -2861,6 +2906,7 @@
         <button type="button" role="tab" data-s="crm" onclick="sisIr('crm')">CRM <i id="sisCrmAviso" hidden></i></button>
         <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')">CPQ</button>
         <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg></button>
+        <button type="button" role="tab" data-s="conta" class="sis-martillo" onclick="sisIr('conta')" title="Contabilidad" aria-label="Contabilidad" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
       </div>
     </div>
 
@@ -2959,6 +3005,15 @@
     </div>
 
     <!-- ===================== CRM (solo administradores) ===================== -->
+    <!-- ===================== 📄 CONTABILIDAD ===================== -->
+    <div id="contaView" class="no-print" style="display:none">
+      <div class="obra-top">
+        <div class="obra-tit"><span class="ic" aria-hidden="true">📄</span><div><h2>Contabilidad</h2><small>Presupuestos anteriores de cada cliente</small></div></div>
+        <div class="obra-acc"><button type="button" class="crm-btn" onclick="contaCargar(true).then(contaPintar)">↻ Actualizar</button></div>
+      </div>
+      <div id="contaCuerpo"></div>
+    </div>
+
     <!-- ===================== 🔨 CONSTRUCCIÓN ===================== -->
     <div id="obraView" class="no-print" style="display:none">
       <div class="obra-top">
@@ -5404,7 +5459,7 @@
       return j;
     }
     function ocultarVistas() {
-      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       sisMostrar(null);
       document.getElementById("liveBar").style.display = "none";
     }
@@ -7118,6 +7173,246 @@
           ${filas.length > 1 ? `<button type="button" class="crm-x" title="Quitar este inversor" onclick="crmEqInvQuitar('${id}',${i},${j})">×</button>` : `<span class="crm-x-v"></span>`}</div>`).join("")}
         <button type="button" class="crm-btn chico crm-inv-mas" onclick="crmEqInvAgregar('${id}',${i})">+ Agregar inversor</button></div>`;
     }
+    // Lee un Excel de presupuesto (hoja "Modelo", bloque "Cotización de Gastos") y saca lo que necesita contabilidad
+    function presuExtraer(XLSX, buf, archivo, fechaArchivo) {
+      const r = { archivo, fecha_archivo: fechaArchivo || null, faltan: [] };
+      const base = archivo.replace(/\.xlsx?$/i, "").replace(/\s*-\s*copia(\s*\(\d+\))?$/i, (m) => { r.esCopia = true; return ""; });
+      const m = base.match(/^(.*?)(?:\s*-\s*(.+))?$/);
+      r.cliente = (m[1] || base).replace(/[\s.]+$/, "").trim() || base;
+      r.variante = ((m[2] || "") + (r.esCopia ? " (copia)" : "")).trim();
+      const num = (v) => { if (v == null || v === "") return null; const n = typeof v === "number" ? v : parseFloat(String(v).replace(/[^\d.\-]/g, "")); return isFinite(n) ? n : null; };
+      let wb;
+      try { wb = XLSX.read(buf, { type: "array", cellDates: true }); } catch (e) { r.faltan.push("no se pudo leer el archivo"); r.estado = "revisar"; return r; }
+      const hoja = (n) => wb.Sheets[n];
+      const ws = hoja("Modelo") || hoja(wb.SheetNames[0]);
+      const rango = (w) => w && w["!ref"] ? XLSX.utils.decode_range(w["!ref"]) : { s: { r: 0, c: 0 }, e: { r: -1, c: -1 } };
+      const cel = (w, rr, cc) => { const x = w && w[XLSX.utils.encode_cell({ r: rr, c: cc })]; return x ? (x.v instanceof Date ? x.v : x.v) : null; };
+      const buscar = (w, etq, desdeCol = 0) => {
+        const R = rango(w), e = etq.toLowerCase();
+        for (let rr = R.s.r; rr <= R.e.r; rr++) for (let cc = Math.max(desdeCol, R.s.c); cc <= R.e.c; cc++) { const v = cel(w, rr, cc); if (typeof v === "string" && v.trim().toLowerCase().startsWith(e)) return { r: rr, c: cc, v: v.trim() }; }
+        return null;
+      };
+      const derecha = (w, p) => { if (!p) return null; for (let cc = p.c + 1; cc <= p.c + 5; cc++) { const v = cel(w, p.r, cc); if (v != null && v !== "") return v; } return null; };
+      const val = (etq, desde) => derecha(ws, buscar(ws, etq, desde));
+      const cab = buscar(ws, "Cotización de Gastos");
+      if (!cab) r.faltan.push("cotización de gastos");
+      else {
+        const col = cab.c, items = [];
+        for (let rr = cab.r + 2; rr < cab.r + 30; rr++) {
+          const mat = cel(ws, rr, col);
+          if (typeof mat === "string" && /^gasto total/i.test(mat.trim())) break;
+          const pu = num(cel(ws, rr, col + 1)), cant = num(cel(ws, rr, col + 2)), tot = num(cel(ws, rr, col + 3));
+          if (mat && (tot || (cant && pu))) items.push({ material: String(mat).replace(/\s+/g, " ").trim(), pu, cant, total: tot });
+        }
+        r.items = items;
+        const T = {};
+        const gt = buscar(ws, "Gasto Total", col), gtm = buscar(ws, "Gasto Total +", col);
+        T.gasto_total = gt && (!gtm || gt.r !== gtm.r) ? num(derecha(ws, gt)) : null;
+        [["con_margen", "Gasto Total +"], ["om", "O&M"], ["total_ejecucion", "Total por ejecución"], ["precio_standard", "Precio Standard"], ["precio_preferencial", "Precio Preferencial"], ["precio_consensuado", "Precio Consensuado"]]
+          .forEach(([k, e]) => { T[k] = num(val(e, col)); });
+        let eleg = null;
+        [["standard", "Precio Standard"], ["preferencial", "Precio Preferencial"], ["consensuado", "Precio Consensuado"]].forEach(([k, e]) => { const p = buscar(ws, e, col); if (p && num(cel(ws, p.r, 11)) === 1) eleg = k; });
+        const h1 = hoja("Hoja1");
+        if (!eleg && h1) [["standard", "Precio Standard"], ["preferencial", "Precio Preferencial"], ["consensuado", "Precio Consensuado"]].forEach(([k, e]) => { const p = buscar(h1, e); if (p && num(cel(h1, p.r, 0)) === 1) eleg = k; });
+        T.elegido = eleg;
+        r.totales = T;
+        r.precio_tipo = eleg || (T.precio_standard ? "standard" : null);
+        r.precio_final = eleg ? T["precio_" + eleg] : (T.precio_standard || T.total_ejecucion || null);
+        if (!T.total_ejecucion && !r.precio_final) r.faltan.push("total");
+        // el "consensuado" de la plantilla queda con un número viejo si no se eligió: no se usa
+        if (eleg !== "consensuado") delete T.precio_consensuado;
+        if (h1) {
+          const mo = buscar(h1, "Mano de obra");
+          if (mo) for (let rr = mo.r + 1; rr <= mo.r + 3; rr++) { const lab = cel(h1, rr, mo.c); if (lab === "US") r.mano_obra_usd = num(cel(h1, rr, mo.c + 1)); if (lab === "RD") r.mano_obra_dop = num(cel(h1, rr, mo.c + 1)); }
+        }
+      }
+      r.provincia = val("Provincia") ? String(val("Provincia")).trim() : null;
+      r.tasa = num(val("Venta del dólar"));
+      const cp = buscar(ws, "Cant paneles");
+      if (cp) { const mw = cp.v.match(/(\d{3})\s*W/i); r.panel_w = mw ? +mw[1] : null; r.paneles = num(derecha(ws, cp)); }
+      const pf = num(val("Potencia final")); r.kwp = pf ? Math.round(pf / 10) / 100 : null;
+      r.consumo = num(val("Energía de diseño")) || num(val("Mejor Promedio"));
+      // tipo: por los materiales (la plantilla siempre dice "inyección a red")
+      const bat = (r.items || []).some(i => /^bat|bater|litio|pytes|soluna|lifepo|kwh/i.test(i.material) && (i.total || 0) > 0);
+      r.tipo = /sin bater/i.test(r.variante) ? "Híbrido sin batería" : bat ? "Híbrido con batería" : /h[ií]brid/i.test(r.variante) ? "Híbrido" : "Inyección a red";
+      r.cuota_5a_dop = num(val("CUOTA MENSUAL"));
+      r.ley57_usd = num(val("ACREDITACIÓN LEY"));
+      if (!r.kwp) r.faltan.push("kWp");
+      if (!r.items || !r.items.length) r.faltan.push("materiales");
+      r.estado = r.faltan.some(x => x === "total" || /no se pudo/.test(x)) ? "revisar" : r.faltan.length ? "parcial" : "completo";
+      // huella: mismo cliente + mismos materiales y totales = mismo presupuesto (no se sube dos veces)
+      const txt = JSON.stringify([r.cliente.toLowerCase(), (r.items || []).map(i => [i.material, i.cant, Math.round(i.total || 0)]), Math.round((r.totales || {}).total_ejecucion || 0), Math.round(r.precio_final || 0)]);
+      let h = 0x811c9dc5; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      let h2 = 5381; for (let i = 0; i < txt.length; i++) h2 = (Math.imul(h2, 33) ^ txt.charCodeAt(i)) >>> 0;
+      r.huella = h.toString(36) + h2.toString(36);
+      return r;
+    }
+    // =========================================================================
+    // 📄 CONTABILIDAD: los presupuestos (Excel) de todas las propuestas en un solo lugar
+    // =========================================================================
+    const CONTA = { lista: null, error: null, filtro: "", est: "", tipo: "", lote: null, abiertos: new Set() };
+    const PRESU_EST = { completo: ["Completo", "#16a34a"], parcial: ["Parcial", "#f59e0b"], revisar: ["Por revisar", "#dc2626"], revisado: ["Revisado", "#2563eb"] };
+    function contaPerm() { return !cloudOn() || (PERFIL && PERFIL.active !== false && (PERFIL.role === "admin" || PERFIL.role === "contabilidad")) || puede.verCostos(); }
+    const contaVisible = () => { const v = document.getElementById("contaView"); return v && v.style.display !== "none"; };
+    const usd = (n) => n == null || n === "" ? "—" : "US$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rdf = (n) => n == null || n === "" ? "—" : "RD$" + Math.round(+n).toLocaleString("en-US");
+    async function abrirConta() {
+      if (!contaPerm()) { showToast("No tienes acceso a Contabilidad", "info"); return; }
+      flushSave(); ocultarVistas();
+      const v = document.getElementById("contaView"); v.style.display = ""; animarEntrada(v);
+      document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
+      window.scrollTo({ top: 0 }); sisMostrar("conta");
+      contaPintar(); await contaCargar(); contaPintar();
+    }
+    async function contaCargar(manual) {
+      if (!cloudOn() || !SESION) { CONTA.lista = []; return; }
+      try { CONTA.lista = await cloudFetch("presupuestos?select=*&order=cliente.asc&limit=5000") || []; CONTA.error = null; if (manual) showToast("Presupuestos actualizados", "success"); }
+      catch (e) { CONTA.lista = []; CONTA.error = /42P01|404|presupuestos/i.test(String(e.message)) ? "falta" : String(e.message || e); }
+    }
+    function contaFiltrados() {
+      const t = crmNorm(CONTA.filtro || "");
+      return (CONTA.lista || []).filter(p => (!CONTA.est || p.estado === CONTA.est) && (!CONTA.tipo || p.tipo === CONTA.tipo) &&
+        (!t || crmNorm([p.cliente, p.variante, p.archivo, p.provincia, p.tipo].join(" ")).includes(t)));
+    }
+    // Etapa del CRM de un presupuesto: la que quedó guardada al cargarlo, o la actual si quien mira tiene el CRM
+    function contaEtapa(p) {
+      let k = p.crm_etapa;
+      if (p.crm_id && crmAcceso() && CRM.recs && CRM.recs[p.crm_id]) k = CRM.recs[p.crm_id].etapa || k;
+      return k && CRM_ET[k] ? CRM_ET[k] : null;
+    }
+    function contaGrupos(F) {
+      const m = new Map();
+      F.forEach(p => { const k = p.crm_id || crmNorm(p.cliente); if (!m.has(k)) m.set(k, { k, cliente: p.cliente, lista: [] }); m.get(k).lista.push(p); });
+      return [...m.values()].sort((a, b) => crmNorm(a.cliente).localeCompare(crmNorm(b.cliente)));
+    }
+    function contaPintar() {
+      if (!contaVisible()) return;
+      const box = document.getElementById("contaCuerpo"), L = CONTA.lista;
+      if (CONTA.error === "falta") { box.innerHTML = `<div class="crm-st-vacio">Falta instalar la tabla de presupuestos en Supabase (código <b>presupuestos.sql</b>).</div>`; return; }
+      if (L === null) { box.innerHTML = `<div class="crm-st-vacio">Cargando presupuestos…</div>`; return; }
+      const G = contaGrupos(L), enl = G.filter(g => g.lista.some(p => p.crm_id)).length;
+      const tipos = [...new Set(L.map(p => p.tipo).filter(Boolean))].sort();
+      box.innerHTML = `<div class="obra-kpis">${[["", "Clientes", G.length, "con presupuesto"], ["", "Presupuestos", L.length, "contando variantes"], ["", "En el CRM", enl, "clientes enlazados"], ["revisar", "Por revisar", L.filter(p => p.estado === "revisar" || p.estado === "parcial").length, "les falta algún dato"]]
+          .map(([k, t, v, sub]) => `<button type="button" class="obra-kpi${CONTA.est === k && k ? " on" : ""}" style="--c:${k ? PRESU_EST[k][1] : "#64748b"}" ${k ? `onclick="CONTA.est=CONTA.est?'':'${k}';contaPintar()"` : "tabindex=\"-1\""}><span>${t}</span><b>${v}</b><small>${sub}</small></button>`).join("")}</div>
+        <div class="conta-bar"><input type="search" class="crm-in" placeholder="Buscar cliente, provincia o equipo…" value="${crmE(CONTA.filtro)}" oninput="CONTA.filtro=this.value;contaPintarTabla()" aria-label="Buscar">
+          <select class="crm-in" onchange="CONTA.tipo=this.value;contaPintar()" aria-label="Tipo"><option value="">Todos los tipos</option>${tipos.map(t => `<option${CONTA.tipo === t ? " selected" : ""}>${crmE(t)}</option>`).join("")}</select>
+          <span class="conta-suma" id="contaSuma"></span></div>
+        <div id="contaTabla"></div>`;
+      contaPintarTabla();
+    }
+    function contaAbrir(k) { CONTA.abiertos.has(k) ? CONTA.abiertos.delete(k) : CONTA.abiertos.add(k); contaPintarTabla(); }
+    function contaPintarTabla() {
+      const box = document.getElementById("contaTabla"); if (!box) return;
+      const t = crmNorm(CONTA.filtro || "");
+      const F = (CONTA.lista || []).filter(p => (!CONTA.est || p.estado === CONTA.est || (CONTA.est === "revisar" && p.estado === "parcial")) && (!CONTA.tipo || p.tipo === CONTA.tipo) &&
+        (!t || crmNorm([p.cliente, p.crm_nombre, p.variante, p.provincia, p.tipo, (p.items || []).map(i => i.material).join(" ")].join(" ")).includes(t)));
+      const G = contaGrupos(F), s = document.getElementById("contaSuma");
+      if (s) s.textContent = `${G.length} cliente${G.length === 1 ? "" : "s"} · ${F.length} presupuesto${F.length === 1 ? "" : "s"}`;
+      if (!G.length) { box.innerHTML = `<div class="crm-st-vacio">${(CONTA.lista || []).length ? "Ningún cliente coincide." : "Todavía no hay presupuestos cargados."}</div>`; return; }
+      const abierto = (g) => CONTA.abiertos.has(g.k) || (t && G.length <= 3);
+      box.innerHTML = `<div class="conta-clis">${G.map(g => {
+        const p0 = g.lista[0], et = contaEtapa(p0), precios = g.lista.map(p => +p.precio_final).filter(x => x > 0), ab = abierto(g);
+        const rango = !precios.length ? "—" : Math.min(...precios) === Math.max(...precios) ? usd(precios[0]) : `${usd(Math.min(...precios))} – ${usd(Math.max(...precios))}`;
+        const prov = [...new Set(g.lista.map(p => p.provincia).filter(Boolean))].join(", ");
+        return `<div class="conta-cli${ab ? " ab" : ""}"><button type="button" class="conta-cli-h" aria-expanded="${ab}" onclick="contaAbrir('${crmE(g.k)}')">
+            <span class="crm-ini">${crmIni(g.cliente)}</span>
+            <span class="tx"><b>${crmE(g.cliente)}</b><small>${crmE(prov || "Sin provincia")} · ${g.lista.length} presupuesto${g.lista.length === 1 ? "" : "s"}</small></span>
+            ${et ? `<em class="conta-et" style="--c:${et.c}">${et.n}</em>` : `<em class="conta-et nada">Sin CRM</em>`}
+            <span class="pr">${rango}</span><span class="fl" aria-hidden="true">›</span></button>
+          ${ab ? `<div class="conta-cli-b">${g.lista.map(p => { const [et2, ec] = PRESU_EST[p.estado] || PRESU_EST.revisar; return `<button type="button" class="conta-var" onclick="contaVer(${+p.id})">
+              <span class="tx"><b>${crmE(p.variante || p.tipo || "Presupuesto")}</b><small>${crmE(p.tipo || "—")} · ${p.kwp != null ? (+p.kwp).toFixed(2) + " kWp" : "— kWp"}${p.fecha_archivo ? " · " + crmFecha(p.fecha_archivo) : ""}</small></span>
+              ${p.estado !== "completo" ? `<em class="conta-est" style="--c:${ec}">${et2}</em>` : ""}<span class="pr">${usd(p.precio_final)}${p.precio_tipo && p.precio_tipo !== "standard" ? `<small>${crmE(p.precio_tipo)}</small>` : ""}</span><span class="fl">Ver</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("")}</div>`;
+    }
+    function contaVer(id) {
+      const p = (CONTA.lista || []).find(x => +x.id === +id); if (!p) return;
+      const T = p.totales || {}, e = crmE, crm = crmAcceso() ? (p.crm_id && CRM.recs[p.crm_id]) || crmTodos().find(o => crmNorm(o.nombre) === crmNorm(p.cliente)) : null;
+      const fila = (t, v) => `<div class="crm-dato"><span>${t}:</span> ${v && v !== "—" ? `<b>${e(v)}</b>` : `<span class="nada">—</span>`}</div>`;
+      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "contaFicha";
+      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="contaFichaT">
+        <header><div><h4 id="contaFichaT">📄 ${e(p.cliente)}${p.variante ? ` · ${e(p.variante)}` : ""}</h4><small>${e(p.archivo || "")}${p.fecha_archivo ? " · " + crmFecha(p.fecha_archivo) : ""}</small></div><button type="button" class="crm-x" title="Cerrar" onclick="contaCerrar()">×</button></header>
+        <div class="cuerpo">
+          <div class="crm-sec"><h4>Resumen</h4><div class="crm-datos">${fila("Tipo", p.tipo)}${fila("Sistema", p.kwp != null ? (+p.kwp).toFixed(2) + " kWp" : "")}${fila("Paneles", p.paneles ? `${p.paneles} × ${p.panel_w || "?"} W` : "")}${fila("Provincia", p.provincia)}${fila("Consumo de diseño", p.consumo ? Math.round(p.consumo) + " kWh/mes" : "")}${fila("Tasa del dólar", p.tasa ? "RD$" + p.tasa : "")}</div></div>
+          <div class="crm-sec"><h4>Materiales y gastos</h4>${(p.items || []).length ? `<div class="conta-tabla mini"><table><thead><tr><th>Material</th><th class="n">P/U</th><th class="n">Cant.</th><th class="n">Total</th></tr></thead><tbody>${p.items.map(i => `<tr><td>${e(i.material)}</td><td class="n">${usd(i.pu)}</td><td class="n">${i.cant ?? "—"}</td><td class="n">${usd(i.total)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="nada">No se encontraron materiales.</p>`}</div>
+          <div class="crm-sec"><h4>Totales</h4><div class="crm-datos">${fila("Gasto total", usd(T.gasto_total))}${fila("Con margen", usd(T.con_margen))}${fila("O&M incluido", usd(T.om))}${fila("Total por ejecución", usd(T.total_ejecucion))}${fila("Precio standard", usd(T.precio_standard))}${fila("Precio preferencial", usd(T.precio_preferencial))}${T.precio_consensuado != null ? fila("Precio consensuado", usd(T.precio_consensuado)) : ""}${fila("Mano de obra", p.mano_obra_usd != null ? usd(p.mano_obra_usd) + (p.mano_obra_dop ? " · " + rdf(p.mano_obra_dop) : "") : "")}${fila("Ley 57-07", usd(p.ley57_usd))}${fila("Cuota 5 años", rdf(p.cuota_5a_dop))}</div>
+            <div class="conta-final">Precio final (${e(p.precio_tipo || "standard")}): <b>${usd(p.precio_final)}</b></div></div>
+          <div class="crm-sec"><h4>Control</h4>${(p.faltan || []).length ? `<div class="crm-nota-et gris" style="margin-bottom:10px"><b>No se encontró:</b> ${e(p.faltan.join(", "))}</div>` : ""}
+            <div class="crm-campos"><div class="crm-campo"><label>Estado</label><select class="crm-in" id="ctEst">${Object.entries(PRESU_EST).map(([k, [t]]) => `<option value="${k}"${p.estado === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+            <div class="crm-campo w2"><label>Notas de contabilidad</label><textarea class="crm-in" id="ctNotas" rows="2" placeholder="Factura, pagos, diferencias encontradas…">${e(p.notas || "")}</textarea></div></div>
+            ${crm ? `<button type="button" class="crm-btn chico" onclick="contaCerrar();pendCRM('${e(crm.id)}','propuesta')">Ver cliente en el CRM →</button>` : ""}${p.revisado ? `<small class="obra-mod">Revisado por ${e(p.revisado.quien || "")} · ${crmFecha(p.revisado.t, 1)}</small>` : ""}</div>
+        </div>
+        <footer>${esAdminProp() ? `<button type="button" class="crm-btn" style="color:#e11d48;margin-right:auto" onclick="contaBorrar(${+p.id})">Quitar</button>` : ""}<button type="button" class="crm-btn" onclick="contaCerrar()">Cerrar</button><button type="button" class="crm-btn pri" onclick="contaGuardar(${+p.id})">Guardar</button></footer></div>`;
+      d.addEventListener("click", ev => { if (ev.target === d) contaCerrar(); }); d.addEventListener("keydown", ev => { if (ev.key === "Escape") contaCerrar(); });
+      document.body.appendChild(d); document.body.style.overflow = "hidden";
+    }
+    function contaCerrar() { const d = document.getElementById("contaFicha"); if (d) d.remove(); document.body.style.overflow = ""; }
+    async function contaGuardar(id) {
+      const est = document.getElementById("ctEst").value, notas = document.getElementById("ctNotas").value.trim(), p = CONTA.lista.find(x => +x.id === +id);
+      const cambio = { estado: est, notas, actualizado: new Date().toISOString() };
+      if (est === "revisado" && p.estado !== "revisado") cambio.revisado = { quien: crmYo(), t: new Date().toISOString() };
+      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambio) }); Object.assign(p, cambio); contaCerrar(); contaPintar(); showToast("Guardado", "success"); }
+      catch (e) { showToast("No se pudo guardar: " + String(e.message || e).slice(0, 80), "error"); }
+    }
+    async function contaBorrar(id) {
+      if (!confirm("¿Quitar este presupuesto de la base de datos? El Excel original no se toca.")) return;
+      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); CONTA.lista = CONTA.lista.filter(x => +x.id !== +id); contaCerrar(); contaPintar(); showToast("Quitado", "info"); }
+      catch (e) { showToast("No se pudo quitar", "error"); }
+    }
+    // ---- Importar los Excel: se leen aquí mismo y se suben solo los datos ----
+    async function contaCargarXLSX() {
+      if (window.XLSX) return window.XLSX;
+      await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = () => mal(new Error("No se pudo cargar el lector de Excel (¿hay internet?)")); document.head.appendChild(s); });
+      return window.XLSX;
+    }
+    function contaImportar() {
+      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "contaImp";
+      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="contaImpT">
+        <header><div><h4 id="contaImpT">Importar presupuestos (Excel)</h4><small>Elige todos los Excel que quieras a la vez. Se leen en este equipo y solo se suben sus datos; los repetidos no se suben dos veces.</small></div><button type="button" class="crm-x" title="Cerrar" onclick="contaImpCerrar()">×</button></header>
+        <div class="cuerpo" id="contaImpC"><label class="conta-drop"><input type="file" accept=".xlsx,.xlsm,.xls" multiple hidden onchange="contaLeer(this.files)"><b>Elegir archivos Excel</b><small>o arrástralos aquí</small></label></div>
+        <footer><button type="button" class="crm-btn" onclick="contaImpCerrar()">Cancelar</button><button type="button" class="crm-btn pri" id="contaImpOk" disabled onclick="contaSubir(this)">Guardar en la base de datos</button></footer></div>`;
+      const drop = d.querySelector(".conta-drop");
+      drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("sobre"); });
+      drop.addEventListener("dragleave", () => drop.classList.remove("sobre"));
+      drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("sobre"); contaLeer(e.dataTransfer.files); });
+      document.body.appendChild(d); document.body.style.overflow = "hidden";
+    }
+    function contaImpCerrar() { const d = document.getElementById("contaImp"); if (d) d.remove(); document.body.style.overflow = ""; CONTA.lote = null; }
+    async function contaLeer(files) {
+      const box = document.getElementById("contaImpC"); files = [...(files || [])].filter(f => /\.xls[xm]?$/i.test(f.name));
+      if (!files.length) { showToast("Elige archivos de Excel", "error"); return; }
+      box.innerHTML = `<div class="crm-st-vacio">Preparando el lector…</div>`;
+      let X; try { X = await contaCargarXLSX(); } catch (e) { box.innerHTML = `<div class="crm-st-vacio">${crmE(e.message)}</div>`; return; }
+      const res = [], yaHuellas = new Set((CONTA.lista || []).map(p => p.huella));
+      for (let i = 0; i < files.length; i++) {
+        box.innerHTML = `<div class="crm-st-vacio">Leyendo ${i + 1} de ${files.length}: ${crmE(files[i].name)}</div>`;
+        await new Promise(r => setTimeout(r, 0));
+        let r; try { r = presuExtraer(X, new Uint8Array(await files[i].arrayBuffer()), files[i].name, new Date(files[i].lastModified).toISOString()); } catch (e) { r = { archivo: files[i].name, cliente: files[i].name, estado: "revisar", faltan: ["no se pudo leer: " + String(e.message).slice(0, 60)], huella: "x" + Date.now() + i }; }
+        r.ya = yaHuellas.has(r.huella) || res.some(x => x.huella === r.huella);
+        res.push(r);
+      }
+      CONTA.lote = res;
+      const nuevos = res.filter(r => !r.ya), c = (k) => nuevos.filter(r => r.estado === k).length;
+      box.innerHTML = `<div class="conta-res"><span><b>${res.length}</b> leídos</span><span style="--c:#16a34a"><b>${c("completo")}</b> completos</span><span style="--c:#f59e0b"><b>${c("parcial")}</b> parciales</span><span style="--c:#dc2626"><b>${c("revisar")}</b> por revisar</span><span style="--c:#64748b"><b>${res.length - nuevos.length}</b> ya estaban (no se repiten)</span></div>
+        <div class="conta-tabla mini"><table><thead><tr><th>Archivo</th><th>Cliente</th><th>Tipo</th><th class="n">kWp</th><th class="n">Precio final</th><th>Estado</th></tr></thead><tbody>${res.map(r => `<tr class="${r.ya ? "ya" : ""}"><td>${crmE(r.archivo)}</td><td><b>${crmE(r.cliente)}</b>${r.variante ? `<small>${crmE(r.variante)}</small>` : ""}</td><td>${crmE(r.tipo || "—")}</td><td class="n">${r.kwp != null ? r.kwp.toFixed(2) : "—"}</td><td class="n">${usd(r.precio_final)}</td><td>${r.ya ? `<em class="conta-est" style="--c:#64748b">Ya estaba</em>` : `<em class="conta-est" style="--c:${(PRESU_EST[r.estado] || PRESU_EST.revisar)[1]}">${(PRESU_EST[r.estado] || PRESU_EST.revisar)[0]}</em>${r.faltan && r.faltan.length ? `<small>Falta: ${crmE(r.faltan.join(", "))}</small>` : ""}`}</td></tr>`).join("")}</tbody></table></div>`;
+      const ok = document.getElementById("contaImpOk"); ok.disabled = !nuevos.length; ok.textContent = nuevos.length ? `Guardar ${nuevos.length} en la base de datos` : "Nada nuevo para guardar";
+    }
+    async function contaSubir(btn) {
+      const L = (CONTA.lote || []).filter(r => !r.ya); if (!L.length) return;
+      btn.disabled = true; let n = 0;
+      const campos = ["huella", "cliente", "variante", "archivo", "fecha_archivo", "tipo", "provincia", "kwp", "paneles", "panel_w", "consumo", "items", "totales", "precio_final", "precio_tipo", "mano_obra_usd", "mano_obra_dop", "ley57_usd", "cuota_5a_dop", "tasa", "estado", "faltan"];
+      try {
+        for (let i = 0; i < L.length; i += 25) {
+          btn.textContent = `Guardando ${Math.min(i + 25, L.length)} de ${L.length}…`;
+          const filas = L.slice(i, i + 25).map(r => { const o = { subido_nombre: crmYo() }; campos.forEach(k => { if (r[k] !== undefined) o[k] = r[k]; }); return o; });
+          const out = await cloudFetch("presupuestos?on_conflict=huella", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(filas) });
+          n += (out || []).length;
+        }
+        contaImpCerrar(); await contaCargar(); contaPintar();
+        showToast(`Listo: ${n} presupuesto${n === 1 ? "" : "s"} guardado${n === 1 ? "" : "s"}${L.length - n ? ` (${L.length - n} ya estaban)` : ""}`, "success");
+      } catch (e) {
+        btn.disabled = false; btn.textContent = "Intentar de nuevo";
+        showToast(/42P01|404/.test(String(e.message)) ? "Falta instalar la tabla de presupuestos en Supabase" : "No se pudo guardar: " + String(e.message || e).slice(0, 90), "error");
+      }
+    }
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -7384,9 +7679,9 @@
     // Pestañas de entrada CPQ | CRM (solo administradores)
     function sisMostrar(cual) {
       const s = document.getElementById("fegSistemas"); if (!s) return;
-      const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo();
-      s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) >= 2));
-      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); });
+      const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo(), okConta = contaPerm();
+      s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) + (okConta ? 1 : 0) >= 2));
+      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); if (b.dataset.s === "conta") b.hidden = !okConta; });
       requestAnimationFrame(sisInd);
       document.body.classList.toggle("crm-abierto", cual === "crm");
       // El interruptor CPQ | CRM vive fijo en la esquina superior izquierda, igual en CPQ y CRM y en los dos modos
@@ -7408,7 +7703,7 @@
       });
     }
     addEventListener("resize", () => { clearTimeout(sisAjustar.t); sisAjustar.t = setTimeout(sisAjustar, 80); });
-    function sisIr(cual) { if (cual === "crm") abrirCRM(); else if (cual === "obra") abrirObra(); else showPortada(); }
+    function sisIr(cual) { if (cual === "crm") abrirCRM(); else if (cual === "obra") abrirObra(); else if (cual === "conta") abrirConta(); else showPortada(); }
     function crmAbrir(id) {
       if (CRM.sel !== id) { CRM.editInfo = false; CRM.editEq = null; CRM.editDatos = false; CRM.nuevaAct = false; }
       CRM.sel = id; CRM.tab = CRM.tab || "propuesta";
@@ -8670,7 +8965,7 @@
       document.getElementById("portadaView").style.display = "";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { ["obraView", "contaView"].forEach(x => { const ov = document.getElementById(x); if (ov) ov.style.display = "none"; }); } sisMostrar(null);
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "none";
       document.getElementById("liveBar").style.display = "none";
@@ -8982,7 +9277,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { ["obraView", "contaView"].forEach(x => { const ov = document.getElementById(x); if (ov) ov.style.display = "none"; }); } sisMostrar(null);
       document.getElementById("homeView").style.display = "";
       animarEntrada(document.getElementById("homeView"));
       const hero = document.getElementById("fegHero");
@@ -9002,7 +9297,7 @@
       document.getElementById("portadaView").style.display = "none";
       document.getElementById("usuariosView").style.display = "none";
       document.getElementById("bdView").style.display = "none";
-      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { const ov = document.getElementById("obraView"); if (ov) ov.style.display = "none"; } sisMostrar(null);
+      document.getElementById("clientesView").style.display = "none"; document.getElementById("crmView").style.display = "none"; { ["obraView", "contaView"].forEach(x => { const ov = document.getElementById(x); if (ov) ov.style.display = "none"; }); } sisMostrar(null);
       document.getElementById("homeView").style.display = "none";
       document.getElementById("editorView").style.display = "";
       animarEntrada(document.getElementById("editorView"));
@@ -10689,7 +10984,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-vendedores";
+    const APP_VER = "2026-12-14-presupuestos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
