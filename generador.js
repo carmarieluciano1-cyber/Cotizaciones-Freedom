@@ -1832,6 +1832,8 @@ html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#38383
   // ---------------------------------------------------------------------
   async function abrir(opc) {
     if (window.fegBloqueoVend && window.fegBloqueoVend()) return;   // vendedor con sistema muy grande: precio de ingeniería
+    // Vendedor: la propuesta final solo cuando ingeniería la aprobó y la guardó (si no, se le ofrece la preliminar o pedirla)
+    if (!(opc && (opc.preliminar || opc.soloVer)) && window.fegFiltroPropFinal) { const r = window.fegFiltroPropFinal(); if (r === false) return; if (r === "ver") opc = Object.assign({}, opc, { soloVer: true }); }
     if (typeof flushSave === "function") flushSave();
     if (!currentQuoteId || !currentOptionId) { showToast("Escribe el nombre del cliente para guardar la cotización primero", "error"); return; }
     try { await cargarPlantillas(); } catch (e) { showToast("Falta la carpeta \"propuesta\" en la página (plantillas)", "error"); return; }
