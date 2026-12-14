@@ -13,7 +13,15 @@
   </script>
   <title>Freedom CPQ | Configure · Price · Quote</title>
   <meta name="description" content="Portal de cotizaciones solares y control contable de Freedom Energy Group." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%98%80%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <!-- App instalable (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#2b2b2b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Freedom CPQ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Los efectos al pasar el mouse solo en computadora (en el teléfono no se quedan "pegados") -->
   <script>
@@ -2073,6 +2081,15 @@
     #fegSistemas.feg-sis button.sis-martillo { min-width: 56px; color: #111; }
     #fegSistemas.feg-sis button.sis-martillo svg { display: block; }
     html[data-tema="oscuro"] #fegSistemas.feg-sis button.sis-martillo { color: #f2f2f0; }
+    .feg-tema-op.feg-instalar { color: #b45309; font-weight: 700; } .feg-tema-op[hidden] { display: none; }
+    .app-ios { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #334155; line-height: 1.45; } .app-ios .ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-size: 13px; }
+    html[data-tema="oscuro"] .app-ios { color: #d4d4d0; } html[data-tema="oscuro"] .feg-tema-op.feg-instalar { color: #fdba74; }
+    .feg-sin-red { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 300; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 16px; border-radius: 999px; background: #1f2937; color: #f3f4f6; font: 500 12.5px Inter, sans-serif; box-shadow: 0 10px 30px -10px rgb(0 0 0 / .45); animation: fegSinRed 220ms cubic-bezier(.23,1,.32,1) both; }
+    .feg-sin-red .pt { flex: 0 0 8px; height: 8px; border-radius: 50%; background: #f59e0b; } .feg-sin-red b { white-space: nowrap; } .feg-sin-red.sale { opacity: 0; transition: opacity 180ms ease-out; }
+    body.crm-abierto .feg-sin-red { bottom: 66px; }
+    @keyframes fegSinRed { from { opacity: 0; transform: translate(-50%, 8px); } }
+    @media (max-width: 640px) { .feg-sin-red { border-radius: 14px; bottom: 10px; align-items: flex-start; } }
+    @media (prefers-reduced-motion: reduce) { .feg-sin-red { animation: none; } }
   </style>
 
   <style>
@@ -2759,6 +2776,7 @@
             <div class="tit">Apariencia</div>
             <button type="button" class="feg-tema-op" data-tema="claro" onclick="ponerTema('claro')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>Claro<small>Fondo blanco</small></span><span class="ok"></span></button>
             <button type="button" class="feg-tema-op" data-tema="oscuro" onclick="ponerTema('oscuro')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span>Oscuro<small>Fondo negro</small></span><span class="ok"></span></button>
+            <button type="button" class="feg-tema-op feg-instalar" id="btnInstalarApp" hidden onclick="instalarApp()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4"/></svg></span>Instalar app</button>
             <button type="button" class="feg-tema-op" data-tema="auto" onclick="ponerTema('auto')"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><span>Automático<small>Igual que tu equipo</small></span><span class="ok"></span></button>
           </div>
         </div>
@@ -6926,6 +6944,54 @@
       return `<div class="feg-crm-perm"><div class="t">🔨 Construcción <small>proyectos ganados, equipos y calendario de obras</small></div>
         <div class="feg-perm-grid"><label class="feg-campo"><span>Acceso a Construcción</span><select data-obra>${[["no", "Sin acceso"], ["ver", "Solo ver"], ["editar", "Ver y programar obras"]].map(([k, t]) => `<option value="${k}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></div>`;
     }
+
+    // =========================================================================
+    // APP INSTALABLE: computadora y Android con un toque; iPhone con una guía
+    // =========================================================================
+    (function () {
+      const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || local)) addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(e => console.warn("app", e)));
+    })();
+    let fegInstalar = null;
+    const appInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const esIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    function appBoton() { const b = document.getElementById("btnInstalarApp"); if (b) b.hidden = appInstalada() || !(fegInstalar || esIphone()); }
+    addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); fegInstalar = e; appBoton(); });
+    addEventListener("appinstalled", () => { fegInstalar = null; appBoton(); showToast("¡Listo! Freedom CPQ quedó instalada como app", "success"); });
+    addEventListener("DOMContentLoaded", appBoton); setTimeout(appBoton, 1500);
+    async function instalarApp() {
+      const m = document.getElementById("fegTema"); if (m) m.classList.remove("abierto");
+      if (fegInstalar) { fegInstalar.prompt(); try { await fegInstalar.userChoice; } catch (e) { } fegInstalar = null; appBoton(); return; }
+      if (esIphone()) {
+        const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "appIos";
+        d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="appIosT"><h4 id="appIosT">Instalar Freedom CPQ en el iPhone</h4>
+          <ol class="app-ios"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> <span class="ic">⬆︎</span> (abajo en el centro, o arriba en el iPad).</li><li>Baja y toca <b>"Agregar a inicio"</b>.</li><li>Toca <b>Agregar</b>. El ícono de Freedom queda en tu pantalla de inicio.</li></ol>
+          <div style="text-align:right;margin-top:12px"><button type="button" class="crm-btn pri" onclick="document.getElementById('appIos').remove()">Entendido</button></div></div>`;
+        d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+        document.body.appendChild(d); return;
+      }
+      showToast("En este navegador abre el menú (⋮) y elige \"Instalar Freedom CPQ\" o \"Agregar a pantalla de inicio\"", "info");
+    }
+    // Sin internet: todo se guarda en este equipo y se sube solo al volver la conexión
+    function offAviso() {
+      const sin = navigator.onLine === false; let b = document.getElementById("fegSinRed");
+      const pend = Object.values(CRM.recs || {}).filter(r => r && r._pend).length;
+      if (!sin) { if (b) { b.classList.add("sale"); setTimeout(() => b.remove(), 200); } return; }
+      if (!b) { b = document.createElement("div"); b.id = "fegSinRed"; b.className = "feg-sin-red no-print"; b.setAttribute("role", "status"); document.body.appendChild(b); }
+      b.innerHTML = `<span class="pt"></span><b>Sin internet</b><span>Lo que hagas se guarda en este equipo y se sube solo cuando vuelva la conexión${pend ? ` · ${pend} cambio${pend === 1 ? "" : "s"} del CRM esperando` : ""}.</span>`;
+    }
+    addEventListener("offline", offAviso);
+    addEventListener("online", () => {
+      offAviso();
+      const pend = Object.values(CRM.recs || {}).filter(r => r && r._pend);
+      if (pend.length) showToast(`Volvió el internet: subiendo ${pend.length} cambio${pend.length === 1 ? "" : "s"} del CRM…`, "info");
+      try { pend.forEach(crmSubir); } catch (e) { }
+      try { if (typeof cloudSync === "function") cloudSync(); } catch (e) { }
+      setTimeout(() => { try { if (crmAcceso() && CRM.listo) crmCargar(false, true); } catch (e) { } }, 4000);
+    });
+    addEventListener("DOMContentLoaded", offAviso);
+    const crmGuardarLocal0 = crmGuardarLocal;
+    crmGuardarLocal = function () { const r = crmGuardarLocal0.apply(this, arguments); if (navigator.onLine === false) offAviso(); return r; };
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -10454,7 +10520,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-12-respaldo";
+    const APP_VER = "2026-12-12-app";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
