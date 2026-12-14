@@ -5104,7 +5104,8 @@
       admin:         { nombre: "Administrador", rol: "admin",        permisos: { propuestas: "todo", precios: "editar", sometimientos: "editar", usuarios: "si" } },
       contabilidad:  { nombre: "Contabilidad",  rol: "contabilidad", permisos: { propuestas: "ver",  precios: "ver",    sometimientos: "ver",    usuarios: "no" } },
       vendedor:      { nombre: "Vendedor",      rol: "cotizador",    permisos: { propuestas: "propias", precios: "no",  sometimientos: "no",     usuarios: "no" } },
-      sometimientos: { nombre: "Sometimientos", rol: "consulta",     permisos: { propuestas: "no",   precios: "no",     sometimientos: "editar", usuarios: "no" } }
+      sometimientos: { nombre: "Sometimientos", rol: "consulta",     permisos: { propuestas: "no",   precios: "no",     sometimientos: "editar", usuarios: "no" } },
+      construccion:  { nombre: "Construcción",  rol: "consulta",     permisos: { propuestas: "no",   precios: "no",     sometimientos: "no",     usuarios: "no" } }
     };
     const OPC_PERMISOS = {
       propuestas: ["Propuestas", [["todo", "Ver y editar todas"], ["propias", "Solo las suyas"], ["ver", "Ver todas, sin editar"], ["no", "Sin acceso"]]],
@@ -5266,7 +5267,7 @@
       entrarApp(false);
     }
     function entrarApp(recienEntro) {
-      if (cloudOn() && !puede.algo()) { mostrarSinPermisos(); return; }
+      if (cloudOn() && !puede.algo() && !crmAcceso() && obraPerm() === "no") { mostrarSinPermisos(); return; }
       ocultarLogin();
       aplicarPermisos();
       showPortada();
@@ -7269,9 +7270,9 @@
     // Pestañas de entrada CPQ | CRM (solo administradores)
     function sisMostrar(cual) {
       const s = document.getElementById("fegSistemas"); if (!s) return;
-      const okCrm = crmTabOk(), okObra = obraPerm() !== "no";
-      s.hidden = !(cual && cloudOn() && (okCrm || okObra));
-      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; });
+      const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo();
+      s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) >= 2));
+      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); });
       requestAnimationFrame(sisInd);
       document.body.classList.toggle("crm-abierto", cual === "crm");
       // El interruptor CPQ | CRM vive fijo en la esquina superior izquierda, igual en CPQ y CRM y en los dos modos
@@ -8182,7 +8183,7 @@
       m.innerHTML = `<div class="cab"><b>Pendientes</b><small>${L.filter(x => !x.info).length || "Nada"} por atender</small></div>` +
         (L.length ? `<div class="lista">${Object.entries(grupos).map(([g, xs]) => `<div class="g"><em class="src ${xs[0].src === "CRM" ? "crm" : "cpq"}">${xs[0].src}</em>${e(g)}<i>${xs.length}</i></div>` + xs.slice(0, 8).map(x => `<button type="button" role="menuitem" onclick="pendIr(${JSON.stringify(x.go).replace(/"/g, "&quot;")})"><span class="pt" style="--c:${x.c}"></span><span class="tx"><b>${e(x.t)}</b><small>${e(x.s)}</small></span></button>`).join("") + (xs.length > 8 ? `<div class="mas">y ${xs.length - 8} más</div>` : "")).join("")}</div>`
           : `<div class="nada"><span>✓</span>Estás al día. No tienes pendientes.</div>`) +
-        `<div class="pie"><button type="button" onclick="pendIr('nuevaCotizacion()')">+ Nueva cotización</button></div>`;
+        (puede.crearPropuestas() ? `<div class="pie"><button type="button" onclick="pendIr('nuevaCotizacion()')">+ Nueva cotización</button></div>` : "");
     }
     function pendAbrir(ev) {
       if (ev) ev.stopPropagation();
@@ -8433,6 +8434,17 @@
       if (tipo === "personalizado") return;
       const p = PERFILES_TIPO[tipo].permisos;
       ed.querySelectorAll("[data-perm]").forEach(s => { if (!s.disabled) s.value = p[s.dataset.perm]; });
+      if (tipo === "construccion") {
+        const box = ed.querySelector("[data-crm-perm]"), pr = { alcance: "todos", rol: "vendedor", vistas: ["proyectos", "clientes", "tareas", "agenda"], acciones: { editar: true } };
+        if (box) {
+          box.querySelector('[data-crm="acceso"]').value = "personal"; box.querySelector(".feg-crm-det").hidden = false;
+          box.querySelector('[data-crm="alcance"]').value = pr.alcance; box.querySelector('[data-crm="rol"]').value = pr.rol;
+          box.querySelectorAll("[data-crm-etapa]").forEach(c => { c.checked = true; });
+          box.querySelectorAll("[data-crm-vista]").forEach(c => { c.checked = pr.vistas.includes(c.dataset.crmVista); });
+          box.querySelectorAll("[data-crm-accion]").forEach(c => { c.checked = !!pr.acciones[c.dataset.crmAccion]; });
+        }
+        const ob = ed.querySelector("[data-obra]"); if (ob) ob.value = "editar";
+      }
     }
     function marcarPerfil(sel) {
       const ed = sel.closest(".feg-us-editor"); const p = {};
@@ -8547,6 +8559,7 @@
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaGuardado() === "auto") aplicarTema(true); });
 
     function showPortada() {
+      if (cloudOn() && SESION && !puede.algo()) { if (crmTabOk()) { abrirCRM(); return; } if (obraPerm() !== "no") { abrirObra(); return; } }
       flushSave();
       document.getElementById("portadaView").style.display = "";
       document.getElementById("usuariosView").style.display = "none";
@@ -10567,7 +10580,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-formulario";
+    const APP_VER = "2026-12-14-usuario-construccion";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
