@@ -2,8 +2,9 @@
 // - La página y los scripts: primero internet (siempre la versión nueva); si no hay internet, lo último guardado.
 // - Imágenes, letras y librerías: se guardan para abrir más rápido y se renuevan por detrás.
 // - Supabase, Microsoft y todo lo demás: pasa directo, nunca se guarda.
-const CACHE = "freedom-cpq-v1";
-const CDN = /(^|\.)((cdn\.tailwindcss\.com)|(fonts\.googleapis\.com)|(fonts\.gstatic\.com)|(cdn\.jsdelivr\.net)|(cdnjs\.cloudflare\.com)|(unpkg\.com))$/;
+const CACHE = "freedom-cpq-v2";   // v2: las letras del PDF (Google Fonts) ya no se guardan aquí
+// Las letras (fonts.googleapis.com / fonts.gstatic.com) NO pasan por aquí: el PDF las lee y las incrusta, y una copia guardada "opaca" lo impedía.
+const CDN = /(^|\.)((cdn\.tailwindcss\.com)|(cdn\.jsdelivr\.net)|(cdnjs\.cloudflare\.com)|(unpkg\.com))$/;
 
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./manifest.webmanifest", "./icon-192.png"]).catch(() => { }))); });
 self.addEventListener("activate", (e) => {
@@ -23,8 +24,9 @@ async function primeroRed(req) {
   }
 }
 async function guardadoYRenovar(req, ev) {
-  const c = await caches.open(CACHE), g = await c.match(req);
-  const red = fetch(req).then(r => { if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone()); return r; }).catch(() => null);
+  const c = await caches.open(CACHE); let g = await c.match(req);
+  if (g && g.type === "opaque" && req.mode !== "no-cors") g = null;   // una copia opaca no sirve a quien necesita leerla
+  const red = fetch(req).then(r => { if (r && (r.ok || (r.type === "opaque" && req.mode === "no-cors"))) c.put(req, r.clone()); return r; }).catch(() => null);
   if (g) { ev.waitUntil(red); return g; }
   return (await red) || fetch(req);
 }
