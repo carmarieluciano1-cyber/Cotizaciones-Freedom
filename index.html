@@ -2108,6 +2108,9 @@
     #contaView { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; }
     .conta-bar { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; } .conta-suma { font: 700 12.5px Inter, sans-serif; color: #475569; white-space: nowrap; }
 
+    .conta-volver { all: unset; box-sizing: border-box; position: sticky; top: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 14px; border-radius: 10px; background: #1f1f1f; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .45); transition: transform .15s ease-out; }
+    .conta-volver:active { transform: scale(.97); } .conta-volver:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .conta-volver:hover { background: #000; } }
     .conta-clis { display: flex; flex-direction: column; gap: 8px; }
     .conta-cli { background: #fff; border: 1px solid rgb(15 23 42 / .08); border-radius: 14px; overflow: hidden; transition: box-shadow .2s ease-out, border-color .2s ease-out; }
     .conta-cli.ab { border-color: rgb(245 158 11 / .45); box-shadow: 0 6px 18px -12px rgb(15 23 42 / .35); }
@@ -7293,14 +7296,19 @@
       const G = contaGrupos(L), enl = G.filter(g => g.lista.some(p => p.crm_id)).length;
       const tipos = [...new Set(L.map(p => p.tipo).filter(Boolean))].sort();
       box.innerHTML = `<div class="obra-kpis">${[["", "Clientes", G.length, "con presupuesto"], ["", "Presupuestos", L.length, "contando variantes"], ["", "En el CRM", enl, "clientes enlazados"], ["revisar", "Por revisar", L.filter(p => p.estado === "revisar" || p.estado === "parcial").length, "les falta algún dato"]]
-          .map(([k, t, v, sub]) => `<button type="button" class="obra-kpi${CONTA.est === k && k ? " on" : ""}" style="--c:${k ? PRESU_EST[k][1] : "#64748b"}" ${k ? `onclick="CONTA.est=CONTA.est?'':'${k}';contaPintar()"` : "tabindex=\"-1\""}><span>${t}</span><b>${v}</b><small>${sub}</small></button>`).join("")}</div>
-        <div class="conta-bar"><input type="search" class="crm-in" placeholder="Buscar cliente, provincia o equipo…" value="${crmE(CONTA.filtro)}" oninput="CONTA.filtro=this.value;contaPintarTabla()" aria-label="Buscar">
+          .map(([k, t, v, sub]) => `<button type="button" class="obra-kpi${CONTA.est === k && k ? " on" : ""}" style="--c:${k ? PRESU_EST[k][1] : "#64748b"}" ${k ? `onclick="CONTA.est=CONTA.est?'':'${k}';contaPintar()"` : `onclick="contaTodos()"`}><span>${t}</span><b>${v}</b><small>${sub}</small></button>`).join("")}</div>
+        <div class="conta-bar"><input type="search" class="crm-in" placeholder="Buscar cliente, provincia o equipo…" value="${crmE(CONTA.filtro)}" oninput="CONTA.filtro=this.value;CONTA.cerradoAuto=false;contaPintarTabla()" aria-label="Buscar">
           <select class="crm-in" onchange="CONTA.tipo=this.value;contaPintar()" aria-label="Tipo"><option value="">Todos los tipos</option>${tipos.map(t => `<option${CONTA.tipo === t ? " selected" : ""}>${crmE(t)}</option>`).join("")}</select>
           <span class="conta-suma" id="contaSuma"></span></div>
         <div id="contaTabla"></div>`;
       contaPintarTabla();
     }
-    function contaAbrir(k) { CONTA.abiertos.has(k) ? CONTA.abiertos.delete(k) : CONTA.abiertos.add(k); contaPintarTabla(); }
+    function contaAbrir(k) {
+      const ya = CONTA.abiertos.has(k); CONTA.abiertos = new Set(ya ? [] : [k]); CONTA.cerradoAuto = ya; contaPintarTabla();
+      if (!ya) { const el = [...document.querySelectorAll(".conta-cli")].find(x => x.dataset.k === k); if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }
+    // Volver a ver todos los clientes: quita búsqueda, filtros y cierra lo abierto
+    function contaTodos() { CONTA.filtro = ""; CONTA.est = ""; CONTA.tipo = ""; CONTA.abiertos = new Set(); CONTA.cerradoAuto = false; contaPintar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     function contaPintarTabla() {
       const box = document.getElementById("contaTabla"); if (!box) return;
       const t = crmNorm(CONTA.filtro || "");
@@ -7308,13 +7316,15 @@
         (!t || crmNorm([p.cliente, p.crm_nombre, p.variante, p.provincia, p.tipo, (p.items || []).map(i => i.material).join(" ")].join(" ")).includes(t)));
       const G = contaGrupos(F), s = document.getElementById("contaSuma");
       if (s) s.textContent = `${G.length} cliente${G.length === 1 ? "" : "s"} · ${F.length} presupuesto${F.length === 1 ? "" : "s"}`;
-      if (!G.length) { box.innerHTML = `<div class="crm-st-vacio">${(CONTA.lista || []).length ? "Ningún cliente coincide." : "Todavía no hay presupuestos cargados."}</div>`; return; }
-      const abierto = (g) => CONTA.abiertos.has(g.k) || (t && G.length <= 3);
-      box.innerHTML = `<div class="conta-clis">${G.map(g => {
+      const hayFiltro = !!(t || CONTA.est || CONTA.tipo || CONTA.abiertos.size);
+      const volver = hayFiltro ? `<button type="button" class="conta-volver" onclick="contaTodos()">← Ver todos los clientes</button>` : "";
+      if (!G.length) { box.innerHTML = volver + `<div class="crm-st-vacio">${(CONTA.lista || []).length ? "Ningún cliente coincide." : "Todavía no hay presupuestos cargados."}</div>`; return; }
+      const abierto = (g) => CONTA.abiertos.has(g.k) || (!!t && G.length === 1 && !CONTA.cerradoAuto);
+      box.innerHTML = volver + `<div class="conta-clis">${G.map(g => {
         const p0 = g.lista[0], et = contaEtapa(p0), precios = g.lista.map(p => +p.precio_final).filter(x => x > 0), ab = abierto(g);
         const rango = !precios.length ? "—" : Math.min(...precios) === Math.max(...precios) ? usd(precios[0]) : `${usd(Math.min(...precios))} – ${usd(Math.max(...precios))}`;
         const prov = [...new Set(g.lista.map(p => p.provincia).filter(Boolean))].join(", ");
-        return `<div class="conta-cli${ab ? " ab" : ""}"><button type="button" class="conta-cli-h" aria-expanded="${ab}" onclick="contaAbrir('${crmE(g.k)}')">
+        return `<div class="conta-cli${ab ? " ab" : ""}" data-k="${crmE(g.k)}"><button type="button" class="conta-cli-h" aria-expanded="${ab}" onclick="contaAbrir(this.parentNode.dataset.k)">
             <span class="crm-ini">${crmIni(g.cliente)}</span>
             <span class="tx"><b>${crmE(g.cliente)}</b><small>${crmE(prov || "Sin provincia")} · ${g.lista.length} presupuesto${g.lista.length === 1 ? "" : "s"}</small></span>
             ${et ? `<em class="conta-et" style="--c:${et.c}">${et.n}</em>` : `<em class="conta-et nada">Sin CRM</em>`}
@@ -10984,7 +10994,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-presupuestos";
+    const APP_VER = "2026-12-14-presupuestos2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -11077,8 +11087,16 @@
       box.title = detail || "";
     }
 
+    // Solo sube lo que este usuario puede guardar (si no, la nube lo rechaza cada minuto)
+    function puedeGuardarCot(q) {
+      const p = permiso("propuestas");
+      if (p === "todo") return true;
+      if (p !== "propias") return false;
+      return !q._dueno || !SESION || q._dueno === SESION.user.id;
+    }
     async function cloudPushProposal(q) {
       if (!cloudOn()) return;
+      if (SESION && !puedeGuardarCot(q)) { pendDel(PENDING_PUSH_KEY, q.id); return; }
       pendAdd(PENDING_PUSH_KEY, q.id);
       try {
         await cloudFetch("propuestas", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
