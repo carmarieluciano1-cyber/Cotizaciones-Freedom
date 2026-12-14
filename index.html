@@ -7801,10 +7801,12 @@
         if (!s) return;
         document.documentElement.style.setProperty("--sis-top", ((h ? h.offsetHeight : 64) + 14) + "px");
         if (!top) return;
-        top.style.paddingLeft = "";
+        top.style.paddingLeft = ""; top.style.marginTop = "";
         if (s.hidden || innerWidth <= 640 || !document.body.classList.contains("crm-abierto")) return;
-        const falta = s.getBoundingClientRect().right + 16 - top.getBoundingClientRect().left;
-        if (falta > 0) top.style.paddingLeft = falta + "px";
+        // CRM · PROYECTOS se queda en la esquina izquierda, justo debajo de las pestañas
+        const sb = s.style.transform ? (parseFloat(getComputedStyle(s).top) || 78) + s.offsetHeight - scrollY : s.getBoundingClientRect().bottom;   // sin contar la animación
+        const baja = sb + 14 - top.getBoundingClientRect().top;
+        if (baja > 0) top.style.marginTop = baja + "px";
       });
     }
     addEventListener("resize", () => { clearTimeout(sisAjustar.t); sisAjustar.t = setTimeout(sisAjustar, 80); });
