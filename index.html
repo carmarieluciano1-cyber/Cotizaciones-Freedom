@@ -2135,6 +2135,7 @@
     #contaView { max-width: 1280px; margin: 0 auto; padding: 0 20px 40px; }
     .conta-bar { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 12px; } .conta-suma { font: 700 12.5px Inter, sans-serif; color: #475569; white-space: nowrap; }
 
+    .conta-final-n { color: #c77d00; } html[data-tema="oscuro"] .conta-final-n { color: #ffbd1f; }
     .conta-atras { margin-bottom: 10px; } .conta-sec-t { font-family: Montserrat, Inter, sans-serif; font-size: 18px; font-weight: 800; color: #2a2a2a; margin: 0 0 12px; } html[data-tema="oscuro"] .conta-sec-t { color: #f1f1ef; }
     .conta-volver { all: unset; box-sizing: border-box; position: sticky; top: 8px; z-index: 5; display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 14px; border-radius: 10px; background: #1f1f1f; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .45); transition: transform .15s ease-out; }
     .conta-volver:active { transform: scale(.97); } .conta-volver:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
@@ -7373,6 +7374,10 @@
     function contaPintar() {
       if (!contaVisible()) return;
       const box = document.getElementById("contaCuerpo"), L = CONTA.lista;
+      if (CONTA.vista === "hoja") {
+        const ph = (L || []).find(x => +x.id === +CONTA.hoja);
+        if (!ph) { CONTA.vista = "presu"; } else { box.innerHTML = contaHojaHtml(ph); return; }
+      }
       if (!CONTA.vista) {
         const nC = L ? contaGrupos(L).length : 0;
         box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada">
@@ -7426,38 +7431,96 @@
               <span class="tx"><b>${crmE(p.variante || p.tipo || "Presupuesto")}</b><small>${crmE(p.tipo || "—")} · ${p.kwp != null ? (+p.kwp).toFixed(2) + " kWp" : "— kWp"}${p.fecha_archivo ? " · " + crmFecha(p.fecha_archivo) : ""}</small></span>
               ${p.estado !== "completo" ? `<em class="conta-est" style="--c:${ec}">${et2}</em>` : ""}<span class="pr">${usd(p.precio_final)}${p.precio_tipo && p.precio_tipo !== "standard" ? `<small>${crmE(p.precio_tipo)}</small>` : ""}</span><span class="fl">Ver</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("")}</div>`;
     }
-    function contaVer(id) {
-      const p = (CONTA.lista || []).find(x => +x.id === +id); if (!p) return;
-      const T = p.totales || {}, e = crmE, crm = crmAcceso() ? (p.crm_id && CRM.recs[p.crm_id]) || crmTodos().find(o => crmNorm(o.nombre) === crmNorm(p.cliente)) : null;
-      const fila = (t, v) => `<div class="crm-dato"><span>${t}:</span> ${v && v !== "—" ? `<b>${e(v)}</b>` : `<span class="nada">—</span>`}</div>`;
-      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "contaFicha";
-      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="contaFichaT">
-        <header><div><h4 id="contaFichaT">📄 ${e(p.cliente)}${p.variante ? ` · ${e(p.variante)}` : ""}</h4><small>${e(p.archivo || "")}${p.fecha_archivo ? " · " + crmFecha(p.fecha_archivo) : ""}</small></div><button type="button" class="crm-x" title="Cerrar" onclick="contaCerrar()">×</button></header>
-        <div class="cuerpo">
-          <div class="crm-sec"><h4>Resumen</h4><div class="crm-datos">${fila("Tipo", p.tipo)}${fila("Sistema", p.kwp != null ? (+p.kwp).toFixed(2) + " kWp" : "")}${fila("Paneles", p.paneles ? `${p.paneles} × ${p.panel_w || "?"} W` : "")}${fila("Provincia", p.provincia)}${fila("Consumo de diseño", p.consumo ? Math.round(p.consumo) + " kWh/mes" : "")}${fila("Tasa del dólar", p.tasa ? "RD$" + p.tasa : "")}</div></div>
-          <div class="crm-sec"><h4>Materiales y gastos</h4>${(p.items || []).length ? `<div class="conta-tabla mini"><table><thead><tr><th>Material</th><th class="n">P/U</th><th class="n">Cant.</th><th class="n">Total</th></tr></thead><tbody>${p.items.map(i => `<tr><td>${e(i.material)}</td><td class="n">${usd(i.pu)}</td><td class="n">${i.cant ?? "—"}</td><td class="n">${usd(i.total)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="nada">No se encontraron materiales.</p>`}</div>
-          <div class="crm-sec"><h4>Totales</h4><div class="crm-datos">${fila("Gasto total", usd(T.gasto_total))}${fila("Con margen", usd(T.con_margen))}${fila("O&M incluido", usd(T.om))}${fila("Total por ejecución", usd(T.total_ejecucion))}${fila("Precio standard", usd(T.precio_standard))}${fila("Precio preferencial", usd(T.precio_preferencial))}${T.precio_consensuado != null ? fila("Precio consensuado", usd(T.precio_consensuado)) : ""}${fila("Mano de obra", p.mano_obra_usd != null ? usd(p.mano_obra_usd) + (p.mano_obra_dop ? " · " + rdf(p.mano_obra_dop) : "") : "")}${fila("Ley 57-07", usd(p.ley57_usd))}${fila("Cuota 5 años", rdf(p.cuota_5a_dop))}</div>
-            <div class="conta-final">Precio final (${e(p.precio_tipo || "standard")}): <b>${usd(p.precio_final)}</b></div></div>
-          <div class="crm-sec"><h4>Control</h4>${(p.faltan || []).length ? `<div class="crm-nota-et gris" style="margin-bottom:10px"><b>No se encontró:</b> ${e(p.faltan.join(", "))}</div>` : ""}
-            <div class="crm-campos"><div class="crm-campo"><label>Estado</label><select class="crm-in" id="ctEst">${Object.entries(PRESU_EST).map(([k, [t]]) => `<option value="${k}"${p.estado === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>
-            <div class="crm-campo w2"><label>Notas de contabilidad</label><textarea class="crm-in" id="ctNotas" rows="2" placeholder="Factura, pagos, diferencias encontradas…">${e(p.notas || "")}</textarea></div></div>
-            ${crm ? `<button type="button" class="crm-btn chico" onclick="contaCerrar();pendCRM('${e(crm.id)}','propuesta')">Ver cliente en el CRM →</button>` : ""}${p.revisado ? `<small class="obra-mod">Revisado por ${e(p.revisado.quien || "")} · ${crmFecha(p.revisado.t, 1)}</small>` : ""}</div>
+    // Detalle de un presupuesto: con la misma forma de la hoja de informe interno del CPQ
+    const CONTA_ADIC = /sometim|carga|logist|vi[aá]tic|program|emporia|medidor|p\.?\s?b\.?\s|bypass|by ?pass|enbarr|embarr|cable|triplex|milbank|mater\.? ?elec|mater\.? ?estr/i;
+    function contaVer(id) { CONTA.hoja = +id; CONTA.vistaAntes = CONTA.vista; CONTA.vista = "hoja"; contaPintar(); window.scrollTo({ top: 0 }); }
+    function contaCerrar() { if (CONTA.vista === "hoja") { CONTA.vista = CONTA.vistaAntes || "presu"; contaPintar(); } }
+    function contaHojaHtml(p) {
+      const T = p.totales || {}, e = crmE, items = p.items || [];
+      const eq = items.filter(i => !CONTA_ADIC.test(i.material || "")), ad = items.filter(i => CONTA_ADIC.test(i.material || ""));
+      const suma = (L) => L.reduce((a, i) => a + (+i.total || 0), 0);
+      const fila = (i) => `<tr><td class="py-2 px-3">${e(i.material || "")}</td><td class="py-2 px-3 text-right">${usd(i.pu)}</td><td class="py-2 px-3 text-center">${i.cant ?? "—"}</td><td class="py-2 px-3 text-right font-medium">${usd(i.total)}</td></tr>`;
+      const tabla = (titulo, col, L, pie) => `<div><h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">${titulo}</h3>
+        <div class="border border-slate-200 rounded-xl overflow-hidden"><table class="w-full text-xs text-left">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold"><tr><th class="py-2 px-3">${col}</th><th class="py-2 px-3 text-right">Precio Unit.</th><th class="py-2 px-3 text-center">Cant.</th><th class="py-2 px-3 text-right">Total (US$)</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${L.length ? L.map(fila).join("") : `<tr><td colspan="4" class="py-3 px-3 text-slate-400">Sin partidas</td></tr>`}</tbody>
+          <tfoot class="bg-slate-50/80 font-semibold text-slate-900 border-t border-slate-200"><tr><td colspan="3" class="py-2.5 px-3 text-right feg-total">${pie}</td><td class="py-2.5 px-3 text-right feg-total">${usd(suma(L))}</td></tr></tfoot>
+        </table></div></div>`;
+      const lin = (t, v, fuerte) => `<div class="flex justify-between gap-3"><span class="text-slate-600">${t}</span><span class="${fuerte ? "font-semibold text-slate-900" : "font-medium text-slate-800"}">${v}</span></div>`;
+      const elegido = (p.precio_tipo || T.elegido || "standard");
+      const etq = { standard: "Standard", preferencial: "Preferencial", consensuado: "Consensuado" }[elegido] || elegido;
+      const et = contaEtapa(p);
+      const meta = [p.provincia && "Provincia: " + e(p.provincia), p.tasa && "Tasa: " + e(String(p.tasa)), p.archivo && "Archivo: " + e(p.archivo)].filter(Boolean).join(" | ");
+      return `<div id="contaHoja" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 print-shadow-none conta-hoja">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="flex items-center flex-wrap gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-900 text-white">Hoja 1 • Uso Interno Contabilidad</span>
+              ${et ? `<em class="conta-et" style="--c:${et.c}">${et.n}</em>` : ""}${p.estado !== "completo" ? `<em class="conta-est" style="--c:${(PRESU_EST[p.estado] || PRESU_EST.revisar)[1]}">${(PRESU_EST[p.estado] || PRESU_EST.revisar)[0]}</em>` : ""}
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 mt-1.5">Informe de Costos: ${e(p.cliente)}${p.variante ? " / " + e(p.variante) : ""}</h2>
+            <p class="text-xs text-slate-500">${meta}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print" data-html2canvas-ignore="true">
+            <button type="button" onclick="contaCerrar()" class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">← Presupuestos</button>
+            <button type="button" onclick="pdfHoja('contaHoja', 'INFORME INTERNO ' + ${JSON.stringify(String(p.cliente || "").toUpperCase()).replace(/"/g, "&quot;")})" class="inline-flex items-center px-3 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">PDF Hoja 1</button>
+          </div>
         </div>
-        <footer>${esAdminProp() ? `<button type="button" class="crm-btn" style="color:#e11d48;margin-right:auto" onclick="contaBorrar(${+p.id})">Quitar</button>` : ""}<button type="button" class="crm-btn" onclick="contaCerrar()">Cerrar</button><button type="button" class="crm-btn pri" onclick="contaGuardar(${+p.id})">Guardar</button></footer></div>`;
-      d.addEventListener("click", ev => { if (ev.target === d) contaCerrar(); }); d.addEventListener("keydown", ev => { if (ev.key === "Escape") contaCerrar(); });
-      document.body.appendChild(d); document.body.style.overflow = "hidden";
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+          <div><span class="text-[11px] text-slate-500 block">Potencia Instalada</span><strong class="text-sm font-bold text-slate-900">${p.kwp != null ? (+p.kwp).toFixed(2) + " kWp" : "—"}${p.paneles ? ` (${p.paneles}×${p.panel_w || "?"}W)` : ""}</strong></div>
+          <div><span class="text-[11px] text-slate-500 block">Tipo de sistema</span><strong class="text-sm font-bold text-slate-900">${e(p.tipo || "—")}</strong></div>
+          <div><span class="text-[11px] text-slate-500 block">Consumo de diseño</span><strong class="text-sm font-bold text-slate-900">${p.consumo ? Math.round(p.consumo).toLocaleString("en-US") + " kWh/m" : "—"}</strong></div>
+          <div><span class="text-[11px] text-slate-500 block">Ley 57-07 • Cuota 5 años</span><strong class="text-sm font-bold text-slate-900">${usd(p.ley57_usd)} • ${rdf(p.cuota_5a_dop)}</strong></div>
+        </div>
+        <div class="mt-5 space-y-6">
+          ${tabla("A. Desglose de Equipos y Materiales (US$)", "Descripción", eq, "TOTAL COSTO (Equipos y Materiales):")}
+          ${tabla("B. Adicionales y Servicios (US$)", "Concepto", ad, "Total Adicionales:")}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 space-y-2.5 text-xs">
+              <h4 class="font-bold text-slate-900 uppercase tracking-wider pb-1.5 border-b border-slate-200">C. Resumen de Costos y Mano de Obra</h4>
+              ${lin("Gasto Total (Equipos + Adicionales):", usd(T.gasto_total), 1)}
+              ${lin("Gasto Total + Margen Presupuesto:", usd(T.con_margen), 1)}
+              <div class="pt-2 border-t border-slate-200/70 space-y-1.5">
+                ${lin("Mano de Obra RD$:", rdf(p.mano_obra_dop))}
+                ${lin("Mano de Obra (US$):", usd(p.mano_obra_usd), 1)}
+              </div>
+              <div class="feg-total-oscuro flex justify-between font-bold"><span>Total por ejecución:</span><span>${usd(T.total_ejecucion)}</span></div>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/40 space-y-2.5 text-xs">
+              <h4 class="font-bold text-slate-900 uppercase tracking-wider pb-1.5 border-b border-slate-200">D. Evaluación de Precios</h4>
+              ${lin("Precio Standard:", usd(T.precio_standard))}
+              ${lin("Precio Preferencial:", usd(T.precio_preferencial))}
+              ${lin("Precio Consensuado:", T.precio_consensuado != null ? usd(T.precio_consensuado) : "—")}
+              <div class="feg-destacado flex justify-between items-center"><span class="font-bold">Precio final (${e(etq)}):</span><span class="font-black text-[15px] conta-final-n">${usd(p.precio_final)}</span></div>
+              ${lin("O&M Incluido en Precio:", usd(T.om))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 mt-4 no-print text-xs conta-control">
+        <h4 class="font-bold text-slate-900 uppercase tracking-wider pb-1.5 mb-3 border-b border-slate-200">Control de contabilidad</h4>
+        ${(p.faltan || []).length ? `<div class="crm-nota-et gris" style="margin-bottom:10px"><b>No se encontró:</b> ${e(p.faltan.join(", "))}</div>` : ""}
+        <div class="crm-campos"><div class="crm-campo"><label>Estado</label><select class="crm-in" id="ctEst">${Object.entries(PRESU_EST).map(([k, [t]]) => `<option value="${k}"${p.estado === k ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+          <div class="crm-campo w2"><label>Notas de contabilidad</label><textarea class="crm-in" id="ctNotas" rows="2" placeholder="Factura, pagos, diferencias encontradas…">${e(p.notas || "")}</textarea></div></div>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          ${crmAcceso() && p.crm_id && CRM.recs && CRM.recs[p.crm_id] ? `<button type="button" class="crm-btn chico" onclick="pendCRM('${e(p.crm_id)}','propuesta')">Ver cliente en el CRM →</button>` : ""}
+          ${p.revisado ? `<small class="obra-mod">Revisado por ${e(p.revisado.quien || "")} · ${crmFecha(p.revisado.t, 1)}</small>` : ""}
+          <span style="flex:1"></span>
+          ${esAdminProp() ? `<button type="button" class="crm-btn" style="color:#e11d48" onclick="contaBorrar(${+p.id})">Quitar</button>` : ""}
+          <button type="button" class="crm-btn pri" onclick="contaGuardar(${+p.id})">Guardar</button>
+        </div>
+      </div>`;
     }
-    function contaCerrar() { const d = document.getElementById("contaFicha"); if (d) d.remove(); document.body.style.overflow = ""; }
     async function contaGuardar(id) {
       const est = document.getElementById("ctEst").value, notas = document.getElementById("ctNotas").value.trim(), p = CONTA.lista.find(x => +x.id === +id);
       const cambio = { estado: est, notas, actualizado: new Date().toISOString() };
       if (est === "revisado" && p.estado !== "revisado") cambio.revisado = { quien: crmYo(), t: new Date().toISOString() };
-      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambio) }); Object.assign(p, cambio); contaCerrar(); contaPintar(); showToast("Guardado", "success"); }
+      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(cambio) }); Object.assign(p, cambio); contaPintar(); showToast("Guardado", "success"); }
       catch (e) { showToast("No se pudo guardar: " + String(e.message || e).slice(0, 80), "error"); }
     }
     async function contaBorrar(id) {
       if (!confirm("¿Quitar este presupuesto de la base de datos? El Excel original no se toca.")) return;
-      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); CONTA.lista = CONTA.lista.filter(x => +x.id !== +id); contaCerrar(); contaPintar(); showToast("Quitado", "info"); }
+      try { await cloudFetch(`presupuestos?id=eq.${+id}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); CONTA.lista = CONTA.lista.filter(x => +x.id !== +id); CONTA.vista = "presu"; contaPintar(); showToast("Quitado", "info"); }
       catch (e) { showToast("No se pudo quitar", "error"); }
     }
     // ---- Importar los Excel: se leen aquí mismo y se suben solo los datos ----
@@ -11094,7 +11157,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-portal2";
+    const APP_VER = "2026-12-14-informe";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
