@@ -2023,6 +2023,75 @@
     html[data-tema="oscuro"] .cx-fila, html[data-tema="oscuro"] .cx-pasos-et, html[data-tema="oscuro"] .cx-etapas button { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] body.cx-lista .cx-etapas, html[data-tema="oscuro"] .cx-etapas { background: rgb(20 20 20 / .92); }
     html[data-tema="oscuro"] .cx-fila b, html[data-tema="oscuro"] .cx-etapa-cab b { color: #ececea; } html[data-tema="oscuro"] .cx-pasos-et span { background: #262626; }
     /* ===== Contabilidad · Expedientes Ley 57-07 ===== */
+    /* ===== Contabilidad · Contratos ===== */
+    body.ct-ancho main { max-width: 1500px !important; } body.ct-ancho #contaView { max-width: none; }
+    .ct-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #contaCuerpo .ct-barra { grid-template-columns: 1fr; }
+    .ct-aviso { margin-bottom: 12px; }
+    .ct-top { align-items: center; } .ct-est { font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #fdf8ee; color: #a16207; border: 1px solid #f3e3c3; } .ct-est.fir { background: #f0f7f2; color: #3f7a5c; border-color: #d3e8da; }
+    .ct-guard { font-size: 11px; color: #a1a1aa; } .ct-borrar { color: #b4533a !important; }
+    .ct-cab { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; } .ct-cab h3 { font-family: Montserrat, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #27272a; margin: 0; } .ct-cab small { font-size: 12px; color: #8b8b93; }
+    .ct-falta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 14px; border-radius: 12px; background: #fdf8ee; border: 1px solid #f3e3c3; font-size: 12.5px; color: #8a5a12; margin-bottom: 14px; }
+    .ct-falta.ok { background: #f0f7f2; border-color: #d3e8da; color: #3f7a5c; } .ct-falta b { font-weight: 700; }
+    .ct-ed { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+    .ct-form { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .ct-sec summary small { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #94a3b8; margin-left: 6px; }
+    .ct-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+    .ct-campo .crm-in { height: 38px; box-sizing: border-box; border-radius: 10px; border: 1px solid rgb(15 23 42 / .1); font-size: 13px; }
+    .ct-campo textarea.crm-in { height: auto; padding: 9px 12px; line-height: 1.45; }
+    .ct-campo.alerta .crm-in { background: #fffbeb; border-color: #f4d58d; }
+    .ct-elegir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; color: #8a5a12; margin-top: 3px; } .ct-elegir button { font-weight: 700; color: #b45309; text-decoration: underline; text-underline-offset: 2px; }
+    .ct-letras { font-style: normal; font-size: 11px; color: #8b8b93; line-height: 1.35; margin-top: 2px; }
+    .ct-sub { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #71717a; margin: 14px 0 8px; display: flex; gap: 8px; align-items: center; }
+    .ct-sub em { font-style: normal; font-size: 11px; letter-spacing: 0; text-transform: none; padding: 1px 8px; border-radius: 999px; } .ct-sub em.ok { background: #f0f7f2; color: #3f7a5c; } .ct-sub em.mal { background: #fbece7; color: #b4533a; }
+    .ct-nota { font-size: 12px; color: #71717a; line-height: 1.45; margin: 0 0 10px; }
+    .ct-ced { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px; border-radius: 12px; background: #fafaf9; border: 1px dashed rgb(15 23 42 / .12); margin-bottom: 12px; }
+    .ct-ced small { font-size: 11.5px; color: #8b8b93; flex: 1 1 200px; } .ct-subir.off { opacity: .5; pointer-events: none; }
+    .ct-arch { font-size: 12px; color: #475569; padding: 3px 9px; border-radius: 8px; background: #fff; border: 1px solid rgb(15 23 42 / .08); }
+    .ct-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgb(15 23 42 / .045); margin-bottom: 12px; }
+    .ct-seg button { height: 28px; padding: 0 13px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #71717a; transition: background-color .15s ease-out, color .15s ease-out; }
+    .ct-seg button.on { background: #fff; color: #27272a; box-shadow: 0 1px 2px rgb(15 23 42 / .08); }
+    .ct-eqs, .ct-pagos, .ct-gars, .ct-cls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .ct-eq { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; } .ct-eq .crm-in { height: 34px; font-size: 12.5px; font-weight: 600; } .ct-eq.off .crm-in { opacity: .45; text-decoration: line-through; }
+    .ct-eq input[type=checkbox] { width: 16px; height: 16px; accent-color: #f59e0b; }
+    .x { width: 28px; height: 28px; border-radius: 8px; color: #a1a1aa; font-size: 16px; } @media (hover: hover) and (pointer: fine) { .ct-eq .x:hover, .ct-pago .x:hover { background: #fbece7; color: #b4533a; } }
+    .ct-gar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-radius: 10px; background: #fafaf9; font-size: 12.5px; color: #3f3f46; }
+    .ct-gar > span { flex: 1 1 160px; } .ct-gar label { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #71717a; } .ct-gar .crm-in { width: 64px; height: 30px; }
+    .ct-gar.alerta { background: #fffbeb; }
+    .ct-resumen { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: #f5f8fc; border: 1px solid #e1e8f3; font-size: 12.5px; color: #475569; margin-top: 12px; }
+    .ct-resumen b { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: #6f88b3; } .ct-chk { display: flex; gap: 7px; align-items: center; font-size: 12px; margin-top: 4px; }
+    .ct-pago { display: grid; grid-template-columns: 74px 84px 110px minmax(0, 1fr) auto; gap: 8px; align-items: end; padding: 8px 10px; border-radius: 12px; background: #fafaf9; }
+    .ct-pago .n { font-size: 12px; font-weight: 700; color: #3f3f46; align-self: center; } .ct-pago label { display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 600; color: #8b8b93; min-width: 0; }
+    .ct-pago .crm-in { height: 32px; font-size: 12.5px; }
+    .ct-cl { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: #fafaf9; font-size: 12px; color: #52525b; }
+    .ct-cl span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ct-cl em { font-style: normal; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: #fdf8ee; color: #a16207; }
+    .ct-cl button { font-size: 11.5px; font-weight: 600; color: #b45309; padding: 2px 6px; border-radius: 6px; } .ct-cl.off span { text-decoration: line-through; opacity: .5; }
+    .ct-cl.ed { flex-direction: column; align-items: stretch; } .ct-cl.ed textarea { font-size: 12.5px; line-height: 1.5; } .ct-cl.ed small { color: #8b8b93; }
+    .ct-vista { position: sticky; top: 76px; min-width: 0; border-radius: 16px; background: #eceae6; border: 1px solid rgb(15 23 42 / .06); padding: 12px; max-height: calc(100vh - 96px); overflow: auto; }
+    .ct-vista-bar { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 10px; font-size: 12px; color: #52525b; } .ct-vista-bar small { color: #8b8b93; }
+    .ct-escala { position: relative; overflow: hidden; } #ctPaginas { transform-origin: 0 0; width: 816px; display: flex; flex-direction: column; gap: 14px; }
+    .ct-hoja { width: 816px; height: 1056px; box-sizing: border-box; padding: 76px 96px 0; background: #fff; color: #111; box-shadow: 0 2px 10px rgb(0 0 0 / .08); position: relative; overflow: hidden;
+      font-family: Tinos, "Times New Roman", "Liberation Serif", serif; font-size: 16px; line-height: 1.17; }
+    .ct-cuerpo > * { margin: 0 0 15px; } .ct-pie { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 11.5px; color: #8b8b93; }
+    .ct-tit { font-size: 18.5px; font-weight: 700; margin: 0 0 22px !important; letter-spacing: .01em; }
+    .ct-p { text-align: justify; } .ct-p.corte { text-align-last: justify; margin-bottom: 0 !important; } .ct-cen { text-align: center; margin: 18px 0 !important; }
+    .ct-li { display: grid; grid-template-columns: 22px 1fr; padding-left: 26px; text-align: justify; margin-bottom: 5px !important; } .ct-li.eq { margin-bottom: 2px !important; }
+    .ct-firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding-top: 70px; margin-bottom: 40px !important; } .ct-firmas > div { display: flex; flex-direction: column; border-top: 1px solid #111; padding-top: 4px; font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+    .ct-firmas > div { text-align: center; }
+    .ct-notfirma { display: flex; flex-direction: column; padding-top: 70px; font-size: 14.5px; }
+    .ct-pick { width: min(640px, 94vw); } .ct-pick-l { display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow: auto; margin: 10px 0; }
+    .ct-pick-q { padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(15 23 42 / .07); background: #fff; } .ct-pick-q .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 7px; } .ct-pick-q .h small { font-size: 11.5px; color: #8b8b93; }
+    .ct-pick-q .ops { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ct-op { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border-radius: 10px; background: #fafaf9; border: 1px solid rgb(15 23 42 / .07); font-size: 12px; color: #3f3f46; transition: transform .15s cubic-bezier(.23,1,.32,1), border-color .15s ease-out; }
+    .ct-op span { font-size: 11px; color: #8b8b93; } .ct-op.ok { border-color: #d3e8da; background: #f4f9f6; } .ct-op:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .ct-op:hover { border-color: rgb(255 171 0 / .5); } }
+    @media (max-width: 1100px) { .ct-ed { grid-template-columns: 1fr; } .ct-vista { position: static; max-height: none; } }
+    @media (max-width: 640px) { .ct-g { grid-template-columns: 1fr; } .ct-pago { grid-template-columns: 1fr 1fr; } .ct-pago .n, .ct-pago .w { grid-column: 1 / -1; } }
+    @media (prefers-reduced-motion: reduce) { .ct-op, .ct-seg button { transition: none; } }
+    html[data-tema="oscuro"] .ct-ced, html[data-tema="oscuro"] .ct-gar, html[data-tema="oscuro"] .ct-pago, html[data-tema="oscuro"] .ct-cl, html[data-tema="oscuro"] .ct-pick-q, html[data-tema="oscuro"] .ct-op { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .08); color: #d4d4d0; }
+    html[data-tema="oscuro"] .ct-vista { background: #161616; border-color: #2a2a2a; } html[data-tema="oscuro"] .ct-cab h3 { color: #ececea; } html[data-tema="oscuro"] .ct-resumen { background: #1d2533; border-color: #33415a; color: #c9d3e3; }
+    html[data-tema="oscuro"] .ct-falta { background: #2a2417; border-color: #4a3d22; color: #e0b25c; } html[data-tema="oscuro"] .ct-falta.ok { background: #1b2a22; border-color: #2f4a3a; color: #8cc7a5; }
+    html[data-tema="oscuro"] .ct-campo.alerta .crm-in { background: #2a2417; border-color: #6b5527; }
     body.cx-ancho main { max-width: none !important; } body.cx-ancho #contaView { max-width: none; }
     /* Resumen de expedientes: pendientes · sometidos · finalizados (tonos suaves) */
     .cx-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
@@ -5788,7 +5857,7 @@
     }
     function ocultarVistas() {
       ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
-      sisMostrar(null); document.body.classList.remove("cx-ancho", "cx-lista");
+      sisMostrar(null); document.body.classList.remove("cx-ancho", "cx-lista", "ct-ancho");
       document.getElementById("liveBar").style.display = "none";
     }
     // =========================================================================
@@ -6080,6 +6149,7 @@
       sisMostrar("crm");
       crmPintar();
       crmCargar(false);
+      setTimeout(() => { try { compAvisar(); } catch (e) { } }, 600);
     }
     function crmFiltrados(todos, sinEtapa) {
       if (!crmFiltrados.sinMes && !sinEtapa && CRM.filtroEt === "rechazada") crmMesesRech();
@@ -7603,7 +7673,7 @@
       const v = document.getElementById("contaView"); v.style.display = ""; animarEntrada(v);
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 }); sisMostrar("conta");
-      contaPintar(); await Promise.all([contaCargar(), cxCargar(true)]); contaPintar();
+      contaPintar(); await Promise.all([contaCargar(), cxCargar(true), ctCargar(true)]); contaPintar();
     }
     async function contaCargar(manual) {
       if (!cloudOn() || !SESION) { CONTA.lista = []; return; }
@@ -7634,6 +7704,9 @@
         if (!ph) { CONTA.vista = "presu"; } else { box.innerHTML = contaHojaHtml(ph); return; }
       }
       document.body.classList.toggle("cx-ancho", false); document.body.classList.toggle("cx-lista", CONTA.vista === "exp" && CX.vista !== "tabla");
+      document.body.classList.toggle("ct-ancho", CONTA.vista === "contrato");
+      if (CONTA.vista === "contratos") { box.innerHTML = CT.lista === null ? `<div class="crm-st-vacio">Cargando contratos…</div>` : ctListaHtml(); if (CT.lista === null) ctCargar(true).then(contaPintar); return; }
+      if (CONTA.vista === "contrato") { const x = ctActual(); if (!x) { CONTA.vista = "contratos"; contaPintar(); return; } ctCargarFuente(); box.innerHTML = ctEditorHtml(x); ctPintarVista(); setTimeout(ctAjustarEscala, 300); return; }
       if (CONTA.vista === "exp") { box.innerHTML = cxListaHtml(); cxPintarLista(); return; }
       if (CONTA.vista === "expediente") {
         const x = (CX.lista || []).find(r => r.id === CX.sel);
@@ -7643,7 +7716,14 @@
       if (!CONTA.vista) {
         const nC = L ? contaGrupos(L).length : 0;
         const nE = (CX.lista || []).length, nSi = (CX.lista || []).filter(x => (x.data || {}).ley === "si").length;
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada">
+        const nCt = (CT.lista || []).length, nCtF = (CT.lista || []).filter(x => x.data.estado === "firmado").length;
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 feg-cascada">
+          <button type="button" class="feg-opcion group" onclick="CONTA.vista='contratos';contaPintar();window.scrollTo({top:0})">
+            <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 17.5c1.2-1.6 2.2-1.6 3 0s1.8 1.6 3 0"/><path d="M8.5 12.5h7"/></svg></span>
+            <span class="feg-opcion-titulo">Contratos</span>
+            <span class="feg-opcion-texto">El contrato de cada cliente a partir de su propuesta: cédula, equipos, acuerdo de pago y firmas.</span>
+            <span class="feg-opcion-pie"><span>${CT.lista === null ? "Cargando…" : `${nCt} contrato${nCt === 1 ? "" : "s"} · ${nCtF} firmado${nCtF === 1 ? "" : "s"}`}</span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
+          </button>
           <button type="button" class="feg-opcion group" onclick="CONTA.vista='exp';CX.f.cat='';contaPintar();window.scrollTo({top:0})">
             <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg></span>
             <span class="feg-opcion-titulo">Expedientes · Ley 57-07</span>
@@ -8293,6 +8373,635 @@
       return out;
     }
     function cxIr(id) { CX.sel = id; abrirConta().then(() => { CONTA.vista = "expediente"; contaPintar(); }); }
+    // ===================================================================
+    // Contabilidad · Contratos (a partir de una propuesta ya hecha)
+    // ===================================================================
+    const CT = { lista: null, error: null, sel: null, f: { q: "" }, grupo: "", cargado: 0, abiertos: new Set(["cli", "pago"]), editar: null, zoom: 0 };
+    const CT_LOCAL = "feg_contratos_v1";
+    const CT_PLANT = {
+      completo: { n: "Completo (nov. 2026)", d: "Con penalidad de mora con gracia, cargo por uso de la red, cable de internet, no reembolso, ampliaciones y entrega final." },
+      comercial: { n: "Comercial (sep. 2026)", d: "Proyectos grandes de inyección a red: inicio tras la no objeción de la distribuidora, mora del 5 % diaria y exclusiones de techo e instalación eléctrica." },
+      basico: { n: "Básico (jul. 2026)", d: "El modelo corto: garantías en una sola cláusula y sin exclusiones adicionales." }
+    };
+    const CT_GAR = { ION: 10, SOLIS: 5, SOLUNA: 10, PYTES: 10 };
+    const CT_DIST = ["EDENORTE", "EDESUR", "EDEESTE", "CEPM", "Luz y Fuerza de Las Terrenas", "EDESE"];
+    const CT_CIVIL = ["soltero", "casado", "unión libre", "divorciado", "viudo"];
+    const CT_FREEDOM = { nombre: "FREEDOM ENERGY GROUP ALUES, S.R.L.", rnc: "133-59391-2", rep: "ÁLBARO LUIS ESPINAL CRUZ", repFirma: "ALBARO LUIS ESPINAL CRUZ", repCed: "031-0474465-5" };
+    const ctE = (x) => escapeHtml(String(x == null ? "" : x));
+    const ctHoy = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const ctUsd = (n) => (+n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const ctNum = (n, d) => { const x = Math.round((+n || 0) * 100) / 100; return x.toLocaleString("en-US", { minimumFractionDigits: d || 0, maximumFractionDigits: 2 }); };
+    const ctPuede = () => contaPerm() && cxRol() !== "consulta";
+
+    // ---- Números en letras (para el precio, los pagos, la fecha y las garantías) ----
+    const CT_U = ["CERO", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE", "DIEZ", "ONCE", "DOCE", "TRECE", "CATORCE", "QUINCE", "DIECISÉIS", "DIECISIETE", "DIECIOCHO", "DIECINUEVE",
+      "VEINTE", "VEINTIUNO", "VEINTIDÓS", "VEINTITRÉS", "VEINTICUATRO", "VEINTICINCO", "VEINTISÉIS", "VEINTISIETE", "VEINTIOCHO", "VEINTINUEVE"];
+    const CT_D = ["", "", "", "TREINTA", "CUARENTA", "CINCUENTA", "SESENTA", "SETENTA", "OCHENTA", "NOVENTA"];
+    const CT_C = ["", "CIENTO", "DOSCIENTOS", "TRESCIENTOS", "CUATROCIENTOS", "QUINIENTOS", "SEISCIENTOS", "SETECIENTOS", "OCHOCIENTOS", "NOVECIENTOS"];
+    function ctMenosMil(n) {
+      if (n === 0) return "";
+      if (n === 100) return "CIEN";
+      const c = Math.floor(n / 100), r = n % 100, out = [];
+      if (c) out.push(CT_C[c]);
+      if (r) out.push(r < 30 ? CT_U[r] : CT_D[Math.floor(r / 10)] + (r % 10 ? " Y " + CT_U[r % 10] : ""));
+      return out.join(" ");
+    }
+    const ctApocope = (s) => s.replace(/VEINTIUNO$/, "VEINTIÚN").replace(/(^|\s)UNO$/, "$1UN");
+    function ctLetras(n) {
+      n = Math.floor(Math.abs(+n || 0));
+      if (n === 0) return "CERO";
+      const mill = Math.floor(n / 1e6), miles = Math.floor((n % 1e6) / 1000), resto = n % 1000, out = [];
+      if (mill) out.push(mill === 1 ? "UN MILLÓN" : ctApocope(ctLetras(mill)) + " MILLONES");
+      if (miles) out.push(miles === 1 ? "MIL" : ctApocope(ctMenosMil(miles)) + " MIL");
+      if (resto) out.push(ctMenosMil(resto));
+      return out.join(" ");
+    }
+    function ctDinero(v) {
+      const x = Math.round((+v || 0) * 100), ent = Math.floor(x / 100), cts = x % 100;
+      let l = ctApocope(ctLetras(ent));
+      if (ent >= 1e6 && ent % 1e6 === 0) l += " DE";
+      return `${l} ${ent === 1 ? "DÓLAR AMERICANO" : "DÓLARES AMERICANOS"} CON ${String(cts).padStart(2, "0")}/100 (USD$${ctUsd(v)})`;
+    }
+    const ctMin = (s) => s.toLowerCase();
+    function ctFechaLetras(iso) {
+      const [y, m, d] = String(iso || ctHoy()).split("-").map(Number);
+      const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const dia = d === 1 ? "al primer (01) día" : `a los ${ctMin(ctLetras(d))} (${String(d).padStart(2, "0")}) días`;
+      return `${dia} del mes de ${MES[(m || 1) - 1]} del año ${ctMin(ctLetras(y))} (${y})`;
+    }
+    const ctFechaCorta = (iso) => { if (!iso) return ""; const [y, m, d] = String(iso).split("-").map(Number); const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]; return `${d} de ${MES[m - 1]} de ${y}`; };
+    const ctAnios = (n) => `${ctMin(ctLetras(n))} (${n}) año${+n === 1 ? "" : "s"}`;
+    const ctOrd = ["PRIMER", "SEGUNDO", "TERCER", "CUARTO", "QUINTO", "SEXTO", "SÉPTIMO", "OCTAVO", "NOVENO", "DÉCIMO"];
+
+    // ---- Datos de la propuesta y su opción ----
+    function ctMarca(n) { const w = String(n || "").trim().split(/\s+/)[0] || ""; return /^h[ií]brido$/i.test(w) ? "SOLIS" : w.toUpperCase(); }
+    function ctEquiposDe(o) {
+      const out = { paneles: null, invs: [], bats: [], kwp: 0, kwInv: 0, kwh: 0 };
+      const pq = parseInt(o.panelQty, 10) || 0, pw = +o.panelW || 0;
+      if (pq > 0 && pw > 0) { out.paneles = { qty: pq, w: pw, marca: String(o.panelMarca || "JINKO SOLAR").toUpperCase() }; out.kwp = pq * pw / 1000; }
+      (o.inverterRows || []).filter(r => r.invId && +r.qty > 0).forEach(r => {
+        const inv = typeof getInverter === "function" ? getInverter(r.invId) : null; if (!inv) return;
+        out.invs.push({ qty: +r.qty, kw: +inv.kw || 0, marca: ctMarca(inv.name), nombre: inv.name, hib: inv.type === "hibrido" }); out.kwInv += (+inv.kw || 0) * +r.qty;
+      });
+      if (o.batteryId && o.batteryId !== "none" && +o.batteryQty > 0) {
+        const b = typeof getBattery === "function" ? getBattery(o.batteryId) : null;
+        if (b) { const kwh = +b.kwh || +(String(b.name).match(/(\d+(?:\.\d+)?)\s*k/i) || [])[1] || 0; out.bats.push({ qty: +o.batteryQty, kwh, marca: ctMarca(b.name), nombre: b.name }); out.kwh += kwh * +o.batteryQty; }
+      }
+      return out;
+    }
+    const ctTipoDe = (o, E) => o.modalidad === "ongrid" ? "inyeccion" : o.modalidad === "integracion" || (!E.paneles && E.bats.length) ? "integracion" : "hibrido";
+    function ctLineasEquipos(d) {
+      const E = d.eqDatos || {}, P = d.proyecto || {}, L = [];
+      if (P.tipo === "integracion") L.push(`INTEGRACIÓN DE ALMACENAMIENTO DE ${ctNum(P.kwh)} kWh.`);
+      else L.push(`INSTALACIÓN FOTOVOLTAICA ${P.tipo === "inyeccion" ? "DE INYECCIÓN A RED" : "HÍBRIDA"} DE ${ctNum(P.kwp, 2)} kWp.`);
+      if (E.paneles) L.push(`${E.paneles.qty} PANELES SOLARES ${E.paneles.marca} ${ctNum(E.paneles.w)}W.`);
+      (E.invs || []).forEach(x => L.push(`${x.qty} INVERSOR${x.qty > 1 ? "ES" : ""}${P.tipo === "inyeccion" ? " DE INYECCIÓN" : ""} MARCA ${x.marca} ${ctNum(x.kw)}kW.`));
+      (E.bats || []).forEach(x => L.push(`${x.qty} BATERÍA${x.qty > 1 ? "S" : ""} DE LITIO ${x.marca} DE ${ctNum(x.kwh)}kWh.`));
+      L.push(E.paneles || P.tipo === "integracion" ? "ESTRUCTURA, CABLERÍA Y PROTECCIONES CERTIFICADAS." : "CABLERÍA Y PROTECCIONES CERTIFICADAS.");
+      return L.map(t => ({ t, on: true }));
+    }
+    function ctGarantiasDe(E) {
+      const G = [], vistos = new Set();
+      (E.invs || []).forEach(x => { if (vistos.has("i" + x.marca)) return; vistos.add("i" + x.marca); G.push({ tipo: "Inversores", marca: x.marca, anios: CT_GAR[x.marca] || "" }); });
+      (E.bats || []).forEach(x => { if (vistos.has("b" + x.marca)) return; vistos.add("b" + x.marca); G.push({ tipo: "Baterías", marca: x.marca, anios: CT_GAR[x.marca] || "" }); });
+      if (E.paneles) G.push({ tipo: "Paneles", marca: E.paneles.marca, anios: 12, eficiencia: 30 });
+      return G;
+    }
+    function ctCrmDe(q) {
+      try {
+        if (!CRM || !CRM.recs || !Object.keys(CRM.recs).length) return null;
+        const T = typeof crmTodos === "function" ? crmTodos() : [];
+        return T.find(o => o.id === q.crmId || o.cot === q.id || (o.cots || []).includes(q.id)) || null;
+      } catch (e) { return null; }
+    }
+    function ctResumenPago(q, o) {
+      const dq = q.datos || {}, p = o.params || {}, tot = +o.total || 0;
+      if (dq.sinFin) return { tipo: "contado", txt: `Contado: US$${ctUsd(tot)}.` };
+      const tasa = +p.tasaAnual || 0, plazo = +p.plazoMeses || 60, tv = +p.tasaVenta || 0, cuota = +o.cuota70 || 0;
+      return { tipo: "financiado", tasa, plazo, cuota, monto: tv ? tot * tv * 0.7 : 0,
+        txt: `Financiado: inicial de 30 % y 70 % financiado${tv && tot ? ` (RD$${Math.round(tot * tv * 0.7).toLocaleString("en-US")})` : ""}${cuota ? `, cuota aproximada de RD$${Math.round(cuota).toLocaleString("en-US")} al mes` : ""}${tasa ? `, tasa de ${tasa}% anual` : ""} a ${plazo} meses, sujeto a la aprobación de la entidad financiera.` };
+    }
+    function ctNuevoDe(q, o) {
+      const E = ctEquiposDe(o), dq = q.datos || {}, cr = ctCrmDe(q) || {}, cd = cr.contratoDatos || {};
+      const tipo = ctTipoDe(o, E), tot = +cd.monto || +o.total || 0;
+      const nombre = String(cd.titular || cr.titular || q.clientName || "").toUpperCase();
+      const empresa = cr.empresa && crmNorm(cr.empresa) !== crmNorm(cr.nombre || "") ? String(cr.empresa).toUpperCase() : "";
+      const ubic = cd.dirProyecto || cr.direccion || dq.ubicacion || [cr.municipio, cr.provincia || q.province].filter(Boolean).join(", ");
+      const pagos = (cd.cuotas || []).length ? cd.cuotas.map(c => ({ pct: +c.pct || 0, cuando: c.desc || "" }))
+        : [{ pct: 50, cuando: "" }, { pct: 50, cuando: "" }];
+      const d = {
+        qid: q.id, oid: o.id, crmId: cr.id || q.crmId || "", numero: q.numero || "", opcion: o.name || "", plantilla: tipo === "inyeccion" && E.kwp >= 100 ? "comercial" : "completo",
+        estado: "borrador", creado: new Date().toISOString(), creadoPor: crmYo(),
+        cliente: { persona: empresa || /\b(SRL|S\.R\.L|EIRL|E\.I\.R\.L|S\.A\b|SAS)\b/i.test(nombre) ? "juridica" : "fisica", nombre: empresa ? "" : nombre, empresa: empresa || (/\b(SRL|S\.R\.L|EIRL|S\.A\b|SAS)\b/i.test(nombre) ? nombre : ""),
+          cedula: /^\d{3}-?\d{7}-?\d$/.test(String(cd.doc || cr.doc || "").trim()) ? String(cd.doc || cr.doc).trim() : "", rnc: /^\d-?\d{2}-?\d{5}-?\d$|^\d{9}$/.test(String(cd.doc || cr.doc || "").replace(/\s/g, "")) ? String(cd.doc || cr.doc).trim() : "",
+          sexo: "M", nacionalidad: "dominicano", civil: "", domicilio: cd.dirTitular || cr.direccion || "", domicilioSocial: "", telefono: cr.telefono || "", correo: cr.correo || "", nic: dq.contrato || cr.contrato || "", nacimiento: "" },
+        proyecto: { ubicacion: ubic, tipo, kwp: Math.round(E.kwp * 100) / 100, kwInv: E.kwInv, kwh: Math.round(E.kwh * 100) / 100, dist: (cr.distribuidora || "EDENORTE").toUpperCase() },
+        eqDatos: E, garantias: ctGarantiasDe(E),
+        precio: Math.round(tot * 100) / 100, pagos, acuerdo: cd.notas || "", resumen: ctResumenPago(q, o), conResumen: false,
+        fecha: ctHoy(), notario: true, apagadas: [], textos: {}, archivos: [], hist: [{ t: new Date().toISOString(), quien: crmYo(), txt: `Contrato creado desde la propuesta ${q.numero || ""} · ${o.name || ""}` }]
+      };
+      d.equipos = ctLineasEquipos(d);
+      return d;
+    }
+
+    // ---- Texto del contrato (plantillas tomadas de los contratos de Freedom) ----
+    function ctCtx(d) {
+      const c = d.cliente || {}, P = d.proyecto || {}, f = c.sexo === "F", dist = P.dist || "EDENORTE";
+      const nombre = (c.nombre || "_______________").toUpperCase(), ced = c.cedula || "_______________";
+      const nac = (c.nacionalidad || "dominicano").replace(/o$/, f ? "a" : "o"), civil = c.civil ? c.civil.replace(/o$/, f ? "a" : "o") : "_______";
+      const jur = c.persona === "juridica";
+      const sist = P.tipo === "integracion"
+        ? `un sistema de integración de almacenamiento de energía, compuesto por ${ctNum(P.kwInv)} kW de potencia en inversores híbridos y ${ctNum(P.kwh)} kWh de capacidad de almacenamiento mediante baterías de litio`
+        : P.tipo === "inyeccion"
+          ? `un sistema de energía solar fotovoltaica de inyección a red, con una capacidad instalada de ${ctNum(P.kwp, 2)} kWp en módulos fotovoltaicos y ${ctNum(P.kwInv)} kW de potencia total en inversores de inyección`
+          : `un sistema de energía solar fotovoltaica híbrida, con una capacidad instalada de ${ctNum(P.kwp, 2)} kWp en módulos fotovoltaicos, ${ctNum(P.kwInv)} kW de potencia en inversores híbridos${+P.kwh ? ` y ${ctNum(P.kwh)} kWh de capacidad de almacenamiento mediante baterías de litio` : ""}`;
+      const obj = P.tipo === "integracion" ? "un sistema de integración de almacenamiento de energía" : "una central solar fotovoltaica";
+      const ub = d.proyecto.ubicacion || "_______________";
+      const parte = jur
+        ? `**DE LA OTRA PARTE: ${(c.empresa || "_______________").toUpperCase()}**, titular del RNC No.: ${c.rnc || "_______________"}, con domicilio social en ${c.domicilioSocial || c.domicilio || "_______________"}; debidamente representada por su representante legal, ${f ? "la señora" : "el señor"} **${nombre}**, ${nac}, mayor de edad, ${civil}, ${f ? "portadora" : "portador"} de la cédula de identidad y electoral No. ${ced}${c.domicilio ? `, domiciliad${f ? "a" : "o"} en ${c.domicilio}` : ""}; quien para los fines y consecuencias legales del presente acto se denominará **“EL CLIENTE”**.`
+        : `**DE LA OTRA PARTE: ${nombre}**, ${nac}, mayor de edad, ${civil}, ${f ? "portadora" : "portador"} de la **Cédula de identidad y electoral No.: ${ced}**, con domicilio en ${c.domicilio || "_______________"}, quien para los fines y consecuencias legales del presente acto se denominará **“EL CLIENTE”**.`;
+      const tot = +d.precio || 0, pagos = d.pagos || [], n = pagos.length;
+      const pagoTxt = pagos.map((p, i) => {
+        const monto = Math.round(tot * (+p.pct || 0)) / 100, ult = i === n - 1 && n > 1;
+        const tit = i === 0 ? (n === 1 ? "EL PAGO ÚNICO" : "EL PRIMER PAGO O INICIAL") : `EL ${ctOrd[i] || (i + 1) + "º"} ${ult && n > 2 ? "Y ÚLTIMO " : ""}PAGO`;
+        const pct = `${ctNum(p.pct, 2).replace(/\.00$/, "")}%`;
+        const cuando = String(p.cuando || "").trim() || (i === 0 ? `se realizará a la firma del presente contrato para dar inicio a las instalaciones y a los procesos de permisos del proyecto por parte de ${dist}` : ult || n === 1 ? "se realizará al finalizar las instalaciones del proyecto, puesta en marcha y prueba del correcto funcionamiento" : "se realizará según el avance de los trabajos");
+        return `**${tit} (${pct})**${ult ? " **CONTRA ENTREGA DE LA INSTALACIÓN**" : ""}: correspondiente a la suma de **${ctDinero(monto)}**, ${cuando.replace(/\.$/, "")}.`;
+      });
+      const resumen = d.conResumen && d.resumen && d.resumen.tipo === "financiado" ? `**FINANCIAMIENTO:** ${d.resumen.txt}` : "";
+      const G = (d.garantias || []).map(g => g.tipo === "Paneles"
+        ? `Paneles ${g.marca}: ${g.anios ? ctAnios(g.anios) : "___ años"} para fallas técnicas${g.eficiencia ? ` y ${ctAnios(g.eficiencia)} respecto de la eficiencia de generación` : ""}, conforme a las condiciones y términos establecidos por el fabricante.`
+        : `${g.tipo} ${g.marca}: ${g.anios ? ctAnios(g.anios) : "___ años"}.`);
+      const firmaCli = jur ? [nombre, `CED.: ${ced}`, `REP. ${(c.empresa || "").toUpperCase()}`, c.rnc ? `RNC: ${c.rnc}` : "", "EL CLIENTE"].filter(Boolean) : [nombre, `CED.: ${ced}`, "EL CLIENTE"];
+      return { c, P, d, dist, nombre, ced, jur, sist, obj, ub, parte, pagoTxt, resumen, G, firmaCli, fechaL: ctFechaLetras(d.fecha), equipos: (d.equipos || []).filter(x => x.on && String(x.t).trim()).map(x => x.t) };
+    }
+    const CT_ENTRE = `**ENTRE: FREEDOM ENERGY GROUP ALUES, S.R.L.**, entidad social organizada y existente de conformidad con la Ley societaria y comercial de la República Dominicana con su asiento social establecido en esta ciudad de Santiago, República Dominicana, con su RNC No. **1-33-59391-2**, debidamente representada por su gerente **ÁLBARO LUIS ESPINAL CRUZ**, dominicano, mayor de edad, casado, empresario, portador de la cédula de identidad y electoral No. 031-0474465-5; domiciliado y residente en esta ciudad de Santiago, quien para los fines y consecuencias legales del presente acto se denominará **“LA EMPRESA”**.`;
+    function ctBloques(d) {
+      const x = ctCtx(d), pl = d.plantilla || "completo", D = x.dist, B = [];
+      const p = (k, t) => B.push({ k, tipo: "p", t });
+      B.push({ tipo: "tit", t: "CONTRATO DE INSTALACIÓN DE CENTRAL FOTOVOLTAICA" });
+      p("entre", CT_ENTRE);
+      p("parte", x.parte);
+      p("pre1", pl === "basico"
+        ? `**PREÁMBULO: EL CLIENTE**, está interesado en contratar a **FREEDOM ENERGY GROUP ALUES, S.R.L**, para la instalación de ${x.sist}, en la ubicación de ${x.ub}.`
+        : `**PREÁMBULO: EL CLIENTE** manifiesta su interés en contratar los servicios de **FREEDOM ENERGY GROUP ALUES, S.R.L.**, para el suministro, instalación y puesta en funcionamiento de ${x.sist}, a ser instalado en ${x.ub}.`);
+      p("pre2", `**PREÁMBULO: LA EMPRESA** es una compañía que se dedica a la venta, mantenimiento, montaje e instalaciones eléctricas en todas sus especialidades de energía renovable, incluyendo paneles solares, inversores, estructuras, baterías, así como también a la venta de materiales eléctricos y a la ejecución de proyectos eléctricos en general; la misma no vende facturación, sino generación acorde a las condiciones climáticas.`);
+      B.push({ tipo: "cen", t: "SE HA CONVENIDO Y PACTADO LO SIGUIENTE:" });
+      if (pl === "basico") {
+        p("primero", `**PRIMERO: EL CLIENTE**, por medio del presente acto contrata los servicios de **“LA EMPRESA”**, para realizar el suministro, montaje y puesta en funcionamiento de ${x.obj} a instalarse en ${x.ub}, cuyo cálculo de generación estimada${+x.P.kwh ? " y capacidad de almacenamiento" : ""} fue realizado en base al levantamiento de cargas del sitio. Cuando se demande más energía que la capacidad técnica del sistema, **EL CLIENTE** deberá pagar la diferencia consumida a la compañía distribuidora.`);
+      } else {
+        const bat = +x.P.kwh > 0;
+        p("primero", `**PRIMERO: EL CLIENTE**, por medio del presente acto contrata los servicios de **“LA EMPRESA”**, para realizar el suministro, montaje y puesta en funcionamiento de ${x.obj} a instalarse en ${x.ub}. Cuyo cálculo de generación estimada${bat ? " y capacidad de almacenamiento" : ""} fue realizado en base al levantamiento de cargas previstas para el sitio${x.P.tipo === "inyeccion" ? " e historial de facturación energética" : ""}. Cuando **EL CLIENTE** demande más energía o potencia de la prevista para el sistema instalado, podrán presentarse ${bat ? "algunas de las siguientes situaciones" : "la siguiente situación"}:`);
+        const li = [`**EL CLIENTE** deberá pagar a la compañía distribuidora la energía que sea necesario consumir de la red.`];
+        if (bat) li.push("El sistema de almacenamiento podría no completar el nivel de carga esperado, especialmente cuando el consumo sea elevado o la generación solar sea baja.",
+          "Las baterías podrían descargarse a una mayor velocidad a medida que aumente la potencia demandada por **EL CLIENTE**, reduciendo el tiempo de autonomía disponible y pudiendo alcanzar más rápidamente su límite de descarga. Se recomienda no superar una profundidad de descarga del 90% para preservar la vida útil de las baterías.",
+          "El inversor o los equipos de protección podrían activar alarmas o desconectarse temporalmente para proteger el sistema ante una sobrecarga.",
+          "La autonomía del sistema podría verse limitada cuando la demanda de **EL CLIENTE** sea superior a los límites del sistema o cuando exista una baja generación solar debido a condiciones climáticas desfavorables, pudiendo agotarse la energía almacenada antes de lo previsto y aumentar la dependencia de la energía suministrada por la compañía distribuidora.",
+          "Si la demanda supera la capacidad del sistema, algunas cargas podrían no ser alimentadas simultáneamente o podrían presentarse interrupciones hasta que la demanda disminuya.");
+        li.forEach((t, i) => B.push({ k: "primero", tipo: "li", t, sub: i }));
+        p("reconoce", `**EL CLIENTE** reconoce y acepta los límites técnicos y operativos del sistema instalado, así como que su capacidad de generación${bat ? ", almacenamiento" : ""} y suministro de energía está sujeta a las características y capacidades de los equipos que lo componen.`);
+      }
+      p("segundo", `**SEGUNDO: EL CLIENTE y LA EMPRESA** convienen que el precio pactado para el presente contrato será de **${ctDinero(d.precio)}** pagaderos de la siguiente manera:`);
+      x.pagoTxt.forEach((t, i) => B.push({ k: "segundo", tipo: "p", t, sub: i }));
+      if (String(d.acuerdo || "").trim()) String(d.acuerdo).trim().split(/\n\s*\n/).forEach((t, i) => B.push({ k: "acuerdo", tipo: "p", t: (i === 0 ? "**ACUERDO DE PAGO:** " : "") + t.replace(/\n/g, " "), sub: i }));
+      if (x.resumen) B.push({ k: "acuerdo", tipo: "p", t: x.resumen, sub: 99 });
+      p("recibidos", `Los pagos serán recibidos en manos del Gerente de **“LA EMPRESA”** el **SR. ALBARO LUIS ESPINAL CRUZ**, es decir, por medio de transferencia, depósito o cheque siempre notificando a la misma con el recibo/váucher de pago.`);
+      if (pl === "completo") p("penalidad", `**PENALIDAD POR RETRASO EN PAGO:** Queda expresamente acordado que, en caso de incumplimiento o retraso por parte de **EL CLIENTE** en el pago del saldo restante en las fechas estipuladas, se otorgará un plazo de gracia de 5 días calendario a partir de la fecha de vencimiento. Transcurrido dicho plazo sin que se haya efectuado el pago, se aplicará una penalidad por mora equivalente al 2% del saldo insoluto por cada día calendario transcurrido, hasta un límite máximo acumulativo del 15% del monto total adeudado.`);
+      if (pl === "comercial") p("penalidad", `**PENALIDAD POR RETRASO EN PAGO:** Queda expresamente acordado que, en caso de incumplimiento o retraso por parte de **EL CLIENTE** en el pago del saldo restante en las fechas estipuladas, se aplicará una penalidad por mora equivalente al cinco por ciento (5%) del saldo insoluto por cada día calendario transcurrido a partir de dicha notificación.`);
+      p("tercero", `**TERCERO:** Los equipos propuestos por parte de **LA EMPRESA** para las instalaciones de dichas centrales se detallan a continuación:`);
+      x.equipos.forEach((t, i) => B.push({ k: "tercero", tipo: "li", t: `**${t}**`, sub: i, eq: 1 }));
+      if (pl !== "basico") {
+        p("asimismo", `Asimismo, se incluyen los materiales y componentes adicionales que sean necesarios para la correcta integración y funcionamiento del sistema fotovoltaico que correspondan específicamente a la instalación de este y se encuentren dentro de los estándares técnicos de instalación y operación establecidos por **LA EMPRESA**.`);
+        p("excluidos", `Quedan excluidos aquellos trabajos, materiales o equipos que correspondan a obra civil, climatización, modificaciones estructurales, adecuaciones de infraestructura u otras partidas ajenas a la integración propia del sistema fotovoltaico, salvo que hayan sido expresamente incluidos en la propuesta económica.`);
+      }
+      const cuartoBase = `Pueden ser reemplazados por equipos de características similares o superiores siendo **EL CLIENTE** debidamente notificado. En caso de que **EL CLIENTE** no tenga un contador bidireccional${pl === "basico" ? "" : " y decida operar bajo el modo de inyección hacia la red,"} el **CLIENTE** debe de cubrir el costo ${pl === "basico" ? "del mismo en la distribuidora. El costo es de entre US$250 Y US$1,000" : "de este en la distribuidora, quien propondría tarifas que oscilan entre US$250 Y US$1,000"}, los pagos se deberán realizar en dólares o en pesos dominicanos a la tasa estipulada por la empresa (${D}) al momento de realizar el pago. Las estimaciones aceptadas para ingresar al programa son calculadas sobre el promedio del consumo anual del **CLIENTE**. La generación estimada dependerá en gran parte de las condiciones climatológicas. En caso de requerirlo **EL CLIENTE** deberá pagar una póliza RC a favor de ${D} (aplica en tarifas comerciales BTS2, BTH, MTD1, MTD2, MTH), los sistemas de inyección a red dejan de producir energía cuando se interrumpe el suministro de esta.`;
+      p("cuarto", pl === "completo"
+        ? `**CUARTO:** Los equipos descritos en el artículo **TERCERO** están sujetos a disponibilidad. **LA EMPRESA** se compromete a notificar al **CLIENTE** los equipos por los cuales se sustituirán en caso de que no haya disponibilidad de los equipos mencionados anteriormente. ${cuartoBase}`
+        : `**CUARTO:** Los equipos descritos en el artículo **TERCERO** están sujetos a disponibilidad. ${cuartoBase}`);
+      if (pl === "completo") p("cargored", `Adicionalmente, se establece el "Cargo por Uso de la Red" conforme al nuevo Reglamento de Generación Distribuida de la República Dominicana mediante la Resolución SIE-007-2026-REG, el cual es un cobro que busca contribuir a los costos de mantener y operar la red eléctrica a la que permanece conectado el sistema solar. Este cargo aplica a los nuevos proyectos bajo las tarifas BTS1 y BTS2. Para los clientes con tarifa monómica, se calcula multiplicando la energía inyectada a la red por el 25% del cargo por energía de la tarifa asignada al cliente. Los contratos de interconexión vigentes mantienen sus condiciones hasta su vencimiento por un plazo de cinco (5) años a partir de la firma. Este cargo se puede evitar adaptando el sistema existente para incorporar baterías que almacenen los excedentes de energía y un sistema de control que limite la inyección a la red eléctrica.`);
+      p("quinto", `**QUINTO:** Las partes convienen que la forma de pago en la fecha de entrega y el trabajo indicado en el artículo tercero del presente contrato se detalla y **LA EMPRESA** se compromete a realizar todo el procedimiento de documentación y seguimiento para ingresar la instalación contratada en el programa de medición neta y la instalación del medidor bidireccional en el proceso regulado por la distribuidora de energía eléctrica (${D}), siempre y cuando el cliente haya aceptado ser incluido en el mismo.`);
+      const fuerza = `Además de los que sean de casos de fuerza mayor como las lluvias, vientos, huracanes, tormentas los cuales interrumpen dicho plazo para la realización de los trabajos contratados, además la escasez en los materiales necesarios por parte de los suplidores para la instalación de los trabajos contratados a **LA EMPRESA**. En caso de que **EL CLIENTE** no sea notificado estará en su derecho de reservar el próximo pago hasta tanto sea notificado de las causas del retraso.`;
+      p("sexto", pl === "comercial"
+        ? `**SEXTO:** Las partes acuerdan que dichos trabajos se empezarán en un periodo no mayor a 30 días laborables, luego de la autorización por parte de ${D} para iniciar el proyecto (No objeción), exceptuando la fase de la entrega del contador o ajuste térmico de contador existente por parte de ${D}, el cual depende exclusivamente de ${D} y NO DE LA EMPRESA. ${fuerza}`
+        : pl === "basico"
+          ? `**SEXTO:** Las partes acuerdan que dichos trabajos se realizarán en un plazo de 15 días laborables, luego de la firma de este contrato exceptuando la fase de la entrega del contador por parte de ${D}, el cual depende exclusivamente de ${D} y NO DE LA EMPRESA. ${fuerza}`
+          : `**SEXTO:** Las partes acuerdan que dichos trabajos se empezarán no mayor a 15 días laborables, luego de la firma de este contrato exceptuando la fase de la entrega del contador por parte de ${D}, el cual depende exclusivamente de ${D} y NO DE LA EMPRESA. ${fuerza}`);
+      p("septimo", `**SÉPTIMO: LA EMPRESA** se obliga a gestionar en la Dirección General de Impuestos Internos (DGII) para la exención del impuesto a la transferencia de bienes industrializados y servicios (ITBIS) e impuesto sobre la renta (ISR) y las gestiones ante el Ministerio de Hacienda para los fines de exención de impuestos de importación, dichas deducciones son incentivos estipulados en la Ley 57-07. **SIEMPRE Y CUANDO EL CLIENTE APLIQUE PARA ESTA.**`);
+      const garFin = `En cuyo tiempo concluye la garantía estipulada a partir de la fecha de firma especificada en el presente contrato. Dicha garantía de los equipos no cubre daños ocasionados por terceros o por fenómenos de la naturaleza de fuerza mayor y aplica siempre y cuando existan y estén en funcionamiento las empresas fabricantes de dichos equipos.`;
+      if (pl === "basico") {
+        const g = (d.garantias || []).map(g => g.tipo === "Paneles" ? `la garantía de los Paneles ${g.marca} será de ${g.anios || "___"} años en fallas técnicas${g.eficiencia ? ` y ${g.eficiencia} años en fallas de eficiencia de generación` : ""}` : `la garantía ${g.tipo === "Inversores" ? "del Inversor" : "de la batería"} ${g.marca}, por un período de ${g.anios || "___"} años`);
+        p("octavo", `**OCTAVO: LA EMPRESA** se obliga a darle soporte técnico a dicha central por el tiempo de 2 años, y previendo, ${g.length ? g.join(", ").replace(/, ([^,]*)$/, " y $1") : "las garantías de los fabricantes"}. ${garFin}`);
+      } else {
+        p("octavo", `**OCTAVO: LA EMPRESA** se compromete a brindar soporte técnico durante un período de dos (2) años, contado a partir de ${pl === "completo" ? "la entrega y puesta en marcha del proyecto" : "la fecha de firma del presente contrato"}. Este soporte comprende la atención, evaluación y diagnóstico de averías, alarmas, fallas o condiciones anormales de funcionamiento de los equipos que integran la central solar, así como las acciones necesarias para procurar su normalización, siempre dentro del alcance técnico de **LA EMPRESA** y las delimitaciones del proyecto. Este soporte no incluye la limpieza de los paneles solares, la cual será considerada un servicio adicional y podrá ser cotizada por separado, tomando en cuenta que la frecuencia de limpieza puede variar según las condiciones particulares de cada instalación.`);
+        p("octavo2", `**EL CLIENTE** reconoce que, durante la operación de la central, pueden presentarse diferentes tipos de solicitudes de asistencia técnica, y que estas pueden tener su origen tanto en los equipos que integran el sistema como en factores externos, incluyendo, entre otros, condiciones de la red eléctrica, instalaciones del inmueble, equipos o intervenciones de terceros, condiciones ambientales o fenómenos naturales.`);
+        p("octavo3", `La atención técnica por parte de **LA EMPRESA** no implica que toda situación reportada constituya una falla cubierta por garantía ni que toda intervención sea libre de costos. Cuando la causa del inconveniente sea atribuible a terceros, a las instalaciones del inmueble, a modificaciones realizadas sin autorización, a condiciones externas o a cualquier otra causa ajena a **LA EMPRESA**, los trabajos, materiales, piezas, traslados o servicios adicionales que sean necesarios podrán ser cotizados y facturados por separado.`);
+        p("garantias", `En cuanto a la garantía de los equipos, se establecen los siguientes períodos, de acuerdo con las garantías ofrecidas por sus respectivos fabricantes:`);
+        x.G.forEach((t, i) => B.push({ k: "garantias", tipo: "li", t, sub: i }));
+        p("garfin", `${garFin} La aplicación de las garantías de fabricante estará condicionada a la existencia y disponibilidad del fabricante y a la vigencia de sus respectivos programas y condiciones de garantía.`);
+      }
+      const noveno = `**NOVENO: LA EMPRESA** se obliga a desempeñar los trabajos encargados con intensidad, cuidado y esmero en la forma, el tiempo y lugares convenidos bajo la dirección de los representantes y empleados de **LA EMPRESA** a cuya autoridad estará sometido en todo lo concerniente al trabajo, así mismo **LA EMPRESA** solo podrá ordenar la realización de sus trabajos a su cuenta y riesgo, contratando los trabajadores que sean necesarios para la realización e instalación de la central contratada.`;
+      if (pl === "completo") {
+        p("noveno", noveno);
+        p("internet", `**REQUERIMIENTO DE CONEXIÓN A INTERNET (CABLE ETHERNET): EL CLIENTE** declara haber sido debidamente informado y acepta como requisito técnico indispensable disponer de un cable de red Internet (Ethernet) funcional y debidamente canalizado desde su router principal hasta el punto exacto donde se encuentren instalados los inversores solares. Esta medida tiene por finalidad garantizar una comunicación estable, continua y libre de interferencias para el monitoreo remoto del sistema. En caso de que **EL CLIENTE** no disponga de dicha conexión cableada al momento de la instalación, o si por cualquier cambio en la configuración de red, contraseña o cableado **LA EMPRESA** deja de visualizar el monitoreo en línea, **LA EMPRESA** quedará exenta de toda responsabilidad por fallas de comunicación, no cubrirá gastos de visitas técnicas o reconexión, ni se hará responsable por variaciones o aumentos en la factura eléctrica ocurridos durante el tiempo de desconexión.`);
+      } else p("noveno", `${noveno} Si por algún cambio en la red wifi en la que se conectó el monitoreo del inversor estipulado en el **ARTÍCULO CUARTO, LA EMPRESA** deja de visualizar el monitoreo, **NO CUBRIRÁ LOS GASTOS DE RECONEXIÓN NI SE HARÁ RESPONSABLE DEL AUMENTO EN LA FACTURA ELÉCTRICA DURANTE EL TIEMPO DE DESCONEXIÓN.**`);
+      p("decimo", `**DÉCIMO:** Se pacta además que el incumplimiento de cualquiera de los pagos estipulados en el presente contrato se traducirá en la paralización de los trabajos hasta tanto se realicen dichos pagos. Si transcurridos 30 días calendario a partir de la firma del presente contrato no se ha realizado ningún pago, **LA EMPRESA** podrá suspender la instalación. En este caso, el contrato se considerará rescindido, y **LA EMPRESA** no estará obligada a reembolsar ninguna suma de dinero recibida ni a continuar con los trabajos. Además, **EL CLIENTE** deberá pagar a **LA EMPRESA** los gastos incurridos hasta ese momento, tales como traslado, personal técnico, equipos y materiales.`);
+      p("decimo1", pl === "completo"
+        ? `**DÉCIMO PRIMERO:** Todos los equipos y materiales instalados en la central contratada serán propiedad exclusiva de **FREEDOM ENERGY GROUP ALUES, S.R.L.** hasta tanto **EL CLIENTE** haya realizado el pago total del monto acordado. En consecuencia, **EL CLIENTE** queda expresamente prohibido de enajenar, vender, ceder, gravar, prestar o rentar dichos bienes a terceros sin la autorización previa y por escrito de **LA EMPRESA**, de conformidad con lo establecido en la Ley No. 483 sobre Venta Condicional de Muebles. El derecho de propiedad sobre los equipos no será adquirido por **EL CLIENTE** mientras no haya cancelado la totalidad del precio y de las instalaciones. En virtud de lo anterior, ante cualquier incumplimiento en los pagos en los plazos convenidos, **LA EMPRESA** se reserva el derecho de ejercer las acciones legales correspondientes y de proceder a la incautación y desinstalación de los equipos, amparada en las disposiciones de la referida ley.`
+        : `**DÉCIMO PRIMERO:** Todos los materiales instalados en la central contratada por **EL CLIENTE** serán de propiedad de **LA EMPRESA** hasta que se realice por parte de **EL CLIENTE**, el pago total del monto acordado en ese sentido, los mismos quedando de esta forma imposibilitada de enajenarlos, venderlos, rentarlos a terceros sin la anuencia de **LA EMPRESA**, todo lo antes indicado por la ley 483 de venta condicional, el cual establece que el derecho de propiedad no es adquirido por **EL CLIENTE** comprador mientras no haya pagado la totalidad del precio de los equipos y de sus instalaciones, además en dicha virtud, **LA EMPRESA** se reserva el derecho de incautar mediante la desinstalación de los equipos instalados por la falta del pago por parte de **EL CLIENTE**.`);
+      p("decimo2", `**DÉCIMO SEGUNDO:** Las partes acuerdan que emitirán un documento de finalización de garantía por parte de **EL CLIENTE** a favor de **LA EMPRESA**, una vez **LA EMPRESA** culmine la instalación de la central contratada y haya transcurrido el plazo otorgado como garantía de dicha instalación. Esto, en caso de que se requiera continuar la garantía otorgada para la cual **LA EMPRESA** está dispuesta a ofrecer el servicio al cliente siempre y cuando se firmen los siguientes documentos correspondientes.`);
+      if (pl !== "basico") {
+        const FR = pl === "completo" ? "FREEDOM ENERGY GROUP ALUES, S.R.L." : "FREEDOM ENERGY GROUP";
+        p("decimo3", `**DÉCIMO TERCERO: EXCLUSIÓN DE RESPONSABILIDAD POR FILTRACIONES PREEXISTENTES, FILTRACIONES Y ESTADO DE TECHO. ${FR}** no será responsable por filtraciones, goteras, humedades o daños estructurales al techo que existan previamente a la instalación, ni por aquellos causados por el deterioro natural, mal estado de la impermeabilización, lonas asfálticas, desniveles, fisuras, vicios ocultos del techo, o eventos de caso fortuito y fuerza mayor como huracanes, sismos, vientos y granizadas. La responsabilidad de **${FR}** se limita exclusivamente a la correcta impermeabilización de los puntos de anclaje realizados directamente por nuestro personal durante la instalación del sistema fotovoltaico, y estará cubierta únicamente por la garantía de mano de obra que se especifica en el Anexo de Garantías.`);
+        p("decimo4", `**DÉCIMO CUARTO: EXCLUSIÓN DE RESPONSABILIDAD POR INSTALACIÓN ELÉCTRICA EXISTENTE, ADECUACIÓN DE LA INSTALACIÓN ELÉCTRICA. ${FR}** no se hace responsable por daños, fallas, sobrecargas, incendios o cualquier afectación derivada de deficiencias, diseños, materiales o instalaciones eléctricas preexistentes en la propiedad que sean ajenas al alcance del sistema fotovoltaico suministrado e instalado por **${FR}** Cualquier adecuación requerida a la instalación eléctrica existente deberá ser cotizada y aprobada por el **CLIENTE** de forma independiente.`);
+      }
+      if (pl === "completo") {
+        p("decimo5", `**ARTÍCULO DÉCIMO QUINTO: PLAZOS, CONDICIONES DE INSTALACIÓN Y POLÍTICA DE NO REEMBOLSO**`);
+        p("decimo5a", `**Párrafo I (Plazos y Condiciones de Ejecución):** La instalación del sistema fotovoltaico se ejecutará conforme a los plazos, etapas y condiciones técnicas acordadas. Ambas partes colaborarán para asegurar el cumplimiento del cronograma, sujeto a las condiciones operativas y logísticas del sitio de instalación.`);
+        p("decimo5b", `**Párrafo II (Improcedencia de Devoluciones por Puesta en Marcha):** Las partes acuerdan expresamente que, si el proyecto se encuentra en perfectas condiciones técnicas para trabajar y listo para su puesta en marcha, no procederá ninguna solicitud de cancelación, rescisión ni devolución de pagos por parte de **EL CLIENTE**, entendiéndose el servicio y los equipos como enteramente ejecutados y entregados a satisfacción.`);
+        p("decimo5c", `**Párrafo III (Restricción Absoluta de Cancelación y Retención de Anticipos):** En el supuesto de que **EL CLIENTE** decida rescindir el contrato de manera unilateral o suspender el proyecto por causas no imputables a **LA EMPRESA**, no se realizarán devoluciones de los anticipos o pagos efectuados. Dichos montos constituyen daños, perjuicios y compensación por los equipos ya importados, adquiridos o apartados, así como por las horas de ingeniería, diseño, logística y gestiones regulatorias invertidas desde el inicio del contrato.`);
+        p("decimo6", `**DÉCIMO SEXTO: AMPLIACIONES FUTURAS Y GARANTÍAS. LA EMPRESA** garantiza que los equipos instalados en la central fotovoltaica están diseñados para permitir futuras ampliaciones (tales como la incorporación de paneles solares adicionales, inversores o baterías de almacenamiento). Si **EL CLIENTE** decide expandir el sistema, **LA EMPRESA** realizará un levantamiento técnico especializado para evaluar la viabilidad y determinar los requerimientos de infraestructura, procurando utilizar marcas o modelos compatibles; sin embargo, **EL CLIENTE** reconoce y acepta que la disponibilidad de marcas, modelos o especificaciones técnicas exactas estará sujeta a la oferta del mercado y a la continuidad de fabricación por parte de los proveedores al momento de la ampliación. Dicho levantamiento y los trabajos adicionales constituirán un servicio independiente sujeto a cotización y aprobación previa de **EL CLIENTE**. Para preservar las garantías originales de los equipos y del sistema, cualquier ampliación deberá ser supervisada, autorizada y ejecutada directamente por **LA EMPRESA** cumpliendo con los estándares técnicos establecidos. Queda expresamente entendido que las garantías no cubren daños ocasionados por terceros, intervenciones ajenas o fenómenos de fuerza mayor, y su validez está condicionada a la existencia y programas de las empresas fabricantes.`);
+        p("decimo7", `**DÉCIMO SÉPTIMO: DE LA ENTREGA FINAL Y RECEPCIÓN DEL PROYECTO.** Las partes acuerdan expresamente que el proyecto no se considerará formalmente concluido ni será exigible el pago final de la obra, hasta tanto **LA EMPRESA** entregue y ejecute de manera concurrente los siguientes hitos:`);
+        [`La realización y aprobación de las pruebas de funcionamiento eléctrico del ${x.P.tipo === "integracion" ? "sistema de integración de almacenamiento" : "sistema fotovoltaico"}.`, "La entrega de la documentación técnica completa de la instalación.",
+          "La configuración y habilitación del acceso al sistema de monitoreo remoto en tiempo real para **EL CLIENTE**, sujeto a que **EL CLIENTE** haya provisto previamente el cable de Internet (Ethernet) desde el router principal hasta la ubicación del inversor, conforme a lo estipulado en el Artículo Noveno. La ausencia de dicha conexión por causa imputable a **EL CLIENTE** no impedirá la recepción conforme de la obra ni retrasará la exigibilidad del pago final.",
+          "La suscripción de un acta de entrega formal y de satisfacción por ambas partes."].forEach((t, i) => B.push({ k: "decimo7", tipo: "ol", t, n: i + 1, sub: i }));
+      }
+      p("hecho", `**HECHO Y FIRMADO DE BUENA FE**, en Dos (2) originales, uno para cada una de las partes. En ciudad de Santiago de los Caballeros, Municipio de la provincia de Santiago, ${x.fechaL}.`);
+      B.push({ tipo: "firmas", izq: [CT_FREEDOM.repFirma, `CED.: ${CT_FREEDOM.repCed}`, "REP. FREEDOM ENERGY GROUP ALUES, SRL", `RNC: ${CT_FREEDOM.rnc}`], der: x.firmaCli });
+      if (d.notario !== false) {
+        const cliN = x.jur ? `**${x.nombre}**, en representación de **${(x.c.empresa || "").toUpperCase()}**` : `**${x.nombre}**`;
+        p("notario", pl === "completo"
+          ? `**YO, LICDO. PUBLIO RAFAEL LUNA POLANCO,** Abogado Notario Público de los del Número para el Municipio de Santiago, matrícula número 1640, **CERTIFICO Y DOY FE:** Que las firmas que anteceden fueron puestas libre y voluntariamente por los señores **ÁLBARO LUIS ESPINAL CRUZ**, en su calidad de gerente y representante de la entidad comercial **FREEDOM ENERGY GROUP ALUES, S.R.L.**, y ${cliN}, cuyas generales y números de cédula constan, personas a quienes doy fe de conocer, y quienes me han declarado bajo la fe del juramento que son las firmas que acostumbran usar en todos los actos de su vida pública y privada, por lo que dichas firmas tienen plena validez jurídica.`
+          : `**YO, LICDO. PUBLIO RAFAEL LUNA POLANCO,** Abogado Notario Público de los del Número para la ciudad de Santiago, matrícula número 1640, **CERTIFICO:** Que las firmas que aparecen en este contrato fueron puestas libre y voluntariamente por las personas cuyas firmas que aparecen en este contrato, **ÁLBARO LUIS ESPINAL CRUZ** (La Empresa), en representación de **FREEDOM ENERGY GROUP ALUES, S.R.L**, como gerente y el (CLIENTE) ${cliN}. En el ejercicio de mis funciones doy fe de conocer personalmente a los otorgantes, en la forma que acostumbra a firmar todos sus documentos públicos y privados, por lo que lo firmo y sello.`);
+        p("notario2", `En ciudad de Santiago de los Caballeros, Municipio de la provincia de Santiago, ${x.fechaL}.`);
+        B.push({ tipo: "notfirma" });
+      }
+      // Cláusulas quitadas o con texto propio
+      const off = new Set(d.apagadas || []), T = d.textos || {};
+      const out = []; const usados = new Set();
+      B.forEach(b => {
+        if (b.k && off.has(b.k)) return;
+        if (b.k && T[b.k] != null) { if (usados.has(b.k)) return; usados.add(b.k); String(T[b.k]).split(/\n\s*\n/).forEach((t, i) => out.push({ k: b.k, tipo: "p", t: t.replace(/\n/g, " "), sub: i, propio: 1 })); return; }
+        out.push(b);
+      });
+      return out;
+    }
+    const ctMd = (t) => ctE(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    function ctBloqueHtml(b) {
+      if (b.tipo === "tit") return `<h1 class="ct-tit">${ctE(b.t)}</h1>`;
+      if (b.tipo === "cen") return `<p class="ct-cen"><b>${ctE(b.t)}</b></p>`;
+      if (b.tipo === "li") return `<p class="ct-li${b.eq ? " eq" : ""}"><span>•</span><span>${ctMd(b.t)}</span></p>`;
+      if (b.tipo === "ol") return `<p class="ct-li"><span>${b.n}.</span><span>${ctMd(b.t)}</span></p>`;
+      if (b.tipo === "firmas") return `<div class="ct-firmas"><div>${b.izq.map((l, i) => `<span class="${i === 0 ? "n" : ""}">${ctE(l)}</span>`).join("")}</div><div>${b.der.map((l, i) => `<span class="${i === 0 ? "n" : ""}">${ctE(l)}</span>`).join("")}</div></div>`;
+      if (b.tipo === "notfirma") return `<div class="ct-notfirma"><b>LIC. PUBLIO RAFAEL LUNA POLANCO</b><b>NOTARIO PÚBLICO</b></div>`;
+      return `<p class="ct-p">${ctMd(b.t)}</p>`;
+    }
+    // Reparte los párrafos en hojas carta (816 × 1056 px)
+    function ctPaginar(d, destino) {
+      const B = ctBloques(d);
+      destino.innerHTML = "";
+      const nueva = () => { const pg = document.createElement("div"); pg.className = "ct-hoja"; pg.innerHTML = `<div class="ct-cuerpo"></div><div class="ct-pie"></div>`; destino.appendChild(pg); return pg.firstChild; };
+      let cuerpo = nueva(); const LIM = 1056 - 76 - 70;
+      const html = (b) => { const tmp = document.createElement("div"); tmp.innerHTML = ctBloqueHtml(b); return tmp.firstChild; };
+      // Un párrafo largo que no cabe se parte entre dos hojas (como en Word)
+      const partir = (b) => {
+        const W = String(b.t).split(" "); if (W.length < 40) return null;
+        const prueba = (n) => { let a = W.slice(0, n).join(" "); if ((a.match(/\*\*/g) || []).length % 2) a += "**"; const el = html(Object.assign({}, b, { t: a })); el.classList.add("corte"); cuerpo.appendChild(el); const ok = cuerpo.scrollHeight <= LIM; cuerpo.removeChild(el); return ok ? el : null; };
+        let lo = 12, hi = W.length - 12, mejor = 0;
+        while (lo <= hi) { const m = (lo + hi) >> 1; if (prueba(m)) { mejor = m; lo = m + 1; } else hi = m - 1; }
+        if (!mejor) return null;
+        let a = W.slice(0, mejor).join(" "), r = W.slice(mejor).join(" ");
+        if ((a.match(/\*\*/g) || []).length % 2) { a += "**"; r = "**" + r; }
+        return [Object.assign({}, b, { t: a }), Object.assign({}, b, { t: r })];
+      };
+      B.forEach(b => {
+        const el = html(b);
+        cuerpo.appendChild(el);
+        if (cuerpo.scrollHeight > LIM && cuerpo.children.length > 1) {
+          cuerpo.removeChild(el);
+          const dos = b.tipo === "p" ? partir(b) : null;
+          if (dos) { const e1 = html(dos[0]); e1.classList.add("corte"); cuerpo.appendChild(e1); cuerpo = nueva(); cuerpo.appendChild(html(dos[1])); }
+          else { cuerpo = nueva(); cuerpo.appendChild(el); }
+        }
+      });
+      const H = [...destino.querySelectorAll(".ct-hoja")];
+      H.forEach((h, i) => { h.querySelector(".ct-pie").textContent = `Página ${i + 1} de ${H.length}`; });
+      return H;
+    }
+    // Lo que falta antes de imprimir
+    function ctFaltan(d) {
+      const c = d.cliente || {}, f = [];
+      if (!String(c.nombre || "").trim()) f.push(c.persona === "juridica" ? "nombre del representante" : "nombre del cliente");
+      if (!/^\d{3}-\d{7}-\d$/.test(String(c.cedula || "").trim())) f.push("cédula (000-0000000-0)");
+      if (c.persona === "juridica" && !String(c.empresa || "").trim()) f.push("razón social");
+      if (c.persona === "juridica" && !String(c.rnc || "").trim()) f.push("RNC");
+      if (!c.civil) f.push("estado civil");
+      if (!String(c.domicilio || c.domicilioSocial || "").trim()) f.push("domicilio");
+      if (!String((d.proyecto || {}).ubicacion || "").trim()) f.push("ubicación del proyecto");
+      if (!(+d.precio > 0)) f.push("precio");
+      const tot = (d.pagos || []).reduce((s, p) => s + (+p.pct || 0), 0); if (Math.round(tot * 100) !== 10000) f.push(`los pagos suman ${ctNum(tot, 2)}%`);
+      if ((d.garantias || []).some(g => !g.anios)) f.push("años de garantía de algún equipo");
+      return f;
+    }
+
+    // ---- Carga y guardado ----
+    async function ctCargar(forzar) {
+      if (!cloudOn() || !SESION) { if (!CT.lista) { try { CT.lista = JSON.parse(localStorage.getItem(CT_LOCAL) || "[]"); } catch (e) { CT.lista = []; } } return; }
+      if (!forzar && CT.lista && Date.now() - CT.cargado < 60000) return;
+      try {
+        CT.lista = (await cloudFetch("conta_contratos?select=id,data,actualizado&order=actualizado.desc&limit=2000") || []).filter(x => !(x.data && x.data.borrado));
+        CT.error = null; CT.cargado = Date.now();
+      } catch (e) {
+        CT.error = /404|relation|does not exist|42P01|PGRST20/i.test(String(e.message || e)) ? "falta" : "red";
+        if (!CT.lista) { try { CT.lista = JSON.parse(localStorage.getItem(CT_LOCAL) || "[]"); } catch (x) { CT.lista = []; } }
+      }
+    }
+    const ctTimers = {};
+    function ctGuardar(x, inmediato) {
+      x.data.mod = new Date().toISOString(); x.actualizado = x.data.mod;
+      try { localStorage.setItem(CT_LOCAL, JSON.stringify(CT.lista || [])); } catch (e) { }
+      clearTimeout(ctTimers[x.id]);
+      const subir = async () => {
+        if (!cloudOn() || !SESION || CT.error === "falta") return;
+        try { await cloudFetch("conta_contratos?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ id: x.id, data: x.data, actualizado: x.actualizado }]) }); const g = document.getElementById("ctGuardado"); if (g) g.textContent = "Guardado " + new Date().toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" }); }
+        catch (e) { if (/404|relation|42P01|PGRST20/i.test(String(e.message || e))) { CT.error = "falta"; } else showToast("No se pudo guardar el contrato en la nube", "error"); }
+      };
+      if (inmediato) return subir();
+      ctTimers[x.id] = setTimeout(subir, 900);
+    }
+    const ctActual = () => (CT.lista || []).find(x => x.id === CT.sel);
+    function ctHist(d, txt) { (d.hist || (d.hist = [])).unshift({ t: new Date().toISOString(), quien: crmYo(), txt }); }
+
+    // ---- Lista de contratos ----
+    function ctNombre(d) { const c = d.cliente || {}; return c.persona === "juridica" && c.empresa ? c.empresa : (c.nombre || "(sin nombre)"); }
+    function ctListaHtml() {
+      const L = CT.lista || [], q = crmNorm(CT.f.q || "");
+      const F = L.filter(x => (!CT.grupo || (x.data.estado || "borrador") === CT.grupo) && (!q || crmNorm([ctNombre(x.data), x.data.numero, x.data.opcion, (x.data.cliente || {}).cedula].join(" ")).includes(q)));
+      const nB = L.filter(x => (x.data.estado || "borrador") === "borrador").length, nF = L.length - nB;
+      const tile = (k, cls, t, n) => `<button type="button" class="cx-g ${cls}${CT.grupo === k ? " on" : ""}" aria-pressed="${CT.grupo === k}" onclick="CT.grupo=CT.grupo==='${k}'?'':'${k}';contaPintar()"><span class="ic" aria-hidden="true"></span><span class="tt">${t}</span><b>${n}</b><small></small></button>`;
+      return `<div class="cx-top"><button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista=null;contaPintar()">← Contabilidad</button><span style="flex:1"></span>
+          ${ctPuede() ? `<button type="button" class="crm-btn chico pri ct-nuevo-btn" onclick="ctElegir()">+ Nuevo contrato</button>` : ""}</div>
+        <h3 class="conta-sec-t">Contratos</h3>
+        ${CT.error === "falta" ? `<div class="crm-st-vacio ct-aviso">Falta instalar los contratos en Supabase (código <b>conta_contratos.sql</b>). Mientras tanto se guardan solo en este equipo.</div>` : ""}
+        <div class="cx-g3 ct-g2">${tile("borrador", "g-pend", "Borradores", nB)}${tile("firmado", "g-fin", "Firmados", nF)}</div>
+        <div class="cx-barra ct-barra"><input type="search" class="crm-in" placeholder="Buscar cliente, cotización o cédula…" value="${ctE(CT.f.q)}" oninput="CT.f.q=this.value;ctPintarFilas()" aria-label="Buscar contrato"></div>
+        <div class="cx-filas" id="ctFilas">${ctFilasHtml(F)}</div>`;
+    }
+    function ctFilasHtml(F) {
+      if (!(CT.lista || []).length) return `<div class="crm-st-vacio">Todavía no hay contratos. Toca <b>+ Nuevo contrato</b> y elige la propuesta del cliente.</div>`;
+      return F.map(x => { const d = x.data, fir = d.estado === "firmado", fl = ctFaltan(d).length;
+        return `<button type="button" class="cx-fila ct-fila" style="--c:${fir ? "#6e9f84" : "#b98a3e"}" onclick="ctAbrir('${ctE(x.id)}')"><i class="cx-sem ${fir ? "verde" : fl ? "rojo" : "amarillo"}"></i><span class="crm-av sm">${ctE(crmIni(ctNombre(d)))}</span>
+          <span class="tx"><b>${ctE(ctNombre(d))}</b><small>${ctE([d.numero, d.opcion, (CT_PLANT[d.plantilla] || {}).n].filter(Boolean).join(" · "))}</small></span>
+          <span class="est"><small>Estado</small><b>${fir ? `Firmado${d.firmado ? " · " + ctE(ctFechaCorta(d.firmado)) : ""}` : fl ? `Borrador · falta${fl > 1 ? "n" : ""} ${fl} dato${fl > 1 ? "s" : ""}` : "Borrador · listo para imprimir"}</b></span>
+          <span class="av"><small>US$${ctUsd(d.precio)}</small></span>
+          <span class="rs"><small>Fecha del contrato</small><b>${ctE(ctFechaCorta(d.fecha))}</b></span>
+          <span class="dd">${ctE(cxFecha(d.mod || x.actualizado))}</span></button>`; }).join("") || `<div class="crm-vacio">Ningún contrato coincide.</div>`;
+    }
+    function ctPintarFilas() { const b = document.getElementById("ctFilas"); if (!b) return; const q = crmNorm(CT.f.q || ""); b.innerHTML = ctFilasHtml((CT.lista || []).filter(x => (!CT.grupo || (x.data.estado || "borrador") === CT.grupo) && (!q || crmNorm([ctNombre(x.data), x.data.numero, x.data.opcion, (x.data.cliente || {}).cedula].join(" ")).includes(q)))); }
+
+    // ---- Elegir la propuesta y la opción ----
+    function ctElegir() {
+      if (!ctPuede()) { showToast("Tu usuario solo puede ver los contratos", "info"); return; }
+      const v0 = document.getElementById("ctPick"); if (v0) v0.remove();
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "ctPick";
+      d.innerHTML = `<div class="caja ct-pick" role="dialog" aria-modal="true" aria-labelledby="ctPickT"><h4 id="ctPickT">Nuevo contrato</h4>
+        <p class="crm-mod-sub">Elige la propuesta del cliente y la opción aprobada. El contrato toma de ahí los datos, los equipos y el precio.</p>
+        <input type="search" class="crm-in" id="ctPickQ" placeholder="Nombre del cliente o número de cotización…" oninput="ctPickPintar()" autocomplete="off">
+        <div class="ct-pick-l" id="ctPickL"></div>
+        <div class="crm-mod-acc"><button type="button" class="crm-btn" onclick="document.getElementById('ctPick').remove()">Cancelar</button></div></div>`;
+      d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+      document.body.appendChild(d); ctPickPintar(); setTimeout(() => { const i = document.getElementById("ctPickQ"); if (i) i.focus(); }, 60);
+    }
+    function ctPickPintar() {
+      const box = document.getElementById("ctPickL"); if (!box) return;
+      const t = crmNorm((document.getElementById("ctPickQ") || {}).value || "");
+      const Q = (typeof readQuotes === "function" ? readQuotes() : []).filter(q => (q.options || []).length && (!t || crmNorm([q.clientName, q.numero, q.projectName].join(" ")).includes(t)))
+        .sort((a, b) => String(b.updatedAt || b.fecha || "").localeCompare(String(a.updatedAt || a.fecha || ""))).slice(0, 40);
+      const hecho = new Set((CT.lista || []).map(x => x.data.qid + "|" + x.data.oid));
+      box.innerHTML = Q.map(q => `<div class="ct-pick-q"><div class="h"><b>${ctE(q.clientName || "(sin nombre)")}</b><small>${ctE([q.numero, q.province].filter(Boolean).join(" · "))}</small></div>
+        <div class="ops">${q.options.map(o => { const g = o.propGuardada && !o.propGuardada.preliminar, ya = hecho.has(q.id + "|" + o.id);
+          return `<button type="button" class="ct-op${g ? " ok" : ""}" onclick="ctCrear('${ctE(q.id)}','${ctE(o.id)}')"><b>${ctE(o.name || "Opción")}</b><span>${+o.total ? "US$" + ctUsd(o.total) : "sin precio"}${g ? " · propuesta guardada" : ""}${ya ? " · ya tiene contrato" : ""}</span></button>`; }).join("")}</div></div>`).join("")
+        || `<div class="crm-vacio">${t ? "Ninguna propuesta coincide." : "No hay propuestas."}</div>`;
+    }
+    function ctCrear(qid, oid) {
+      const q = readQuotes().find(x => x.id === qid), o = q && (q.options || []).find(x => x.id === oid); if (!o) return;
+      const ya = (CT.lista || []).find(x => x.data.qid === qid && x.data.oid === oid && x.data.estado !== "firmado");
+      if (ya && confirm(`${q.clientName || "Este cliente"} ya tiene un contrato en borrador con esta opción. ¿Abrir ese en vez de crear otro?`)) { document.getElementById("ctPick").remove(); ctAbrir(ya.id); return; }
+      const x = { id: "ct" + Date.now().toString(36), data: ctNuevoDe(q, o), actualizado: new Date().toISOString() };
+      (CT.lista || (CT.lista = [])).unshift(x);
+      const p = document.getElementById("ctPick"); if (p) p.remove();
+      ctGuardar(x, true); ctAbrir(x.id);
+      showToast("Contrato creado con los datos de la propuesta. Revisa la cédula y el acuerdo de pago.", "success");
+    }
+    function ctAbrir(id) { CT.sel = id; CT.editar = null; CONTA.vista = "contrato"; contaPintar(); window.scrollTo({ top: 0 }); }
+
+    // ---- Editor ----
+    function ctSet(ruta, v, redibujar) {
+      const x = ctActual(); if (!x || !ctPuede()) return;
+      const partes = ruta.split("."); let o = x.data; partes.slice(0, -1).forEach(k => { o = o[k] || (o[k] = {}); }); o[partes[partes.length - 1]] = v;
+      if (ruta === "proyecto.tipo" || ruta === "proyecto.kwp" || ruta === "proyecto.kwh") { const keep = (x.data.equipos || []).slice(1); x.data.equipos = [ctLineasEquipos(x.data)[0]].concat(keep); }
+      ctGuardar(x); if (redibujar) ctPintarEditor(); else ctPintarVista();
+    }
+    function ctPagos(i, k, v) {
+      const x = ctActual(); if (!x || !ctPuede()) return; const P = x.data.pagos || (x.data.pagos = []);
+      if (k === "mas") P.push({ pct: 0, cuando: "" });
+      else if (k === "menos") P.splice(i, 1);
+      else if (k === "monto") { const tot = +x.data.precio || 0; P[i].pct = tot ? Math.round((+v || 0) / tot * 10000) / 100 : 0; }
+      else P[i][k] = k === "pct" ? (+v || 0) : v;
+      if (k === "pct" || k === "monto") { const n = P.length; if (n > 1 && i < n - 1) { const resto = 100 - P.slice(0, n - 1).reduce((s, p) => s + (+p.pct || 0), 0); if (resto >= 0) P[n - 1].pct = Math.round(resto * 100) / 100; } }
+      ctGuardar(x); ctPintarEditor();
+    }
+    function ctEquipo(i, k, v) {
+      const x = ctActual(); if (!x || !ctPuede()) return; const E = x.data.equipos || (x.data.equipos = []);
+      if (k === "mas") E.push({ t: "", on: true }); else if (k === "menos") E.splice(i, 1); else if (k === "rehacer") { x.data.equipos = ctLineasEquipos(x.data); x.data.garantias = ctGarantiasDe(x.data.eqDatos || {}); }
+      else E[i][k] = v;
+      ctGuardar(x); if (["mas", "menos", "rehacer"].includes(k)) ctPintarEditor(); else ctPintarVista();
+    }
+    function ctGarantia(i, k, v) { const x = ctActual(); if (!x || !ctPuede()) return; x.data.garantias[i][k] = k === "anios" || k === "eficiencia" ? (parseInt(v, 10) || "") : v; ctGuardar(x); ctPintarVista(); }
+    function ctClausula(k, accion) {
+      const x = ctActual(); if (!x || !ctPuede()) return; const d = x.data;
+      if (accion === "quitar") { d.apagadas = [...new Set((d.apagadas || []).concat(k))]; ctHist(d, `Se quitó la cláusula «${k}»`); }
+      else if (accion === "poner") { d.apagadas = (d.apagadas || []).filter(z => z !== k); }
+      else if (accion === "editar") { CT.editar = k; ctPintarEditor(); return; }
+      else if (accion === "original") { delete (d.textos || {})[k]; CT.editar = null; ctHist(d, `Texto original de «${k}»`); }
+      else if (accion === "guardar") { const t = document.getElementById("ctTxt"); (d.textos || (d.textos = {}))[k] = t ? t.value : ""; CT.editar = null; ctHist(d, `Texto propio en «${k}»`); }
+      else if (accion === "cerrar") { CT.editar = null; }
+      ctGuardar(x); ctPintarEditor();
+    }
+    function ctEstado(v) {
+      const x = ctActual(); if (!x || !ctPuede()) return;
+      if (v === "firmado") { const f = ctFaltan(x.data); if (f.length && !confirm(`Todavía falta: ${f.join(", ")}.\n¿Marcarlo como firmado de todas formas?`)) return; x.data.firmado = ctHoy(); }
+      x.data.estado = v; ctHist(x.data, v === "firmado" ? "Contrato marcado como firmado" : "Contrato devuelto a borrador");
+      ctGuardar(x, true); contaPintar(); showToast(v === "firmado" ? "Contrato marcado como firmado" : "Contrato en borrador", "success");
+    }
+    function ctBorrar() {
+      const x = ctActual(); if (!x || !ctPuede()) return;
+      if (!confirm(`¿Borrar el contrato de ${ctNombre(x.data)}? Se puede recuperar desde la base de datos.`)) return;
+      x.data.borrado = { t: new Date().toISOString(), quien: crmYo() }; ctGuardar(x, true);
+      CT.lista = CT.lista.filter(r => r.id !== x.id); CONTA.vista = "contratos"; contaPintar();
+    }
+    // Cédula: subir (OneDrive, carpeta de Contabilidad) y leer
+    async function ctCedula(input) {
+      const files = [...(input.files || [])]; input.value = ""; const x = ctActual(); if (!files.length || !x || !ctPuede()) return;
+      const d = x.data, cli = ctNombre(d);
+      showToast("Leyendo la cédula… tarda unos segundos", "info");
+      const st = document.getElementById("ctCedEst"); if (st) st.textContent = "Leyendo la cédula…";
+      // 1) Guardarla junto al contrato (OneDrive, no es pública)
+      try {
+        const od = await odEstado().catch(() => null);
+        if (od && od.conectado) for (const f of files) { const r = await odSubir(f, { carpetas: ["Contabilidad", cli, "Contrato"], nombre: "CEDULA " + cli + " " + f.name, cliente: cli, crmId: d.crmId }); if (r && r.id) (d.archivos || (d.archivos = [])).push({ id: r.id, nombre: r.nombre || f.name, tipo: "cedula", t: new Date().toISOString() }); }
+        else showToast("OneDrive no está conectado: la cédula se lee pero no se guarda", "info");
+      } catch (e) { showToast("No se pudo guardar la cédula en OneDrive", "error"); }
+      // 2) Leerla
+      try {
+        const A = window.FEGPropuesta && FEGPropuesta._arch, S = window.FEGSometimiento && FEGSometimiento._lector;
+        if (!A || !S) throw new Error("Falta el lector");
+        let imgs = []; for (const f of files) imgs = imgs.concat(await A.aImagenes(f, 2400, 2));
+        const texto = await S.ocr(imgs.filter(Boolean));
+        const r = Object.assign({}, S.analizarCedula(texto), ctCedulaExtra(texto));
+        d.cedulaLeida = Object.assign({ t: new Date().toISOString() }, r);
+        const c = d.cliente, cambios = [];
+        if (r.cedula && !c.cedula) { c.cedula = r.cedula; cambios.push("cédula"); }
+        if (r.nombre && !c.nombre) { c.nombre = r.nombre.toUpperCase(); cambios.push("nombre"); }
+        if (r.nacimiento && !c.nacimiento) { c.nacimiento = r.nacimiento; cambios.push("fecha de nacimiento"); }
+        if (r.sexo) c.sexo = r.sexo;
+        if (r.civil && !c.civil) { c.civil = r.civil; cambios.push("estado civil"); }
+        if (r.direccion && !c.domicilio) { c.domicilio = r.direccion; cambios.push("dirección"); }
+        ctHist(d, "Se leyó la cédula" + (cambios.length ? ": " + cambios.join(", ") : ""));
+        showToast(cambios.length ? `Cédula leída: se llenó ${cambios.join(", ")}. Revísalo.` : (r.cedula || r.nombre ? "Cédula leída. Compara lo marcado en amarillo." : "No pude leer bien la cédula: escribe los datos a mano"), cambios.length ? "success" : "info");
+      } catch (e) { showToast("No se pudo leer la cédula: escribe los datos a mano", "error"); }
+      ctGuardar(x, true); ctPintarEditor();
+    }
+    function ctCedulaExtra(texto) {
+      const t = String(texto || "").toUpperCase(), r = {};
+      const M = { ENE: 1, FEB: 2, MAR: 3, ABR: 4, MAY: 5, JUN: 6, JUL: 7, AGO: 8, SEP: 9, SET: 9, OCT: 10, NOV: 11, DIC: 12 };
+      const f1 = t.match(/NACIMIENTO[^\d]{0,20}(\d{1,2})[\s\/\-.]+([A-Z]{3}|\d{1,2})[A-Z]*[\s\/\-.]+(\d{4})/) || t.match(/(\d{1,2})[\s\/\-.]+(ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)[A-Z]*[\s\/\-.]+(19\d{2}|20\d{2})/);
+      if (f1) { const m = isNaN(f1[2]) ? M[f1[2]] : +f1[2]; if (m) r.nacimiento = `${f1[3]}-${String(m).padStart(2, "0")}-${String(f1[1]).padStart(2, "0")}`; }
+      const mrz = t.replace(/[ \t]/g, "").match(/(\d{2})(\d{2})(\d{2})\d([MF<])\d{6}\d?DOM/);
+      if (mrz) { if (!r.nacimiento) { const yy = +mrz[1]; r.nacimiento = `${yy > 30 ? 1900 + yy : 2000 + yy}-${mrz[2]}-${mrz[3]}`; } if (mrz[4] !== "<") r.sexo = mrz[4]; }
+      if (!r.sexo) { const s = t.match(/SEXO[^A-Z]{0,6}([MF])\b/); if (s) r.sexo = s[1]; }
+      const ec = t.match(/(SOLTER[OA]|CASAD[OA]|UNI[OÓ]N LIBRE|DIVORCIAD[OA]|VIUD[OA])/); if (ec) r.civil = ec[1].toLowerCase().replace(/a$/, "o").replace("union", "unión");
+      const dir = t.match(/(?:DIRECCI[OÓ]N|DOMICILIO)\s*:?\s*([^\n]{6,80})/); if (dir) r.direccion = dir[1].trim().replace(/\s+/g, " ");
+      return r;
+    }
+    function ctUsarCedula(k) { const x = ctActual(); if (!x) return; const r = x.data.cedulaLeida || {}; if (r[k] == null) return; x.data.cliente[k === "direccion" ? "domicilio" : k] = k === "nombre" ? String(r[k]).toUpperCase() : r[k]; ctGuardar(x); ctPintarEditor(); }
+    const ctDistinto = (a, b) => a && b && crmNorm(a).replace(/[^a-z0-9]/g, "") !== crmNorm(b).replace(/[^a-z0-9]/g, "");
+    async function ctPDF() {
+      const x = ctActual(); if (!x) return;
+      const f = ctFaltan(x.data); if (f.length && !confirm(`Todavía falta: ${f.join(", ")}.\nSaldrán líneas en blanco. ¿Descargar de todas formas?`)) return;
+      const box = document.getElementById("ctPaginas"); if (!box) return;
+      const H = [...box.querySelectorAll(".ct-hoja")];
+      await fegPDF({ elementos: H, nombre: "CONTRATO " + ctNombre(x.data).toUpperCase(), ancho: 612, alto: 792 });
+      ctHist(x.data, "Se descargó el PDF"); ctGuardar(x);
+    }
+    function ctSec(k, titulo, sub, html) {
+      const ab = CT.abiertos.has(k);
+      return `<details class="cx-sec ct-sec" data-k="${k}"${ab ? " open" : ""} ontoggle="this.open?CT.abiertos.add('${k}'):CT.abiertos.delete('${k}')"><summary><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ""}</summary><div class="cx-sec-c">${html}</div></details>`;
+    }
+    function ctCampo(ruta, t, v, op) {
+      op = op || {}; const dis = ctPuede() ? "" : " disabled";
+      const amar = op.alerta ? " alerta" : "", id = "ct_" + ruta.replace(/\./g, "_");
+      const ctl = op.sel ? `<select class="crm-in" id="${id}"${dis} onchange="ctSet('${ruta}',this.value,${op.re ? 1 : 0})">${op.sel.map(o => { const [val, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${ctE(val)}"${String(v) === String(val) ? " selected" : ""}>${ctE(n)}</option>`; }).join("")}</select>`
+        : op.area ? `<textarea class="crm-in" id="${id}" rows="${op.rows || 3}"${dis} placeholder="${ctE(op.ph || "")}" oninput="ctSet('${ruta}',this.value)">${ctE(v)}</textarea>`
+          : `<input class="crm-in" id="${id}"${op.tipo ? ` type="${op.tipo}"` : ""}${dis} value="${ctE(v)}" placeholder="${ctE(op.ph || "")}" ${op.tipo === "number" ? `onchange="ctSet('${ruta}',+this.value||0,${op.re ? 1 : 0})"` : `oninput="ctSet('${ruta}',${op.mayus ? "this.value.toUpperCase()" : "this.value"})"`}>`;
+      return `<label class="cx-campo ct-campo${op.w2 ? " w2" : ""}${amar}"><span>${t}</span>${ctl}${op.extra || ""}</label>`;
+    }
+    function ctEditorHtml(x) {
+      const d = x.data, c = d.cliente || {}, P = d.proyecto || {}, R = d.cedulaLeida || {}, fir = d.estado === "firmado", f = ctFaltan(d), jur = c.persona === "juridica";
+      const alertaN = ctDistinto(R.nombre, c.nombre), alertaC = ctDistinto(R.cedula, c.cedula);
+      const elegir = (k, v) => `<span class="ct-elegir">De la cédula: <b>${ctE(v)}</b> <button type="button" onclick="ctUsarCedula('${k}')">Usar este</button></span>`;
+      const tot = (d.pagos || []).reduce((s, p) => s + (+p.pct || 0), 0);
+      const cliHtml = `<div class="ct-ced"><label class="cx-subir ct-subir${ctPuede() ? "" : " off"}"><input type="file" accept="image/*,.pdf" multiple ${ctPuede() ? "" : "disabled"} onchange="ctCedula(this)"><span>📷 Subir cédula (frente y reverso)</span></label>
+          <small id="ctCedEst">${R.t ? `Leída el ${ctE(cxFecha(R.t))}${R.cedula ? " · " + ctE(R.cedula) : ""}${R.nombre ? " · " + ctE(R.nombre) : ""}` : "Foto o PDF. Se lee sola y se guarda en OneDrive con el contrato."}</small>
+          ${(d.archivos || []).filter(a => a.tipo === "cedula").map(a => `<button type="button" class="ct-arch" onclick="odAbrir(${+a.id})">📎 ${ctE(a.nombre)}</button>`).join("")}</div>
+        <div class="ct-seg" role="group" aria-label="Tipo de cliente">${[["fisica", "Persona física"], ["juridica", "Empresa (con representante)"]].map(([k, n]) => `<button type="button" class="${c.persona === k ? "on" : ""}" ${ctPuede() ? "" : "disabled"} onclick="ctSet('cliente.persona','${k}',1)">${n}</button>`).join("")}</div>
+        ${jur ? `<div class="ct-g">${ctCampo("cliente.empresa", "Razón social", c.empresa, { w2: 1, mayus: 1, ph: "EMPRESA, S.R.L." })}${ctCampo("cliente.rnc", "RNC", c.rnc, { ph: "1-31-00000-0" })}${ctCampo("cliente.domicilioSocial", "Domicilio social", c.domicilioSocial, { w2: 1 })}</div><p class="ct-sub">Representante legal</p>` : ""}
+        <div class="ct-g">${ctCampo("cliente.nombre", jur ? "Nombre del representante" : "Nombre completo", c.nombre, { w2: 1, mayus: 1, alerta: alertaN, extra: alertaN ? elegir("nombre", R.nombre) : "" })}
+          ${ctCampo("cliente.cedula", "Cédula", c.cedula, { ph: "000-0000000-0", alerta: alertaC, extra: alertaC ? elegir("cedula", R.cedula) : "" })}
+          ${ctCampo("cliente.nacimiento", "Fecha de nacimiento", c.nacimiento, { tipo: "date" })}
+          ${ctCampo("cliente.sexo", "Sexo", c.sexo, { sel: [["M", "Masculino"], ["F", "Femenino"]], re: 1 })}
+          ${ctCampo("cliente.civil", "Estado civil", c.civil, { sel: [["", "Elegir…"]].concat(CT_CIVIL.map(v => [v, v[0].toUpperCase() + v.slice(1)])) })}
+          ${ctCampo("cliente.nacionalidad", "Nacionalidad", c.nacionalidad, { ph: "dominicano" })}
+          ${ctCampo("cliente.domicilio", jur ? "Domicilio del representante" : "Domicilio", c.domicilio, { w2: 1, alerta: ctDistinto(R.direccion, c.domicilio) && !c.domicilio, extra: R.direccion && ctDistinto(R.direccion, c.domicilio) ? elegir("direccion", R.direccion) : "" })}
+          ${ctCampo("cliente.telefono", "Teléfono", c.telefono)}${ctCampo("cliente.correo", "Correo", c.correo, { tipo: "email" })}${ctCampo("cliente.nic", "NIC", c.nic)}</div>`;
+      const proyHtml = `<div class="ct-g">${ctCampo("proyecto.ubicacion", "Ubicación de la instalación", P.ubicacion, { w2: 1 })}
+          ${ctCampo("proyecto.tipo", "Tipo de sistema", P.tipo, { sel: [["inyeccion", "Inyección a red"], ["hibrido", "Híbrido"], ["integracion", "Integración de almacenamiento"]], re: 1 })}
+          ${ctCampo("proyecto.dist", "Distribuidora", P.dist, { sel: CT_DIST.includes(P.dist) ? CT_DIST : CT_DIST.concat(P.dist || []) })}
+          ${ctCampo("proyecto.kwp", "Paneles (kWp)", P.kwp, { tipo: "number", re: 1 })}${ctCampo("proyecto.kwInv", "Inversores (kW)", P.kwInv, { tipo: "number" })}${ctCampo("proyecto.kwh", "Baterías (kWh)", P.kwh, { tipo: "number", re: 1 })}</div>`;
+      const eqHtml = `<p class="ct-nota">Salen de la opción <b>${ctE(d.opcion || "")}</b>, con la marca real de este proyecto. Desmarca lo que no aplica o corrige el texto.</p>
+        <div class="ct-eqs">${(d.equipos || []).map((e, i) => `<div class="ct-eq${e.on ? "" : " off"}"><input type="checkbox" ${e.on ? "checked" : ""} ${ctPuede() ? "" : "disabled"} aria-label="Incluir" onchange="ctEquipo(${i},'on',this.checked)"><input class="crm-in" value="${ctE(e.t)}" ${ctPuede() ? "" : "disabled"} oninput="ctEquipo(${i},'t',this.value.toUpperCase())">${ctPuede() ? `<button type="button" class="x" title="Quitar" onclick="ctEquipo(${i},'menos')">×</button>` : ""}</div>`).join("")}</div>
+        ${ctPuede() ? `<div class="fila"><button type="button" class="crm-btn chico" onclick="ctEquipo(0,'mas')">+ Línea</button><button type="button" class="crm-btn chico" onclick="if(confirm('¿Volver a tomar los equipos y garantías de la propuesta? Se pierden los cambios a mano.'))ctEquipo(0,'rehacer')">↺ Tomar de la propuesta</button></div>` : ""}
+        <p class="ct-sub">Garantías del fabricante</p>
+        <div class="ct-gars">${(d.garantias || []).map((g, i) => `<div class="ct-gar${g.anios ? "" : " alerta"}"><span>${ctE(g.tipo)} <b>${ctE(g.marca)}</b></span><label>Años<input class="crm-in" type="number" min="0" value="${ctE(g.anios)}" ${ctPuede() ? "" : "disabled"} onchange="ctGarantia(${i},'anios',this.value)"></label>${g.tipo === "Paneles" ? `<label>Eficiencia<input class="crm-in" type="number" min="0" value="${ctE(g.eficiencia || "")}" ${ctPuede() ? "" : "disabled"} onchange="ctGarantia(${i},'eficiencia',this.value)"></label>` : ""}</div>`).join("") || `<small class="ct-nota">Sin equipos con garantía.</small>`}</div>`;
+      const rs = d.resumen || {};
+      const pagoHtml = `<div class="ct-g">${ctCampo("precio", "Precio total (US$)", d.precio, { tipo: "number", re: 1, extra: `<em class="ct-letras">${ctE(ctDinero(d.precio))}</em>` })}</div>
+        <div class="ct-resumen"><b>Según la propuesta</b><span>${ctE(rs.txt || "—")}</span>${rs.tipo === "financiado" ? `<label class="ct-chk"><input type="checkbox" ${d.conResumen ? "checked" : ""} ${ctPuede() ? "" : "disabled"} onchange="ctSet('conResumen',this.checked)"> Incluir el resumen del financiamiento en el contrato</label>` : ""}</div>
+        <p class="ct-sub">Pagos <em class="${Math.round(tot * 100) === 10000 ? "ok" : "mal"}">${ctNum(tot, 2)}% de 100%</em></p>
+        <div class="ct-pagos">${(d.pagos || []).map((p, i) => `<div class="ct-pago"><b class="n">${i === 0 ? ((d.pagos || []).length === 1 ? "Único" : "Inicial") : (i + 1) + "º pago"}</b>
+            <label>%<input class="crm-in" type="number" min="0" max="100" step="0.01" value="${ctE(p.pct)}" ${ctPuede() ? "" : "disabled"} onchange="ctPagos(${i},'pct',this.value)"></label>
+            <label>US$<input class="crm-in" type="number" min="0" step="0.01" value="${(Math.round((+d.precio || 0) * (+p.pct || 0)) / 100).toFixed(2)}" ${ctPuede() ? "" : "disabled"} onchange="ctPagos(${i},'monto',this.value)"></label>
+            <label class="w">Cuándo se paga<input class="crm-in" value="${ctE(p.cuando)}" ${ctPuede() ? "" : "disabled"} placeholder="${i === 0 ? "A la firma del contrato, para iniciar los permisos…" : "Al finalizar la instalación y puesta en marcha…"}" onchange="ctPagos(${i},'cuando',this.value)"></label>
+            ${ctPuede() && (d.pagos || []).length > 1 ? `<button type="button" class="x" title="Quitar pago" onclick="ctPagos(${i},'menos')">×</button>` : ""}</div>`).join("")}</div>
+        ${ctPuede() ? `<button type="button" class="crm-btn chico" onclick="ctPagos(0,'mas')">+ Agregar pago</button>` : ""}
+        ${ctCampo("acuerdo", "Explicación del acuerdo de pago (sale en el contrato, dentro del SEGUNDO)", d.acuerdo, { area: 1, rows: 4, w2: 1, ph: "Ej.: El cliente pagará la inicial en dos partes, la primera el 20 de diciembre…" })}`;
+      const firmaHtml = `<div class="ct-g">${ctCampo("fecha", "Fecha del contrato", d.fecha, { tipo: "date", re: 1, extra: `<em class="ct-letras">${ctE(ctFechaCorta(d.fecha))}</em>` })}
+          ${ctCampo("plantilla", "Plantilla", d.plantilla, { sel: Object.entries(CT_PLANT).map(([k, v]) => [k, v.n]), re: 1 })}</div>
+        <p class="ct-nota">${ctE((CT_PLANT[d.plantilla] || {}).d || "")}</p>
+        <p class="ct-nota">Firma <b>${ctE(CT_FREEDOM.rep)}</b> por Freedom; por el cliente, <b>${ctE(c.nombre || "—")}</b> · ${ctE(c.cedula || "cédula pendiente")}. Al final va la certificación del notario <b>Lic. Publio Rafael Luna Polanco</b>.</p>`;
+      // Cláusulas: quitar o escribir texto propio
+      const B = ctBloques(Object.assign({}, d, { apagadas: [], textos: {} }));
+      const claves = []; B.forEach(b => { if (b.k && !claves.includes(b.k)) claves.push(b.k); });
+      const nomCl = (k) => { const b = B.find(z => z.k === k); return String(b.t).replace(/\*\*/g, "").slice(0, 70); };
+      const clHtml = `<p class="ct-nota">Si en este contrato cambia algo (días, penalidad, una condición especial), edita aquí esa cláusula. El cambio queda solo en este contrato.</p>
+        <div class="ct-cls">${claves.map(k => { const off = (d.apagadas || []).includes(k), propio = (d.textos || {})[k] != null;
+          if (CT.editar === k) { const actual = propio ? d.textos[k] : B.filter(b => b.k === k).map(b => b.t).join("\n\n");
+            return `<div class="ct-cl ed"><textarea class="crm-in" id="ctTxt" rows="8">${ctE(actual)}</textarea><small>Usa **así** para poner en negrita. Deja una línea vacía para separar párrafos.</small><div class="fila"><button type="button" class="crm-btn chico" onclick="ctClausula('${k}','cerrar')">Cancelar</button>${propio ? `<button type="button" class="crm-btn chico" onclick="ctClausula('${k}','original')">Volver al original</button>` : ""}<button type="button" class="crm-btn chico pri" onclick="ctClausula('${k}','guardar')">Guardar texto</button></div></div>`; }
+          return `<div class="ct-cl${off ? " off" : ""}"><span>${ctE(nomCl(k))}…${propio ? ` <em>texto propio</em>` : ""}</span>${ctPuede() ? `<button type="button" onclick="ctClausula('${k}','editar')">Editar</button><button type="button" onclick="ctClausula('${k}','${off ? "poner" : "quitar"}')">${off ? "Poner" : "Quitar"}</button>` : ""}</div>`; }).join("")}</div>`;
+      return `<div class="cx-top ct-top"><button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista='contratos';contaPintar()">← Contratos</button>
+          <span class="ct-est ${fir ? "fir" : ""}">${fir ? `✓ Firmado${d.firmado ? " · " + ctE(ctFechaCorta(d.firmado)) : ""}` : "Borrador"}</span><small id="ctGuardado" class="ct-guard"></small><span style="flex:1"></span>
+          ${ctPuede() ? (fir ? `<button type="button" class="crm-btn chico" onclick="ctEstado('borrador')">↺ Volver a borrador</button>` : `<button type="button" class="crm-btn chico" onclick="ctEstado('firmado')">✓ Marcar firmado</button>`) : ""}
+          <button type="button" class="crm-btn chico pri" onclick="ctPDF()">⤓ Descargar PDF</button>
+          ${ctPuede() ? `<button type="button" class="crm-btn chico ct-borrar" title="Borrar contrato" onclick="ctBorrar()">🗑</button>` : ""}</div>
+        <div class="ct-cab"><span class="crm-av">${ctE(crmIni(ctNombre(d)))}</span><div><h3>${ctE(ctNombre(d))}</h3><small>${ctE([d.numero, d.opcion, "US$" + ctUsd(d.precio)].filter(Boolean).join(" · "))}</small></div></div>
+        ${f.length ? `<div class="ct-falta"><b>Falta${f.length > 1 ? "n" : ""} ${f.length} dato${f.length > 1 ? "s" : ""}</b><span>${ctE(f.join(" · "))}</span></div>` : `<div class="ct-falta ok"><b>✓ Listo para imprimir</b><span>Revisa la vista previa y descarga el PDF.</span></div>`}
+        <div class="ct-ed">
+          <div class="ct-form">
+            ${ctSec("cli", "1. Cliente", jur ? "Empresa y representante" : "Datos y cédula", cliHtml)}
+            ${ctSec("proy", "2. Proyecto", "Ubicación, sistema y distribuidora", proyHtml)}
+            ${ctSec("eq", "3. Equipos y garantías", `${(d.equipos || []).filter(e => e.on).length} líneas`, eqHtml)}
+            ${ctSec("pago", "4. Precio y acuerdo de pago", "US$" + ctUsd(d.precio), pagoHtml)}
+            ${ctSec("firma", "5. Fecha, plantilla y firmas", ctFechaCorta(d.fecha), firmaHtml)}
+            ${ctSec("cl", "6. Cláusulas", (d.apagadas || []).length || Object.keys(d.textos || {}).length ? `${Object.keys(d.textos || {}).length} con texto propio · ${(d.apagadas || []).length} quitadas` : "Texto de la plantilla", clHtml)}
+            ${ctSec("hist", "Historial", (d.hist || []).length + " movimientos", `<ul class="cx-hist">${(d.hist || []).map(h => `<li><b>${ctE(h.txt)}</b><small>${ctE(h.quien || "")} · ${ctE(cxFecha(h.t))}</small></li>`).join("")}</ul>`)}
+          </div>
+          <div class="ct-vista"><div class="ct-vista-bar"><b>Vista previa · carta</b><small id="ctNumPag"></small></div><div class="ct-escala" id="ctEscala"><div id="ctPaginas"></div></div></div>
+        </div>`;
+    }
+    function ctPintarVista() {
+      const x = ctActual(), box = document.getElementById("ctPaginas"); if (!x || !box) return;
+      const H = ctPaginar(x.data, box);
+      const n = document.getElementById("ctNumPag"); if (n) n.textContent = `${H.length} página${H.length === 1 ? "" : "s"}`;
+      ctAjustarEscala();
+      // las secciones con contadores
+      const f = ctFaltan(x.data), fb = document.querySelector("#contaCuerpo .ct-falta");
+      if (fb) { fb.className = "ct-falta" + (f.length ? "" : " ok"); fb.innerHTML = f.length ? `<b>Falta${f.length > 1 ? "n" : ""} ${f.length} dato${f.length > 1 ? "s" : ""}</b><span>${ctE(f.join(" · "))}</span>` : `<b>✓ Listo para imprimir</b><span>Revisa la vista previa y descarga el PDF.</span>`; }
+      const l = document.querySelectorAll("#contaCuerpo .ct-letras"); if (l[0]) l[0].textContent = ctDinero(x.data.precio); if (l[1]) l[1].textContent = ctFechaCorta(x.data.fecha);
+    }
+    function ctAjustarEscala() {
+      const e = document.getElementById("ctEscala"), p = document.getElementById("ctPaginas"); if (!e || !p) return;
+      const k = Math.min(1, (e.clientWidth - 2) / 816); p.style.transform = `scale(${k})`; e.style.height = (p.scrollHeight * k) + "px";
+    }
+    window.addEventListener("resize", () => { if (CONTA && CONTA.vista === "contrato") ctAjustarEscala(); });
+    function ctPintarEditor() {
+      const box = document.getElementById("contaCuerpo"), x = ctActual(); if (!box || !x) return;
+      const y = window.scrollY, foco = document.activeElement && document.activeElement.id;
+      box.innerHTML = ctEditorHtml(x); ctPintarVista();
+      window.scrollTo({ top: y }); if (foco) { const el = document.getElementById(foco); if (el && el.focus) try { el.focus({ preventScroll: true }); } catch (e) { } }
+    }
+    function ctCargarFuente() {
+      if (document.getElementById("ctFuente")) return;
+      try { fuentesPDFP = null; } catch (e) { }   // que el PDF lleve también la letra del contrato
+      const l = document.createElement("link"); l.id = "ctFuente"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap"; document.head.appendChild(l);
+    }
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -9117,7 +9826,7 @@
         op.reabrir = true;
       }
       if (k === "contrato" && !op.sinContrato) { const f = crmContratoFaltan(o); if (f.length) { showToast("Para pasar a Elaboración de contrato faltan los datos del contrato: " + f.slice(0, 3).join(", ") + (f.length > 3 ? "…" : ""), "error"); CRM.tab = "contrato"; crmPintarPerfil(); return; } }
-      if (!op.sinPreg && CRM_ET[k].i > CRM_ET.listas.i && k !== "rechazada" && !o.comprobante) { crmPreguntasGate(id, k); crmPintarPerfil(); return; }
+      if (!op.sinPreg && CRM_ET[k].i > CRM_ET.listas.i && k !== "rechazada" && !o.comprobante && crmCompNuevo(o)) { crmPreguntasGate(id, k); crmPintarPerfil(); return; }
       if (!op.listo) {
         if (k === "rechazada") { crmPedirTexto({ titulo: "¿Por qué se perdió este cliente?", sub: o.nombre, ph: "Ej.: eligió otra empresa por precio, no consiguió el financiamiento, pospuso el proyecto…", boton: "Pasar a Rechazada", peligro: true }, txt => { crmCambiar(id, r => { r.rechazo = { motivo: txt, t: new Date().toISOString(), quien: crmYo() }; }); crmEtapa(id, k, { sinFicha: true, listo: true, nota: "Motivo: " + txt }); }, () => crmPintarPerfil()); return; }
         if (k === "ganadas") { crmGanadaModal(id); return; }
@@ -9126,11 +9835,14 @@
       const de = CRM_ET[o.etapa].n, a = CRM_ET[k];
       crmCambiar(id, r => { r.etapa = k; delete r.orden; r.etapaDesde = new Date().toISOString(); if (k !== "rechazada") delete r.rechazo; if (k === "ingenieria") crmSlaEntrar(r, r.ingSub === "act" || /actualizaci/i.test(op.nota || "")); else crmSlaSalir(r, k); }, { txt: `Etapa: ${de} → ${a.n}${op.nota ? " · " + op.nota : ""}`, c: a.c });
       showToast(`${o.nombre}: ${a.n}`, "success");
-      if (k === "listas") crmPedirComprobante(id);
+      if (k === "listas" && crmCompNuevo(o)) crmPedirComprobante(id);
       if (CRM_GANO.has(k) && !CRM_GANO.has(o.etapa)) crmPedirFicha(id);
       crmPintar();
     }
     // ===== Comprobante fiscal: al llegar a Listas, el vendedor dice si el cliente lo quiere =====
+    // Las preguntas de comprobante fiscal / Ley 57-07 (CNE) solo aplican a clientes registrados desde el 15 dic 2026
+    const CRM_COMP_DESDE = "2026-12-15T17:20:00Z";
+    const crmCompNuevo = (o) => !!o && String(o.creado || o.desde || "") >= CRM_COMP_DESDE;
     function crmCotsVend(o) { return (o.cotizaciones || []).filter(q => { const v = vendDe(q).id; return v !== "__ing__" && (!o.vendedorId || v === o.vendedorId); }); }
     function crmPedirComprobante(id, otraVez) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -9141,7 +9853,7 @@
         showToast("Este cliente no tiene cotización de su vendedor: no se le pudo avisar lo del comprobante fiscal", "error"); return;
       }
       const list = readQuotes(), ahora = new Date().toISOString();
-      objetivo.forEach(q0 => { const q = list.find(x => x.id === q0.id); if (q) q.crmComp = { pedido: ahora, cliente: o.nombre, crmId: id, por: crmYo() }; });
+      objetivo.forEach(q0 => { const q = list.find(x => x.id === q0.id); if (q) q.crmComp = { pedido: ahora, cliente: o.nombre, crmId: id, por: crmYo(), nuevo: 1, para: vendDe(q0).id }; });
       writeQuotes(list);
       const v = vendDe(objetivo[0]).nombre;
       crmCambiar(id, r => { r.compPedido = { t: ahora, a: v }; delete r.comprobante; }, { txt: `Se le pidió a ${v} que diga si el cliente quiere comprobante fiscal y acogerse a la Ley 57-07`, c: "#3b82f6" });
@@ -9150,6 +9862,7 @@
     function crmCompEstado(o) {
       const id = crmE(o.id);
       if (o.comprobante) return `<div class="crm-nota-et ${o.comprobante.valor === "Sí" ? "verde" : "gris"}"><b>Comprobante fiscal: ${crmE(o.comprobante.valor)}</b>${o.comprobante.rnc ? ` · RNC/Cédula ${crmE(o.comprobante.rnc)}` : ""}${o.comprobante.ley ? `<br><b>Ley 57-07: ${crmE(o.comprobante.ley)}</b>` : ""}<small>Respondió ${crmE(o.comprobante.quien || "")} · ${crmFecha(o.comprobante.t, 1)} · <a href="#" onclick="event.preventDefault();crmPedirComprobante('${id}',1)">pedir otra vez</a></small></div>`;
+      if (!o.compPedido && !crmCompNuevo(o)) return "";
       if (o.compPedido) return `<div class="crm-nota-et azul"><b>Comprobante fiscal y Ley 57-07: esperando a ${crmE(o.compPedido.a || "el vendedor")}</b><small>Se le pidió el ${crmFecha(o.compPedido.t, 1)} · <a href="#" onclick="event.preventDefault();crmPedirComprobante('${id}',1)">avisar otra vez</a></small></div>`;
       return `<div class="crm-nota-et gris"><b>Comprobante fiscal y Ley 57-07: sin pedir</b><small><a href="#" onclick="event.preventDefault();crmPedirComprobante('${id}',1)">Pedírselo al vendedor</a></small></div>`;
     }
@@ -9182,7 +9895,7 @@
       crmEtapa(id, k, { sinFicha: false });
     }
     // Para el vendedor: la pregunta del comprobante fiscal
-    function compPendientes() { return readQuotes().filter(q => q.crmComp && !q.crmComp.resp && (!SESION || vendDe(q).id === SESION.user.id || !esAdminProp())); }
+    function compPendientes() { return readQuotes().filter(q => q.crmComp && !q.crmComp.resp && q.crmComp.nuevo && String(q.crmComp.pedido || "") >= CRM_COMP_DESDE && (!SESION || (q.crmComp.para || q.vendedorId || q._dueno || q.creadoPor) === SESION.user.id)); }
     function crmCompPreguntar(qid) {
       const q = readQuotes().find(x => x.id === qid); if (!q || !q.crmComp) return;
       const v0 = document.getElementById("crmCompQ"); if (v0) v0.remove();
@@ -9220,7 +9933,7 @@
     }
     // Cuando le llega un pedido nuevo al vendedor: aviso en pantalla y del sistema
     function compAvisar() {
-      if (esAdminProp()) return;
+      const cv = document.getElementById("crmView"); if (!cv || cv.style.display === "none") return;   // solo dentro del CRM
       const L = compPendientes(); if (!L.length) return;
       let vistos = []; try { vistos = JSON.parse(sessionStorage.getItem("feg_comp_vistos") || "[]"); } catch (e) { }
       const nuevo = L.find(q => !vistos.includes(q.id + q.crmComp.pedido)); if (!nuevo) return;
@@ -11964,7 +12677,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-crm-preliminar";
+    const APP_VER = "2026-12-15-contratos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

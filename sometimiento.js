@@ -2086,6 +2086,8 @@ html[data-tema="oscuro"] #somOverlay .sol-col-datos,html[data-tema="oscuro"] #so
   }
 
   window.FEGSometimiento = {
+    // El lector de cédulas también lo usa Contabilidad (contratos)
+    _lector: { ocr: (imgs) => ocr(imgs), analizarCedula: (t) => analizarCedula(t) },
     // Datos clientes (contabilidad): los datos de cada cliente de sometimientos
     async clientes() {
       await sincronizar();
