@@ -5873,7 +5873,7 @@
     // Cada cotización del CPQ es automáticamente un cliente del CRM.
     // =========================================================================
     const CRM_ETAPAS = [
-      ["prospecto", "Prospecto", "#6366f1"], ["revision", "Revisión", "#0ea5e9"], ["ingenieria", "Ingeniería", "#f59e0b"], ["verificacion", "Verificación", "#14b8a6"],
+      ["preliminar", "Preliminar", "#8b5cf6"], ["prospecto", "Prospecto", "#6366f1"], ["revision", "Revisión", "#0ea5e9"], ["ingenieria", "Ingeniería", "#f59e0b"], ["verificacion", "Verificación", "#14b8a6"],
       ["listas", "Listas", "#3b82f6"], ["seguimiento", "Seguimiento", "#f97316"], ["ganadas", "Ganadas", "#16a34a"], ["rechazada", "Rechazada", "#e11d48"],
       ["financiamiento", "Financiamiento", "#a855f7"], ["contrato", "Elaboración de contrato", "#65a30d"], ["instalacion", "Instalación", "#0d9488"], ["finalizada", "Finalizada", "#15803d"]
     ];
@@ -6554,7 +6554,7 @@
     const CRM_ACCIONES = [["crear", "Crear clientes"], ["editar", "Editar la ficha y la propuesta"], ["etapa", "Cambiar de etapa"], ["presupuestos", "Ver y editar presupuestos"], ["contrato", "Llenar el contrato"], ["exportar", "Descargar a Excel"], ["borrar", "Borrar clientes"]];
     const CRM_PRESETS = {
       no: { acceso: "no" },
-      vendedor: { acceso: "vendedor", alcance: "propios", rol: "vendedor", etapas: ["prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], vistas: ["proyectos", "clientes", "tareas", "calculo"], acciones: { crear: true, editar: true, etapa: true } },
+      vendedor: { acceso: "vendedor", alcance: "propios", rol: "vendedor", etapas: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], vistas: ["proyectos", "clientes", "tareas", "calculo"], acciones: { crear: true, editar: true, etapa: true } },
       admin: { acceso: "admin", alcance: "todos", rol: "admin", etapas: null, vistas: CRM_VISTAS_TODAS.map(v => v[0]), acciones: Object.fromEntries(CRM_ACCIONES.map(a => [a[0], true])) },
     };
     function crmPerm() {
@@ -6721,7 +6721,6 @@
           if (k === "ingenieria" && sub && (r.ingSub === "act" ? "act" : "proc") !== sub) crmIngSub(s.id, sub);
           if (k === "listas" && sub === "ent" && !r.entregada) crmEntregada(s.id, true);
           if (k === "listas" && !sub && r.entregada && s.sub === "ent") crmEntregada(s.id, false);
-          if (k === "seguimiento" && (sub === "prelim") !== (r.segSub === "prelim")) crmSegSub(s.id, sub);
           if (orden) ordenar(orden.indexOf(s.id) + 1);
         }
       }
@@ -7449,7 +7448,7 @@
       return out;
     }
     // ---- Agregar al CRM (cualquier vendedor): sin duplicar, con su etapa ----
-    const CRM_ETAPAS_AGREGAR = ["prospecto", "revision", "ingenieria"];
+    const CRM_ETAPAS_AGREGAR = ["preliminar", "prospecto", "revision", "ingenieria"];
     function crmAgregarDesdeCot() {
       const q = getCurrentProposal(); if (!q) { showToast("Guarda primero la cotización", "error"); return; }
       flushSave();
@@ -8516,12 +8515,12 @@
         if (k === "seguimiento") {
           const ent = base.filter(o => o.etapa === "listas" && o.entregada).sort(crmOrdenCol), cE = (CRM_ET.listas || {}).c || "#3b82f6";
           if (!abierta("seguimiento")) {
-            const T = ent.concat(L);   // Entregadas + Preliminar + En seguimiento
+            const T = ent.concat(L);   // Entregadas + En seguimiento
             return `<section class="crm-kcol" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento">${cab("seguimiento", "Entregadas · Seguimiento", T.length)}
               <div class="crm-kcards">${T.map((o, i) => crmKcard(o, i, o.etapa)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
           }
           return `<section class="crm-kcol doble${anim("seguimiento")}" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento">${cab("seguimiento", "Entregadas · Seguimiento", ent.length + L.length)}
-            <div class="crm-klanes tres">${carril("listas", "ent", "Entregadas", cE, ent, "Ninguna entregada")}${carril("seguimiento", "prelim", "Preliminar", "#a855f7", L.filter(o => o.segSub === "prelim"), "Ninguna")}${carril("seguimiento", "", "En seguimiento", c, L.filter(o => o.segSub !== "prelim"), "Sin clientes")}</div></section>`;
+            <div class="crm-klanes">${carril("listas", "ent", "Entregadas", cE, ent, "Ninguna entregada")}${carril("seguimiento", "", "En seguimiento", c, L, "Sin clientes")}</div></section>`;
         }
         if (k === "rechazada") { mes = crmMesSelect(); if (CRM.mesRech !== "todos") L = L.filter(o => crmMesRech(o) === CRM.mesRech); }
         return `<section class="crm-kcol" data-k="${k}" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>${mes}
@@ -9283,7 +9282,7 @@
     function crmSiguienteDe(o) {
       const n = o.necesita || {};
       switch (o.etapa) {
-        case "prospecto": return "revision"; case "revision": return "ingenieria"; case "ingenieria": return "verificacion";
+        case "preliminar": return "revision"; case "prospecto": return "revision"; case "revision": return "ingenieria"; case "ingenieria": return "verificacion";
         case "verificacion": return "listas"; case "listas": return "seguimiento";
         case "ganadas": return n.fin ? "financiamiento" : n.contrato ? "contrato" : "instalacion";
         case "financiamiento": return n.contrato === false ? "instalacion" : "contrato";
@@ -9302,7 +9301,7 @@
       const id = crmE(o.id);
       if (o.etapa === "ingenieria") return `<div class="crm-seg2" role="group" aria-label="Columna de ingeniería"><button type="button" class="${o.ingSub !== "act" ? "on" : ""}" onclick="crmIngSub('${id}','proc')">En proceso</button><button type="button" class="${o.ingSub === "act" ? "on" : ""}" onclick="crmIngSub('${id}','act')">Actualizaciones</button></div>`;
       if (o.etapa === "listas") return crmCompEstado(o) + `<label class="crm-check${o.entregada ? " on" : ""}"><input type="checkbox"${o.entregada ? " checked" : ""} onchange="crmEntregada('${id}', this.checked)"><span class="box"></span><span>${o.entregada ? `Entregada el ${crmFecha(o.entregada.t)}${o.entregada.quien ? " · " + crmE(o.entregada.quien) : ""}` : "Marcar como entregada"}</span></label>`;
-      if (o.etapa === "seguimiento") return `<div class="crm-seg2" role="group" aria-label="Seguimiento"><button type="button" class="${o.segSub === "prelim" ? "on" : ""}" onclick="crmSegSub('${id}','prelim')">Preliminar</button><button type="button" class="${o.segSub !== "prelim" ? "on" : ""}" onclick="crmSegSub('${id}','')">En seguimiento</button></div><div class="crm-extra">${crmSegChip(o, true)}</div>`;
+      if (o.etapa === "seguimiento") return `<div class="crm-extra">${crmSegChip(o, true)}</div>`;
       if (o.etapa === "rechazada" && o.rechazo) return `<div class="crm-nota-et rojo"><b>Motivo de la pérdida:</b> ${crmE(o.rechazo.motivo)}<small>${crmE(o.rechazo.quien || "")} · ${crmFecha(o.rechazo.t)}</small></div>`;
       if (o.etapa === "finalizada" && o.finalizada) return `<div class="crm-nota-et verde"><b>${o.finalizada.fecha ? "Finalizada el " + crmFecha(o.finalizada.fecha) : "Finalizada (fecha no registrada)"}</b><small>Registrado por ${crmE(o.finalizada.quien || "")}</small></div>`;
       if (["ganadas", "financiamiento", "contrato"].includes(o.etapa) && o.necesita) return `<div class="crm-extra"><span class="crm-tag">${o.necesita.fin ? "✓" : "✕"} Financiamiento</span><span class="crm-tag">${o.necesita.contrato ? "✓" : "✕"} Contrato</span></div>`;
@@ -9562,7 +9561,7 @@
     function pendCRM(id, tab, editar) { abrirCRM(); setTimeout(() => { crmIrProyecto(id); crmTab(tab); if (editar) crmEditarInfo(true); }, 120); }
     setInterval(pendPintar, 60000);
     // ---- En el CPQ: terminar la cotización (el vendedor dice en qué etapa quedó) y agregar al CRM ----
-    const CRM_ETAPAS_VEND = ["prospecto", "revision", "ingenieria"];
+    const CRM_ETAPAS_VEND = ["preliminar", "prospecto", "revision", "ingenieria"];
     function crmBotonesCot() {
       const q = typeof getCurrentProposal === "function" ? getCurrentProposal() : null;
       const t = document.getElementById("btnCrmTerminar"), a = document.getElementById("btnCrmAgregar");
@@ -9603,7 +9602,7 @@
       tipoProyecto: "Tipo de proyecto", proposito: "Propósito / objetivo solar", urgente: "¿Propuesta urgente?", distribuidora: "Distribuidora (EDE)", titular: "Titular del contrato", contrato: "NIC / Contrato", voltaje: "Voltaje de servicio",
       horario: "Horario de mayor uso", cargaMedida: "¿Se midió la carga?", formEquipos: "¿Formulario de equipos lleno?", techoTipo: "Tipo de techo", techoForma: "Forma del techo", techoCalidad: "Calidad del techo",
       baseEstructural: "Tipo de estructura", techoObs: "Observación del techo", direccion: "Dirección / ubicación", provincia: "Provincia", municipio: "Ciudad / municipio", mapa: "Enlace de Google Maps", carpeta: "Carpeta del levantamiento", diagrama: "¿Se realizó el diagrama?" };
-    const CRM_I_VERIF = 3;   // índice de Verificación en CRM_ETAPAS
+    const CRM_I_VERIF = CRM_ET.verificacion.i;   // índice de Verificación en CRM_ETAPAS
     function crmFaltan(o, toda) {
       const L = toda ? Object.assign({}, CRM_FICHA_TODA, o.clasificacion && o.clasificacion !== "Residencial" ? { empresa: "Empresa" } : {}) : CRM_REQ;
       return Object.keys(L).filter(k => !String(o[k] == null ? "" : o[k]).trim()).map(k => [k, L[k]]);
@@ -11144,7 +11143,7 @@
         try { if (cloudOn() && esAdminCRM() && !CRM.listo && typeof crmCargar === "function") await crmCargar(false); } catch (e) { }
         const cli = (() => { try { return crmTodos().find(x => x.id === prop.crmId || (x.cots || []).includes(prop.id) || x.cot === prop.id); } catch (e) { return null; } })();
         try { presuDesdeCPQ(prop, opt, !!preliminar, por, cli, calc); } catch (e) { console.warn(e); }
-        if (preliminar && cli && ["prospecto", "revision"].includes(cli.etapa)) { crmCambiar(cli.id, r => { r.etapa = "seguimiento"; r.segSub = "prelim"; r.etapaDesde = ahora; }, { txt: "Se le guardó la propuesta preliminar · pasa a Seguimiento (Preliminar)", c: "#a855f7" }); }
+        if (preliminar && cli && ["prospecto", "revision"].includes(cli.etapa)) { crmCambiar(cli.id, r => { r.etapa = "preliminar"; delete r.segSub; r.etapaDesde = ahora; }, { txt: "Se le guardó la propuesta preliminar · pasa a Preliminar (dar seguimiento)", c: "#8b5cf6" }); }
       })();
       const v = vendDe(prop);
       showToast(v.id === "__ing__" ? "Propuesta guardada en Propuestas Ingeniería" : `Propuesta guardada: ya le sale a ${v.nombre} en Propuestas guardadas`, "success");
@@ -11965,7 +11964,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-conta-solo-ley";
+    const APP_VER = "2026-12-15-crm-preliminar";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
