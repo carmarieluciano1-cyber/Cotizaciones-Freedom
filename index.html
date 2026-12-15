@@ -1991,6 +1991,138 @@
     @media (prefers-reduced-motion: reduce) { #crmView .crm-kcol.doble.anima, #crmView .crm-kcol.doble.anima .crm-klanes { animation: none; } }
 
 
+
+
+    /* Expedientes por etapas (como la lista del CRM) */
+    .cx-etapa-cab { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; } .cx-etapa-cab .pt { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent); }
+    .cx-etapa-cab b { font-family: Montserrat, Inter, sans-serif; font-size: 17px; font-weight: 800; color: #1e293b; } .cx-etapa-cab i { font-style: normal; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 80%, #000); }
+    .cx-panel.chico { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-bottom: 12px; } .cx-panel.chico .cx-tile b { font-size: 20px; }
+    .cx-tile.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 7%, #fff); }
+    .cx-filas { display: flex; flex-direction: column; gap: 8px; }
+    .cx-fila { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto auto minmax(0, 2fr) minmax(0, 1.6fr) 110px minmax(0, 1fr) 90px; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1px solid rgb(15 23 42 / .07); box-shadow: inset 3px 0 0 var(--c); transition: border-color .15s ease-out, box-shadow .15s ease-out, transform .12s ease-out; }
+    .cx-fila .tx, .cx-fila .est, .cx-fila .rs { display: flex; flex-direction: column; min-width: 0; }
+    .cx-fila b { font-size: 13px; font-weight: 700; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cx-fila .tx b { font-weight: 800; }
+    .cx-fila small { font-size: 11px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cx-fila .tx small { color: #64748b; font-size: 12px; }
+    .cx-fila .av { display: flex; align-items: center; gap: 6px; } .cx-fila .av .cx-bar { width: 60px; }
+    .cx-fila .dd { font-size: 12px; color: #64748b; text-align: right; font-variant-numeric: tabular-nums; } .cx-fila .dd.tarde { color: #dc2626; font-weight: 700; }
+    .cx-fila:active { transform: scale(.99); }
+    @media (hover: hover) and (pointer: fine) { .cx-fila:hover { border-color: color-mix(in srgb, var(--c) 40%, #e2e8f0); box-shadow: inset 3px 0 0 var(--c), 0 8px 20px -14px rgb(15 23 42 / .35); } }
+    .cx-etapas { display: none; }
+    body.cx-lista .cx-etapas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); border-top: 1px solid rgb(15 23 42 / .07); scrollbar-width: thin; }
+    body.cx-lista { padding-bottom: 72px; }
+    .cx-etapas button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 99px; border: 1px solid rgb(15 23 42 / .1); background: #fff; font-size: 12.5px; font-weight: 700; color: #475569; transition: background-color .15s ease-out, border-color .15s ease-out, transform .12s ease-out; }
+    .cx-etapas button .pt { width: 8px; height: 8px; border-radius: 50%; background: var(--c); } .cx-etapas button i { font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 99px; background: #f1f5f9; color: #475569; }
+    .cx-etapas button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #fff); color: color-mix(in srgb, var(--c) 75%, #000); } .cx-etapas button.on i { background: var(--c); color: #fff; }
+    .cx-etapas button:active { transform: scale(.96); }
+    .cx-pasos-et { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .07); }
+    .cx-pasos-et span { font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 99px; background: #f1f5f9; color: #94a3b8; }
+    .cx-pasos-et span.ok { background: #dcfce7; color: #15803d; }
+    .cx-pasos-et span.aqui { background: var(--c); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+    .cx-pasos-et span.obs { background: #dc2626; color: #fff; box-shadow: 0 0 0 3px rgb(220 38 38 / .2); }
+    @media (max-width: 900px) { .cx-fila { grid-template-columns: auto auto minmax(0, 1fr) auto; } .cx-fila .est, .cx-fila .rs, .cx-fila .av { display: none; } }
+    html[data-tema="oscuro"] .cx-fila, html[data-tema="oscuro"] .cx-pasos-et, html[data-tema="oscuro"] .cx-etapas button { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] body.cx-lista .cx-etapas, html[data-tema="oscuro"] .cx-etapas { background: rgb(20 20 20 / .92); }
+    html[data-tema="oscuro"] .cx-fila b, html[data-tema="oscuro"] .cx-etapa-cab b { color: #ececea; } html[data-tema="oscuro"] .cx-pasos-et span { background: #262626; }
+    /* ===== Contabilidad · Expedientes Ley 57-07 ===== */
+    body.cx-ancho main { max-width: none !important; } body.cx-ancho #contaView { max-width: none; }
+    .cx-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .cx-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 13px 14px 12px; border-radius: 14px; background: #fff; border: 1px solid rgb(15 23 42 / .07); box-shadow: inset 3px 0 0 var(--c); transition: transform .15s ease-out, box-shadow .15s ease-out, border-color .15s ease-out; }
+    .cx-tile b { font-family: Montserrat, Inter, sans-serif; font-size: 24px; font-weight: 800; color: #1e293b; font-variant-numeric: tabular-nums; line-height: 1; }
+    .cx-tile span { font-size: 12px; line-height: 1.3; color: #64748b; }
+    .cx-tile:active { transform: scale(.97); } .cx-tile:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .cx-tile:hover { border-color: color-mix(in srgb, var(--c) 40%, #e2e8f0); box-shadow: inset 3px 0 0 var(--c), 0 8px 20px -14px rgb(15 23 42 / .35); } }
+    .cx-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; } .cx-top .conta-atras { margin: 0; }
+    .cx-modos { display: inline-flex; padding: 3px; border-radius: 11px; background: #ebe9e4; }
+    .cx-modos button { padding: 6px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: #6b6b6b; transition: background-color .15s ease-out, color .15s ease-out; }
+    .cx-modos button.on { background: #fff; color: #1e293b; box-shadow: 0 1px 3px rgb(15 23 42 / .12), inset 0 -2px 0 #ffab00; }
+    .cx-barra { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(150px, 1fr)) repeat(2, minmax(130px, .8fr)); gap: 8px; margin-bottom: 12px; }
+    .cx-fecha { display: flex; flex-direction: column; gap: 2px; } .cx-fecha span { font-size: 10.5px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; }
+    .cx-catchip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 10px; border-radius: 10px; background: #fff7e6; font-size: 12.5px; color: #7c4a00; }
+    .cx-catchip button { font-weight: 700; color: #b45309; }
+    .cx-sem { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent); }
+    .cx-sem.verde { background: #16a34a; color: #16a34a; } .cx-sem.amarillo { background: #f59e0b; color: #f59e0b; } .cx-sem.rojo { background: #dc2626; color: #dc2626; }
+    .cx-bar { display: inline-block; width: 70px; height: 6px; border-radius: 99px; background: #eef1f4; overflow: hidden; vertical-align: middle; } .cx-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffab00, #16a34a); }
+    .cx-bar.grande { width: 100%; max-width: 220px; height: 8px; }
+    .cx-ley { font-style: normal; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; display: inline-block; }
+    .cx-ley.si { background: #dcfce7; color: #15803d; } .cx-ley.no { background: #f1f5f9; color: #475569; } .cx-ley.pend { background: #fef3c7; color: #92400e; }
+    .cx-cuenta { font-size: 12px; color: #64748b; margin-top: 8px; }
+    #cxTabla td { vertical-align: middle; } #cxTabla tr { cursor: pointer; }
+    .cx-kanban { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+    .cx-col { flex: 0 0 250px; scroll-snap-align: start; display: flex; flex-direction: column; max-height: calc(100vh - 260px); border-radius: 16px; background: rgb(15 23 42 / .03); border: 1px solid rgb(15 23 42 / .05); }
+    .cx-col header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px; border-bottom: 1px solid rgb(15 23 42 / .05); box-shadow: inset 0 3px 0 var(--c); border-radius: 16px 16px 0 0; background: #fff; }
+    .cx-col header .pt { width: 9px; height: 9px; border-radius: 50%; background: var(--c); } .cx-col header b { flex: 1; font-size: 12.5px; font-weight: 800; color: #1e293b; }
+    .cx-col header i { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 80%, #000); }
+    .cx-cards { display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow-y: auto; }
+    .cx-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 5px; padding: 11px 12px; border-radius: 12px; background: #fff; border: 1px solid rgb(15 23 42 / .08); transition: border-color .15s ease-out, box-shadow .15s ease-out, transform .12s ease-out; }
+    .cx-card .r1 { display: flex; align-items: center; gap: 8px; } .cx-card .r1 b { font-size: 13px; font-weight: 800; color: #1e293b; line-height: 1.25; }
+    .cx-card small { font-size: 11.5px; color: #64748b; } .cx-card .cx-bar { width: 100%; }
+    .cx-card .r2, .cx-card .r3 { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: #64748b; } .cx-card .r2 span { font-weight: 600; color: #334155; }
+    .cx-card .r3 { padding-top: 6px; border-top: 1px dashed #eef1f4; }
+    .cx-card:active { transform: scale(.98); }
+    @media (hover: hover) and (pointer: fine) { .cx-card:hover { border-color: color-mix(in srgb, var(--c) 45%, #e2e8f0); box-shadow: 0 8px 20px -14px rgb(15 23 42 / .35); } }
+    /* Expediente */
+    .cx-exp { display: flex; flex-direction: column; gap: 14px; }
+    .cx-exp-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cx-exp-cab { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 22px; border-radius: 18px; background: #fff; border: 1px solid rgb(15 23 42 / .07); }
+    .cx-exp-cab small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+    .cx-exp-cab h2 { font-family: Montserrat, Inter, sans-serif; font-size: 22px; font-weight: 800; color: #1e293b; margin: 4px 0 2px; } .cx-exp-cab p { font-size: 13px; color: #64748b; margin-bottom: 8px; }
+    .cx-exp-est { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 220px; } .cx-exp-est b { font-size: 14px; color: #1e293b; text-align: right; } .cx-exp-est small { font-size: 11.5px; color: #64748b; }
+    .cx-exp-est > .cx-sem { align-self: flex-end; }
+    .cx-accion { padding: 14px 18px; border-radius: 16px; border: 1px solid; }
+    .cx-accion span { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; } .cx-accion p { margin-top: 4px; font-size: 14.5px; font-weight: 600; line-height: 1.45; } .cx-accion small { display: block; margin-top: 6px; font-size: 12px; }
+    .cx-accion.amarillo { background: #fffbeb; border-color: #fde68a; color: #78350f; } .cx-accion.rojo { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; } .cx-accion.verde { background: #f0fdf4; border-color: #bbf7d0; color: #14532d; }
+    .cx-bloque { padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .07); }
+    .cx-bloque h4, .cx-sec summary { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #334155; }
+    .cx-ruta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; counter-reset: p; }
+    .cx-ruta li { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef1f4; }
+    .cx-ruta .n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: #e2e8f0; color: #475569; }
+    .cx-ruta b { display: block; font-size: 12.5px; color: #1e293b; line-height: 1.3; } .cx-ruta small { display: block; margin-top: 2px; font-size: 11.5px; color: #64748b; line-height: 1.35; }
+    .cx-ruta li.ok { background: #f0fdf4; border-color: #bbf7d0; } .cx-ruta li.ok .n { background: #16a34a; color: #fff; }
+    .cx-ruta li.curso { background: #fffbeb; border-color: #fcd34d; box-shadow: 0 0 0 3px rgb(251 191 36 / .15); } .cx-ruta li.curso .n { background: #f59e0b; color: #fff; }
+    .cx-ruta li.obs { background: #fef2f2; border-color: #fecaca; } .cx-ruta li.obs .n { background: #dc2626; color: #fff; }
+    .cx-ley-sel { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .cx-ley-sel button { padding: 9px 14px; border-radius: 11px; border: 1px solid rgb(15 23 42 / .12); background: #fff; font-size: 13px; font-weight: 700; color: #475569; transition: background-color .15s ease-out, border-color .15s ease-out, transform .12s ease-out; }
+    .cx-ley-sel button:active { transform: scale(.97); } .cx-ley-sel button:disabled { opacity: .6; cursor: not-allowed; }
+    .cx-ley-sel button.on.si { background: #dcfce7; border-color: #86efac; color: #15803d; } .cx-ley-sel button.on.no { background: #f1f5f9; border-color: #cbd5e1; color: #334155; } .cx-ley-sel button.on.pendiente { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .cx-nota { font-size: 12.5px; color: #64748b; margin-top: 8px; }
+    .cx-sec { border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .07); }
+    .cx-sec summary { cursor: pointer; padding: 15px 18px; list-style: none; display: flex; align-items: center; gap: 8px; } .cx-sec summary::-webkit-details-marker { display: none; }
+    .cx-sec summary::after { content: "›"; margin-left: auto; font-size: 18px; color: #94a3b8; transition: transform .2s ease-out; } .cx-sec[open] summary::after { transform: rotate(90deg); }
+    .cx-sec-c { padding: 0 18px 18px; }
+    .cx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; } .cx-grid.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cx-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .cx-campo.w2 { grid-column: 1 / -1; }
+    .cx-campo > span { font-size: 11px; font-weight: 700; color: #64748b; }
+    .cx-campo .crm-in:disabled { background: #f8fafc; color: #334155; cursor: default; }
+    .cx-docs-cab { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; } .cx-docs-cab b { font-size: 15px; color: #1e293b; }
+    .cx-docs-cab em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; } .cx-docs-cab em.pend { background: #fef3c7; color: #92400e; } .cx-docs-cab em.ok { background: #dcfce7; color: #15803d; }
+    .cx-docs { display: flex; flex-direction: column; gap: 10px; }
+    .cx-doc { padding: 12px 14px; border-radius: 14px; border: 1px solid #eef1f4; background: #fcfcfd; transition: border-color .15s ease-out, background-color .15s ease-out; }
+    .cx-doc.recibido { border-color: #bbf7d0; background: #f7fef9; } .cx-doc.na { opacity: .75; }
+    .cx-doc .cab { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; } .cx-doc .tx { flex: 1; min-width: 0; }
+    .cx-doc .tx b { display: block; font-size: 13.5px; color: #1e293b; } .cx-doc .tx small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: #64748b; }
+    .cx-est { flex: none; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #92400e; } .cx-est.recibido { background: #dcfce7; color: #15803d; } .cx-est.na { background: #f1f5f9; color: #475569; }
+    .cx-tick { position: relative; flex: none; margin-top: 1px; } .cx-tick input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .cx-tick .box { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 2px solid #cbd5e1; background: #fff; transition: background-color .15s ease-out, border-color .15s ease-out; }
+    .cx-tick input:checked + .box { background: #16a34a; border-color: #16a34a; } .cx-tick input:checked + .box::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 800; }
+    .cx-tick input:focus-visible + .box { outline: 2px solid #16a34a; outline-offset: 2px; }
+    .cx-doc .pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .cx-arch { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cx-file { display: inline-flex; align-items: center; border-radius: 9px; background: #eff6ff; border: 1px solid #bfdbfe; overflow: hidden; }
+    .cx-file button { padding: 5px 9px; font-size: 12px; font-weight: 600; color: #1d4ed8; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cx-file .x { padding: 5px 8px; color: #64748b; border-left: 1px solid #bfdbfe; }
+    .cx-subir { position: relative; display: inline-flex; padding: 5px 11px; border-radius: 9px; border: 1px dashed #94a3b8; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; transition: border-color .15s ease-out, color .15s ease-out; }
+    .cx-subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    @media (hover: hover) and (pointer: fine) { .cx-subir:hover { border-color: #ffab00; color: #b45309; } }
+    .cx-sub { margin: 14px 0 6px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
+    .cx-paso { padding: 14px; border-radius: 14px; border: 1px solid #eef1f4; margin-bottom: 10px; } .cx-paso h5 { font-size: 13.5px; font-weight: 800; color: #1e293b; margin-bottom: 10px; } .cx-paso.off { opacity: .55; }
+    .cx-bloq { padding: 14px; border-radius: 12px; background: #f8fafc; font-size: 13px; color: #64748b; }
+    .cx-hist { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; } .cx-hist li { font-size: 12.5px; color: #334155; line-height: 1.4; } .cx-hist li span { display: inline-block; min-width: 165px; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .cx-cfg-doc { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid #eef1f4; margin-bottom: 8px; } .cx-chk { font-size: 12px; color: #475569; display: flex; gap: 6px; align-items: center; }
+    @media (max-width: 900px) { .cx-ruta { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cx-barra { grid-template-columns: 1fr 1fr; } .cx-barra > input { grid-column: 1 / -1; } }
+    @media (max-width: 640px) { .cx-grid, .cx-grid.tres { grid-template-columns: 1fr; } .cx-ruta { grid-template-columns: 1fr; } .cx-exp-est { align-items: flex-start; } .cx-col { flex-basis: 82vw; max-height: none; } .cx-hist li span { display: block; } }
+    @media (prefers-reduced-motion: reduce) { .cx-tile, .cx-card, .cx-sec summary::after { transition: none; } }
+    html[data-tema="oscuro"] .cx-tile, html[data-tema="oscuro"] .cx-card, html[data-tema="oscuro"] .cx-exp-cab, html[data-tema="oscuro"] .cx-bloque, html[data-tema="oscuro"] .cx-sec, html[data-tema="oscuro"] .cx-col header { background: #1e1e1e; border-color: #2c2c2c; }
+    html[data-tema="oscuro"] .cx-tile b, html[data-tema="oscuro"] .cx-card .r1 b, html[data-tema="oscuro"] .cx-exp-cab h2, html[data-tema="oscuro"] .cx-exp-est b, html[data-tema="oscuro"] .cx-ruta b, html[data-tema="oscuro"] .cx-doc .tx b, html[data-tema="oscuro"] .cx-col header b, html[data-tema="oscuro"] .cx-bloque h4, html[data-tema="oscuro"] .cx-sec summary, html[data-tema="oscuro"] .cx-paso h5 { color: #ececea; }
+    html[data-tema="oscuro"] .cx-ruta li, html[data-tema="oscuro"] .cx-doc, html[data-tema="oscuro"] .cx-paso, html[data-tema="oscuro"] .cx-bloq { background: #181818; border-color: #2a2a2a; }
+    html[data-tema="oscuro"] .cx-modos { background: #1c1c1c; } html[data-tema="oscuro"] .cx-modos button.on { background: #2e2e2e; color: #f2f2f0; }
     /* Perfil: mejor uso del espacio (cifras debajo del nombre, estado compacto) */
     .crm-cab { align-items: start; }
     .crm-id > div { flex: 1; }
@@ -5600,7 +5732,7 @@
     }
     function ocultarVistas() {
       ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
-      sisMostrar(null);
+      sisMostrar(null); document.body.classList.remove("cx-ancho", "cx-lista");
       document.getElementById("liveBar").style.display = "none";
     }
     // =========================================================================
@@ -6617,7 +6749,7 @@
     // ---- 16. Notificaciones siempre activas: llegan a Pendientes, dicen si son del CRM o del CPQ, y suenan ----
     const PEND_DATOS_CRM = new Set(["Tareas y visitas", "Entregas de ingeniería (48 h)", "Clientes con datos que faltan"]);
     const PEND_SRC_CRM = new Set([...PEND_DATOS_CRM, "Comprobante fiscal", "Ficha del cliente"]);
-    function pendFuente(L) { L.forEach(x => { x.src = PEND_SRC_CRM.has(x.g) ? "CRM" : "CPQ"; }); return L; }
+    function pendFuente(L) { L.forEach(x => { x.src = /^Contabilidad/.test(x.g) ? "Contabilidad" : PEND_SRC_CRM.has(x.g) ? "CRM" : "CPQ"; }); return L; }
     const pendClave = (x) => [x.src, x.g, x.t, x.go].join("|");
     function pendNotificar(L) {
       const uid = (SESION && SESION.user && SESION.user.id) || "local", K = "feg_pend_vistos_" + uid;
@@ -6635,7 +6767,7 @@
       const btn = document.getElementById("fegPendBtn"); if (btn) { btn.classList.remove("nuevo"); void btn.offsetWidth; btn.classList.add("nuevo"); }
       const uno = nuevos.length === 1 ? nuevos[0] : null;
       const fuentes = [...new Set(nuevos.map(x => x.src))].join(" y ");
-      showToast(uno ? `Nuevo pendiente del ${uno.src}: ${uno.t}` : `${nuevos.length} pendientes nuevos (${fuentes})`, "info");
+      showToast(uno ? `Nuevo pendiente ${uno.src === "Contabilidad" ? "de" : "del"} ${uno.src}: ${uno.t}` : `${nuevos.length} pendientes nuevos (${fuentes})`, "info");
       try {
         if ("Notification" in window && Notification.permission === "granted") {
           const n = new Notification(uno ? `Freedom ${uno.src} · ${uno.g}` : `Freedom · ${nuevos.length} pendientes nuevos`, { body: uno ? `${uno.t}${uno.s ? " — " + uno.s : ""}` : nuevos.slice(0, 5).map(x => `[${x.src}] ${x.t}`).join("\n"), tag: "feg-pend-" + Date.now() });
@@ -7158,6 +7290,12 @@
     // Pintar de nuevo cuando llegan datos
     const crmPintar1 = crmPintar;
     crmPintar = function () { const r = crmPintar1.apply(this, arguments); try { if (obraVisible() && !document.getElementById("obraFicha")) obraPintar(); } catch (e) { } return r; };
+    // Permiso de Contabilidad (expedientes Ley 57-07) en el editor de usuarios
+    function contaPermHtml(perms) {
+      const v = ["admin", "administrativo", "seguimiento", "consulta"].includes(perms.conta) ? perms.conta : "no";
+      return `<div class="feg-crm-perm"><div class="t">📄 Contabilidad <small>expedientes Ley 57-07 y presupuestos</small></div>
+        <div class="feg-perm-grid"><label class="feg-campo"><span>Acceso a Contabilidad</span><select data-conta>${[["no", "Sin acceso"], ["consulta", "Consulta (solo ver)"], ["seguimiento", "Responsable de seguimiento (estatus y pasos)"], ["administrativo", "Personal administrativo (registro y documentos)"], ["admin", "Administrador de contabilidad (todo)"]].map(([k, t]) => `<option value="${k}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></div>`;
+    }
     // Permiso de construcción en el editor de usuarios
     function obraPermHtml(perms) {
       const v = ["ver", "editar"].includes(perms.construccion) ? perms.construccion : "no";
@@ -7400,7 +7538,7 @@
     // =========================================================================
     const CONTA = { lista: null, error: null, filtro: "", est: "", tipo: "", lote: null, abiertos: new Set(), vista: null };
     const PRESU_EST = { completo: ["Completo", "#16a34a"], parcial: ["Parcial", "#f59e0b"], revisar: ["Por revisar", "#dc2626"], revisado: ["Revisado", "#2563eb"] };
-    function contaPerm() { return !cloudOn() || (PERFIL && PERFIL.active !== false && (PERFIL.role === "admin" || PERFIL.role === "contabilidad")) || puede.verCostos(); }
+    function contaPerm() { return !cloudOn() || (PERFIL && PERFIL.active !== false && (PERFIL.role === "admin" || PERFIL.role === "contabilidad" || ((PERFIL.permisos || {}).conta && PERFIL.permisos.conta !== "no"))) || puede.verCostos(); }
     const contaVisible = () => { const v = document.getElementById("contaView"); return v && v.style.display !== "none"; };
     const usd = (n) => n == null || n === "" ? "—" : "US$" + (+n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const rdf = (n) => n == null || n === "" ? "—" : "RD$" + Math.round(+n).toLocaleString("en-US");
@@ -7410,7 +7548,7 @@
       const v = document.getElementById("contaView"); v.style.display = ""; animarEntrada(v);
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 }); sisMostrar("conta");
-      contaPintar(); await contaCargar(); contaPintar();
+      contaPintar(); await Promise.all([contaCargar(), cxCargar(true)]); contaPintar();
     }
     async function contaCargar(manual) {
       if (!cloudOn() || !SESION) { CONTA.lista = []; return; }
@@ -7440,9 +7578,23 @@
         const ph = (L || []).find(x => +x.id === +CONTA.hoja);
         if (!ph) { CONTA.vista = "presu"; } else { box.innerHTML = contaHojaHtml(ph); return; }
       }
+      document.body.classList.toggle("cx-ancho", false); document.body.classList.toggle("cx-lista", CONTA.vista === "exp" && CX.vista !== "tabla");
+      if (CONTA.vista === "exp") { box.innerHTML = cxListaHtml(); cxPintarLista(); return; }
+      if (CONTA.vista === "expediente") {
+        const x = (CX.lista || []).find(r => r.id === CX.sel);
+        if (!x) { CONTA.vista = CX.lista ? "exp" : CONTA.vista; box.innerHTML = CX.lista ? cxListaHtml() : `<div class="crm-st-vacio">Cargando expediente…</div>`; if (CX.lista) cxPintarLista(); return; }
+        box.innerHTML = cxExpedienteHtml(x); return;
+      }
       if (!CONTA.vista) {
         const nC = L ? contaGrupos(L).length : 0;
-        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada">
+        const nE = (CX.lista || []).length, nSi = (CX.lista || []).filter(x => (x.data || {}).ley === "si").length;
+        box.innerHTML = `<h3 class="conta-sec-t">Panel de proyectos</h3>${cxPanelHtml()}<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada" style="margin-top:18px">
+          <button type="button" class="feg-opcion group" onclick="CONTA.vista='exp';CX.f.cat='';contaPintar();window.scrollTo({top:0})">
+            <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg></span>
+            <span class="feg-opcion-titulo">Expedientes · Ley 57-07</span>
+            <span class="feg-opcion-texto">Cada proyecto con su ruta: documentos CNE, resolución, Hacienda y autorización de la DGII.</span>
+            <span class="feg-opcion-pie"><span>${CX.lista === null ? "Cargando…" : `${nE} proyecto${nE === 1 ? "" : "s"} · ${nSi} con Ley 57-07`}</span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
+          </button>
           <button type="button" class="feg-opcion group" onclick="CONTA.vista='presu';contaPintar();window.scrollTo({top:0})">
             <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/><path d="M15.5 15.5h1.5"/></svg></span>
             <span class="feg-opcion-titulo">Presupuestos</span>
@@ -7643,6 +7795,423 @@
         showToast(/42P01|404/.test(String(e.message)) ? "Falta instalar la tabla de presupuestos en Supabase" : "No se pudo guardar: " + String(e.message || e).slice(0, 90), "error");
       }
     }
+    // =========================================================================
+    // 📄 CONTABILIDAD · EXPEDIENTES LEY 57-07: registro del proyecto, documentos CNE, resolución, Hacienda y DGII
+    // Cada cliente del CRM que llega a Elaboración de contrato abre su expediente (lo hace la base de datos).
+    // =========================================================================
+    const CX = { lista: null, error: null, cfg: null, vista: "lista", etapa: "", sub: "", sel: null, f: { q: "", resp: "", col: "", cat: "", desde: "", hasta: "" }, abiertos: new Set(), cargado: 0 };
+    const CX_DOCS_DEF = [
+      { k: "form", t: "Formulario de solicitud de exención del ITBIS", d: "Formulario de Exención del ITBIS en Compras Locales, completado en computadora, impreso y firmado por el solicitante y su representante (si lo tiene). Si se deposita en Recepción, anexar una fotocopia adicional para que la CNE la selle como recibida." },
+      { k: "ident", t: "Cédula / RNC del solicitante", d: "Persona física: fotocopia de la cédula de identidad y electoral. Persona jurídica: fotocopia del RNC y del Registro Mercantil vigente." },
+      { k: "rep", t: "Identificación del representante", d: "Fotocopia de la cédula o pasaporte del representante del solicitante, si lo tiene. Si no tiene representante, márcalo como “No aplica”.", opcional: true },
+      { k: "cot", t: "Cotización o factura proforma", d: "Con los impuestos transparentados y el detalle de los equipos del sistema (artículo 9, párrafo II, Ley 57-07). Si se deposita presencialmente, entregar dos para que la CNE las selle como recibidas." },
+      { k: "fichas", t: "Fichas técnicas de los equipos", d: "Especificaciones o características técnicas de los equipos del sistema que se benefician de la Ley 57-07." },
+      { k: "pago", t: "Comprobante de pago a la CNE", d: "Tasa de servicio de la CNE. Presencial: en efectivo o cheque certificado a nombre de la Comisión Nacional de Energía (CNE).", tasa: "tasaCNE" }
+    ];
+    const CX_CFG_DEF = { docs: CX_DOCS_DEF, tasaCNE: 1500, tasaHacienda: 2000, diasAtraso: 7 };
+    const CX_CNE = [["completa", "Documentación completa"], ["pend_dep", "Pendiente de depósito ante la CNE"], ["depositada", "Solicitud depositada"], ["evaluacion", "En proceso de evaluación por la CNE"], ["espera", "En espera de respuesta"], ["aprobada", "Resolución aprobada"], ["observada", "Solicitud observada o requiere correcciones"], ["rechazada", "Solicitud rechazada"]];
+    const CX_DGII = [["", "Sin estatus"], ["dgii_proceso", "En proceso ante la DGII"], ["autorizada", "Autorización aprobada"], ["dgii_obs", "Autorización pendiente o con observaciones"]];
+    const CX_COLS = [
+      ["decision", "Pendiente de decisión", "#94a3b8"], ["docs", "Documentos CNE", "#f59e0b"], ["deposito", "Listo para depositar", "#0ea5e9"], ["cne", "En la CNE", "#6366f1"],
+      ["obs", "Observada / rechazada", "#dc2626"], ["hacienda", "Hacienda", "#a855f7"], ["iguala", "Iguala / DGII", "#14b8a6"], ["autorizado", "Autorizado para facturar", "#16a34a"], ["regular", "Facturación regular", "#64748b"]
+    ];
+    const CX_COL = Object.fromEntries(CX_COLS.map(([k, n, c]) => [k, { k, n, c }]));
+    const CX_PASOS = ["Registro del proyecto", "Preparación de documentos CNE", "Depósito de expediente en CNE", "Obtención de resolución", "Creación de cuenta en Hacienda", "Pago a Hacienda", "Envío a iguala impositiva", "Autorización de facturación DGII"];
+    const cxE = (x) => escapeHtml(String(x == null ? "" : x));
+    const cxRD = (n) => "RD$" + (+n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const cxCfg = () => Object.assign({}, CX_CFG_DEF, (CX.cfg && CX.cfg.data) || {});
+    const cxDocs = () => { const d = cxCfg().docs; return Array.isArray(d) && d.length ? d : CX_DOCS_DEF; };
+    const cxFecha = (t) => { if (!t) return ""; const d = new Date(String(t).length === 10 ? t + "T12:00:00" : t); return isNaN(d) ? String(t) : d.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }); };
+    const cxHoy = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    // Permisos: administrador · personal administrativo · responsable de seguimiento · consulta
+    function cxRol() {
+      if (!cloudOn()) return "admin";
+      if (!PERFIL || PERFIL.active === false) return "no";
+      if (PERFIL.role === "admin") return "admin";
+      const p = (PERFIL.permisos || {}).conta;
+      if (["admin", "administrativo", "seguimiento", "consulta"].includes(p)) return p;
+      if (PERFIL.role === "contabilidad") return "admin";
+      return puede.verCostos() ? "consulta" : "no";
+    }
+    function cxPuede(a) {
+      const r = cxRol();
+      if (r === "admin") return true;
+      if (a === "ficha" || a === "docs" || a === "ley") return r === "administrativo";
+      if (a === "estatus") return r === "seguimiento";
+      return false;
+    }
+    const cxDis = (a) => cxPuede(a) ? "" : " disabled";
+    // ---- Cálculo del estado: ruta, avance, siguiente acción, semáforo, columna ----
+    function cxEstado(x) {
+      const e = x.data || {}, cfg = cxCfg(), D = cxDocs(), docs = e.docs || {}, cne = e.cne || {}, hac = e.hac || {}, dg = e.dgii || {};
+      const docOk = (d) => docs[d.k] && (docs[d.k].estado === "recibido" || (d.opcional && docs[d.k].estado === "na"));
+      const faltan = D.filter(d => !docOk(d)), nDocs = D.length - faltan.length;
+      const ley = e.ley || "pendiente";
+      const resArch = (cne.arch || []).length > 0;
+      const dep = !!cne.fechaDep || ["depositada", "evaluacion", "espera", "aprobada", "observada", "rechazada"].includes(cne.estatus);
+      const aprob = cne.estatus === "aprobada" && resArch;
+      const ok = [ley !== "pendiente", !faltan.length, dep, aprob, !!hac.cuenta, hac.pago === "realizado", !!dg.fechaEnvio, dg.estatus === "autorizada"];
+      const obs = { 3: ["observada", "rechazada"].includes(cne.estatus), 7: dg.estatus === "dgii_obs" };
+      let actual = ok.findIndex(v => !v); if (actual < 0) actual = 8;
+      const mod = e.mod || e.creado || x.actualizado, dias = mod ? Math.floor((Date.now() - new Date(mod)) / 864e5) : 0;
+      let col, accion, estatus, fin = false;
+      if (ley === "pendiente") { col = "decision"; estatus = "Pendiente de decisión"; accion = "Decide si el proyecto se acogerá a la Ley 57-07. Al marcar “Se acogerá”, se activa el proceso con todos los documentos."; }
+      else if (ley === "no") { col = "regular"; estatus = "Facturación regular"; accion = "No se acoge a la Ley 57-07: el proyecto queda registrado y se factura de forma regular."; fin = true; }
+      else if (actual === 1) { col = "docs"; estatus = `Pendiente de documentos (${nDocs} de ${D.length})`; accion = `Faltan ${faltan.length} documento${faltan.length === 1 ? "" : "s"}: ${faltan.map(d => d.t).join(", ")}.`; }
+      else if (actual === 2) { col = "deposito"; estatus = cne.estatus === "pend_dep" ? "Pendiente de depósito ante la CNE" : "Documentación completa"; accion = "El expediente está completo y listo para depositar en la CNE. Al depositarlo, registra la fecha de depósito y el número de expediente."; }
+      else if (actual === 3) {
+        if (obs[3]) { col = "obs"; estatus = CX_CNE.find(c => c[0] === cne.estatus)[1]; accion = cne.estatus === "rechazada" ? "La CNE rechazó la solicitud. Revisa las observaciones y decide si se corrige y se vuelve a depositar." : "La CNE pidió correcciones. Corrige lo observado y vuelve a depositar el expediente."; }
+        else if (cne.estatus === "aprobada" && !resArch) { col = "cne"; estatus = "Resolución aprobada (falta adjuntarla)"; accion = "Adjunta la copia de la resolución aprobada para activar los pasos del Ministerio de Hacienda."; }
+        else { col = "cne"; estatus = (CX_CNE.find(c => c[0] === cne.estatus) || [0, "En proceso ante la CNE"])[1]; accion = "El expediente está en la CNE. Da seguimiento hasta recibir la resolución y, cuando llegue, regístrala y adjúntala."; }
+      }
+      else if (actual === 4) { col = "hacienda"; estatus = "Pendiente de crear cuenta"; accion = "Resolución aprobada. Crea la cuenta del cliente en el Ministerio de Hacienda y registra la fecha de creación."; }
+      else if (actual === 5) { col = "hacienda"; estatus = "Pendiente de pago"; accion = `Registra el pago de ${cxRD(cfg.tasaHacienda)} al Ministerio de Hacienda y adjunta el comprobante.`; }
+      else if (actual === 6) { col = "iguala"; estatus = "Pendiente de enviar a iguala impositiva"; accion = "Pago realizado. Envía el expediente al encargado de la iguala impositiva para solicitar la autorización de facturación ante la DGII."; }
+      else if (actual === 7) {
+        col = "iguala";
+        estatus = obs[7] ? "Autorización pendiente o con observaciones" : dg.estatus === "dgii_proceso" || dg.fechaSol ? "En proceso ante la DGII" : "Enviado a iguala impositiva";
+        accion = obs[7] ? "La DGII tiene observaciones. Coordina con el encargado de la iguala para resolverlas." : "Da seguimiento con el encargado de la iguala hasta recibir la autorización de la DGII, y adjúntala cuando llegue.";
+      }
+      else { col = "autorizado"; estatus = "Autorizado para facturar"; accion = "Proceso completado: el proyecto está autorizado para facturación según el alcance de la autorización de la DGII."; fin = true; }
+      const pct = ley === "si" ? Math.round(ok.filter(Boolean).length / 8 * 100) : null;
+      const atrasado = !fin && ley !== "no" && dias >= (+cfg.diasAtraso || 7);
+      const sem = fin ? "verde" : (obs[3] || obs[7] || atrasado) ? "rojo" : "amarillo";
+      const pasos = CX_PASOS.map((t, i) => ({ t, est: ley === "no" ? (i === 0 ? "ok" : "na") : ok[i] ? "ok" : obs[i] ? "obs" : i === actual ? "curso" : "pend" }));
+      return { ley, col, estatus, accion, pct, faltan, nDocs, totDocs: D.length, pasos, actual, sem, atrasado, dias, fin, aprob, dep };
+    }
+    const cxNombre = (x) => { const e = x.data || {}, f = e.ficha || {}, c = e.cli || {}; return { proyecto: f.proyecto || c.proyecto || ("Sistema solar " + (c.nombre || "")), cliente: f.cliente || c.nombre || "(sin cliente)" }; };
+    // ---- Carga y guardado ----
+    async function cxCargar(forzar) {
+      if (!cloudOn() || !SESION) { CX.lista = CX.lista || []; return; }
+      if (!forzar && CX.lista && Date.now() - CX.cargado < 60000) return;
+      try {
+        const L = await cloudFetch("conta_expedientes?select=id,data,actualizado&order=actualizado.desc&limit=5000") || [];
+        CX.cfg = L.find(x => x.id === "__config") || null;
+        CX.lista = L.filter(x => x.id !== "__config" && !(x.data && x.data.borrado));
+        CX.error = null; CX.cargado = Date.now();
+      } catch (e) { CX.lista = CX.lista || []; CX.error = /42P01|404|conta_expedientes/i.test(String(e.message)) ? "falta" : String(e.message || e); }
+    }
+    async function cxGuardar(id, fn, hist) {
+      const x = (CX.lista || []).find(r => r.id === id); if (!x) return;
+      const antes = JSON.stringify(x.data);
+      const d = x.data = x.data || {}; fn(d);
+      const ahora = new Date().toISOString();
+      d.mod = ahora; d.modPor = crmYo();
+      if (hist) (d.hist || (d.hist = [])).unshift({ t: ahora, quien: crmYo(), txt: hist });
+      if (JSON.stringify(d) === antes) return;
+      try { await cloudFetch(`conta_expedientes?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ data: d, actualizado: ahora }) }); }
+      catch (e) { showToast("No se pudo guardar: " + String(e.message || e).slice(0, 80), "error"); }
+      cxRepintar();
+      try { pendPintar(); } catch (e) { }
+    }
+    function cxRepintar() { if (contaVisible()) contaPintar(); }
+    // Pasa los cambios automáticos del flujo (depósito → en proceso ante la CNE, etc.)
+    function cxAuto(d, quien) {
+      const c = d.cne || (d.cne = {}), msgs = [];
+      if (c.fechaDep && (!c.estatus || ["completa", "pend_dep", "depositada"].includes(c.estatus))) { c.estatus = "evaluacion"; msgs.push("Estatus automático: En proceso de evaluación por la CNE (se registró el depósito)"); }
+      return msgs;
+    }
+    // ---- Panel (dashboard) ----
+    function cxCats() {
+      const L = (CX.lista || []).map(x => ({ x, s: cxEstado(x) }));
+      const de = (f) => L.filter(f);
+      return [
+        ["todos", "Proyectos registrados", de(() => true), "#334155"],
+        ["si", "Se acogerán a la Ley 57-07", de(r => r.s.ley === "si"), "#16a34a"],
+        ["no", "No se acogerán", de(r => r.s.ley === "no"), "#64748b"],
+        ["decision", "Pendientes de decisión", de(r => r.s.col === "decision"), "#94a3b8"],
+        ["docs", "En preparación documental", de(r => r.s.col === "docs" || r.s.col === "deposito"), "#f59e0b"],
+        ["depositados", "Depositados en la CNE", de(r => r.s.ley === "si" && r.s.dep && !r.s.aprob), "#6366f1"],
+        ["espera", "En espera de resolución", de(r => r.s.col === "cne"), "#4f46e5"],
+        ["aprobadas", "Resoluciones aprobadas", de(r => r.s.ley === "si" && r.s.aprob), "#0d9488"],
+        ["cuenta", "Pendientes de crear cuenta en Hacienda", de(r => r.s.ley === "si" && r.s.actual === 4), "#a855f7"],
+        ["pago", "Pendientes de pago a Hacienda", de(r => r.s.ley === "si" && r.s.actual === 5), "#c026d3"],
+        ["iguala", "Enviados a la iguala impositiva", de(r => r.s.ley === "si" && r.s.actual === 7 && !(r.x.data.dgii || {}).fechaSol), "#14b8a6"],
+        ["dgii", "Pendientes de autorización DGII", de(r => r.s.ley === "si" && r.s.actual === 7 && !!(r.x.data.dgii || {}).fechaSol), "#0891b2"],
+        ["autorizados", "Con autorización aprobada", de(r => r.s.col === "autorizado"), "#15803d"],
+        ["atrasados", "Con procesos atrasados", de(r => r.s.sem === "rojo"), "#dc2626"]
+      ];
+    }
+    function cxPanelHtml() {
+      if (CX.error === "falta") return `<div class="crm-st-vacio">Falta instalar los expedientes en Supabase (código <b>conta_expedientes.sql</b>).</div>`;
+      if (CX.lista === null) return `<div class="crm-st-vacio">Cargando expedientes…</div>`;
+      return `<div class="cx-panel">${cxCats().map(([k, t, L, c]) => `<button type="button" class="cx-tile" style="--c:${c}" onclick="cxVerCat('${k}')"><b>${L.length}</b><span>${t}</span></button>`).join("")}</div>`;
+    }
+    function cxVerCat(k) { CX.f = { q: "", resp: "", col: "", cat: k === "todos" ? "" : k, desde: "", hasta: "" }; CX.vista = "tabla"; CONTA.vista = "exp"; contaPintar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    // ---- Lista: columnas (como el CRM) o tabla ----
+    function cxFiltrados() {
+      let L = (CX.lista || []).map(x => ({ x, s: cxEstado(x) }));
+      if (CX.f.cat && CX.vista === "tabla") { const c = cxCats().find(c => c[0] === CX.f.cat); const ids = new Set((c ? c[2] : []).map(r => r.x.id)); L = L.filter(r => ids.has(r.x.id)); }
+      const t = crmNorm(CX.f.q || "");
+      if (t) L = L.filter(r => { const n = cxNombre(r.x); return crmNorm([n.proyecto, n.cliente, (r.x.data.cli || {}).empresa, (r.x.data.ficha || {}).doc].join(" ")).includes(t); });
+      if (CX.f.resp) L = L.filter(r => ((r.x.data.ficha || {}).responsable || "") === CX.f.resp);
+      if (CX.f.col) L = L.filter(r => r.s.col === CX.f.col);
+      if (CX.f.desde) L = L.filter(r => String((r.x.data.ficha || {}).fechaRegistro || r.x.data.creado || "").slice(0, 10) >= CX.f.desde);
+      if (CX.f.hasta) L = L.filter(r => String((r.x.data.ficha || {}).fechaRegistro || r.x.data.creado || "").slice(0, 10) <= CX.f.hasta);
+      return L;
+    }
+    const cxSemaforo = (s) => `<i class="cx-sem ${s.sem}" title="${s.sem === "verde" ? "Completado" : s.sem === "rojo" ? (s.atrasado ? `Sin avanzar hace ${s.dias} días` : "Con observaciones") : "En proceso"}"></i>`;
+    const cxLeyChip = (l) => l === "si" ? `<em class="cx-ley si">Ley 57-07</em>` : l === "no" ? `<em class="cx-ley no">Sin Ley</em>` : `<em class="cx-ley pend">Por decidir</em>`;
+    function cxListaHtml() {
+      if (CX.error === "falta") return cxPanelHtml();
+      if (CX.lista === null) return `<div class="crm-st-vacio">Cargando expedientes…</div>`;
+      const resps = [...new Set((CX.lista || []).map(x => (x.data.ficha || {}).responsable).filter(Boolean))].sort();
+      const cat = CX.f.cat && CX.vista === "tabla" ? (cxCats().find(c => c[0] === CX.f.cat) || [])[1] : "";
+      const barra = `<div class="cx-barra">
+          <input type="search" class="crm-in" placeholder="Buscar cliente, proyecto o RNC…" value="${cxE(CX.f.q)}" oninput="CX.f.q=this.value;cxPintarLista()" aria-label="Buscar">
+          <select class="crm-in" onchange="CX.f.resp=this.value;cxPintarLista()" aria-label="Responsable"><option value="">Todos los responsables</option>${resps.map(r => `<option${CX.f.resp === r ? " selected" : ""}>${cxE(r)}</option>`).join("")}</select>
+          <select class="crm-in" onchange="CX.f.col=this.value;cxPintarLista()" aria-label="Estatus"><option value="">Todos los estatus</option>${CX_COLS.map(([k, n]) => `<option value="${k}"${CX.f.col === k ? " selected" : ""}>${n}</option>`).join("")}</select>
+          <label class="cx-fecha"><span>Desde</span><input type="date" class="crm-in" value="${cxE(CX.f.desde)}" onchange="CX.f.desde=this.value;cxPintarLista()"></label>
+          <label class="cx-fecha"><span>Hasta</span><input type="date" class="crm-in" value="${cxE(CX.f.hasta)}" onchange="CX.f.hasta=this.value;cxPintarLista()"></label>
+        </div>
+        ${cat ? `<div class="cx-catchip">Mostrando: <b>${cxE(cat)}</b> <button type="button" onclick="CX.f.cat='';cxPintarLista()">Quitar ×</button></div>` : ""}`;
+      return `<div class="cx-top"><button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista=null;contaPintar()">← Contabilidad</button>
+          <div class="cx-modos" role="group" aria-label="Vista"><button type="button" class="${CX.vista !== "tabla" ? "on" : ""}" onclick="CX.vista='lista';CX.f.cat='';contaPintar()">Por etapas</button><button type="button" class="${CX.vista === "tabla" ? "on" : ""}" onclick="CX.vista='tabla';contaPintar()">Tabla</button></div>
+          <span style="flex:1"></span>
+          <button type="button" class="crm-btn chico" onclick="cxExcel()">⤓ Excel</button><button type="button" class="crm-btn chico" onclick="cxPdfTabla()">⤓ PDF</button>
+          ${cxPuede("config") ? `<button type="button" class="crm-btn chico" onclick="cxConfig()">⚙ Requisitos</button>` : ""}</div>
+        <h3 class="conta-sec-t">Expedientes · Ley 57-07</h3>${barra}<div id="cxLista"></div>`;
+    }
+    function cxPintarLista() {
+      const box = document.getElementById("cxLista"); if (!box) return;
+      const L = cxFiltrados();
+      document.querySelectorAll(".cx-modos button").forEach((b, i) => b.classList.toggle("on", (i === 0) === (CX.vista !== "tabla")));
+      document.body.classList.toggle("cx-lista", CX.vista !== "tabla");
+      const barra = document.querySelector("#contaCuerpo .cx-barra select:nth-of-type(2)"); if (barra) barra.parentNode && (barra.hidden = CX.vista !== "tabla");
+      if (!(CX.lista || []).length) { box.innerHTML = `<div class="crm-st-vacio">Todavía no hay proyectos. Aparecen solos cuando un cliente del CRM llega a <b>Elaboración de contrato</b>.</div>`; return; }
+      if (CX.vista === "tabla") {
+        box.innerHTML = `<div class="conta-tabla" id="cxTabla"><table><thead><tr><th></th><th>Proyecto</th><th>Cliente</th><th>Ley 57-07</th><th>Estatus actual</th><th>Avance</th><th>Responsable</th><th>Actualizado</th><th></th></tr></thead><tbody>${L.map(({ x, s }) => { const n = cxNombre(x), f = x.data.ficha || {};
+          return `<tr onclick="cxAbrir('${cxE(x.id)}')"><td>${cxSemaforo(s)}</td><td><b>${cxE(n.proyecto)}</b></td><td>${cxE(n.cliente)}</td><td>${s.ley === "si" ? "Sí" : s.ley === "no" ? "No" : "Por decidir"}</td><td>${cxE(s.estatus)}</td>
+            <td>${s.pct == null ? "—" : `<span class="cx-bar"><i style="width:${s.pct}%"></i></span> ${s.pct}%`}</td><td>${cxE(f.responsable || "—")}</td><td>${cxFecha(x.data.mod || x.actualizado)}</td><td><span class="crm-lnk">Expediente →</span></td></tr>`; }).join("") || `<tr><td colspan="9"><div class="crm-vacio">Ningún proyecto coincide.</div></td></tr>`}</tbody></table></div>
+          <p class="cx-cuenta">${L.length} proyecto${L.length === 1 ? "" : "s"}</p>`;
+        return;
+      }
+      // Por etapas, como la lista del CRM: arriba el panel de lo que falta en esa etapa; abajo la fila de etapas
+      const cnt = (k) => L.filter(r => r.s.col === k).length;
+      if (!CX.etapa || !CX_COL[CX.etapa]) CX.etapa = (CX_COLS.find(([k]) => cnt(k)) || CX_COLS[1])[0];
+      const col = CX_COL[CX.etapa], P = cxPanelEtapa(CX.etapa, L.filter(r => r.s.col === CX.etapa));
+      if (CX.sub && !P.some(t => t.k === CX.sub)) CX.sub = "";
+      const tSel = P.find(t => t.k === CX.sub);
+      const filas = L.filter(r => r.s.col === CX.etapa && (!tSel || tSel.f(r))).sort((a, b) => (b.s.sem === "rojo") - (a.s.sem === "rojo") || b.s.dias - a.s.dias);
+      box.innerHTML = `<div class="cx-etapa-cab" style="--c:${col.c}"><span class="pt"></span><b>${col.n}</b><i>${cnt(CX.etapa)}</i></div>
+        ${P.length ? `<div class="cx-panel chico">${P.map(t => `<button type="button" class="cx-tile${CX.sub === t.k ? " on" : ""}" style="--c:${t.c || col.c}" onclick="CX.sub=CX.sub==='${t.k}'?'':'${t.k}';cxPintarLista()"><b>${t.n}</b><span>${cxE(t.t)}</span></button>`).join("")}</div>` : ""}
+        ${tSel ? `<div class="cx-catchip">Mostrando: <b>${cxE(tSel.t)}</b> <button type="button" onclick="CX.sub='';cxPintarLista()">Quitar ×</button></div>` : ""}
+        <div class="cx-filas">${filas.map(({ x, s }) => { const nm = cxNombre(x), f = x.data.ficha || {};
+          return `<button type="button" class="cx-fila" style="--c:${col.c}" onclick="cxAbrir('${cxE(x.id)}')">${cxSemaforo(s)}<span class="crm-av sm">${cxE(crmIni(nm.cliente))}</span>
+            <span class="tx"><b>${cxE(nm.cliente)}</b><small>${cxE(nm.proyecto)}</small></span>
+            <span class="est"><small>Estatus</small><b>${cxE(s.estatus)}</b></span>
+            <span class="av">${s.pct != null ? `<span class="cx-bar"><i style="width:${s.pct}%"></i></span><small>${s.pct}%</small>` : `<small>—</small>`}</span>
+            <span class="rs"><small>Responsable</small><b>${cxE(f.responsable || "Sin asignar")}</b></span>
+            <span class="dd${s.atrasado ? " tarde" : ""}">${s.atrasado ? `⏱ ${s.dias} d` : cxFecha(x.data.mod || x.actualizado)}</span></button>`; }).join("") || `<div class="crm-vacio">${tSel ? "Ningún proyecto en este grupo." : "No hay proyectos en esta etapa."}</div>`}</div>
+        <nav class="cx-etapas" id="cxEtapasNueva" aria-label="Etapas">${CX_COLS.map(([k, n, c]) => `<button type="button" class="${CX.etapa === k ? "on" : ""}" style="--c:${c}" onclick="CX.etapa='${k}';CX.sub='';cxPintarLista();window.scrollTo({top:0,behavior:'smooth'})"><span class="pt"></span>${n}<i>${cnt(k)}</i></button>`).join("")}</nav>`;
+      cxFijarEtapas();
+    }
+    // Barra de etapas del expediente: en verde las que ya pasó, resaltada en la que está
+    function cxBarraEtapas(s) {
+      const orden = s.ley === "no" ? ["decision", "regular"] : ["decision", "docs", "deposito", "cne", "hacienda", "iguala", "autorizado"];
+      const aqui = s.col === "obs" ? "cne" : s.col, ia = orden.indexOf(aqui);
+      return `<div class="cx-pasos-et" role="list">${orden.map((k, i) => { const c = CX_COL[k], est = i < ia || (s.fin && i === ia) ? "ok" : i === ia ? (s.col === "obs" ? "obs" : "aqui") : "";
+        return `<span role="listitem" class="${est}" style="--c:${c.c}">${est === "ok" ? "✓ " : ""}${s.col === "obs" && k === "cne" ? "En la CNE · observada" : c.n}</span>`; }).join("")}</div>`;
+    }
+    // La fila de etapas vive fuera del contenido (fija abajo de la pantalla, como en el CRM)
+    function cxFijarEtapas() {
+      const n = document.getElementById("cxEtapasNueva"), v = document.getElementById("cxEtapasBar");
+      if (v) v.remove(); if (n) { n.id = "cxEtapasBar"; document.body.appendChild(n); }
+    }
+    // Panel de cada etapa: lo que les falta a sus proyectos
+    function cxPanelEtapa(k, L) {
+      const dg = (r) => r.x.data.dgii || {}, cne = (r) => r.x.data.cne || {}, atr = { k: "atr", t: "Atrasados (sin avanzar)", c: "#dc2626", f: r => r.s.atrasado };
+      const T = (arr) => arr.map(t => Object.assign(t, { n: L.filter(t.f).length }));
+      if (k === "docs") return T(cxDocs().map(d => ({ k: "doc_" + d.k, t: "Deben: " + d.t, f: r => r.s.faltan.some(z => z.k === d.k) })).concat([atr]));
+      if (k === "decision") return T([{ k: "todos", t: "Por decidir si se acogen", c: "#94a3b8", f: () => true }, atr]);
+      if (k === "deposito") return T([{ k: "listo", t: "Documentación completa", c: "#0ea5e9", f: r => cne(r).estatus !== "pend_dep" }, { k: "pend", t: "Pendientes de depósito", c: "#0284c7", f: r => cne(r).estatus === "pend_dep" }, atr]);
+      if (k === "cne") return T([{ k: "dep", t: "Solicitud depositada / en evaluación", f: r => ["depositada", "evaluacion"].includes(cne(r).estatus) || (!cne(r).estatus && r.s.dep) }, { k: "esp", t: "En espera de respuesta", f: r => cne(r).estatus === "espera" }, { k: "copia", t: "Aprobada: falta adjuntar la resolución", c: "#0d9488", f: r => cne(r).estatus === "aprobada" }, atr]);
+      if (k === "obs") return T([{ k: "obs", t: "Observadas (requieren correcciones)", c: "#f97316", f: r => cne(r).estatus === "observada" }, { k: "rech", t: "Rechazadas", c: "#dc2626", f: r => cne(r).estatus === "rechazada" }]);
+      if (k === "hacienda") return T([{ k: "cuenta", t: "Deben crear la cuenta en Hacienda", f: r => r.s.actual === 4 }, { k: "pago", t: "Deben el pago a Hacienda", c: "#c026d3", f: r => r.s.actual === 5 }, atr]);
+      if (k === "iguala") return T([{ k: "enviar", t: "Pendientes de enviar a la iguala", f: r => r.s.actual === 6 }, { k: "env", t: "Enviados a la iguala", f: r => r.s.actual === 7 && !dg(r).fechaSol && dg(r).estatus !== "dgii_obs" }, { k: "dgii", t: "En proceso ante la DGII", c: "#0891b2", f: r => r.s.actual === 7 && !!dg(r).fechaSol && dg(r).estatus !== "dgii_obs" }, { k: "dobs", t: "Con observaciones de la DGII", c: "#dc2626", f: r => dg(r).estatus === "dgii_obs" }, atr]);
+      if (k === "autorizado") return T([{ k: "aut", t: "Autorizados para facturar", c: "#16a34a", f: () => true }]);
+      if (k === "regular") return T([{ k: "reg", t: "Facturación regular (sin Ley 57-07)", c: "#64748b", f: () => true }]);
+      return [];
+    }
+    // ---- Expediente individual: ruta del proceso + siguiente acción + todo lo demás ----
+    function cxAbrir(id) { CX.sel = id; CONTA.vista = "expediente"; contaPintar(); window.scrollTo({ top: 0 }); }
+    function cxArchHtml(id, ruta, L, puedeA) {
+      return `<div class="cx-arch">${(L || []).map((a, i) => `<span class="cx-file"><button type="button" onclick="odAbrir(${+a.id})" title="Abrir">📎 ${cxE(a.nombre)}</button>${puedeA ? `<button type="button" class="x" title="Quitar" onclick="cxQuitarArch('${cxE(id)}','${ruta}',${i})">×</button>` : ""}</span>`).join("")}
+        ${puedeA ? `<label class="cx-subir"><input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx" multiple onchange="cxSubirArch('${cxE(id)}','${ruta}',this)"><span>+ Adjuntar archivo</span></label>` : ""}</div>`;
+    }
+    const cxCampo = (id, ruta, t, v, tipo, a, extra) => `<label class="cx-campo${extra || ""}"><span>${t}</span>${tipo === "area" ? `<textarea class="crm-in" rows="2"${cxDis(a)} onchange="cxSet('${cxE(id)}','${ruta}',this.value,'${cxE(t)}')">${cxE(v)}</textarea>` : tipo && tipo.startsWith("sel:") ? `<select class="crm-in"${cxDis(a)} onchange="cxSet('${cxE(id)}','${ruta}',this.value,'${cxE(t)}')">${JSON.parse(tipo.slice(4)).map(([k, n]) => `<option value="${cxE(k)}"${String(v || "") === k ? " selected" : ""}>${cxE(n)}</option>`).join("")}</select>` : `<input class="crm-in" type="${tipo || "text"}" value="${cxE(v)}"${cxDis(a)} onchange="cxSet('${cxE(id)}','${ruta}',this.value,'${cxE(t)}')">`}</label>`;
+    function cxExpedienteHtml(x) {
+      const e = x.data || {}, s = cxEstado(x), n = cxNombre(x), f = e.ficha || {}, c = e.cli || {}, id = x.id, cfg = cxCfg(), docs = e.docs || {}, cne = e.cne || {}, hac = e.hac || {}, dg = e.dgii || {};
+      const personas = [...new Set(Object.values(PERFILES || {}).filter(p => p.active !== false).map(p => p.full_name || p.email).concat([f.responsable]).filter(Boolean))];
+      const respSel = (ruta, v, a) => `<select class="crm-in"${cxDis(a)} onchange="cxSet('${cxE(id)}','${ruta}',this.value,'Responsable')"><option value="">Sin responsable</option>${personas.map(p => `<option${v === p ? " selected" : ""}>${cxE(p)}</option>`).join("")}</select>`;
+      const paso = (i) => s.pasos[i];
+      const ruta = `<ol class="cx-ruta">${s.pasos.map((p, i) => `<li class="${p.est}"><span class="n">${p.est === "ok" ? "✓" : p.est === "obs" ? "!" : i + 1}</span><div><b>${cxE(p.t)}</b><small>${p.est === "ok" ? "Completado" : p.est === "obs" ? "Con observaciones" : p.est === "curso" ? (i === 1 && s.faltan.length ? "En proceso · faltan " + s.faltan.map(d => d.t.toLowerCase()).join(", ") : "En proceso") : p.est === "na" ? "No aplica" : "Pendiente"}</small></div></li>`).join("")}</ol>`;
+      const ley = `<div class="cx-ley-sel" role="group" aria-label="Ley 57-07">${[["si", "Se acogerá a la Ley 57-07"], ["no", "No se acogerá"], ["pendiente", "Pendiente de decisión"]].map(([k, t]) => `<button type="button" class="${(e.ley || "pendiente") === k ? "on " + k : ""}"${cxDis("ley")} onclick="cxLey('${cxE(id)}','${k}')">${t}</button>`).join("")}</div>`;
+      const ficha = `<div class="cx-grid">
+          ${cxCampo(id, "ficha.proyecto", "Nombre del proyecto", n.proyecto, "", "ficha")}${cxCampo(id, "ficha.cliente", "Nombre del cliente", n.cliente, "", "ficha")}
+          ${cxCampo(id, "ficha.doc", "RNC o cédula", f.doc || c.doc || "", "", "ficha")}${cxCampo(id, "ficha.telefono", "Teléfono", f.telefono || c.telefono || "", "tel", "ficha")}
+          ${cxCampo(id, "ficha.correo", "Correo electrónico", f.correo || c.correo || "", "email", "ficha")}${cxCampo(id, "ficha.ubicacion", "Ubicación del proyecto", f.ubicacion || [c.direccion, c.municipio, c.provincia].filter(Boolean).join(", "), "", "ficha")}
+          ${cxCampo(id, "ficha.monto", "Monto total del proyecto (US$)", f.monto != null ? f.monto : "", "number", "ficha")}${cxCampo(id, "ficha.fechaRegistro", "Fecha de registro", f.fechaRegistro || String(e.creado || "").slice(0, 10), "date", "ficha")}
+          <label class="cx-campo"><span>Responsable de seguimiento</span>${respSel("ficha.responsable", f.responsable, "ficha")}</label>
+          ${cxCampo(id, "ficha.modalidad", "Modalidad de facturación", f.modalidad || "", 'sel:' + JSON.stringify([["", "Elegir…"], ["Contado", "Contado"], ["Financiamiento", "Financiamiento"], ["Pagos parciales", "Pagos parciales"], ["Crédito fiscal", "Crédito fiscal"], ["Consumidor final", "Consumidor final"], ["Otra", "Otra"]]), "ficha")}
+          ${cxCampo(id, "ficha.descripcion", "Descripción del proyecto", f.descripcion || [c.tipo ? ({ hibrido: "Sistema híbrido", ongrid: "Inyección a red", integracion: "Integración de almacenamiento" }[c.tipo] || c.tipo) : "", c.kwp ? c.kwp + " kWp" : ""].filter(Boolean).join(" · "), "area", "ficha", " w2")}
+          ${cxCampo(id, "ficha.obs", "Observaciones", f.obs || "", "area", "ficha", " w2")}</div>`;
+      const D = cxDocs();
+      const checklist = `<div class="cx-docs-cab"><b>${s.nDocs} de ${s.totDocs} documentos</b><span class="cx-bar grande"><i style="width:${Math.round(s.nDocs / s.totDocs * 100)}%"></i></span><em class="${s.faltan.length ? "pend" : "ok"}">${s.faltan.length ? "Documentación incompleta" : "Documentación completa"}</em></div>
+        <div class="cx-docs">${D.map(d => { const r = docs[d.k] || {}, est = r.estado || "pendiente";
+          return `<div class="cx-doc ${est}"><div class="cab"><label class="cx-tick"><input type="checkbox"${est === "recibido" ? " checked" : ""}${cxDis("docs")} onchange="cxDocEstado('${cxE(id)}','${d.k}',this.checked?'recibido':'pendiente')"><span class="box"></span></label>
+              <div class="tx"><b>${cxE(d.t)}${d.tasa ? ` · ${cxRD(cfg[d.tasa])}` : ""}</b><small>${cxE(d.d)}</small></div>
+              <span class="cx-est ${est}">${est === "recibido" ? "Recibido" : est === "na" ? "No aplica" : "Pendiente"}</span></div>
+            <div class="cx-grid tres">${cxCampo(id, `docs.${d.k}.fecha`, "Fecha de recibido", r.fecha || "", "date", "docs")}<label class="cx-campo"><span>Responsable de conseguirlo</span>${respSel(`docs.${d.k}.resp`, r.resp, "docs")}</label>${cxCampo(id, `docs.${d.k}.obs`, "Observaciones", r.obs || "", "", "docs")}</div>
+            <div class="pie">${cxArchHtml(id, `docs.${d.k}.arch`, r.arch, cxPuede("docs"))}${d.opcional && cxPuede("docs") ? `<button type="button" class="crm-btn chico" onclick="cxDocEstado('${cxE(id)}','${d.k}','${est === "na" ? "pendiente" : "na"}')">${est === "na" ? "Sí aplica" : "No aplica"}</button>` : ""}</div></div>`; }).join("")}</div>`;
+      const cneHtml = `<div class="cx-grid">
+          ${cxCampo(id, "cne.estatus", "Estatus de la solicitud", cne.estatus || (s.faltan.length ? "" : "completa"), 'sel:' + JSON.stringify([["", "Preparando documentación"]].concat(CX_CNE)), "estatus")}
+          ${cxCampo(id, "cne.fechaDep", "Fecha de depósito", cne.fechaDep || "", "date", "estatus")}${cxCampo(id, "cne.expediente", "Número de expediente", cne.expediente || "", "", "estatus")}
+          ${cxCampo(id, "cne.resolucion", "Número de resolución", cne.resolucion || "", "", "estatus")}${cxCampo(id, "cne.fechaRes", "Fecha de emisión de la resolución", cne.fechaRes || "", "date", "estatus")}
+          ${cxCampo(id, "cne.obs", "Observaciones y comentarios", cne.obs || "", "area", "estatus", " w2")}</div>
+        <div class="cx-sub">Copia de la resolución</div>${cxArchHtml(id, "cne.arch", cne.arch, cxPuede("estatus"))}`;
+      const bloqueo = (txt) => `<div class="cx-bloq">🔒 ${txt}</div>`;
+      const hacHtml = !s.aprob ? bloqueo("Se activa cuando la CNE apruebe la resolución y se adjunte la copia.") : `
+        <div class="cx-paso"><h5>Paso 1 · Creación de cuenta en el Ministerio de Hacienda</h5>
+          <div class="cx-grid"><label class="cx-campo"><span>¿Cuenta creada a nombre del cliente?</span><select class="crm-in"${cxDis("estatus")} onchange="cxSet('${cxE(id)}','hac.cuenta',this.value==='si','Cuenta en Hacienda')"><option value="no"${hac.cuenta ? "" : " selected"}>No, pendiente</option><option value="si"${hac.cuenta ? " selected" : ""}>Sí, creada</option></select></label>
+            ${cxCampo(id, "hac.fechaCuenta", "Fecha de creación", hac.fechaCuenta || "", "date", "estatus")}</div>
+          ${cxArchHtml(id, "hac.archCuenta", hac.archCuenta, cxPuede("estatus"))}</div>
+        <div class="cx-paso${hac.cuenta ? "" : " off"}"><h5>Paso 2 · Pago al Ministerio de Hacienda (${cxRD(cfg.tasaHacienda)})</h5>
+          <div class="cx-grid"><label class="cx-campo"><span>Pago</span><select class="crm-in"${cxDis("estatus")} onchange="cxSet('${cxE(id)}','hac.pago',this.value,'Pago a Hacienda')"><option value="pendiente"${hac.pago === "realizado" ? "" : " selected"}>Pendiente</option><option value="realizado"${hac.pago === "realizado" ? " selected" : ""}>Realizado</option></select></label>
+            ${cxCampo(id, "hac.fechaPago", "Fecha del pago", hac.fechaPago || "", "date", "estatus")}</div>
+          ${cxArchHtml(id, "hac.archPago", hac.archPago, cxPuede("estatus"))}</div>`;
+      const dgHtml = hac.pago !== "realizado" ? bloqueo("Se activa cuando se registre el pago a Hacienda.") : `
+        <div class="cx-paso"><h5>Paso 3 · Solicitud de autorización de facturación ante la DGII</h5>
+          <p class="cx-nota">Envía el expediente a la persona encargada de la iguala impositiva para gestionar ante la DGII la autorización de facturación.</p>
+          <div class="cx-grid">${cxCampo(id, "dgii.fechaEnvio", "Fecha de envío al encargado de la iguala", dg.fechaEnvio || "", "date", "estatus")}${cxCampo(id, "dgii.resp", "Persona responsable (iguala)", dg.resp || "", "", "estatus")}
+            ${cxCampo(id, "dgii.docsEnv", "Documentos enviados", dg.docsEnv || "", "area", "estatus", " w2")}
+            ${cxCampo(id, "dgii.fechaSol", "Fecha de solicitud ante la DGII", dg.fechaSol || "", "date", "estatus")}${cxCampo(id, "dgii.estatus", "Estatus de la autorización", dg.estatus || "", 'sel:' + JSON.stringify(CX_DGII), "estatus")}
+            ${cxCampo(id, "dgii.ref", "Número o referencia de autorización", dg.ref || "", "", "estatus")}${cxCampo(id, "dgii.obs", "Observaciones", dg.obs || "", "", "estatus")}</div>
+          <div class="cx-sub">Autorización recibida</div>${cxArchHtml(id, "dgii.arch", dg.arch, cxPuede("estatus"))}</div>`;
+      const hist = (e.hist || []).slice(0, 80).map(h => `<li><span>${cxFecha(h.t)} · ${new Date(h.t).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" })}</span><b>${cxE(h.quien)}</b> ${cxE(h.txt)}</li>`).join("");
+      const sec = (t, cuerpo, abierta, k) => `<details class="cx-sec"${abierta ? " open" : ""} data-k="${k}"><summary>${t}</summary><div class="cx-sec-c">${cuerpo}</div></details>`;
+      const si = (e.ley || "pendiente") === "si";
+      return `<div class="cx-exp" id="cxExp">
+        <div class="cx-exp-top no-print" data-html2canvas-ignore="true"><button type="button" class="crm-btn chico" onclick="CONTA.vista='exp';contaPintar()">← Expedientes</button><span style="flex:1"></span>
+          ${CRM.recs && CRM.recs[id] && crmAcceso() ? `<button type="button" class="crm-btn chico" onclick="pendCRM('${cxE(id)}','propuesta')">Ver en el CRM →</button>` : ""}
+          <button type="button" class="crm-btn chico" onclick="pdfHoja('cxExp','EXPEDIENTE ' + ${JSON.stringify(n.cliente.toUpperCase()).replace(/"/g, "&quot;")})">⤓ PDF</button></div>
+        <div class="cx-exp-cab"><div><small>Expediente del proyecto</small><h2>${cxE(n.proyecto)}</h2><p>${cxE(n.cliente)}${c.etapa ? ` · CRM: ${cxE((CRM_ET[c.etapa] || {}).n || c.etapa)}` : ""}</p>${cxLeyChip(s.ley)}</div>
+          <div class="cx-exp-est">${cxSemaforo(s)}<b>${cxE(s.estatus)}</b>${s.pct != null ? `<span class="cx-bar grande"><i style="width:${s.pct}%"></i></span><small>${s.pct}% del proceso</small>` : ""}</div></div>
+        ${cxBarraEtapas(s)}
+        <div class="cx-accion ${s.sem}"><span>Siguiente acción recomendada</span><p>${cxE(s.accion)}</p>${s.atrasado ? `<small>⏱ Este expediente no se actualiza hace ${s.dias} días.</small>` : ""}</div>
+        ${si ? `<div class="cx-bloque"><h4>Ruta del proceso</h4>${ruta}</div>` : ""}
+        <div class="cx-bloque"><h4>Ley 57-07</h4>${ley}${s.ley === "no" ? `<p class="cx-nota">El proyecto queda registrado, sin solicitud de exención.</p>` : ""}</div>
+        ${sec("1 · Registro del proyecto", ficha, !si || s.actual === 0, "ficha")}
+        ${si ? sec(`2 · Documentación CNE · ${s.nDocs} de ${s.totDocs}`, checklist, s.actual === 1, "docs") : ""}
+        ${si ? sec("3 · Depósito y resolución de la CNE", cneHtml, s.actual === 2 || s.actual === 3, "cne") : ""}
+        ${si ? sec("4 · Ministerio de Hacienda", hacHtml, s.actual === 4 || s.actual === 5, "hac") : ""}
+        ${si ? sec("5 · Iguala impositiva y DGII", dgHtml, s.actual >= 6, "dgii") : ""}
+        ${sec(`Historial · ${(e.hist || []).length}`, `<ul class="cx-hist">${hist || "<li>Sin movimientos todavía.</li>"}</ul>`, false, "hist")}
+      </div>`;
+    }
+    // ---- Acciones del expediente ----
+    function cxRuta(d, ruta) { const p = ruta.split("."), k = p.pop(); let o = d; p.forEach(s => { o = o[s] || (o[s] = {}); }); return [o, k]; }
+    function cxSet(id, ruta, v, titulo) {
+      const area = ruta.split(".")[0], perm = area === "ficha" ? "ficha" : area === "docs" ? "docs" : "estatus";
+      if (!cxPuede(perm)) { showToast("Tu usuario solo puede ver este expediente", "info"); return; }
+      const ab = cxAbiertos();
+      cxGuardar(id, d => {
+        const [o, k] = cxRuta(d, ruta); if (v === "" || v == null) delete o[k]; else o[k] = ruta.endsWith(".monto") ? +v : v;
+        cxAuto(d).forEach(m => (d.hist || (d.hist = [])).unshift({ t: new Date().toISOString(), quien: "Sistema", txt: m }));
+      }, `${titulo}: ${v === true ? "Sí" : v === false ? "No" : (ruta === "cne.estatus" ? (CX_CNE.find(c => c[0] === v) || [0, v || "—"])[1] : ruta === "dgii.estatus" ? (CX_DGII.find(c => c[0] === v) || [0, v || "—"])[1] : (v === "" ? "(vacío)" : String(v)))}`).then(() => cxRestaurar(ab));
+    }
+    const cxAbiertos = () => [...document.querySelectorAll("#cxExp details[open]")].map(d => d.dataset.k);
+    function cxRestaurar(ab) { if (!ab) return; document.querySelectorAll("#cxExp details").forEach(d => { d.open = ab.includes(d.dataset.k); }); }
+    function cxLey(id, v) {
+      if (!cxPuede("ley")) { showToast("Tu usuario solo puede ver este expediente", "info"); return; }
+      const t = { si: "Se acogerá a la Ley 57-07 · se activó el proceso con los documentos de la CNE", no: "No se acogerá a la Ley 57-07 · queda como facturación regular", pendiente: "Ley 57-07: pendiente de decisión" }[v];
+      cxGuardar(id, d => { d.ley = v; }, t).then(() => { if (v === "si") showToast("Proceso Ley 57-07 activado: revisa los documentos de la CNE", "success"); });
+    }
+    function cxDocEstado(id, k, est) {
+      if (!cxPuede("docs")) { showToast("Tu usuario solo puede ver este expediente", "info"); return; }
+      const d0 = cxDocs().find(d => d.k === k), ab = cxAbiertos();
+      cxGuardar(id, d => { const r = (d.docs || (d.docs = {}))[k] || (d.docs[k] = {}); r.estado = est; if (est === "recibido" && !r.fecha) r.fecha = cxHoy(); },
+        `${d0 ? d0.t : k}: ${est === "recibido" ? "recibido" : est === "na" ? "no aplica" : "pendiente"}`).then(() => {
+        cxRestaurar(ab); const x = CX.lista.find(r => r.id === id), s = x && cxEstado(x);
+        if (s && s.ley === "si" && !s.faltan.length && est !== "pendiente") showToast("Documentación completa: el expediente está listo para depositar en la CNE", "success");
+      });
+    }
+    async function cxSubirArch(id, ruta, input) {
+      const files = [...(input.files || [])]; input.value = ""; if (!files.length) return;
+      const e = await odEstado(); if (!e || !e.conectado) { showToast("Para adjuntar archivos hace falta OneDrive conectado (Base de datos → ☁ OneDrive)", "error"); return; }
+      const x = CX.lista.find(r => r.id === id), n = cxNombre(x), ab = cxAbiertos();
+      for (const f of files) {
+        if (f.size > 60 * 1024 * 1024) { showToast(`${f.name}: es muy grande (máximo 60 MB)`, "error"); continue; }
+        showToast(`Subiendo ${f.name}…`, "info");
+        try {
+          const fila = await odSubir(f, { carpetas: ["Contabilidad", n.cliente, "Ley 57-07"], carpeta: "Contabilidad", nombre: f.name, cliente: n.cliente, crmId: id });
+          await cxGuardar(id, d => { const [o, k] = cxRuta(d, ruta); (o[k] || (o[k] = [])).push({ id: fila.id, nombre: f.name, t: new Date().toISOString() }); }, `Se adjuntó “${f.name}”`);
+          showToast(`Adjuntado: ${f.name}`, "success");
+        } catch (err) { showToast(`No se pudo subir ${f.name}: ` + String(err.message || err).slice(0, 70), "error"); }
+      }
+      cxRestaurar(ab);
+    }
+    function cxQuitarArch(id, ruta, i) {
+      if (!confirm("¿Quitar este archivo del expediente? (Se queda guardado en OneDrive)")) return;
+      const ab = cxAbiertos();
+      let nom = ""; cxGuardar(id, d => { const [o, k] = cxRuta(d, ruta); const L = o[k] || []; nom = (L[i] || {}).nombre || ""; L.splice(i, 1); }, "Se quitó un archivo del expediente").then(() => cxRestaurar(ab));
+    }
+    // ---- Requisitos configurables (solo administradores) ----
+    function cxConfig() {
+      if (!cxPuede("config")) return;
+      const cfg = cxCfg(), D = cxDocs();
+      const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "cxCfg";
+      d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="cxCfgT"><header><div><h4 id="cxCfgT">⚙ Requisitos del proceso</h4><small>Cámbialos cuando la CNE, Hacienda o la DGII cambien sus disposiciones. Aplica a todos los expedientes.</small></div><button type="button" class="crm-x" onclick="document.getElementById('cxCfg').remove()">×</button></header>
+        <div class="cuerpo"><div class="crm-sec"><h4>Tasas y alertas</h4><div class="cx-grid tres">
+          <label class="cx-campo"><span>Tasa de servicio CNE (RD$)</span><input class="crm-in" type="number" id="cxTCNE" value="${+cfg.tasaCNE}"></label>
+          <label class="cx-campo"><span>Pago a Hacienda (RD$)</span><input class="crm-in" type="number" id="cxTHac" value="${+cfg.tasaHacienda}"></label>
+          <label class="cx-campo"><span>Alerta si no avanza en (días)</span><input class="crm-in" type="number" id="cxDias" value="${+cfg.diasAtraso}"></label></div></div>
+          <div class="crm-sec"><h4>Documentos para la CNE</h4><div id="cxCfgDocs">${D.map((x, i) => cxCfgDoc(x, i)).join("")}</div><button type="button" class="crm-btn chico" onclick="cxCfgAgregar()">+ Agregar documento</button></div></div>
+        <footer><button type="button" class="crm-btn" style="margin-right:auto" onclick="if(confirm('¿Volver a los requisitos originales?')){document.getElementById('cxCfg').remove();cxCfgGuardar(true)}">Restaurar originales</button><button type="button" class="crm-btn" onclick="document.getElementById('cxCfg').remove()">Cancelar</button><button type="button" class="crm-btn pri" onclick="cxCfgGuardar()">Guardar</button></footer></div>`;
+      document.body.appendChild(d);
+    }
+    const cxCfgDoc = (x, i) => `<div class="cx-cfg-doc" data-k="${cxE(x.k)}" data-tasa="${cxE(x.tasa || "")}"><input class="crm-in" data-t value="${cxE(x.t)}" placeholder="Nombre del documento"><textarea class="crm-in" data-d rows="2" placeholder="Descripción / requisitos">${cxE(x.d)}</textarea>
+      <label class="cx-chk"><input type="checkbox" data-o${x.opcional ? " checked" : ""}> Puede marcarse “No aplica”</label><button type="button" class="crm-btn chico" style="color:#e11d48" onclick="this.closest('.cx-cfg-doc').remove()">Quitar</button></div>`;
+    function cxCfgAgregar() { const box = document.getElementById("cxCfgDocs"); box.insertAdjacentHTML("beforeend", cxCfgDoc({ k: "d" + Date.now().toString(36), t: "", d: "" })); }
+    async function cxCfgGuardar(original) {
+      const data = original ? Object.assign({}, CX_CFG_DEF) : {
+        tasaCNE: +document.getElementById("cxTCNE").value || 1500, tasaHacienda: +document.getElementById("cxTHac").value || 2000, diasAtraso: +document.getElementById("cxDias").value || 7,
+        docs: [...document.querySelectorAll("#cxCfgDocs .cx-cfg-doc")].map(el => ({ k: el.dataset.k, t: el.querySelector("[data-t]").value.trim(), d: el.querySelector("[data-d]").value.trim(), opcional: el.querySelector("[data-o]").checked, tasa: el.dataset.tasa || undefined })).filter(x => x.t)
+      };
+      data.mod = new Date().toISOString(); data.modPor = crmYo();
+      try {
+        await cloudFetch("conta_expedientes?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ id: "__config", data, actualizado: data.mod }]) });
+        CX.cfg = { id: "__config", data }; const m = document.getElementById("cxCfg"); if (m) m.remove(); showToast("Requisitos guardados", "success"); cxRepintar();
+      } catch (e) { showToast("No se pudo guardar: " + String(e.message || e).slice(0, 80), "error"); }
+    }
+    // ---- Reportes ----
+    async function cxExcel() {
+      const XLSX = await contaCargarXLSX(); if (!XLSX) return;
+      const filas = cxFiltrados().map(({ x, s }) => { const n = cxNombre(x), f = x.data.ficha || {}, c = x.data.cli || {}, cne = x.data.cne || {}, hac = x.data.hac || {}, dg = x.data.dgii || {};
+        return { "Proyecto": n.proyecto, "Cliente": n.cliente, "RNC / Cédula": f.doc || c.doc || "", "Teléfono": f.telefono || c.telefono || "", "Correo": f.correo || c.correo || "", "Ubicación": f.ubicacion || [c.direccion, c.provincia].filter(Boolean).join(", "),
+          "Monto (US$)": f.monto != null ? +f.monto : "", "Fecha de registro": f.fechaRegistro || String(x.data.creado || "").slice(0, 10), "Responsable": f.responsable || "", "Modalidad de facturación": f.modalidad || "",
+          "Ley 57-07": s.ley === "si" ? "Sí" : s.ley === "no" ? "No" : "Por decidir", "Estatus actual": s.estatus, "Avance %": s.pct == null ? "" : s.pct, "Documentos CNE": s.ley === "si" ? `${s.nDocs}/${s.totDocs}` : "",
+          "Fecha depósito CNE": cne.fechaDep || "", "No. expediente": cne.expediente || "", "No. resolución": cne.resolucion || "", "Fecha resolución": cne.fechaRes || "",
+          "Cuenta Hacienda": hac.cuenta ? "Sí" : "", "Pago Hacienda": hac.pago === "realizado" ? "Realizado " + (hac.fechaPago || "") : "", "Envío a iguala": dg.fechaEnvio || "", "Solicitud DGII": dg.fechaSol || "",
+          "Autorización DGII": (CX_DGII.find(z => z[0] === dg.estatus) || [0, ""])[1], "Referencia DGII": dg.ref || "", "Semáforo": s.sem, "Días sin actualizar": s.dias, "Observaciones": f.obs || "" }; });
+      const ws = XLSX.utils.json_to_sheet(filas), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Expedientes");
+      XLSX.writeFile(wb, `Expedientes Ley 57-07 ${cxHoy()}.xlsx`);
+    }
+    function cxPdfTabla() { const v = CX.vista; CX.vista = "tabla"; cxPintarLista(); setTimeout(() => { pdfHoja("cxTabla", "EXPEDIENTES LEY 57-07 " + cxHoy()); CX.vista = v; setTimeout(cxPintarLista, 1500); }, 60); }
+    // ---- Alertas en Pendientes ----
+    function cxPendientes() {
+      if (!contaPerm() || !CX.lista || CX.error) return [];
+      const out = [];
+      CX.lista.forEach(x => { const s = cxEstado(x), n = cxNombre(x);
+        if (s.ley === "pendiente") out.push({ g: "Contabilidad · por decidir Ley 57-07", c: "#94a3b8", t: n.cliente, s: "¿Se acogerá a la Ley 57-07?", go: `cxIr('${x.id}')` });
+        else if (s.ley === "si" && !s.fin) {
+          if (s.sem === "rojo") out.push({ g: "Contabilidad · atrasados u observados", c: "#dc2626", t: n.cliente, s: s.atrasado ? `${s.estatus} · sin avanzar hace ${s.dias} días` : s.estatus, go: `cxIr('${x.id}')` });
+          else if (s.col === "docs") out.push({ g: "Contabilidad · documentos pendientes", c: "#f59e0b", t: n.cliente, s: `Faltan ${s.faltan.length}: ${s.faltan.slice(0, 2).map(d => d.t).join(", ")}${s.faltan.length > 2 ? "…" : ""}`, go: `cxIr('${x.id}')` });
+          else if (["deposito", "hacienda"].includes(s.col) || s.actual === 6) out.push({ g: "Contabilidad · siguiente paso", c: "#0ea5e9", t: n.cliente, s: s.estatus, go: `cxIr('${x.id}')` });
+        } });
+      return out;
+    }
+    function cxIr(id) { CX.sel = id; abrirConta().then(() => { CONTA.vista = "expediente"; contaPintar(); }); }
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
     (function () {
       let tip = null;
@@ -8868,6 +9437,7 @@
           if ((q.options || []).some(o => opcionPendiente(o))) out.push({ g: "Esperando a ingeniería", c: "#94a3b8", t: q.clientName || "(sin cliente)", s: q.verifIng ? `En verificación por ${q.verifIng.por}` : "Pendiente de revisión", go: `abrirCotizacion('${q.id}')`, info: 1 });
         });
       }
+      try { cxPendientes().forEach(x => out.push(x)); } catch (e) { }
       try { fichaPendientes().forEach(q => out.push({ g: "Ficha del cliente", c: "#16a34a", t: q.crmFicha.cliente || q.clientName || "(sin cliente)", s: `Se ganó 🏆 · completa ${(q.crmFicha.campos || []).length} dato${(q.crmFicha.campos || []).length === 1 ? "" : "s"} para ingeniería`, go: `crmFichaPreguntar('${q.id}')` })); } catch (e) { }
       return pendFuente(out);
     }
@@ -8877,6 +9447,7 @@
       try { if (SESION && cloudOn() && !OD.cargando && esAdminProp()) odEstado(); } catch (e) { }
       try { compAvisar(); } catch (e) { }
       try { if (esAdminCRM() && CRM.listo) crmSincVend(); } catch (e) { }
+      try { if (SESION && cloudOn() && contaPerm() && Date.now() - (CX.intento || 0) > 300000) { CX.intento = Date.now(); cxCargar(true).then(() => pendPintar()); } } catch (e) { }
       const btn = document.getElementById("fegPendBtn"); if (!btn) return;
       let L = []; try { L = SESION || !cloudOn() ? pendLista() : []; } catch (e) { console.warn("pendientes", e); }
       const n = L.filter(x => !x.info).length, i = document.getElementById("fegPendN");
@@ -9097,6 +9668,7 @@
         </div>
         ${crmPermEditorHtml(perms)}
         ${obraPermHtml(perms)}
+        ${contaPermHtml(perms)}
         <div class="text-[12px] font-semibold text-slate-600" style="margin-bottom:6px">Perfil en el CPQ</div>
         <div class="feg-perfiles">
           ${Object.entries(PERFILES_TIPO).map(([k, t]) => `<button type="button" data-tipo="${k}" class="${tipo === k ? "on" : ""}" onclick="ponerPerfil(this, '${k}')" ${yo && k !== "admin" ? "disabled style='opacity:.45'" : ""}>${t.nombre}</button>`).join("")}
@@ -9160,6 +9732,7 @@
         if (obraSel.value !== "no" && (!permisos.crm || permisos.crm.acceso === "no" || permisos.crm.soloObra)) permisos.crm = { acceso: "personal", alcance: "todos", rol: "vendedor", etapas: CRM_OBRA_ET.slice(), vistas: [], acciones: { editar: true }, soloObra: true };
         else if (obraSel.value === "no" && permisos.crm && permisos.crm.soloObra) permisos.crm = { acceso: "no" };
       }
+      const contaSel = ed.querySelector("[data-conta]"); if (contaSel) permisos.conta = contaSel.value;
       const deptoSel = ed.querySelector("[data-depto]"); if (deptoSel) permisos.depto = deptoSel.value;
       const tipo = tipoDePerfil(permisos);
       const rol = tipo === "personalizado" ? (permisos.usuarios === "si" ? "admin" : "consulta") : PERFILES_TIPO[tipo].rol;
@@ -11310,7 +11883,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-crm-presupuesto";
+    const APP_VER = "2026-12-15-contabilidad-etapas";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
