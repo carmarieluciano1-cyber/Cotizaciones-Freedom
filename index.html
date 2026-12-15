@@ -1978,6 +1978,19 @@
     .crm-kghost { position: fixed !important; left: 0; top: 0; z-index: 400; pointer-events: none; margin: 0 !important; box-shadow: 0 18px 40px -12px rgb(15 23 42 / .35), 0 2px 6px rgb(15 23 42 / .12) !important; border-color: #f59e0b !important; animation: crmLevanta 160ms cubic-bezier(.23,1,.32,1) both; background: #fff; }
     @keyframes crmLevanta { from { scale: .98; } to { scale: 1.03; } }
     .crm-kghost { scale: 1.03; }
+
+    /* Columnas partidas en dos (Ingeniería; Entregadas + Seguimiento) */
+    #crmView .crm-kcol.doble { flex: 2 0 500px; }
+    .crm-klanes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 0; flex: 1; }
+    .crm-klane { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 12px; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
+    .crm-klane + .crm-klane { border-left: 1px dashed rgb(15 23 42 / .09); }
+    .crm-klane .lh { display: flex; align-items: center; gap: 6px; padding: 9px 12px 0; }
+    .crm-klane .lh b { flex: 1; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 75%, #1e293b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crm-klane .lh i { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, #fff); color: color-mix(in srgb, var(--c) 80%, #000); }
+    .crm-klane .crm-kcards { flex: 1; }
+    #crmKanban .crm-klane.crm-kdrop { background: color-mix(in srgb, var(--c) 9%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
+    html[data-tema="oscuro"] .crm-klane + .crm-klane { border-color: #2a2a2a; } html[data-tema="oscuro"] .crm-klane .lh b { color: color-mix(in srgb, var(--c) 70%, #fff); }
+    @media (max-width: 640px) { #crmView .crm-kcol.doble { flex: 0 0 92vw; } }
     #crmKanban .crm-kcol { transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
     #crmKanban .crm-kcol.crm-kdrop { background: color-mix(in srgb, var(--c) 9%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent); }
     .crm-kph { height: 52px; border-radius: 11px; border: 2px dashed color-mix(in srgb, var(--c, #f59e0b) 55%, transparent); background: color-mix(in srgb, var(--c, #f59e0b) 7%, transparent); flex: 0 0 auto; }
@@ -6421,8 +6434,8 @@
     // ---- 14. Arrastrar las tarjetas entre etapas (ratón y dedo) ----
     (function () {
       let st = null, raf = 0;
-      const colEn = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest("#crmKanban .crm-kcol") : null; };
-      const marcar = (c) => { document.querySelectorAll("#crmKanban .crm-kcol.crm-kdrop").forEach(x => { if (x !== c) x.classList.remove("crm-kdrop"); }); if (c) c.classList.add("crm-kdrop"); };
+      const colEn = (x, y) => { const el = document.elementFromPoint(x, y); if (!el || !el.closest) return null; const ln = el.closest("#crmKanban .crm-klane"); if (ln) return ln; const c = el.closest("#crmKanban .crm-kcol"); return c && !c.classList.contains("doble") ? c : null; };
+      const marcar = (c) => { document.querySelectorAll("#crmKanban .crm-kdrop").forEach(x => { if (x !== c) x.classList.remove("crm-kdrop"); }); if (c) c.classList.add("crm-kdrop"); };
       function lugar(c, y) {
         const box = c.querySelector(".crm-kcards"); if (!box) return;
         let ph = document.querySelector(".crm-kph"); if (!ph) { ph = document.createElement("div"); ph.className = "crm-kph"; }
@@ -6467,21 +6480,28 @@
         document.addEventListener("click", f, true); setTimeout(() => document.removeEventListener("click", f, true), 0);
         const ordenar = (lim) => { orden.forEach((id, i) => { if (i <= lim && ((CRM.recs[id] || {}).orden !== i || id === s.id)) crmCambiar(id, r => { r.orden = i; }); }); crmPintar(); };
         if (!c) return;
-        const k = c.dataset.k;
-        if (k === s.k) {   // misma etapa: cambia el orden
+        const k = c.dataset.k, sub = c.dataset.sub || "";
+        if (k === s.k && sub === s.sub) {   // mismo lugar: cambia el orden
           if (orden && orden.indexOf(s.id) !== vieja) ordenar(Math.max(orden.indexOf(s.id), vieja) + 1);
           return;
         }
-        crmEtapa(s.id, k);
-        const r = CRM.recs[s.id]; if (r && r.etapa === k && orden) ordenar(orden.indexOf(s.id) + 1);
+        const r0 = CRM.recs[s.id] || crmTodos().find(x => x.id === s.id) || {};
+        if (r0.etapa !== k) crmEtapa(s.id, k);
+        const r = CRM.recs[s.id];
+        if (r && r.etapa === k) {
+          if (k === "ingenieria" && sub && (r.ingSub === "act" ? "act" : "proc") !== sub) crmIngSub(s.id, sub);
+          if (k === "listas" && sub === "ent" && !r.entregada) crmEntregada(s.id, true);
+          if (k === "listas" && !sub && r.entregada && s.sub === "ent") crmEntregada(s.id, false);
+          if (orden) ordenar(orden.indexOf(s.id) + 1);
+        }
       }
       const frenar = (e) => { if (st && st.on) e.preventDefault(); };
       document.addEventListener("pointerdown", (e) => {
         if (e.button !== 0 || st) return;
         const card = e.target.closest && e.target.closest("#crmKanban .crm-kcard");
         if (!card || e.target.closest(".crm-kb, button, a, input, select, textarea") || !crmPuede("etapa")) return;
-        const col = card.closest(".crm-kcol");
-        st = { card, id: card.dataset.id, k: col && col.dataset.k, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
+        const col = card.closest(".crm-klane") || card.closest(".crm-kcol");
+        st = { card, id: card.dataset.id, k: col && col.dataset.k, sub: (col && col.dataset.sub) || "", x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch: e.pointerType !== "mouse", on: false };
         if (st.touch) { document.addEventListener("touchmove", frenar, { passive: false }); st.timer = setTimeout(() => { if (st && !st.on) empezar(); }, 320); }
       });
       document.addEventListener("pointermove", (e) => {
@@ -7049,7 +7069,7 @@
           <div class="cuerpo">
             <div class="crm-sec"><h4>📍 Cliente y ubicación</h4><div class="crm-datos">
               ${dato("Cliente / encargado", o.nombre)}${dato("Teléfono", o.telefono)}${dato("Correo", o.correo)}${dato("Dirección", o.direccion)}${dato("Ciudad / municipio", o.municipio)}${dato("Provincia", o.provincia)}
-              ${dato("NIC / Contrato", o.contrato)}${dato("Distribuidora", o.distribuidora)}${dato("Voltaje", o.voltaje)}${dato("Fases", o.fases)}${dato("Tipo de techo", o.techoTipo)}${dato("Tipo de estructura", o.baseEstructural)}</div>
+              ${dato("NIC / Contrato", o.contrato)}${dato("Distribuidora", o.distribuidora)}${dato("Voltaje", o.voltaje)}${dato("Tipo de techo", o.techoTipo)}${dato("Tipo de estructura", o.baseEstructural)}</div>
               <div class="obra-links">${mapa ? `<a class="crm-btn chico" href="${e(mapa)}" target="_blank" rel="noopener">Ver en el mapa ↗</a>` : ""}${o.carpeta ? `<a class="crm-btn chico" href="${e(o.carpeta)}" target="_blank" rel="noopener">Carpeta del levantamiento ↗</a>` : ""}${o.techoObs ? `<span class="obra-obs">Techo: ${e(o.techoObs)}</span>` : ""}</div></div>
             <div class="crm-sec"><h4>⚡ Equipos del proyecto${(+o.kwp || +o.obraKwp) ? ` · ${(+o.kwp || +o.obraKwp).toFixed(2)} kWp` : ""}</h4><ul class="obra-eq grande">${obraEquipos(o).map(x => `<li>${e(x)}</li>`).join("") || `<li class="nada">Sin equipos registrados</li>`}</ul></div>
             <div class="crm-sec"><h4>🗓 Programación de la obra</h4><div class="crm-campos">
@@ -7781,8 +7801,22 @@
     // Etapas en columnas (como el sistema anterior)
     function crmPintarKanban(todos) {
       const base = crmFiltrados(todos, true), box = document.getElementById("crmKanban");
+      const vis = crmEtapasVis().map(e => e[0]);
+      // Columna partida en dos carriles (Ingeniería; Entregadas + Seguimiento)
+      const carril = (k, sub, n, c, L, vacio) => `<div class="crm-klane" data-k="${k}" data-sub="${sub}" style="--c:${c}"><div class="lh"><b>${crmE(n)}</b><i>${L.length}</i></div>
+          <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">${vacio}</div>`}</div></div>`;
       box.innerHTML = crmEtapasVis().map(([k, n, c]) => {
         let L = base.filter(o => o.etapa === k).sort(crmOrdenCol), mes = "";
+        if (k === "ingenieria") {
+          return `<section class="crm-kcol doble" data-k="ingenieria" style="--c:${c}" aria-label="Ingeniería"><header><span class="pt"></span><b>Ingeniería</b><i>${L.length}</i></header>
+            <div class="crm-klanes">${carril("ingenieria", "proc", "En proceso", c, L.filter(o => o.ingSub !== "act"), "Nada en proceso")}${carril("ingenieria", "act", "Actualizaciones", "#f97316", L.filter(o => o.ingSub === "act"), "Sin actualizaciones")}</div></section>`;
+        }
+        if (k === "listas") L = L.filter(o => !o.entregada || !vis.includes("seguimiento"));
+        if (k === "seguimiento") {
+          const ent = base.filter(o => o.etapa === "listas" && o.entregada).sort(crmOrdenCol), cE = (CRM_ET.listas || {}).c || "#3b82f6";
+          return `<section class="crm-kcol doble" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento"><header><span class="pt"></span><b>Entregadas · Seguimiento</b><i>${ent.length + L.length}</i></header>
+            <div class="crm-klanes">${carril("listas", "ent", "Entregadas", cE, ent, "Ninguna entregada")}${carril("seguimiento", "", "En seguimiento", c, L, "Sin clientes")}</div></section>`;
+        }
         if (k === "rechazada") { mes = crmMesSelect(); if (CRM.mesRech !== "todos") L = L.filter(o => crmMesRech(o) === CRM.mesRech); }
         return `<section class="crm-kcol" data-k="${k}" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>${mes}
           <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
@@ -7970,8 +8004,7 @@
           crmCampo(o, "urgente", "¿Propuesta urgente?", "si")) +
         crmSeccion("2.2", "Suministro eléctrico y mediciones",
           crmCampo(o, "distribuidora", "Distribuidora (EDE)", "select", ["EDENORTE", "EDESUR", "EDEESTE", "CEPM", "Otra"]) + crmCampo(o, "titular", "Titular del contrato") + crmCampo(o, "contrato", "NIC / Contrato") +
-          crmCampo(o, "voltaje", "Voltaje de servicio", "select", ["120/240 V", "480 V", "Otro"]) + crmCampo(o, "fases", "Cantidad de fases", "select", ["Monofásica", "Bifásica", "Trifásica"]) +
-          crmCampo(o, "acometida", "Calibre de acometida", "select", ["#12", "#10", "#8", "#6", "#4", "#2", "1/0", "2/0", "3/0", "4/0", "Otro"]) +
+          crmCampo(o, "voltaje", "Voltaje de servicio", "select", ["120/240 V", "480 V", "Otro"]) +
           crmCampo(o, "horario", "Horario de mayor uso de energía", "select", ["Día", "Noche", "Ambas"]) + crmCampo(o, "cargaMedida", "¿Se midió la carga?", "si") + crmCampo(o, "formEquipos", "¿Se llenó el formulario de equipos y consumo?", "si")) +
         crmSeccion("2.3", "Techo y estructura",
           crmCampo(o, "techoTipo", "Tipo de techo", "select", ["Concreto (losa)", "Zinc", "Aluzinc", "Teja", "Asbesto", "Madera", "Suelo", "Otro"]) +
@@ -8073,7 +8106,7 @@
           crmDato("Clasificación comercial", o.clasificacion) + crmDato("Canal de adquisición", o.canal) + (o.referidor ? crmDato("Referidor", o.referidor) : "") + `<div class="crm-dato"><span>Asesor asignado:</span> ${o.asesor ? `<b class="o">${crmE(o.asesor)}</b>` : `<span class="nada">—</span>`}</div>` + crmDato("Subido por", subido)) +
         `<details class="crm-exp" open><summary><span class="n">2</span>Ficha técnica (levantamiento solar)<svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></summary><div class="crm-exp-in">` +
           crmBloqueVer("2.1", "Propósito y proyecto solar", crmDato("Tipo de proyecto", o.tipoProyecto) + crmDato("Objetivo principal", o.proposito) + crmDato("¿Propuesta urgente?", o.urgente)) +
-          crmBloqueVer("2.2", "Suministro eléctrico y mediciones", crmDato("Distribuidora EDE", o.distribuidora) + crmDato("Titular del contrato", o.titular) + crmDato("NIC / Contrato", o.contrato) + crmDato("Voltaje de servicio", o.voltaje) + crmDato("Cantidad de fases", o.fases) + crmDato("Calibre de acometida", o.acometida) + crmDato("Horario mayor uso energía", o.horario) + crmDato("¿Se midió la carga?", o.cargaMedida) + crmDato("¿Formulario de equipos lleno?", o.formEquipos)) +
+          crmBloqueVer("2.2", "Suministro eléctrico y mediciones", crmDato("Distribuidora EDE", o.distribuidora) + crmDato("Titular del contrato", o.titular) + crmDato("NIC / Contrato", o.contrato) + crmDato("Voltaje de servicio", o.voltaje) + crmDato("Horario mayor uso energía", o.horario) + crmDato("¿Se midió la carga?", o.cargaMedida) + crmDato("¿Formulario de equipos lleno?", o.formEquipos)) +
           crmBloqueVer("2.3", "Techo y estructura", crmDato("Tipo de techo", o.techoTipo) + crmDato("Forma del techo", o.techoForma) + crmDato("Calidad del techo", o.techoCalidad) + crmDato("Tipo de estructura", o.baseEstructural) + crmDato("Observación del techo", o.techoObs, "w2")) +
           crmBloqueVer("2.4", "Ubicación y levantamiento", crmDato("Dirección / ubicación", o.direccion) + crmDato("Provincia", o.provincia) + crmDato("Ciudad / municipio", o.municipio) +
             `<div class="crm-dato"><span>Enlace Google Maps:</span> ${o.mapa ? `<a class="crm-link" href="${crmE(o.mapa)}" target="_blank" rel="noopener">Abrir mapa ↗</a>` : `<span class="nada">—</span>`}</div>` +
@@ -8821,8 +8854,8 @@
     const CRM_REQ = { nombre: "Cliente / encargado", clasificacion: "Clasificación comercial", vendedorId: "Asesor asignado", tipoProyecto: "Tipo de proyecto", distribuidora: "Distribuidora (EDE)", contrato: "NIC / Contrato", provincia: "Provincia", techoTipo: "Tipo de techo", baseEstructural: "Tipo de estructura" };
     // Para pasar de Verificación hace falta la ficha completa
     const CRM_FICHA_TODA = { proyecto: "Proyecto", nombre: "Cliente / encargado", telefono: "Teléfono", correo: "Correo", doc: "Cédula / RNC", clasificacion: "Clasificación comercial", canal: "Canal de adquisición", vendedorId: "Asesor asignado",
-      tipoProyecto: "Tipo de proyecto", proposito: "Propósito / objetivo solar", urgente: "¿Propuesta urgente?", distribuidora: "Distribuidora (EDE)", titular: "Titular del contrato", contrato: "NIC / Contrato", voltaje: "Voltaje de servicio", fases: "Cantidad de fases",
-      acometida: "Calibre de acometida", horario: "Horario de mayor uso", cargaMedida: "¿Se midió la carga?", formEquipos: "¿Formulario de equipos lleno?", techoTipo: "Tipo de techo", techoForma: "Forma del techo", techoCalidad: "Calidad del techo",
+      tipoProyecto: "Tipo de proyecto", proposito: "Propósito / objetivo solar", urgente: "¿Propuesta urgente?", distribuidora: "Distribuidora (EDE)", titular: "Titular del contrato", contrato: "NIC / Contrato", voltaje: "Voltaje de servicio",
+      horario: "Horario de mayor uso", cargaMedida: "¿Se midió la carga?", formEquipos: "¿Formulario de equipos lleno?", techoTipo: "Tipo de techo", techoForma: "Forma del techo", techoCalidad: "Calidad del techo",
       baseEstructural: "Tipo de estructura", techoObs: "Observación del techo", direccion: "Dirección / ubicación", provincia: "Provincia", municipio: "Ciudad / municipio", mapa: "Enlace de Google Maps", carpeta: "Carpeta del levantamiento", diagrama: "¿Se realizó el diagrama?" };
     const CRM_I_VERIF = 3;   // índice de Verificación en CRM_ETAPAS
     function crmFaltan(o, toda) {
@@ -11157,7 +11190,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-14-informe";
+    const APP_VER = "2026-12-15-crm-carriles";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
