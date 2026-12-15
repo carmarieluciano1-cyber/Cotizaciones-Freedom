@@ -1979,6 +1979,16 @@
     @keyframes crmLevanta { from { scale: .98; } to { scale: 1.03; } }
     .crm-kghost { scale: 1.03; }
 
+
+    #crmKanban .crm-kh-btn { cursor: pointer; user-select: none; transition: background-color 160ms ease-out; }
+    #crmKanban .crm-kh-btn:focus-visible { outline: 2px solid var(--c); outline-offset: -2px; }
+    #crmKanban .crm-kh-fl { font-size: 13px; font-weight: 800; color: color-mix(in srgb, var(--c) 70%, #334155); width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--c) 12%, transparent); }
+    @media (hover: hover) and (pointer: fine) { #crmKanban .crm-kh-btn:hover { background: color-mix(in srgb, var(--c) 6%, #fff); } }
+    #crmView .crm-kcol.doble.anima { animation: crmKAbre 340ms cubic-bezier(.2,.8,.2,1) both; }
+    #crmView .crm-kcol.doble.anima .crm-klanes { animation: crmKLanes 300ms 120ms ease-out both; }
+    @keyframes crmKAbre { from { flex-basis: 250px; flex-grow: 1; } }
+    @keyframes crmKLanes { from { opacity: 0; transform: translateX(-6px); } }
+    @media (prefers-reduced-motion: reduce) { #crmView .crm-kcol.doble.anima, #crmView .crm-kcol.doble.anima .crm-klanes { animation: none; } }
     /* Columnas partidas en dos (Ingeniería; Entregadas + Seguimiento) */
     #crmView .crm-kcol.doble { flex: 2 0 500px; }
     .crm-klanes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 0; flex: 1; }
@@ -7807,20 +7817,38 @@
           <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">${vacio}</div>`}</div></div>`;
       box.innerHTML = crmEtapasVis().map(([k, n, c]) => {
         let L = base.filter(o => o.etapa === k).sort(crmOrdenCol), mes = "";
+        const cab = (kk, t, nTot) => { const ab = CRM.kAbre && CRM.kAbre.has(kk); return `<header class="crm-kh-btn" role="button" tabindex="0" aria-expanded="${ab}" title="${ab ? "Juntar" : "Ver dividida en dos"}" onclick="crmKAbrir('${kk}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();crmKAbrir('${kk}')}"><span class="pt"></span><b>${t}</b><i>${nTot}</i><span class="crm-kh-fl" aria-hidden="true">${ab ? "⇤" : "⇥"}</span></header>`; };
+        const abierta = (kk) => CRM.kAbre && CRM.kAbre.has(kk), anim = (kk) => CRM.kAnim === kk ? " anima" : "";
+        if (k === "ingenieria" && !abierta("ingenieria")) {
+          return `<section class="crm-kcol" data-k="ingenieria" style="--c:${c}" aria-label="Ingeniería">${cab("ingenieria", "Ingeniería", L.length)}
+            <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
+        }
         if (k === "ingenieria") {
-          return `<section class="crm-kcol doble" data-k="ingenieria" style="--c:${c}" aria-label="Ingeniería"><header><span class="pt"></span><b>Ingeniería</b><i>${L.length}</i></header>
+          return `<section class="crm-kcol doble${anim("ingenieria")}" data-k="ingenieria" style="--c:${c}" aria-label="Ingeniería">${cab("ingenieria", "Ingeniería", L.length)}
             <div class="crm-klanes">${carril("ingenieria", "proc", "En proceso", c, L.filter(o => o.ingSub !== "act"), "Nada en proceso")}${carril("ingenieria", "act", "Actualizaciones", "#f97316", L.filter(o => o.ingSub === "act"), "Sin actualizaciones")}</div></section>`;
         }
         if (k === "listas") L = L.filter(o => !o.entregada || !vis.includes("seguimiento"));
         if (k === "seguimiento") {
           const ent = base.filter(o => o.etapa === "listas" && o.entregada).sort(crmOrdenCol), cE = (CRM_ET.listas || {}).c || "#3b82f6";
-          return `<section class="crm-kcol doble" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento"><header><span class="pt"></span><b>Entregadas · Seguimiento</b><i>${ent.length + L.length}</i></header>
+          if (!abierta("seguimiento")) {
+            const T = ent.concat(L);
+            return `<section class="crm-kcol" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento">${cab("seguimiento", "Entregadas · Seguimiento", T.length)}
+              <div class="crm-kcards">${T.map((o, i) => crmKcard(o, i, o.etapa)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
+          }
+          return `<section class="crm-kcol doble${anim("seguimiento")}" data-k="seguimiento" style="--c:${c}" aria-label="Entregadas y seguimiento">${cab("seguimiento", "Entregadas · Seguimiento", ent.length + L.length)}
             <div class="crm-klanes">${carril("listas", "ent", "Entregadas", cE, ent, "Ninguna entregada")}${carril("seguimiento", "", "En seguimiento", c, L, "Sin clientes")}</div></section>`;
         }
         if (k === "rechazada") { mes = crmMesSelect(); if (CRM.mesRech !== "todos") L = L.filter(o => crmMesRech(o) === CRM.mesRech); }
         return `<section class="crm-kcol" data-k="${k}" style="--c:${c}" aria-label="${crmE(n)}"><header><span class="pt"></span><b>${crmE(n)}</b><i>${L.length}</i></header>${mes}
           <div class="crm-kcards">${L.map((o, i) => crmKcard(o, i, k)).join("") || `<div class="crm-kvacio">Sin clientes</div>`}</div></section>`;
       }).join("");
+    }
+    // Ingeniería y Entregadas · Seguimiento: una sola columna; al tocarla se divide en dos y empuja las demás
+    function crmKAbrir(k) {
+      CRM.kAbre = CRM.kAbre || new Set();
+      if (CRM.kAbre.has(k)) { CRM.kAbre.delete(k); CRM.kAnim = null; } else { CRM.kAbre.add(k); CRM.kAnim = k; }
+      crmPintar(); CRM.kAnim = null;
+      if (CRM.kAbre.has(k)) { const sec = document.querySelector(`#crmKanban .crm-kcol[data-k="${k}"]`); if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }), 60); }
     }
     function crmVerColumnas() {
       CRM.columnas = !CRM.columnas;
@@ -11190,7 +11218,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-crm-carriles";
+    const APP_VER = "2026-12-15-crm-carriles2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
