@@ -2255,6 +2255,9 @@
     .ct-tarea b { font-size: 13px; color: #27272a; } .ct-tarea .sub { font-size: 11.5px; color: #8b8b93; }
     .ct-tarea .pie { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #71717a; margin-top: 2px; } .ct-tarea .pie .av { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 8.5px; font-weight: 700; background: #fff4d6; color: #8a5a00; }
     html[data-tema="oscuro"] .ct-tarea { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .07); } html[data-tema="oscuro"] .ct-tarea b, html[data-tema="oscuro"] .ct-tgrupo summary b { color: #e7e7e3; }
+    .ct-desde { padding: 12px; border-radius: 12px; background: #f5f8fc; border: 1px solid #e1e8f3; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .ct-desde small { font-size: 11.5px; color: #6f88b3; } .ct-desde small button { font-weight: 700; color: #b45309; text-decoration: underline; text-underline-offset: 2px; }
+    html[data-tema="oscuro"] .ct-desde { background: #1d2533; border-color: #33415a; }
     .ct-pick { width: min(640px, 94vw); } .ct-pick-l { display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow: auto; margin: 10px 0; }
     .ct-pick-q { padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(15 23 42 / .07); background: #fff; } .ct-pick-q .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 7px; } .ct-pick-q .h small { font-size: 11.5px; color: #8b8b93; }
     .ct-pick-q .ops { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -8967,9 +8970,9 @@
       if (CTF.lista || CTF.cargando || !cloudOn() || !SESION) return; CTF.cargando = true;
       const out = [], dir = (o) => [o.calle, o.sector, o.municipio, o.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", ");
       try { (await cloudFetch("ajustes?id=like.som_*&select=id,data") || []).forEach(r => { const d = r.data || {}, c = d.cliente || {}; if (!String(c.nombre || "").trim()) return;
-        out.push({ origen: "Sometimiento", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || "", correo: c.email || "", direccion: dir(c), nic: (d.sum || {}).contrato || "", persona: d.persona || "" }); }); } catch (e) { }
+        out.push({ id: "som:" + r.id, origen: "Sometimiento", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || "", correo: c.email || "", direccion: dir(c), nic: (d.sum || {}).contrato || "", persona: d.persona || "" }); }); } catch (e) { }
       try { (await cloudFetch("solicitudes_som?select=id,data,creado_nombre,actualizado") || []).forEach(r => { const d = r.data || {}, c = d.cliente || {}; if (!String(c.nombre || "").trim()) return;
-        out.push({ origen: "Datos de sometimiento", por: r.creado_nombre || "", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || d.numeroCliente || "", correo: c.email || "", direccion: dir(d.ubicacion || {}), nic: d.nic || "", mapa: (d.ubicacion || {}).mapa || "" }); }); } catch (e) { }
+        out.push({ id: "sol:" + r.id, origen: "Datos de sometimiento", por: r.creado_nombre || "", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || d.numeroCliente || "", correo: c.email || "", direccion: dir(d.ubicacion || {}), nic: d.nic || "", mapa: (d.ubicacion || {}).mapa || "" }); }); } catch (e) { }
       CTF.lista = out; CTF.cargando = false;
       if (CONTA.vista === "contratos") ctPintarFilas(); else if (CONTA.vista === "contrato") ctPintarEditor();
     }
@@ -9064,6 +9067,18 @@
       });
       if (puestos.length) { ctHist(d, "Datos completados solos: " + puestos.join(", ")); ctGuardar(x); }
       return puestos;
+    }
+    // Llenar el contrato con los datos de sometimiento del cliente que se elija (lo que traiga, reemplaza)
+    function ctUsarSom(id) {
+      const x = ctActual(); if (!x || !id || !ctPuede()) return; const z = (CTF.lista || []).find(r => r.id === id); if (!z) return;
+      const d = x.data, c = d.cliente, P = d.proyecto || (d.proyecto = {}), p = [];
+      const pon = (o, k, v, n) => { v = String(v || "").trim(); if (!v || String(o[k] || "").trim() === v) return; o[k] = v; p.push(n); };
+      if (c.persona !== "juridica") pon(c, "nombre", String(z.nombre).toUpperCase(), "nombre");
+      if (/^\d{3}-?\d{7}-?\d$/.test(String(z.cedula || "").trim())) pon(c, "cedula", z.cedula, "cédula");
+      pon(c, "telefono", z.telefono, "teléfono"); pon(c, "correo", z.correo, "correo"); pon(c, "domicilio", z.direccion, "domicilio"); pon(P, "ubicacion", z.direccion, "ubicación"); pon(c, "nic", z.nic, "NIC");
+      d.fuenteId = z.id; if (id.startsWith("sol:")) d.solId = id.slice(4);
+      ctHist(d, `Datos de sometimiento de ${String(z.nombre).trim()}: ${p.join(", ") || "ya estaban iguales"}`); ctGuardar(x);
+      showToast(p.length ? `Se llenó: ${p.join(", ")}` : "Los datos ya estaban iguales", p.length ? "success" : "info"); ctPintarEditor();
     }
     function ctUsarDe(fuente, campo) {
       const x = CONTA.vista === "contrato" ? ctActual() : (CT.lista || []).find(r => r.id === CT.ver); if (!x || !x.data.cliente || !ctPuede()) return;
@@ -9390,7 +9405,13 @@
         : R[k === "domicilio" ? "direccion" : k] && ctDistinto(R[k === "domicilio" ? "direccion" : k], c[k]) ? `<span class="ct-elegir">De la cédula: <b>${ctE(R[k === "domicilio" ? "direccion" : k])}</b> <button type="button" onclick="ctUsarCedula('${k === "domicilio" ? "direccion" : k}')">Usar este</button></span>` : "";
       const tot = (d.pagos || []).reduce((s, p) => s + (+p.pct || 0), 0);
       const MM = ctCoincidencias(d); ctFuentesCargar();
-      const fuenteHtml = "";
+      const SL = (CTF.lista || []).slice().sort((a, b) => (b.origen === "Datos de sometimiento") - (a.origen === "Datos de sometimiento") || String(a.nombre).localeCompare(String(b.nombre)));
+      const ligado = SL.find(z => z.id === d.fuenteId) || (d.solId ? SL.find(z => z.id === "sol:" + d.solId) : null);
+      const sug = !ligado ? ctCoincidencias(d)[0] : null;
+      const fuenteHtml = `<div class="ct-desde"><label class="cx-campo ct-campo w2"><span>Llenar con los datos de sometimiento de…</span>
+          <select class="crm-in" ${ctPuede() ? "" : "disabled"} onchange="ctUsarSom(this.value)"><option value="">${CTF.lista === null ? "Cargando…" : SL.length ? "Elegir cliente…" : "No hay datos de sometimiento"}</option>
+          ${SL.map(z => `<option value="${ctE(z.id)}"${ligado && ligado.id === z.id ? " selected" : ""}>${ctE(String(z.nombre).trim())}${z.cedula ? " · " + ctE(z.cedula) : ""}${z.origen === "Sometimiento" ? " (sometimiento)" : z.por ? " · " + ctE(z.por) : ""}</option>`).join("")}</select></label>
+        <small>${ligado ? `✓ Se llenó con los datos de <b>${ctE(String(ligado.nombre).trim())}</b>. Si eliges otro, se reemplazan.` : sug ? `¿Es <b>${ctE(String(sug.nombre).trim())}</b>? <button type="button" onclick="ctUsarSom('${ctE(sug.id)}')">Usar sus datos</button>` : "Elige al cliente para que se llenen su nombre, cédula, celular, correo, dirección y NIC."}</small></div>`;
       const cliHtml = fuenteHtml + `<div class="ct-ced"><label class="cx-subir ct-subir${ctPuede() ? "" : " off"}"><input type="file" accept="image/*,.pdf" multiple ${ctPuede() ? "" : "disabled"} onchange="ctCedula(this)"><span>📷 Subir cédula (frente y reverso)</span></label>
           <small id="ctCedEst">${R.t ? `Leída el ${ctE(cxFecha(R.t))}${R.cedula ? " · " + ctE(R.cedula) : ""}${R.nombre ? " · " + ctE(R.nombre) : ""}` : "Los datos del contrato salen de la cédula. Foto o PDF: se lee sola, reemplaza lo del CRM y se guarda en OneDrive con el contrato."}</small>
           ${(d.archivos || []).filter(a => a.tipo === "cedula").map(a => `<button type="button" class="ct-arch" onclick="odAbrir(${+a.id})">📎 ${ctE(a.nombre)}</button>`).join("")}</div>
@@ -13588,7 +13609,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-tareas-sometimiento";
+    const APP_VER = "2026-12-15-elegir-datos-som";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
