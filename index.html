@@ -2029,16 +2029,25 @@
     @media (max-width: 640px) { .cc-escena { width: 250px; height: 72px; right: 6px; } }
     .cc-luz { fill: #ffd56a; opacity: 0; transition: opacity .5s ease-out; } .cc-escena.dentro .cc-luz { opacity: .55; animation: ccVela 3.4s ease-in-out infinite; }
     .cc-sil { opacity: 0; transition: opacity .4s ease-out; } .cc-escena.dentro .cc-sil { opacity: .9; animation: ccSil 6s ease-in-out infinite; }
-    .cc-hueco { fill: #2b2b2b; } .cc-hoja { fill: #f4f2ee; stroke: #6f6f6c; stroke-width: 1.5; } .cc-pomo { fill: #ffab00; }
-    .cc-puerta { transform-box: fill-box; transform-origin: left center; transition: transform .45s cubic-bezier(.23,1,.32,1); } .cc-escena.abierta .cc-puerta { transform: perspective(60px) rotateY(-68deg); }
+    .cc-hoja { fill: #f4f2ee; stroke: #6f6f6c; stroke-width: 1.5; } .cc-pomo { fill: #ffab00; }
+    .cc-puerta { transform-box: fill-box; transform-origin: 0% 50%; transition: transform .55s cubic-bezier(.32,.72,0,1), filter .55s ease-out; }
+    .cc-escena.abierta .cc-puerta { transform: skewY(-9deg) scaleX(.2); filter: brightness(.78); }
+    .cc-tablero { fill: none; stroke: #a8a8a3; stroke-width: .9; } .cc-bisagra { stroke: #6f6f6c; stroke-width: 1.4; }
+    .cc-hueco-luz, .cc-haz { opacity: 0; transition: opacity .5s ease-out; } .cc-escena.abierta .cc-hueco-luz { opacity: .9; } .cc-escena.abierta .cc-haz { opacity: 1; }
+    .cc-escena.dentro .cc-hueco-luz { opacity: 0; }
     .cc-toque { fill: transparent; pointer-events: all; cursor: pointer; }
     .cc-escena.toca .cc-puerta { animation: ccToc .32s ease-out 2; }
     @keyframes ccToc { 50% { transform: translateX(.8px); } }
     @keyframes ccVela { 0%, 100% { opacity: .55; } 50% { opacity: .42; } }
     @keyframes ccSil { 0%, 40%, 100% { transform: translateX(0); } 55%, 85% { transform: translateX(15px); } }
-    html[data-tema="oscuro"] .cc-hoja { fill: #2a2a2a; stroke: #9a9a95; } html[data-tema="oscuro"] .cc-hueco { fill: #0e0e0e; }
+    html[data-tema="oscuro"] .cc-hoja { fill: #2a2a2a; stroke: #9a9a95; } html[data-tema="oscuro"] .cc-tablero { stroke: #5a5a57; }
     .cc-mun.camina .mu-pie.i { animation: muPataI .22s ease-in-out infinite alternate; } .cc-mun.camina .mu-pie.d { animation: muPataD .22s ease-in-out infinite alternate; }
     .cc-mun.camina .mu-todo { animation: muPaso .22s ease-in-out infinite alternate; }
+    .cc-mun.camina .mu-brazo.d { animation: muBrazoPaso .44s ease-in-out infinite alternate; } .cc-mun.camina .mu-pelo-atras { animation-duration: .9s; }
+    .cc-mun.baila .mu-todo { animation: muBaila .5s ease-in-out 4 alternate; } .cc-mun.baila .mu-brazo.d { animation: muSaluda .25s ease-in-out 8 alternate; } .cc-mun.baila .mu-brazo.i { transform: rotate(50deg); }
+    .cc-mun.estira .mu-brazo.i { transform: rotate(150deg); } .cc-mun.estira .mu-brazo.d { transform: rotate(-150deg); } .cc-mun.estira .mu-todo { transform: scale(.98, 1.04); } .cc-mun.estira .mu-ojo { transform: scaleY(.15); }
+    @keyframes muBaila { from { transform: rotate(-7deg) translateY(0); } to { transform: rotate(7deg) translateY(-1.5px); } }
+    @keyframes muBrazoPaso { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
     .cc-mun svg { transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.23,1,.32,1); } .cc-mun.entra { transition: opacity .35s ease-out; opacity: 0; } .cc-mun.entra svg { transform: scale(.45); } .cc-mun.dentro { display: none !important; }
     @keyframes muPaso { from { transform: translateY(0); } to { transform: translateY(-1px); } }
     @media (prefers-reduced-motion: reduce) { .cc-puerta, .cc-luz, .cc-sil { transition: none; animation: none !important; } }
@@ -2199,6 +2208,10 @@
     @media (prefers-reduced-motion: reduce) { .ct-checks li, .ct-checks .box { transition: none; } }
     html[data-tema="oscuro"] .ct-lado { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .ct-checks li { background: rgb(255 255 255 / .03); } html[data-tema="oscuro"] .ct-checks li.ok { background: rgb(127 184 148 / .1); }
     html[data-tema="oscuro"] .ct-dato b, html[data-tema="oscuro"] .ct-lado-cab b, html[data-tema="oscuro"] .ct-checks .tx b { color: #e7e7e3; }
+    .ct-fuente { padding: 10px 12px; border-radius: 12px; background: #f5f8fc; border: 1px solid #e1e8f3; margin-bottom: 8px; } .ct-fuente .h { display: flex; flex-direction: column; margin-bottom: 4px; } .ct-fuente .h b { font-size: 13px; color: #334155; } .ct-fuente .h small { font-size: 11px; color: #6f88b3; }
+    .ct-fuente .ct-dato { grid-template-columns: 80px minmax(0, 1fr); padding: 4px 0; border-color: rgb(111 136 179 / .12); } .ct-fuente .crm-btn { margin-top: 8px; } .ct-fuentes { margin-bottom: 12px; }
+    .ct-buscar-f { width: 100%; height: 36px; margin-bottom: 10px; }
+    html[data-tema="oscuro"] .ct-fuente { background: #1d2533; border-color: #33415a; } html[data-tema="oscuro"] .ct-fuente .h b { color: #e7e7e3; }
     .ct-pick { width: min(640px, 94vw); } .ct-pick-l { display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow: auto; margin: 10px 0; }
     .ct-pick-q { padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(15 23 42 / .07); background: #fff; } .ct-pick-q .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 7px; } .ct-pick-q .h small { font-size: 11.5px; color: #8b8b93; }
     .ct-pick-q .ops { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -8903,6 +8916,67 @@
         ${(d.archivos || []).length ? `<div class="ct-archs">${d.archivos.map(a => `<button type="button" class="ct-arch" onclick="odAbrir(${+a.id})">📎 ${ctE(a.nombre)}</button>`).join("")}</div>` : ""}`;
     }
 
+    // ---- Datos de clientes de Sometimientos (los que envían los vendedores y los sometimientos hechos) ----
+    const CTF = { lista: null, cargando: false, todos: false, q: "" };
+    async function ctFuentesCargar() {
+      if (CTF.lista || CTF.cargando || !cloudOn() || !SESION) return; CTF.cargando = true;
+      const out = [], dir = (o) => [o.calle, o.sector, o.municipio, o.provincia].map(x => String(x || "").trim()).filter(Boolean).join(", ");
+      try { (await cloudFetch("ajustes?id=like.som_*&select=id,data") || []).forEach(r => { const d = r.data || {}, c = d.cliente || {}; if (!String(c.nombre || "").trim()) return;
+        out.push({ origen: "Sometimiento", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || "", correo: c.email || "", direccion: dir(c), nic: (d.sum || {}).contrato || "", persona: d.persona || "" }); }); } catch (e) { }
+      try { (await cloudFetch("solicitudes_som?select=id,data,creado_nombre,actualizado") || []).forEach(r => { const d = r.data || {}, c = d.cliente || {}; if (!String(c.nombre || "").trim()) return;
+        out.push({ origen: "Datos de clientes", por: r.creado_nombre || "", nombre: String(c.nombre).trim(), cedula: c.cedula || "", telefono: c.celular || c.telefono || "", correo: c.email || "", direccion: dir(d.ubicacion || {}), nic: d.nic || "", mapa: (d.ubicacion || {}).mapa || "" }); }); } catch (e) { }
+      CTF.lista = out; CTF.cargando = false;
+      if (CONTA.vista === "contratos") ctPintarFilas(); else if (CONTA.vista === "contrato") ctPintarEditor();
+    }
+    const CT_VACIAS = new Set(["de", "del", "la", "las", "los", "y", "srl", "s.r.l", "eirl", "sa", "sas", "familia", "residencia", "sr", "sra", "ing", "lic"]);
+    const ctPal = (s) => crmNorm(s).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !CT_VACIAS.has(w));
+    // Qué tanto se parecen dos nombres (0 a 1): palabras en común, con tolerancia a una letra mal escrita
+    function ctParecido(a, b) {
+      const A = ctPal(a), B = ctPal(b); if (!A.length || !B.length) return 0;
+      const igual = (x, y) => x === y || (x.length > 4 && y.length > 4 && (x.startsWith(y.slice(0, -1)) || y.startsWith(x.slice(0, -1))));
+      const n = A.filter(x => B.some(y => igual(x, y))).length;
+      return n / Math.min(A.length, B.length) * (n >= 2 || Math.min(A.length, B.length) === 1 ? 1 : .6);
+    }
+    // Los datos de Sometimientos que corresponden a este cliente (por nombre del CRM/titular, cédula o NIC)
+    function ctCoincidencias(d) {
+      if (!CTF.lista) return [];
+      const k = d.crm || {}, cd = d.crmDatos || {}, c = d.cliente || {};
+      const nombres = [c.nombre, c.empresa, cd.titular, k.titular, k.nombre, k.empresa].filter(Boolean);
+      const ced = String(c.cedula || cd.doc || k.doc || "").replace(/\D/g, ""), nic = String(c.nic || k.contrato || "").replace(/\D/g, "");
+      return CTF.lista.map(r => {
+        let p = Math.max(0, ...nombres.map(n => ctParecido(n, r.nombre)));
+        if (ced.length >= 9 && String(r.cedula).replace(/\D/g, "") === ced) p = Math.max(p, 1);
+        if (nic.length >= 5 && String(r.nic).replace(/\D/g, "") === nic) p = Math.max(p, .9);
+        return Object.assign({ p }, r);
+      }).filter(r => r.p >= .66).sort((a, b) => b.p - a.p);
+    }
+    function ctDatoFuenteHtml(r, i, conBoton) {
+      const f = (t, v) => v ? `<div class="ct-dato"><span>${t}</span><b>${ctE(v)}</b></div>` : "";
+      return `<div class="ct-fuente"><div class="h"><b>${ctE(r.nombre)}</b><small>${ctE(r.origen)}${r.por ? " · " + ctE(r.por) : ""}${r.p != null ? ` · ${Math.round(r.p * 100)}% parecido` : ""}</small></div>
+        ${f("Cédula", r.cedula)}${f("Teléfono", r.telefono)}${f("Correo", r.correo)}${f("Dirección", r.direccion)}${f("NIC", r.nic)}
+        ${conBoton ? `<button type="button" class="crm-btn chico" onclick="ctUsarFuente(${i})">Usar estos datos</button>` : ""}</div>`;
+    }
+    // Pone los datos de Sometimientos en lo que todavía esté vacío
+    function ctAplicarFuente(d, r) {
+      const puestos = [];
+      const pon = (obj, k, v, n) => { if (v && !String(obj[k] || "").trim()) { obj[k] = v; puestos.push(n); } };
+      if (d.cliente) { const c = d.cliente; pon(c, "cedula", /^\d{3}-?\d{7}-?\d$/.test(String(r.cedula).trim()) ? String(r.cedula).trim() : "", "cédula"); if (!c.nombre && c.persona !== "juridica") pon(c, "nombre", String(r.nombre).toUpperCase(), "nombre"); pon(c, "telefono", r.telefono, "teléfono"); pon(c, "correo", r.correo, "correo"); pon(c, "domicilio", r.direccion, "domicilio"); pon(c, "nic", r.nic, "NIC"); if (d.proyecto) pon(d.proyecto, "ubicacion", r.direccion, "ubicación"); }
+      else { const x = d.extra || (d.extra = {}); pon(x, "doc", r.cedula, "cédula"); pon(x, "telefono", r.telefono, "teléfono"); pon(x, "correo", r.correo, "correo"); pon(x, "direccion", r.direccion, "dirección"); pon(x, "nic", r.nic, "NIC"); }
+      return puestos;
+    }
+    function ctUsarFuente(i) {
+      const x = CONTA.vista === "contrato" ? ctActual() : (CT.lista || []).find(r => r.id === CT.ver); if (!x || !ctPuede()) return;
+      const r = ctCoincidencias(x.data)[i]; if (!r) return;
+      const p = ctAplicarFuente(x.data, r); ctHist(x.data, `Datos tomados de ${r.origen}: ${p.join(", ") || "nada nuevo"}`); ctGuardar(x);
+      showToast(p.length ? `Se llenó: ${p.join(", ")}` : "Esos datos ya estaban llenos", p.length ? "success" : "info");
+      if (CONTA.vista === "contrato") ctPintarEditor(); else ctPintarFilas();
+    }
+    function ctTodosHtml() {
+      const q = crmNorm(CTF.q || ""), L = (CTF.lista || []).filter(r => !q || crmNorm([r.nombre, r.cedula, r.nic, r.direccion].join(" ")).includes(q));
+      return `<div class="ct-lado-cab"><div><b>Datos de clientes</b><small>De Sometimientos y de lo que envían los vendedores</small></div><button type="button" class="crm-btn chico" style="margin-left:auto" onclick="CTF.todos=false;ctPintarLado()">✕</button></div>
+        <input type="search" class="crm-in ct-buscar-f" placeholder="Buscar nombre, cédula o NIC…" value="${ctE(CTF.q)}" oninput="CTF.q=this.value;const y=this.selectionStart;ctPintarLado();const i=document.querySelector('.ct-buscar-f');if(i){i.focus();i.setSelectionRange(y,y);}">
+        ${CTF.lista === null ? `<p class="ct-nota">Cargando…</p>` : L.map((r, i) => ctDatoFuenteHtml(r, i, false)).join("") || `<p class="ct-nota">${(CTF.lista || []).length ? "Ninguno coincide." : "No hay datos de clientes (o tu usuario no tiene acceso a Sometimientos)."}</p>`}`;
+    }
     // ---- Lista de contratos: los clientes en "Elaboración de contrato" aparecen solos ----
     function ctNombre(d) { const c = d.cliente, k = d.crm || {}; if (c) return c.persona === "juridica" && c.empresa ? c.empresa : (c.nombre || k.nombre || "(sin nombre)"); return k.empresa && crmNorm(k.empresa) !== crmNorm(k.nombre || "") ? k.empresa : (k.titular || k.nombre || "(sin nombre)"); }
     const ctGrupo = (d) => d.estado === "firmado" ? "fir" : d.estado === "porhacer" || !d.cliente ? "hacer" : "proc";
@@ -8910,10 +8984,11 @@
     function ctFaltanCrm(d) {
       const k = d.crm || {}, cd = d.crmDatos || {}, f = [];
       if (!d.cot && !(d.cots || []).length) f.push("propuesta en el CPQ");
-      if (!String(cd.doc || k.doc || "").trim()) f.push("cédula o RNC");
+      const ex = d.extra || {}, m = ctCoincidencias(d)[0] || {};
+      if (!String(cd.doc || k.doc || ex.doc || m.cedula || "").trim()) f.push("cédula o RNC");
       if (!String(cd.titular || k.titular || k.nombre || "").trim()) f.push("nombre del titular");
-      if (!String(cd.dirTitular || k.direccion || "").trim()) f.push("domicilio");
-      if (!String(cd.dirProyecto || k.direccion || "").trim()) f.push("ubicación del proyecto");
+      if (!String(cd.dirTitular || k.direccion || ex.direccion || m.direccion || "").trim()) f.push("domicilio");
+      if (!String(cd.dirProyecto || k.direccion || ex.direccion || m.direccion || "").trim()) f.push("ubicación del proyecto");
       if (cd.monto === undefined || cd.monto === null || cd.monto === "") f.push("monto acordado");
       const cu = cd.cuotas || [], tot = cu.reduce((s, z) => s + (+z.pct || 0), 0);
       if (!cu.length) f.push("forma de pago"); else if (Math.round(tot) !== 100) f.push("forma de pago (no suma 100 %)");
@@ -8930,6 +9005,7 @@
       const n = { hacer: 0, proc: 0, fir: 0 }; L.forEach(x => n[ctGrupo(x.data)]++);
       const tile = (k, cls, t) => `<button type="button" class="cx-g ${cls}${CT.grupo === k ? " on" : ""}" aria-pressed="${CT.grupo === k}" onclick="CT.grupo=CT.grupo==='${k}'?'':'${k}';contaPintar()"><span class="ic" aria-hidden="true"></span><span class="tt">${t}</span><b>${n[k]}</b><small></small></button>`;
       return `<div class="cx-top"><button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista=null;contaPintar()">← Contabilidad</button><span style="flex:1"></span>
+          <button type="button" class="crm-btn chico" onclick="CTF.todos=!CTF.todos;ctPintarLado();if(window.matchMedia('(max-width: 1100px)').matches){const l=document.getElementById('ctLado');if(l)l.scrollIntoView({behavior:'smooth'})}">📇 Datos de clientes</button>
           ${ctPuede() ? `<button type="button" class="crm-btn chico pri ct-nuevo-btn" onclick="ctElegir()">+ Nuevo contrato</button>` : ""}</div>
         <h3 class="conta-sec-t">Contratos</h3>
         ${CT.error === "falta" ? `<div class="crm-st-vacio ct-aviso">Falta instalar los contratos en Supabase (código <b>conta_contratos.sql</b>). Mientras tanto se guardan solo en este equipo y no llegan los clientes del CRM.</div>` : ""}
@@ -8946,13 +9022,15 @@
           const est = g === "fir" ? `Firmado${d.firmado ? " · " + ctFechaCorta(d.firmado) : ""}` : g === "hacer" ? "Por hacer" : fl.length ? "En proceso · faltan datos" : "En proceso";
           return `<button type="button" class="cx-fila ct-fila${CT.ver === x.id ? " sel" : ""}" style="--c:${g === "fir" ? "#6e9f84" : g === "hacer" ? "#b98a3e" : "#6f88b3"}" onclick="ctVer('${ctE(x.id)}')"><i class="cx-sem ${g === "fir" ? "verde" : fl.length ? "rojo" : "amarillo"}"></i><span class="crm-av sm">${ctE(crmIni(ctNombre(d)))}</span>
             <span class="tx"><b>${ctE(ctNombre(d))}</b><small>${fl.length ? `Falta: ${ctE(fl.slice(0, 3).join(", "))}${fl.length > 3 ? ` y ${fl.length - 3} más` : ""}` : ctE([d.numero, d.opcion].filter(Boolean).join(" · ") || "Datos completos")}</small></span>
-            <span class="est"><small>Estado</small><b>${ctE(est)}</b></span>
+            <span class="est"><small>${d.crm && d.crm.etapa && CRM_ET[d.crm.etapa] ? "CRM: " + ctE(CRM_ET[d.crm.etapa].n) : "Estado"}</small><b>${ctE(est)}</b></span>
             <span class="av"><span class="cx-bar"><i style="width:${K.pct}%"></i></span><small>${K.n}/${K.tot}</small></span></button>`; }).join("") || `<div class="crm-vacio">Ningún contrato coincide.</div>`;
       ctPintarLado();
     }
-    function ctVer(id) { CT.ver = id; document.querySelectorAll("#ctFilas .ct-fila").forEach(b => b.classList.toggle("sel", b.getAttribute("onclick").includes(`'${id}'`))); ctPintarLado(); if (window.matchMedia("(max-width: 1100px)").matches) { const l = document.getElementById("ctLado"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+    function ctVer(id) { CT.ver = id; CTF.todos = false; document.querySelectorAll("#ctFilas .ct-fila").forEach(b => b.classList.toggle("sel", b.getAttribute("onclick").includes(`'${id}'`))); ctPintarLado(); if (window.matchMedia("(max-width: 1100px)").matches) { const l = document.getElementById("ctLado"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     function ctPintarLado() {
       const box = document.getElementById("ctLado"); if (!box) return;
+      ctFuentesCargar();
+      if (CTF.todos) { box.innerHTML = ctTodosHtml(); return; }
       const x = (CT.lista || []).find(r => r.id === CT.ver);
       if (!x) { box.innerHTML = `<div class="ct-lado-vacio">Elige un cliente para ver sus datos.</div>`; return; }
       const d = x.data, k = d.crm || {}, cd = d.crmDatos || {}, c = d.cliente, g = ctGrupo(d), fl = ctFaltanDe(d);
@@ -8960,12 +9038,13 @@
       const cu = c ? (d.pagos || []).map((p, i) => `${i === 0 ? "Inicial" : (i + 1) + "º"} ${ctNum(p.pct, 2).replace(/\.00$/, "")}%`).join(" · ") : (cd.cuotas || []).map(z => `${z.desc || "Pago"} ${z.pct || 0}%`).join(" · ");
       const datos = c
         ? [dato(c.persona === "juridica" ? "Empresa" : "Cliente", c.persona === "juridica" ? c.empresa : c.nombre), c.persona === "juridica" ? dato("Representante", c.nombre) : "", dato("Cédula", c.cedula), c.persona === "juridica" ? dato("RNC", c.rnc) : "", dato("Estado civil", c.civil), dato("Teléfono", c.telefono), dato("Correo", c.correo), dato("Domicilio", c.domicilio || c.domicilioSocial), dato("Ubicación del proyecto", (d.proyecto || {}).ubicacion), dato("NIC", c.nic), dato("Distribuidora", (d.proyecto || {}).dist), dato("Precio", d.precio ? "US$" + ctUsd(d.precio) : ""), dato("Pagos", cu), dato("Propuesta", [d.numero, d.opcion].filter(Boolean).join(" · "))]
-        : [dato("Cliente", k.nombre), k.empresa && crmNorm(k.empresa) !== crmNorm(k.nombre || "") ? dato("Empresa", k.empresa) : "", dato("Titular", cd.titular || k.titular), dato("Cédula / RNC", cd.doc || k.doc), dato("Teléfono", k.telefono), dato("Correo", k.correo), dato("Dirección del titular", cd.dirTitular || k.direccion), dato("Dirección del proyecto", cd.dirProyecto || k.direccion || [k.municipio, k.provincia].filter(Boolean).join(", ")), dato("NIC", k.contrato), dato("Distribuidora", k.distribuidora), dato("Vendedor", k.vendedor), dato("Monto acordado", cd.monto !== undefined && cd.monto !== "" ? "US$" + ctUsd(cd.monto) : ""), dato("Forma de pago", cu), cd.notas ? dato("Notas del vendedor", cd.notas) : ""];
+        : [dato("Cliente", k.nombre), k.empresa && crmNorm(k.empresa) !== crmNorm(k.nombre || "") ? dato("Empresa", k.empresa) : "", dato("Titular", cd.titular || k.titular), dato("Cédula / RNC", cd.doc || k.doc || (d.extra || {}).doc), dato("Teléfono", k.telefono || (d.extra || {}).telefono), dato("Correo", k.correo || (d.extra || {}).correo), dato("Dirección del titular", cd.dirTitular || k.direccion || (d.extra || {}).direccion), dato("Dirección del proyecto", cd.dirProyecto || k.direccion || [k.municipio, k.provincia].filter(Boolean).join(", ")), dato("NIC", k.contrato), dato("Distribuidora", k.distribuidora), dato("Vendedor", k.vendedor), dato("Monto acordado", cd.monto !== undefined && cd.monto !== "" ? "US$" + ctUsd(cd.monto) : ""), dato("Forma de pago", cu), cd.notas ? dato("Notas del vendedor", cd.notas) : ""];
       box.innerHTML = `<div class="ct-lado-cab"><span class="crm-av">${ctE(crmIni(ctNombre(d)))}</span><div><b>${ctE(ctNombre(d))}</b><small>${g === "hacer" ? "En Elaboración de contrato · por hacer" : g === "fir" ? "Contrato firmado" : "Contrato en proceso"}</small></div></div>
         ${fl.length ? `<div class="ct-falta"><b>Falta${fl.length > 1 ? "n" : ""} ${fl.length}</b><span>${ctE(fl.join(" · "))}</span></div>` : `<div class="ct-falta ok"><b>✓ Datos completos</b></div>`}
         ${ctPuede() || c ? `<button type="button" class="crm-btn pri ct-abrir" onclick="${c ? `ctAbrir('${ctE(x.id)}')` : `ctHacer('${ctE(x.id)}')`}">${c ? "Abrir el contrato →" : "Hacer el contrato →"}</button>` : ""}
         <p class="ct-sub">Checklist</p>${ctCheckHtml(x)}
-        <p class="ct-sub">Datos del cliente</p><div class="ct-datos">${datos.join("")}</div>`;
+        <p class="ct-sub">Datos del cliente</p><div class="ct-datos">${datos.join("")}</div>
+        ${(() => { const M = ctCoincidencias(d); return `<p class="ct-sub">En Sometimientos ${M.length ? `<em class="ok">${M.length} encontrado${M.length > 1 ? "s" : ""}</em>` : ""}</p>` + (M.length ? M.slice(0, 3).map((r, i) => ctDatoFuenteHtml(r, i, ctPuede())).join("") : `<p class="ct-nota">${CTF.lista === null ? "Buscando…" : "No encontré a este cliente por el nombre, la cédula ni el NIC."}</p>`); })()}`;
     }
     // Cliente que llegó del CRM: se arma su contrato con la propuesta que tiene
     function ctHacer(id) {
@@ -9009,12 +9088,15 @@
       if (fila) {
         const d0 = fila.data, nd = ctNuevoDe(q, o, d0);
         nd.check = d0.check || {}; nd.archivos = d0.archivos || []; nd.hist = (d0.hist || []).concat(nd.hist); nd.crm = d0.crm; nd.crmDatos = d0.crmDatos; nd.crmId = d0.crmId || nd.crmId; nd.cot = d0.cot; nd.cots = d0.cots;
+        nd.extra = d0.extra; const mm = ctCoincidencias(nd)[0]; if (mm) { const pp = ctAplicarFuente(nd, mm); if (pp.length) ctHist(nd, `Datos tomados de ${mm.origen}: ${pp.join(", ")}`); }
+        if (nd.extra) { const e = nd.extra, c = nd.cliente; if (!c.cedula && /^\d{3}-?\d{7}-?\d$/.test(String(e.doc || ""))) c.cedula = e.doc; if (!c.telefono) c.telefono = e.telefono || ""; if (!c.correo) c.correo = e.correo || ""; if (!c.domicilio) c.domicilio = e.direccion || ""; }
         fila.data = nd; CT.para = null; const p0 = document.getElementById("ctPick"); if (p0) p0.remove();
         ctGuardar(fila, true); ctAbrir(fila.id); showToast("Contrato armado con la propuesta y los datos del CRM. Sube la cédula y revisa el acuerdo de pago.", "success"); return;
       }
       const ya = (CT.lista || []).find(x => x.data.qid === qid && x.data.oid === oid && x.data.estado !== "firmado");
       if (ya && confirm(`${q.clientName || "Este cliente"} ya tiene un contrato en borrador con esta opción. ¿Abrir ese en vez de crear otro?`)) { document.getElementById("ctPick").remove(); ctAbrir(ya.id); return; }
       const x = { id: "ct" + Date.now().toString(36), data: ctNuevoDe(q, o), actualizado: new Date().toISOString() };
+      { const mm = ctCoincidencias(x.data)[0]; if (mm) { const pp = ctAplicarFuente(x.data, mm); if (pp.length) ctHist(x.data, `Datos tomados de ${mm.origen}: ${pp.join(", ")}`); } }
       (CT.lista || (CT.lista = [])).unshift(x);
       const p = document.getElementById("ctPick"); if (p) p.remove();
       ctGuardar(x, true); ctAbrir(x.id);
@@ -9138,7 +9220,9 @@
       const alertaN = ctDistinto(R.nombre, c.nombre), alertaC = ctDistinto(R.cedula, c.cedula);
       const elegir = (k, v) => `<span class="ct-elegir">De la cédula: <b>${ctE(v)}</b> <button type="button" onclick="ctUsarCedula('${k}')">Usar este</button></span>`;
       const tot = (d.pagos || []).reduce((s, p) => s + (+p.pct || 0), 0);
-      const cliHtml = `<div class="ct-ced"><label class="cx-subir ct-subir${ctPuede() ? "" : " off"}"><input type="file" accept="image/*,.pdf" multiple ${ctPuede() ? "" : "disabled"} onchange="ctCedula(this)"><span>📷 Subir cédula (frente y reverso)</span></label>
+      const MM = ctCoincidencias(d); ctFuentesCargar();
+      const fuenteHtml = MM.length ? `<div class="ct-fuentes"><p class="ct-sub">En Sometimientos <em class="ok">${MM.length}</em></p>${MM.slice(0, 2).map((r, i) => ctDatoFuenteHtml(r, i, ctPuede())).join("")}</div>` : "";
+      const cliHtml = fuenteHtml + `<div class="ct-ced"><label class="cx-subir ct-subir${ctPuede() ? "" : " off"}"><input type="file" accept="image/*,.pdf" multiple ${ctPuede() ? "" : "disabled"} onchange="ctCedula(this)"><span>📷 Subir cédula (frente y reverso)</span></label>
           <small id="ctCedEst">${R.t ? `Leída el ${ctE(cxFecha(R.t))}${R.cedula ? " · " + ctE(R.cedula) : ""}${R.nombre ? " · " + ctE(R.nombre) : ""}` : "Foto o PDF. Se lee sola y se guarda en OneDrive con el contrato."}</small>
           ${(d.archivos || []).filter(a => a.tipo === "cedula").map(a => `<button type="button" class="ct-arch" onclick="odAbrir(${+a.id})">📎 ${ctE(a.nombre)}</button>`).join("")}</div>
         <div class="ct-seg" role="group" aria-label="Tipo de cliente">${[["fisica", "Persona física"], ["juridica", "Empresa (con representante)"]].map(([k, n]) => `<button type="button" class="${c.persona === k ? "on" : ""}" ${ctPuede() ? "" : "disabled"} onclick="ctSet('cliente.persona','${k}',1)">${n}</button>`).join("")}</div>
@@ -9249,8 +9333,13 @@
         <rect class="cc-luz" x="513" y="117" width="38" height="24"/><rect class="cc-luz" x="651" y="117" width="38" height="24"/>
         <g class="cc-sil"><circle cx="532" cy="125" r="3.2" fill="#161616"/><path d="M527.5 141 q4.5 -12 9 0 Z" fill="#161616"/><path d="M528.6 123.6 q3.4 -3.6 6.8 0" fill="none" stroke="#c0202b" stroke-width="1"/></g>
         <path class="cc-l" d="M512 116 h40 v26 h-40 Z M532 116 v26 M512 129 h40 M650 116 h40 v26 h-40 Z M670 116 v26 M650 129 h40"/>
-        <rect class="cc-hueco" x="584.8" y="114.8" width="28.4" height="33.2"/>
-        <g class="cc-puerta"><rect class="cc-hoja" x="584" y="114" width="30" height="34"/><circle class="cc-pomo" cx="607" cy="132" r="1"/></g>
+        <defs><linearGradient id="ccDentro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3226"/><stop offset="1" stop-color="#1c1915"/></linearGradient>
+          <linearGradient id="ccLuzD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffc861"/></linearGradient>
+          <linearGradient id="ccHaz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd56a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd56a" stop-opacity="0"/></linearGradient></defs>
+        <rect class="cc-hueco" x="584.8" y="114.8" width="28.4" height="33.2" fill="url(#ccDentro)"/>
+        <rect class="cc-hueco-luz" x="584.8" y="114.8" width="28.4" height="33.2" fill="url(#ccLuzD)"/>
+        <path class="cc-haz" d="M585 148 L613 148 L626 152 L572 152 Z" fill="url(#ccHaz)"/>
+        <g class="cc-puerta"><rect class="cc-hoja" x="584" y="114" width="30" height="34"/><rect class="cc-tablero" x="588" y="118" width="22" height="11" rx="1"/><rect class="cc-tablero" x="588" y="132" width="22" height="12" rx="1"/><circle class="cc-pomo" cx="608.5" cy="131" r="1.3"/><path class="cc-bisagra" d="M585.5 118 v3 M585.5 141 v3"/></g>
         <path class="cc-l" d="M584 148 v-34 h30 v34"/>
         <rect class="cc-toque" x="580" y="108" width="38" height="42"/>
         <g class="cc-pan">${[0, 1, 2].map(k => `<path class="cc-n" transform="translate(${508 + k * 26} ${82 - k * 13}) rotate(-26)" d="M0 0 h24 v-12 h-24 Z M0 -6 h24 M12 0 v-12"/>`).join("")}${[0, 1, 2].map(k => `<path class="cc-n" transform="translate(${620 + k * 26} ${58 + k * 13}) rotate(26)" d="M0 0 h24 v-12 h-24 Z M0 -6 h24 M12 0 v-12"/>`).join("")}</g>
@@ -9264,31 +9353,48 @@
       </svg>`;
       // Muñequita: 1.5 cm de alto (57 px), pelo negro con flequillo, diadema roja y ropa de Freedom
       const MUN = `<svg viewBox="0 0 40 60" width="38" height="57" aria-hidden="true">
+        <defs>
+          <radialGradient id="muPiel" cx="42%" cy="34%" r="75%"><stop offset="0" stop-color="#f6cba7"/><stop offset=".62" stop-color="#e7ae86"/><stop offset="1" stop-color="#cf9067"/></radialGradient>
+          <linearGradient id="muPelo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0b0c"/><stop offset=".45" stop-color="#2a2a2d"/><stop offset=".55" stop-color="#161618"/><stop offset="1" stop-color="#070708"/></linearGradient>
+          <linearGradient id="muTela" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e2e31"/><stop offset=".5" stop-color="#1c1c1e"/><stop offset="1" stop-color="#101011"/></linearGradient>
+          <radialGradient id="muOjo" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#3a3a3e"/><stop offset=".55" stop-color="#0d0d0f"/><stop offset="1" stop-color="#000"/></radialGradient>
+        </defs>
         <g class="mu-todo">
-          <path class="mu-pelo-atras" d="M8 16 C6 30 7 40 9 46 L15 44 L14 30 L26 30 L25 44 L31 46 C33 40 34 30 32 16 Z" fill="#141414"/>
-          <g class="mu-piernas"><g class="mu-pie i"><rect x="15" y="44" width="4.4" height="11" rx="1.6" fill="#1d1d1f"/><path d="M13.6 54.6 h6.4 a1.8 1.8 0 0 1 0 3.6 h-6.6 a1.6 1.6 0 0 1 .2 -3.6z" fill="#f4f4f2" stroke="#1d1d1f" stroke-width=".6"/><path d="M14.4 56.2 h5" stroke="#1d1d1f" stroke-width=".9"/></g>
-            <g class="mu-pie d"><rect x="20.6" y="44" width="4.4" height="11" rx="1.6" fill="#1d1d1f"/><path d="M20.2 54.6 h6.4 a1.6 1.6 0 0 1 .2 3.6 h-6.6 a1.8 1.8 0 0 1 0 -3.6z" fill="#f4f4f2" stroke="#1d1d1f" stroke-width=".6"/><path d="M20.8 56.2 h5" stroke="#1d1d1f" stroke-width=".9"/></g></g>
-          <g class="mu-cuerpo">
-            <path d="M13 34 C13 31.5 15 30.5 20 30.5 C25 30.5 27 31.5 27 34 L27.4 46 H12.6 Z" fill="#232325"/>
-            <path d="M17.6 30.8 L20 34 L22.4 30.8" fill="none" stroke="#3a3a3c" stroke-width=".7"/>
-            <path d="M12.8 43.4 H27.2" stroke="#0d0d0e" stroke-width="1.3"/><rect x="18.7" y="42.6" width="2.6" height="1.7" rx=".3" fill="none" stroke="#c9c9c9" stroke-width=".5"/>
-            <rect x="21.6" y="35.2" width="3.6" height="1" rx=".3" fill="#f1f1f1"/><circle cx="25.6" cy="35.4" r=".45" fill="#ffab00"/>
-            <circle cx="20" cy="33.6" r=".55" fill="#d9d9d9"/>
+          <path class="mu-pelo-atras" d="M5.4 13 C3.6 24 3.2 36 4.6 47.6 Q7.8 49.6 10.4 47.4 Q13 49.4 15.2 46.6 L24.8 46.6 Q27 49.4 29.6 47.4 Q32.2 49.6 35.4 47.6 C36.8 36 36.4 24 34.6 13 Z" fill="url(#muPelo)"/>
+          <g class="mu-piernas">
+            <g class="mu-pie i"><path d="M15.3 43.6 H19.6 L19.8 54.4 H14.6 Z" fill="url(#muTela)"/><path d="M13.2 57.6 Q13 54.6 15.4 54 H19.4 Q20.9 54.5 21 56.6 V57.6 Z" fill="#161618"/><path d="M13.2 56.4 Q13.4 55 14.8 54.9 L15.6 56.6 Z" fill="#f7f7f5"/><path d="M16.4 54.6 l1 .7 M17.4 54.4 l1 .7" stroke="#f7f7f5" stroke-width=".35"/><rect x="12.8" y="57.2" width="8.6" height="1.5" rx=".7" fill="#f7f7f5"/></g>
+            <g class="mu-pie d"><path d="M20.4 43.6 H24.7 L25.4 54.4 H20.2 Z" fill="url(#muTela)"/><path d="M26.8 57.6 Q27 54.6 24.6 54 H20.6 Q19.1 54.5 19 56.6 V57.6 Z" fill="#161618"/><path d="M26.8 56.4 Q26.6 55 25.2 54.9 L24.4 56.6 Z" fill="#f7f7f5"/><path d="M23.6 54.6 l-1 .7 M22.6 54.4 l-1 .7" stroke="#f7f7f5" stroke-width=".35"/><rect x="18.6" y="57.2" width="8.6" height="1.5" rx=".7" fill="#f7f7f5"/></g>
           </g>
-          <path class="mu-mechones" d="M6.6 17 C5.6 26 6 34 8.4 40 L12.2 38.6 C10.2 32 9.4 24 9.8 17 Z M33.4 17 C34.4 26 34 34 31.6 40 L27.8 38.6 C29.8 32 30.6 24 30.2 17 Z" fill="#161616"/>
-          <g class="mu-brazo i"><path d="M13.4 32.4 C10.6 34 9.6 37.4 11.6 40.4 L13.6 40" fill="none" stroke="#232325" stroke-width="2.8" stroke-linecap="round"/><circle cx="13.2" cy="40.6" r="1.3" fill="#e8b48c"/></g>
-          <g class="mu-brazo d"><path d="M26.6 32.4 C28.6 34.6 29 38 28.4 41" fill="none" stroke="#232325" stroke-width="2.8" stroke-linecap="round"/><circle cx="28.3" cy="41.8" r="1.3" fill="#e8b48c"/></g>
+          <g class="mu-cuerpo">
+            <path d="M12.6 33.4 C12.6 31.4 15 30.4 20 30.4 C25 30.4 27.4 31.4 27.4 33.4 L26.6 41.4 H13.4 Z" fill="url(#muTela)"/>
+            <path d="M13.4 41 H26.6 L25.6 45 H14.4 Z" fill="url(#muTela)"/>
+            <path d="M16.8 30.6 L20 33.2 L23.2 30.6 L22.4 32.8 L20 34 L17.6 32.8 Z" fill="#2c2c30"/>
+            <path d="M20 34 V40.6" stroke="#0c0c0d" stroke-width=".35"/><circle cx="20" cy="35.8" r=".32" fill="#4a4a4f"/><circle cx="20" cy="37.6" r=".32" fill="#4a4a4f"/><circle cx="20" cy="39.4" r=".32" fill="#4a4a4f"/>
+            <path d="M18.6 31 Q20 33.2 21.4 31" fill="none" stroke="#c7c7cc" stroke-width=".28"/><path d="M20 33.2 l-.75 -.5 a.42 .42 0 0 1 .75 -.42 a.42 .42 0 0 1 .75 .42z" fill="#d6d6dc"/>
+            <text x="21.3" y="35.9" font-family="Arial, sans-serif" font-weight="700" font-size="1.35" fill="#f2f2f2">freedom<tspan fill="#ffab00">!</tspan></text>
+            <rect x="13.2" y="40.6" width="13.6" height="1.5" rx=".4" fill="#0a0a0b"/><rect x="18.8" y="40.4" width="2.4" height="1.9" rx=".3" fill="none" stroke="#d2d2d6" stroke-width=".45"/>
+          </g>
+          <path class="mu-mechones" d="M5.8 16 C5 26 5.2 36 7 44.6 Q9 46 11.4 44.8 C10.4 36 10.2 26 10.6 17 Z M34.2 16 C35 26 34.8 36 33 44.6 Q31 46 28.6 44.8 C29.6 36 29.8 26 29.4 17 Z" fill="url(#muPelo)"/>
+          <path d="M7.2 20 C6.8 28 7.4 36 8.6 42 M32.8 20 C33.2 28 32.6 36 31.4 42" fill="none" stroke="#3a3a3f" stroke-width=".3" opacity=".7"/>
+          <g class="mu-brazo i"><path d="M13.2 32 C9.8 33.6 8.6 36.6 10.8 39.6 L13.4 40.6" fill="none" stroke="url(#muTela)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.3 38.2 l1.2 -.7" stroke="#0e0e10" stroke-width=".35"/><ellipse cx="13.8" cy="40.6" rx="1.35" ry="1.15" fill="url(#muPiel)"/></g>
+          <g class="mu-brazo d"><path d="M26.8 32 C28.8 34.2 29.2 37.6 28.6 40.6" fill="none" stroke="url(#muTela)" stroke-width="2.9" stroke-linecap="round"/><path d="M27.6 39.2 l1.6 .2" stroke="#0e0e10" stroke-width=".35"/><ellipse cx="28.5" cy="41.7" rx="1.2" ry="1.4" fill="url(#muPiel)"/></g>
           <g class="mu-cabeza">
-            <rect x="7" y="5" width="26" height="25" rx="11" fill="#e8b48c"/>
-            <path d="M6.2 20 C5 9 11 2.6 20 2.6 C29 2.6 35 9 33.8 20 L32.6 15.6 C31.4 13 30 12.4 28.8 12.4 L11.2 12.4 C10 12.4 8.6 13 7.4 15.6 Z" fill="#161616"/>
-            <path d="M9.6 12.4 H30.4 V15.6 Q28.6 16.6 26.8 15.9 Q25 16.7 23.2 16 Q21.6 16.8 20 16 Q18.4 16.8 16.8 16 Q15 16.7 13.2 15.9 Q11.4 16.6 9.6 15.6 Z" fill="#161616"/>
-            <path class="mu-diadema" d="M7.6 11 C9.6 4.6 30.4 4.6 32.4 11" fill="none" stroke="#c0202b" stroke-width="1.5" stroke-linecap="round"/>
-            <g class="mu-ojos"><g class="mu-ojo"><ellipse cx="14.6" cy="20.2" rx="3" ry="3.3" fill="#0c0c0c"/><circle class="mu-brillo" cx="15.6" cy="19" r=".8" fill="#fff"/><path d="M11.4 18.6 l-1.2 -.8 M11.8 17.6 l-.9 -1.1" stroke="#0c0c0c" stroke-width=".6" stroke-linecap="round"/></g>
-              <g class="mu-ojo"><ellipse cx="25.4" cy="20.2" rx="3" ry="3.3" fill="#0c0c0c"/><circle class="mu-brillo" cx="26.4" cy="19" r=".8" fill="#fff"/><path d="M28.6 18.6 l1.2 -.8 M28.2 17.6 l.9 -1.1" stroke="#0c0c0c" stroke-width=".6" stroke-linecap="round"/></g></g>
-            <path d="M19.6 23.6 q.4 .9 .9 0" fill="none" stroke="#c98f68" stroke-width=".5" stroke-linecap="round"/>
-            <path class="mu-boca" d="M18.2 26 q1.8 -1 3.6 0 q-1.8 1.4 -3.6 0z" fill="#e0475a"/>
-            <ellipse class="mu-boca-o" cx="20" cy="26.4" rx="1.1" ry="1.3" fill="#a92a3a"/>
-            <circle cx="11.6" cy="24.4" r="1.4" fill="#f0a3a3" opacity=".45"/><circle cx="28.4" cy="24.4" r="1.4" fill="#f0a3a3" opacity=".45"/>
+            <path d="M6.4 15 C6.4 7.2 11.6 4.2 20 4.2 C28.4 4.2 33.6 7.2 33.6 15 V21.6 C33.6 28 28.6 31.2 20 31.2 C11.4 31.2 6.4 28 6.4 21.6 Z" fill="url(#muPiel)"/>
+            <path d="M5.6 19.6 C4.6 8.4 10.6 2.2 20 2.2 C29.4 2.2 35.4 8.4 34.4 19.6 L33.2 13.2 C31.8 11.2 30.4 11 29 11 L11 11 C9.6 11 8.2 11.2 6.8 13.2 Z" fill="url(#muPelo)"/>
+            <path d="M8.4 11 H31.6 L31.8 15 Q30.6 16 29.4 15.4 Q28 16.4 26.6 15.7 Q25 16.6 23.4 15.9 Q21.7 16.7 20 16 Q18.3 16.7 16.6 15.9 Q15 16.6 13.4 15.7 Q12 16.4 10.6 15.4 Q9.4 16 8.2 15 Z" fill="url(#muPelo)"/>
+            <path d="M11.6 12 Q11.4 13.8 11.2 15.2 M15 12 Q14.9 14 14.8 15.6 M18.4 12 V15.8 M21.6 12 V15.8 M25 12 Q25.1 14 25.2 15.6 M28.4 12 Q28.6 13.8 28.8 15.2" stroke="#34343a" stroke-width=".3" opacity=".75"/>
+            <path class="mu-diadema" d="M6.8 11.4 C8.6 3.6 31.4 3.6 33.2 11.4" fill="none" stroke="#c4202d" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M9.4 7.6 C13 4.6 27 4.6 30.6 7.6" fill="none" stroke="#ff6b74" stroke-width=".35" opacity=".7"/>
+            <path d="M10.6 16.9 Q14 15.6 17.2 16.8 M22.8 16.8 Q26 15.6 29.4 16.9" fill="none" stroke="#141416" stroke-width="1.05" stroke-linecap="round"/>
+            <g class="mu-ojos">
+              <g class="mu-ojo"><circle cx="14.2" cy="21" r="3.7" fill="url(#muOjo)"/><path d="M10.6 19.4 C11.6 17 15.6 16.4 17.6 19" fill="none" stroke="#0a0a0b" stroke-width=".8" stroke-linecap="round"/><path d="M10.9 19.1 l-1.5 -.9 M11.5 18.1 l-1.1 -1.3 M12.6 17.6 l-.6 -1.4" stroke="#0a0a0b" stroke-width=".55" stroke-linecap="round"/><ellipse class="mu-brillo" cx="15.4" cy="19.6" rx="1.05" ry=".75" fill="#fff" opacity=".9"/><circle cx="12.9" cy="22.6" r=".35" fill="#fff" opacity=".55"/></g>
+              <g class="mu-ojo"><circle cx="25.8" cy="21" r="3.7" fill="url(#muOjo)"/><path d="M29.4 19.4 C28.4 17 24.4 16.4 22.4 19" fill="none" stroke="#0a0a0b" stroke-width=".8" stroke-linecap="round"/><path d="M29.1 19.1 l1.5 -.9 M28.5 18.1 l1.1 -1.3 M27.4 17.6 l.6 -1.4" stroke="#0a0a0b" stroke-width=".55" stroke-linecap="round"/><ellipse class="mu-brillo" cx="27" cy="19.6" rx="1.05" ry=".75" fill="#fff" opacity=".9"/><circle cx="24.5" cy="22.6" r=".35" fill="#fff" opacity=".55"/></g>
+            </g>
+            <path d="M19.4 24.4 Q20 25.3 20.6 24.4" fill="none" stroke="#c48663" stroke-width=".45" stroke-linecap="round"/>
+            <path class="mu-boca" d="M17.9 27.1 Q18.9 26.3 20 26.8 Q21.1 26.3 22.1 27.1 Q21.2 28.4 20 28.4 Q18.8 28.4 17.9 27.1 Z" fill="#e2394f"/>
+            <ellipse class="mu-boca-o" cx="20" cy="27.4" rx="1.1" ry="1.3" fill="#a92a3a"/>
+            <ellipse cx="11.4" cy="25.2" rx="1.6" ry="1" fill="#f29b95" opacity=".35"/><ellipse cx="28.6" cy="25.2" rx="1.6" ry="1" fill="#f29b95" opacity=".35"/>
+            <path d="M8.4 22 C8.6 26 10.6 28.6 14 29.8" fill="none" stroke="#fff" stroke-width=".4" opacity=".25"/>
           </g>
           <g class="mu-estrellas">${[0, 1, 2].map(k => `<path class="mu-est e${k}" d="M0 -2.2 L.6 -.6 L2.2 0 L.6 .6 L0 2.2 L-.6 .6 L-2.2 0 L-.6 -.6 Z" fill="#ffab00"/>`).join("")}</g>
         </g></svg>`;
@@ -9313,7 +9419,7 @@
         let est = ""; try { est = localStorage.getItem("feg_munequita") || ""; } catch (e) { }
         if (est === "casa") { MU.modo = "casa"; m.classList.add("dentro"); casaEl().classList.add("dentro"); }
         setInterval(parpadeo, 3600);
-        setInterval(travesura, 9000);
+        setInterval(travesura, 4200);
         document.addEventListener("pointermove", mirar, { passive: true });
         window.addEventListener("scroll", seguir, { passive: true }); window.addEventListener("resize", seguir);
       }
@@ -9334,7 +9440,7 @@
         const r = a.getBoundingClientRect();
         MU.x = r.left + MU.dx; MU.y = MU.modo === "suelo" ? r.bottom - 2 : r.top; MU.rot = 0; pintar();
       }
-      function pintar() { if (!MU.el) return; MU.el.style.transform = `translate(${MU.x - 19}px, ${MU.y - 57}px) rotate(${MU.rot.toFixed(1)}deg)`; }
+      function pintar() { if (!MU.el) return; MU.el.style.transform = `translate(${MU.x - 19}px, ${MU.y - 57}px) rotate(${MU.rot.toFixed(1)}deg) scaleX(${MU.lado || 1})`; }
       function pisada(g) { if (!g || reducido()) return; g.classList.remove("cc-pisada"); void g.offsetWidth; g.classList.add("cc-pisada"); setTimeout(() => g.classList.remove("cc-pisada"), 420); }
       // ---- arrastrar con el ratón o el dedo ----
       function agarrar(e) {
@@ -9426,16 +9532,32 @@
       // ---- la casita: si la dejan frente a la puerta entra; tocando la puerta sale ----
       function cercaPuerta() { const h = huecoR(); return !!h && MU.x > h.left - 40 && MU.x < h.right + 40; }
       function caminarA(xFin, listo) {
-        const m = MU.el; if (reducido()) { MU.x = xFin; seguir(); listo(); return; }
-        m.classList.add("camina"); const x0 = MU.x, dur = Math.max(260, Math.abs(xFin - x0) * 22), t0 = performance.now();
-        const paso = (now) => { const k = Math.min(1, (now - t0) / dur); const xx = x0 + (xFin - x0) * k; const c = casaEl(); if (MU.modo === "suelo" && c) MU.dx = xx - c.getBoundingClientRect().left; else MU.x = xx; seguir(); MU.el.style.transform += ` scaleX(${xFin < x0 ? -1 : 1})`;
-          if (k < 1) MU.raf = requestAnimationFrame(paso); else { m.classList.remove("camina"); seguir(); listo(); } };
+        const m = MU.el; if (reducido()) { MU.x = xFin; if (MU.ancla && ["suelo", "globo"].includes(MU.modo)) MU.dx = xFin - MU.ancla.getBoundingClientRect().left; seguir(); listo(); return; }
+        m.classList.add("camina"); const x0 = MU.x, dur = Math.max(260, Math.abs(xFin - x0) * 24), t0 = performance.now(); MU.lado = xFin < x0 ? -1 : 1;
+        const modo0 = MU.modo;
+        const paso = (now) => {
+          if (MU.modo !== modo0 && !(modo0 === "entrando")) { m.classList.remove("camina"); return; }
+          const k = Math.min(1, (now - t0) / dur), xx = x0 + (xFin - x0) * k;
+          if (MU.ancla && ["suelo", "globo", "entrando"].includes(MU.modo)) MU.dx = xx - MU.ancla.getBoundingClientRect().left; else MU.x = xx;
+          if (MU.modo === "entrando") { MU.x = xx; pintar(); } else seguir();
+          if (k < 1) MU.raf = requestAnimationFrame(paso); else { m.classList.remove("camina"); listo(); }
+        };
         MU.raf = requestAnimationFrame(paso);
+      }
+      // Pasea un poquito por donde esté parada
+      function pasear() {
+        const m = MU.el; if (!m || !["suelo", "globo", "piso"].includes(MU.modo) || m.classList.contains("tumbada")) return;
+        let izq = 18, der = innerWidth - 18;
+        if (MU.ancla && MU.modo !== "piso") { const r = MU.ancla.getBoundingClientRect(); izq = r.left + 16; der = r.right - 16; if (MU.modo === "suelo") { const h = huecoR(); if (h) der = Math.min(der, h.left - 14); } }
+        if (der - izq < 30) return;
+        const dist = (24 + Math.random() * 70) * (Math.random() < .5 ? -1 : 1), xFin = Math.max(izq, Math.min(der, MU.x + dist));
+        if (Math.abs(xFin - MU.x) < 10) return;
+        caminarA(xFin, () => { if (Math.random() < .35) { m.classList.add("saluda"); setTimeout(() => m.classList.remove("saluda"), 1500); } });
       }
       function puerta(abrir) { const c = casaEl(); if (c) c.classList.toggle("abierta", abrir); }
       function entrar() {
         if (MU.modo !== "suelo" || !cercaPuerta()) return; const h = huecoR(), m = MU.el;
-        MU.modo = "entrando"; puerta(true);
+        MU.modo = "entrando"; MU.ancla = null; puerta(true);
         caminarA(h.left + h.width / 2, () => {
           m.classList.add("entra");
           setTimeout(() => { m.classList.add("dentro"); m.classList.remove("entra"); MU.modo = "casa"; puerta(false); const c = casaEl(); if (c) c.classList.add("dentro"); guardarEstado(); }, 380);
@@ -9447,7 +9569,7 @@
         setTimeout(() => {
           MU.modo = "suelo"; MU.ancla = c; MU.dx = h.left + h.width / 2 - c.getBoundingClientRect().left; seguir();
           m.classList.remove("dentro"); m.classList.add("entra"); void m.offsetWidth; m.classList.remove("entra");
-          caminarA(h.left - 34, () => { puerta(false); m.classList.add("saluda"); setTimeout(() => m.classList.remove("saluda"), 1500); guardarEstado(); });
+          caminarA(h.left - 40, () => { puerta(false); MU.lado = 1; pintar(); m.classList.add("saluda"); setTimeout(() => m.classList.remove("saluda"), 1500); guardarEstado(); });
         }, 260);
       }
       function tocarPuerta() {
@@ -9460,8 +9582,12 @@
       function parpadeo() { const m = MU.el; if (!m || reducido() || m.style.display === "none") return; m.classList.add("parpadea"); setTimeout(() => m.classList.remove("parpadea"), 170); }
       function travesura() {
         const m = MU.el; if (!m || reducido() || m.style.display === "none" || !["suelo", "globo", "piso"].includes(MU.modo) || m.classList.contains("tumbada")) return;
-        const a = ["saluda", "taconea", "mira"][Math.floor(Math.random() * 3)];
-        m.classList.add(a); setTimeout(() => m.classList.remove(a), 1600);
+        const r = Math.random();
+        if (r < .42) { pasear(); return; }
+        if (r < .52) { m.classList.remove("salta"); void m.offsetWidth; m.classList.add("salta"); setTimeout(() => m.classList.remove("salta"), 560); return; }
+        if (r < .62) { MU.lado = -(MU.lado || 1); pintar(); return; }
+        const a = ["saluda", "taconea", "mira", "baila", "estira"][Math.floor(Math.random() * 5)];
+        m.classList.add(a); setTimeout(() => m.classList.remove(a), a === "baila" ? 2000 : 1600);
       }
       function mirar(e) {
         const m = MU.el; if (!m || m.style.display === "none") return;
@@ -13150,7 +13276,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-munequita-casa";
+    const APP_VER = "2026-12-15-munequita-real";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
