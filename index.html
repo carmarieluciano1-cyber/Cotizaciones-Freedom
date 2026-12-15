@@ -7903,7 +7903,7 @@
       const docOk = (d) => docs[d.k] && (docs[d.k].estado === "recibido" || (d.opcional && docs[d.k].estado === "na"));
       const faltan = D.filter(d => !docOk(d)), nDocs = D.length - faltan.length;
       const ley = e.ley || "pendiente";
-      const resArch = (cne.arch || []).length > 0;
+      const resArch = (cne.arch || []).length > 0 || !!e.migrado;
       const dep = !!cne.fechaDep || ["depositada", "evaluacion", "espera", "aprobada", "observada", "rechazada"].includes(cne.estatus);
       const aprob = cne.estatus === "aprobada" && resArch;
       const ok = [ley !== "pendiente", !faltan.length, dep, aprob, !!hac.cuenta, hac.pago === "realizado", !!dg.fechaEnvio, dg.estatus === "autorizada"];
@@ -7943,7 +7943,7 @@
       try {
         const L = await cloudFetch("conta_expedientes?select=id,data,actualizado&order=actualizado.desc&limit=5000") || [];
         CX.cfg = L.find(x => x.id === "__config") || null;
-        CX.lista = L.filter(x => x.id !== "__config" && !(x.data && x.data.borrado));
+        CX.lista = L.filter(x => x.id !== "__config" && !(x.data && (x.data.borrado || x.data.oculto)) && (x.data || {}).ley === "si");
         CX.error = null; CX.cargado = Date.now();
       } catch (e) { CX.lista = CX.lista || []; CX.error = /42P01|404|conta_expedientes/i.test(String(e.message)) ? "falta" : String(e.message || e); }
     }
@@ -8059,7 +8059,7 @@
       document.querySelectorAll(".cx-modos button").forEach((b, i) => b.classList.toggle("on", (i === 0) === (CX.vista !== "tabla")));
       document.body.classList.toggle("cx-lista", CX.vista !== "tabla");
       const barra = document.querySelector("#contaCuerpo .cx-barra select:nth-of-type(2)"); if (barra) barra.parentNode && (barra.hidden = CX.vista !== "tabla");
-      if (!(CX.lista || []).length) { box.innerHTML = `<div class="crm-st-vacio">Todavía no hay proyectos. Aparecen solos cuando un cliente del CRM llega a <b>Elaboración de contrato</b>.</div>`; return; }
+      if (!(CX.lista || []).length) { box.innerHTML = `<div class="crm-st-vacio">Todavía no hay proyectos. Aparecen solos cuando el vendedor marca en el CRM que el cliente <b>se acoge a la Ley 57-07</b> (proceso de la CNE).</div>`; return; }
       if (CX.vista === "tabla") {
         box.innerHTML = `<div class="conta-tabla" id="cxTabla"><table><thead><tr><th></th><th>Proyecto</th><th>Cliente</th><th>Ley 57-07</th><th>Estatus actual</th><th>Avance</th><th>Responsable</th><th>Actualizado</th><th></th></tr></thead><tbody>${L.map(({ x, s }) => { const n = cxNombre(x), f = x.data.ficha || {};
           return `<tr onclick="cxAbrir('${cxE(x.id)}')"><td>${cxSemaforo(s)}</td><td><b>${cxE(n.proyecto)}</b></td><td>${cxE(n.cliente)}</td><td>${s.ley === "si" ? "Sí" : s.ley === "no" ? "No" : "Por decidir"}</td><td>${cxE(s.estatus)}</td>
@@ -11965,7 +11965,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-conta-tres-grupos";
+    const APP_VER = "2026-12-15-conta-solo-ley";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
