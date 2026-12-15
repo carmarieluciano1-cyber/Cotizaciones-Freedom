@@ -8867,7 +8867,8 @@
       if (!cloudOn() || !SESION) { if (!CT.lista) { try { CT.lista = JSON.parse(localStorage.getItem(CT_LOCAL) || "[]"); } catch (e) { CT.lista = []; } } return; }
       if (!forzar && CT.lista && Date.now() - CT.cargado < 60000) return;
       try {
-        CT.lista = (await cloudFetch("conta_contratos?select=id,data,actualizado&order=actualizado.desc&limit=2000") || []).filter(x => !(x.data && x.data.borrado));
+        // Solo los clientes que están en Elaboración de contrato (los contratos ya armados se quedan aunque el cliente avance)
+        CT.lista = (await cloudFetch("conta_contratos?select=id,data,actualizado&order=actualizado.desc&limit=2000") || []).filter(x => x.data && !x.data.borrado && !(!x.data.cliente && x.data.crm && x.data.crm.etapa && x.data.crm.etapa !== "contrato"));
         CT.error = null; CT.cargado = Date.now();
       } catch (e) {
         CT.error = /404|relation|does not exist|42P01|PGRST20/i.test(String(e.message || e)) ? "falta" : "red";
@@ -9438,7 +9439,7 @@
       function casaEl() { return document.getElementById("contaCasa"); }
       const pisoPantalla = () => innerHeight - (document.body.classList.contains("cx-lista") ? 64 : 6);
       function huecoR() { const c = casaEl(), h = c && c.querySelector(".cc-hueco"); return h ? h.getBoundingClientRect() : null; }
-      function sobreCasa(x) { const c = casaEl(); if (!c) return false; const r = c.getBoundingClientRect(), h = huecoR(); return x > r.left + r.width * 0.3 && x < r.right - 4 && !!h; }
+      function sobreCasa(x) { const c = casaEl(); if (!c) return false; const r = c.getBoundingClientRect(), h = huecoR(); return x > r.left + r.width * 0.1 && x < r.right - 4 && !!h; }
       function sueloY(x) { if (x !== undefined && !sobreCasa(x)) return pisoPantalla(); const h = huecoR(); return h ? h.bottom : pisoPantalla(); }
       function crear() {
         if (MU.el) return;
@@ -9495,15 +9496,17 @@
           const g = MU.agarre; MU.agarre = null; m.classList.remove("agarrada");
           if (!g.mov) { toque(); return; }
           if (performance.now() - g.lt > 90) MU.vx = 0;   // la soltó quieta: cae derechito
-          const debajo = globoBajo(MU.x, MU.y - 6, 26);
+          const cr = casaEl() && casaEl().getBoundingClientRect();
+          const sobre = cr && MU.x > cr.left + cr.width * .1 && MU.x < cr.right && MU.y > cr.top - 220;
+          const debajo = sobre ? null : globoBajo(MU.x, MU.y - 6, 26);
           if (debajo && !debajo.closest(".cc-escena")) { MU.rot = 0; aGlobo(debajo, MU.x); aterrizar(); }
-          else { MU.vy = 0; caer(); }
+          else { MU.vy = 0; MU.casaDirecta = !!sobre; caer(); }
         };
         m.addEventListener("pointermove", mover); m.addEventListener("pointerup", soltar); m.addEventListener("pointercancel", soltar);
       }
       // ¿Ese punto queda dentro de la casita? Ahí manda el suelo de la casita (lo de atrás no cuenta)
-      function enCasa(x, y) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(); return x > r.left + r.width * .25 && x < r.right && y > r.top - 30 && y < r.bottom + 20; }
-      function tapado(g, x) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(), gr = g.getBoundingClientRect(); return x > r.left + r.width * .25 && x < r.right && gr.top > r.top - 24; }
+      function enCasa(x, y) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(); return x > r.left + r.width * .1 && x < r.right && y > r.top - 30 && y < r.bottom + 20; }
+      function tapado(g, x) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(), gr = g.getBoundingClientRect(); return x > r.left + r.width * .1 && x < r.right && gr.top > r.top - 24; }
       // El globo de Contabilidad que está justo debajo de sus pies (dentro de "margen" px)
       function globoBajo(x, y, margen) {
         const v = document.getElementById("contaView"); if (!v || enCasa(x, y)) return null;
@@ -9533,12 +9536,12 @@
           MU.vy += 0.55 * dt; MU.x += MU.vx * dt; MU.y += MU.vy * dt; MU.rot += MU.vr * dt; MU.vx *= 0.995;
           const v = document.getElementById("contaView"), vr = v ? v.getBoundingClientRect() : { left: 0, right: innerWidth };
           if (MU.x < vr.left + 12) { MU.x = vr.left + 12; MU.vx = Math.abs(MU.vx) * 0.6; } if (MU.x > vr.right - 12) { MU.x = vr.right - 12; MU.vx = -Math.abs(MU.vx) * 0.6; }
-          const s = MU.vy > 0 ? superficie(MU.x, y0, MU.y) : null, piso = sueloY(MU.x);
+          const s = MU.vy > 0 && !MU.casaDirecta ? superficie(MU.x, y0, MU.y) : null, piso = sueloY(MU.x);
           if (s || MU.y >= piso) {
             const fuerte = MU.vy > 9;
             MU.y = s ? s.y : piso;
             if (fuerte && !golpe) { MU.vy = -MU.vy * 0.32; MU.raf = requestAnimationFrame(paso); pintar(); return; }   // rebotito
-            m.classList.remove("cayendo");
+            m.classList.remove("cayendo"); MU.casaDirecta = false;
             if (s) aGlobo(s.g, MU.x); else aSuelo();
             if (golpe || Math.abs(MU.rot % 360) > 50) tumbarse(); else { aterrizar(); if (MU.modo === "suelo" && cercaPuerta()) setTimeout(entrar, 380); }
             MU.vr = 0; return;
@@ -9567,10 +9570,10 @@
         setTimeout(() => m.classList.remove("salta"), 560); setTimeout(() => m.classList.remove("saluda"), 1500);
       }
       // ---- la casita: si la dejan frente a la puerta entra; tocando la puerta sale ----
-      function cercaPuerta() { const h = huecoR(); return !!h && MU.x > h.left - 40 && MU.x < h.right + 40; }
-      function caminarA(xFin, listo) {
+      function cercaPuerta() { const h = huecoR(), c = casaEl(); if (!h || !c) return false; const r = c.getBoundingClientRect(); return MU.x > r.left + r.width * .1 && MU.x < h.right + 46; }
+      function caminarA(xFin, listo, rapido) {
         const m = MU.el; if (reducido()) { MU.x = xFin; if (MU.ancla && ["suelo", "globo"].includes(MU.modo)) MU.dx = xFin - MU.ancla.getBoundingClientRect().left; seguir(); listo(); return; }
-        m.classList.add("camina"); const x0 = MU.x, dur = Math.max(260, Math.abs(xFin - x0) * 24), t0 = performance.now(); MU.lado = xFin < x0 ? -1 : 1;
+        m.classList.add("camina"); const x0 = MU.x, dur = Math.max(260, Math.abs(xFin - x0) * (rapido || 24)), t0 = performance.now(); MU.lado = xFin < x0 ? -1 : 1;
         const modo0 = MU.modo;
         const paso = (now) => {
           if (MU.modo !== modo0 && !(modo0 === "entrando")) { m.classList.remove("camina"); return; }
@@ -9598,7 +9601,7 @@
         caminarA(h.left + h.width / 2, () => {
           m.classList.add("entra");
           setTimeout(() => { m.classList.add("dentro"); m.classList.remove("entra"); MU.modo = "casa"; ponerNieve(0); puerta(false); const c = casaEl(); if (c) c.classList.add("dentro"); guardarEstado(); }, 380);
-        });
+        }, 11);
       }
       function salir() {
         const c = casaEl(), m = MU.el, h = huecoR(); if (!c || !h || MU.modo !== "casa") return;
@@ -9612,7 +9615,11 @@
       function tocarPuerta() {
         if (MU.modo === "casa") { salir(); return; }
         const c = casaEl(); if (!c) return; c.classList.remove("toca"); void c.offsetWidth; c.classList.add("toca"); setTimeout(() => c.classList.remove("toca"), 700);
-        const m = MU.el; if (m && ["suelo", "globo", "piso"].includes(MU.modo)) { m.classList.add("mira"); setTimeout(() => m.classList.remove("mira"), 1600); }
+        const m = MU.el; if (!m || !["suelo", "globo", "piso"].includes(MU.modo) || m.classList.contains("tumbada")) return;
+        if (MU.modo === "suelo" && cercaPuerta()) { setTimeout(entrar, 300); return; }
+        // está lejos: llega a la casita (se esfuma y aparece frente a la puerta) y entra
+        m.classList.add("entra");
+        setTimeout(() => { const h = huecoR(), cr = c.getBoundingClientRect(); if (!h) return; MU.modo = "suelo"; MU.ancla = c; MU.dx = h.left - 46 - cr.left; MU.lado = 1; seguir(); m.classList.remove("entra"); aterrizar(); setTimeout(entrar, 450); }, 380);
       }
       function guardarEstado() { try { localStorage.setItem("feg_munequita", MU.modo === "casa" ? "casa" : "fuera"); } catch (e) { } }
       // ---- jugar con la nieve (solo con la Navidad encendida) ----
@@ -13440,7 +13447,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-munequita-habla";
+    const APP_VER = "2026-12-15-munequita-entra";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
