@@ -2043,6 +2043,16 @@
     html[data-tema="oscuro"] .cc-hoja { fill: #2a2a2a; stroke: #9a9a95; } html[data-tema="oscuro"] .cc-tablero { stroke: #5a5a57; }
     .cc-mun.camina .mu-pie.i { animation: muPataI .22s ease-in-out infinite alternate; } .cc-mun.camina .mu-pie.d { animation: muPataD .22s ease-in-out infinite alternate; }
     .cc-mun.camina .mu-todo { animation: muPaso .22s ease-in-out infinite alternate; }
+    .cc-nieve, .cc-munieco { display: none; } body.feg-navidad .cc-nieve { display: inline; } body.feg-navidad .cc-munieco { display: inline; transform-box: fill-box; transform-origin: 50% 100%; animation: ccMunieco 4s ease-in-out infinite; }
+    @keyframes ccMunieco { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.5deg); } }
+    .cc-mun .mu-nieve { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(calc(.6 + var(--nv, 0) * .4), var(--nv, 0)); opacity: min(1, calc(var(--nv, 0) * 3)); transition: transform .5s cubic-bezier(.23,1,.32,1), opacity .3s ease-out; }
+    .cc-mun.sacude .mu-todo { animation: muSacude .09s ease-in-out 7 alternate; } .cc-mun.sacude .mu-pelo-atras { animation-duration: .2s; }
+    .cc-mun.atrapa .mu-brazo.d { transform: rotate(-150deg); } .cc-mun.atrapa .mu-brazo.i { transform: rotate(40deg); } .cc-mun.atrapa .mu-boca { opacity: 0; } .cc-mun.atrapa .mu-boca-o { opacity: 1; } .cc-mun.atrapa .mu-ojos { transform: translate(0, -1.1px); }
+    .cc-mun.lanza .mu-brazo.d { animation: muLanza .55s cubic-bezier(.3,.7,.3,1); } .cc-mun.recoge .mu-todo { transform: scale(1.04, .9); } .cc-mun.recoge .mu-brazo.d, .cc-mun.recoge .mu-brazo.i { transform: rotate(26deg); }
+    @keyframes muSacude { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+    @keyframes muLanza { 0% { transform: rotate(0); } 40% { transform: rotate(60deg); } 75% { transform: rotate(-170deg); } 100% { transform: rotate(-40deg); } }
+    .cc-copito { position: fixed; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px rgb(30 41 59 / .35); pointer-events: none; z-index: 46; }
+    .cc-bolita { position: fixed; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #e4ecf7); box-shadow: 0 1px 2px rgb(30 41 59 / .3); pointer-events: none; z-index: 46; will-change: transform; }
     .cc-mun.camina .mu-brazo.d { animation: muBrazoPaso .44s ease-in-out infinite alternate; } .cc-mun.camina .mu-pelo-atras { animation-duration: .9s; }
     .cc-mun.baila .mu-todo { animation: muBaila .5s ease-in-out 4 alternate; } .cc-mun.baila .mu-brazo.d { animation: muSaluda .25s ease-in-out 8 alternate; } .cc-mun.baila .mu-brazo.i { transform: rotate(50deg); }
     .cc-mun.estira .mu-brazo.i { transform: rotate(150deg); } .cc-mun.estira .mu-brazo.d { transform: rotate(-150deg); } .cc-mun.estira .mu-todo { transform: scale(.98, 1.04); } .cc-mun.estira .mu-ojo { transform: scaleY(.15); }
@@ -2050,7 +2060,6 @@
     @keyframes muBrazoPaso { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
     .cc-mun svg { transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.23,1,.32,1); } .cc-mun.entra { transition: opacity .35s ease-out; opacity: 0; } .cc-mun.entra svg { transform: scale(.45); } .cc-mun.dentro { display: none !important; }
     @keyframes muPaso { from { transform: translateY(0); } to { transform: translateY(-1px); } }
-    @media (prefers-reduced-motion: reduce) { .cc-puerta, .cc-luz, .cc-sil { transition: none; animation: none !important; } }
     .cc-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }  html[data-tema="oscuro"] .cc-escena::after { background: linear-gradient(90deg, transparent, #9a9a95 18%); }
     .cc-svg path, .cc-svg circle, .cc-svg rect { vector-effect: non-scaling-stroke; }
     .cc-l { fill: none; stroke: #6f6f6c; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -2126,7 +2135,6 @@
     @keyframes ccPisada { 0% { translate: 0 0; } 30% { translate: 0 2px; } 100% { translate: 0 0; } }
     @keyframes ccSacude { 0%, 100% { rotate: 0deg; } 25% { rotate: -.6deg; } 60% { rotate: .5deg; } }
     @media (max-width: 640px) { .cc-escena { height: 110px; margin-top: 24px; } }
-    @media (prefers-reduced-motion: reduce) { .cc-svg *, .cc-mun * { animation: none !important; } .cc-pisada, .cc-sacude { animation: none; } }
     /* ===== Contabilidad · Contratos ===== */
     body.ct-ancho main { max-width: 1500px !important; } body.ct-ancho #contaView { max-width: none; }
     .ct-g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -3230,7 +3238,7 @@
   addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") { bola.tx = bola.x = e.clientX; bola.ty = bola.y = e.clientY; bola.on = true; } }, { passive: true });
   addEventListener("pointerup", (e) => { if (e.pointerType === "touch") bola.on = false; }, { passive: true });
 
-  function iniciar() { document.head.appendChild(css); boton(); if (activo) { document.body.classList.add("feg-navidad"); if (!RM) encender(); } }
+  function iniciar() { document.head.appendChild(css); boton(); if (activo) { document.body.classList.add("feg-navidad"); encender(); } }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
   window.FEGNavidad = { alternar, activo: () => activo };
 })();
@@ -9343,6 +9351,11 @@
         <path class="cc-l" d="M584 148 v-34 h30 v34"/>
         <rect class="cc-toque" x="580" y="108" width="38" height="42"/>
         <g class="cc-pan">${[0, 1, 2].map(k => `<path class="cc-n" transform="translate(${508 + k * 26} ${82 - k * 13}) rotate(-26)" d="M0 0 h24 v-12 h-24 Z M0 -6 h24 M12 0 v-12"/>`).join("")}${[0, 1, 2].map(k => `<path class="cc-n" transform="translate(${620 + k * 26} ${58 + k * 13}) rotate(26)" d="M0 0 h24 v-12 h-24 Z M0 -6 h24 M12 0 v-12"/>`).join("")}</g>
+        <g class="cc-nieve"><path d="M476 101.6 L600 40.6 L724 101.6 M706 103.4 H822 M770 89.6 H806" fill="none" stroke="#c9d6e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M476 101.6 L600 40.6 L724 101.6" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M706 103.4 H822" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M770 89.6 H806" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M478 101 L600 41 L722 101 M708 103 H820" fill="none" stroke="#dfe8f5" stroke-width=".8"/></g>
+        <g class="cc-munieco"><circle cx="463" cy="140.5" r="7.6" fill="#fff" stroke="#a8b7cc" stroke-width="1"/><circle cx="463" cy="129" r="5.4" fill="#fff" stroke="#a8b7cc" stroke-width="1"/><circle cx="463" cy="120.4" r="4" fill="#fff" stroke="#a8b7cc" stroke-width="1"/>
+          <path d="M459.4 117.2 H466.6 M460.6 117.2 V111.6 H465.4 V117.2" fill="#2a2a2a" stroke="#2a2a2a" stroke-width="1"/><circle cx="461.6" cy="119.6" r=".6" fill="#2a2a2a"/><circle cx="464.4" cy="119.6" r=".6" fill="#2a2a2a"/><path d="M463 121 l4 .8 l-4 .6 z" fill="#ff8a1f"/>
+          <path d="M458 128 l-6 -4 M468 128 l6 -4" stroke="#8a6a4a" stroke-width="1"/><path d="M459.4 124.6 Q463 126.6 466.6 124.6" fill="none" stroke="#c4202d" stroke-width="1.6"/><circle cx="463" cy="129" r=".6" fill="#2a2a2a"/><circle cx="463" cy="131.6" r=".6" fill="#2a2a2a"/></g>
         <path class="cc-l" d="M708 106 H820 M708 111 H814 V148"/>
         <path class="cc-l" d="M720 118 h28 v38 h-28 Z M727 125 h14 v8 h-14 Z M736 137 l-4 6 h5 l-4 6" transform="translate(0 -10)"/>
         <path class="cc-l" d="M772 148 V92 H804 V148 M772 129 H804 M772 110 H804"/>
@@ -9385,6 +9398,7 @@
             <path d="M11.6 12 Q11.4 13.8 11.2 15.2 M15 12 Q14.9 14 14.8 15.6 M18.4 12 V15.8 M21.6 12 V15.8 M25 12 Q25.1 14 25.2 15.6 M28.4 12 Q28.6 13.8 28.8 15.2" stroke="#34343a" stroke-width=".3" opacity=".75"/>
             <path class="mu-diadema" d="M6.8 11.4 C8.6 3.6 31.4 3.6 33.2 11.4" fill="none" stroke="#c4202d" stroke-width="1.7" stroke-linecap="round"/>
             <path d="M9.4 7.6 C13 4.6 27 4.6 30.6 7.6" fill="none" stroke="#ff6b74" stroke-width=".35" opacity=".7"/>
+            <path class="mu-nieve" d="M7.4 6.6 Q8 3.2 11 2.6 Q12.6 .6 15.4 1.6 Q17.6 -.2 20.4 1.2 Q23 -.2 25.2 1.6 Q28 .8 29.4 2.8 Q32.4 3.6 32.6 6.6 Q30 5.2 27.6 5.8 Q24.8 4.4 22 5.4 Q19 4.2 16.4 5.4 Q13.4 4.4 11 5.8 Q9 5.2 7.4 6.6 Z" fill="#fff" stroke="#dfe8f5" stroke-width=".35"/>
             <path d="M10.6 16.9 Q14 15.6 17.2 16.8 M22.8 16.8 Q26 15.6 29.4 16.9" fill="none" stroke="#141416" stroke-width="1.05" stroke-linecap="round"/>
             <g class="mu-ojos">
               <g class="mu-ojo"><circle cx="14.2" cy="21" r="3.7" fill="url(#muOjo)"/><path d="M10.6 19.4 C11.6 17 15.6 16.4 17.6 19" fill="none" stroke="#0a0a0b" stroke-width=".8" stroke-linecap="round"/><path d="M10.9 19.1 l-1.5 -.9 M11.5 18.1 l-1.1 -1.3 M12.6 17.6 l-.6 -1.4" stroke="#0a0a0b" stroke-width=".55" stroke-linecap="round"/><ellipse class="mu-brillo" cx="15.4" cy="19.6" rx="1.05" ry=".75" fill="#fff" opacity=".9"/><circle cx="12.9" cy="22.6" r=".35" fill="#fff" opacity=".55"/></g>
@@ -9400,7 +9414,7 @@
         </g></svg>`;
       const GLOBOS = ".feg-opcion, .cx-g, .cx-fila, .ct-lado, .cx-sec, .ct-vista, .ct-falta, .crm-btn, .cx-barra .crm-in, .obra-tit, .conta-tabla, .crm-st-vacio";
       const MU = { el: null, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vr: 0, modo: "suelo", ancla: null, dx: 0, raf: 0, agarre: null, quieto: true };
-      const reducido = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducido = () => false;   // la muñequita siempre tiene su animación completa
       function casaEl() { return document.getElementById("contaCasa"); }
       const pisoPantalla = () => innerHeight - (document.body.classList.contains("cx-lista") ? 64 : 6);
       function huecoR() { const c = casaEl(), h = c && c.querySelector(".cc-hueco"); return h ? h.getBoundingClientRect() : null; }
@@ -9446,7 +9460,7 @@
       function agarrar(e) {
         if (e.button > 0) return;
         e.preventDefault(); cancelAnimationFrame(MU.raf);
-        const m = MU.el; m.setPointerCapture(e.pointerId);
+        const m = MU.el; m.setPointerCapture(e.pointerId); if ((MU.nieve || 0) > .1) sacudir();
         MU.agarre = { px: e.clientX, py: e.clientY, ox: e.clientX - MU.x, oy: e.clientY - MU.y, t: performance.now(), mov: false, lx: e.clientX, lt: performance.now() };
         const mover = (ev) => {
           const g = MU.agarre; if (!g) return;
@@ -9467,12 +9481,15 @@
         };
         m.addEventListener("pointermove", mover); m.addEventListener("pointerup", soltar); m.addEventListener("pointercancel", soltar);
       }
+      // ¿Ese punto queda dentro de la casita? Ahí manda el suelo de la casita (lo de atrás no cuenta)
+      function enCasa(x, y) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(); return x > r.left + r.width * .25 && x < r.right && y > r.top - 30 && y < r.bottom + 20; }
+      function tapado(g, x) { const c = casaEl(); if (!c || c.style.display === "none") return false; const r = c.getBoundingClientRect(), gr = g.getBoundingClientRect(); return x > r.left + r.width * .25 && x < r.right && gr.top > r.top - 24; }
       // El globo de Contabilidad que está justo debajo de sus pies (dentro de "margen" px)
       function globoBajo(x, y, margen) {
-        const v = document.getElementById("contaView"); if (!v) return null;
+        const v = document.getElementById("contaView"); if (!v || enCasa(x, y)) return null;
         let mejor = null, my = Infinity;
         v.querySelectorAll(GLOBOS).forEach(g => {
-          if (!g.offsetParent) return; const r = g.getBoundingClientRect();
+          if (!g.offsetParent || tapado(g, x)) return; const r = g.getBoundingClientRect();
           if (x < r.left + 6 || x > r.right - 6 || r.width < 30) return;
           if (r.top >= y - margen && r.top <= y + margen && r.top < my) { my = r.top; mejor = g; }
           else if (y > r.top && y < r.bottom && r.top < my) { my = r.top; mejor = g; }
@@ -9482,7 +9499,7 @@
       // Lo primero que encuentra al caer (un globo o el suelo de la casita)
       function superficie(x, y0, y1) {
         const v = document.getElementById("contaView"); let mejor = null, my = Infinity;
-        if (v) v.querySelectorAll(GLOBOS).forEach(g => { if (!g.offsetParent) return; const r = g.getBoundingClientRect(); if (x < r.left + 6 || x > r.right - 6 || r.width < 30) return; if (r.top >= y0 - 1 && r.top <= y1 && r.top < my) { my = r.top; mejor = g; } });
+        if (v) v.querySelectorAll(GLOBOS).forEach(g => { if (!g.offsetParent || tapado(g, x)) return; const r = g.getBoundingClientRect(); if (x < r.left + 6 || x > r.right - 6 || r.width < 30) return; if (r.top >= y0 - 1 && r.top <= y1 && r.top < my) { my = r.top; mejor = g; } });
         return mejor ? { g: mejor, y: my } : null;
       }
       // ---- física: caer, rebotar y tumbarse ----
@@ -9560,7 +9577,7 @@
         MU.modo = "entrando"; MU.ancla = null; puerta(true);
         caminarA(h.left + h.width / 2, () => {
           m.classList.add("entra");
-          setTimeout(() => { m.classList.add("dentro"); m.classList.remove("entra"); MU.modo = "casa"; puerta(false); const c = casaEl(); if (c) c.classList.add("dentro"); guardarEstado(); }, 380);
+          setTimeout(() => { m.classList.add("dentro"); m.classList.remove("entra"); MU.modo = "casa"; ponerNieve(0); puerta(false); const c = casaEl(); if (c) c.classList.add("dentro"); guardarEstado(); }, 380);
         });
       }
       function salir() {
@@ -9578,11 +9595,60 @@
         const m = MU.el; if (m && ["suelo", "globo", "piso"].includes(MU.modo)) { m.classList.add("mira"); setTimeout(() => m.classList.remove("mira"), 1600); }
       }
       function guardarEstado() { try { localStorage.setItem("feg_munequita", MU.modo === "casa" ? "casa" : "fuera"); } catch (e) { } }
+      // ---- jugar con la nieve (solo con la Navidad encendida) ----
+      const nieveOn = () => document.body.classList.contains("feg-navidad");
+      const visible = () => MU.el && MU.el.style.display !== "none" && MU.modo !== "casa";
+      function ponerNieve(v) { MU.nieve = Math.max(0, Math.min(1, v)); if (MU.el) MU.el.style.setProperty("--nv", MU.nieve.toFixed(2)); }
+      function copitos(x, y, n, fuerza) {
+        for (let i = 0; i < n; i++) {
+          const d = document.createElement("div"); d.className = "cc-copito"; document.body.appendChild(d);
+          const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = (fuerza || 1) * (14 + Math.random() * 22), dx = Math.cos(a) * v, dy = Math.sin(a) * v, s = .5 + Math.random() * .9;
+          const an = d.animate([{ transform: `translate(${x}px, ${y}px) scale(${s})`, opacity: 1 }, { transform: `translate(${x + dx}px, ${y + dy - 6}px) scale(${s})`, opacity: 1, offset: .35 }, { transform: `translate(${x + dx * 1.5}px, ${y + 34 + Math.random() * 20}px) scale(${s * .6})`, opacity: 0 }], { duration: 650 + Math.random() * 400, easing: "cubic-bezier(.2,.6,.4,1)" });
+          an.onfinish = () => d.remove();
+        }
+      }
+      function sacudir() {
+        const m = MU.el; if (!m || MU.nieve < .12) return;
+        m.classList.remove("sacude"); void m.offsetWidth; m.classList.add("sacude");
+        copitos(MU.x, MU.y - 54, Math.round(5 + MU.nieve * 9)); ponerNieve(0);
+        setTimeout(() => m.classList.remove("sacude"), 700);
+      }
+      function atrapar() {
+        const m = MU.el; m.classList.add("atrapa");
+        const d = document.createElement("div"); d.className = "cc-copito"; document.body.appendChild(d);
+        const x0 = MU.x + (Math.random() - .5) * 40, an = d.animate([{ transform: `translate(${x0}px, ${MU.y - 120}px)` }, { transform: `translate(${MU.x + 6}px, ${MU.y - 80}px)` }, { transform: `translate(${MU.x}px, ${MU.y - 31}px) scale(.6)`, opacity: .9 }], { duration: 1500, easing: "ease-in" });
+        an.onfinish = () => { d.remove(); m.classList.remove("atrapa"); m.classList.add("salta"); setTimeout(() => m.classList.remove("salta"), 560); };
+      }
+      function lanzarBola() {
+        const m = MU.el; m.classList.add("recoge");
+        setTimeout(() => {
+          m.classList.remove("recoge"); m.classList.add("lanza"); setTimeout(() => m.classList.remove("lanza"), 560);
+          setTimeout(() => {
+            const b = document.createElement("div"); b.className = "cc-bolita"; document.body.appendChild(b);
+            const lado = MU.lado || 1, x0 = MU.x + 9 * lado, y0 = MU.y - 44, vx = lado * (3.2 + Math.random() * 2.6), t0 = performance.now();
+            let vy = -(4.4 + Math.random() * 2), x = x0, y = y0, last = t0;
+            const piso = Math.min(MU.y + 4, innerHeight - 6);
+            const paso = (now) => { const dt = Math.min(2, (now - last) / 16.7); last = now; x += vx * dt; vy += .32 * dt; y += vy * dt; b.style.transform = `translate(${x}px, ${y}px)`;
+              if ((vy > 0 && y >= piso) || x < 0 || x > innerWidth || now - t0 > 4000) { b.remove(); copitos(x, Math.min(y, piso) - 2, 9, .8); return; }
+              requestAnimationFrame(paso); };
+            requestAnimationFrame(paso);
+          }, 210);
+        }, 420);
+      }
+      setInterval(() => {
+        if (!visible() || !nieveOn() || !["suelo", "globo", "piso"].includes(MU.modo)) return;
+        ponerNieve((MU.nieve || 0) + .07);
+      }, 1600);
       // ---- vida propia ----
       function parpadeo() { const m = MU.el; if (!m || reducido() || m.style.display === "none") return; m.classList.add("parpadea"); setTimeout(() => m.classList.remove("parpadea"), 170); }
       function travesura() {
-        const m = MU.el; if (!m || reducido() || m.style.display === "none" || !["suelo", "globo", "piso"].includes(MU.modo) || m.classList.contains("tumbada")) return;
+        const m = MU.el; if (!m || document.hidden || m.style.display === "none" || !["suelo", "globo", "piso"].includes(MU.modo) || m.classList.contains("tumbada") || m.className.match(/\b(atrapa|recoge|lanza|camina|sacude)\b/)) return;
         const r = Math.random();
+        if (nieveOn()) {
+          if ((MU.nieve || 0) > .75 || ((MU.nieve || 0) > .35 && r < .18)) { sacudir(); return; }
+          if (r < .14) { atrapar(); return; }
+          if (r < .26) { lanzarBola(); return; }
+        }
         if (r < .42) { pasear(); return; }
         if (r < .52) { m.classList.remove("salta"); void m.offsetWidth; m.classList.add("salta"); setTimeout(() => m.classList.remove("salta"), 560); return; }
         if (r < .62) { MU.lado = -(MU.lado || 1); pintar(); return; }
@@ -9594,6 +9660,7 @@
         const dx = Math.max(-1, Math.min(1, (e.clientX - MU.x) / 160)), dy = Math.max(-1, Math.min(1, (e.clientY - (MU.y - 40)) / 160));
         m.style.setProperty("--ox", (dx * 0.9).toFixed(2) + "px"); m.style.setProperty("--oy", (dy * 0.7).toFixed(2) + "px");
       }
+      window.FEGMuneca = { sacudir, atrapar, lanzarBola, pasear, nieve: (v) => ponerNieve(v) };
       // Solo se ve en Contabilidad
       setInterval(() => {
         const v = document.getElementById("contaView"), ver = !!v && v.style.display !== "none";
@@ -13276,7 +13343,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-cpe";
+    const APP_VER = "2026-12-15-munequita-nieve";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
