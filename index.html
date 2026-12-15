@@ -2051,6 +2051,22 @@
     .cc-mun.lanza .mu-brazo.d { animation: muLanza .55s cubic-bezier(.3,.7,.3,1); } .cc-mun.recoge .mu-todo { transform: scale(1.04, .9); } .cc-mun.recoge .mu-brazo.d, .cc-mun.recoge .mu-brazo.i { transform: rotate(26deg); }
     @keyframes muSacude { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
     @keyframes muLanza { 0% { transform: rotate(0); } 40% { transform: rotate(60deg); } 75% { transform: rotate(-170deg); } 100% { transform: rotate(-40deg); } }
+    .cc-dice { position: fixed; left: 0; top: 0; z-index: 47; max-width: 230px; padding: 8px 11px; border-radius: 14px; background: #fff; color: #27272a; font-size: 12.5px; line-height: 1.35; font-weight: 600;
+      box-shadow: 0 6px 20px -8px rgb(15 23 42 / .35), 0 0 0 1px rgb(15 23 42 / .06); opacity: 0; pointer-events: none; transition: opacity .18s ease-out, scale .22s cubic-bezier(.23,1,.32,1); scale: .92; transform-origin: var(--cola, 50%) 100%; cursor: pointer; }
+    .cc-dice.on { opacity: 1; scale: 1; pointer-events: auto; }
+    .cc-dice::after { content: ""; position: absolute; left: var(--cola, 50%); bottom: -6px; width: 12px; height: 12px; margin-left: -6px; background: #fff; transform: rotate(45deg); box-shadow: 1px 1px 0 rgb(15 23 42 / .06); border-radius: 2px; }
+    .cc-dice .tx { position: relative; z-index: 1; display: block; min-height: 1.35em; }
+    .cc-dice .bt { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .cc-dice .bt button { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #fff4d6; color: #8a5a00; border: 1px solid #f3e3c3; transition: transform .12s ease-out, background-color .15s ease-out; }
+    .cc-dice .bt button:active { transform: scale(.95); } @media (hover: hover) and (pointer: fine) { .cc-dice .bt button:hover { background: #ffe9ad; } }
+    .cc-mun.habla .mu-boca { animation: muHabla .16s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    @keyframes muHabla { from { transform: scaleY(1); } to { transform: scaleY(1.8); } }
+    html[data-tema="oscuro"] .cc-dice, html[data-tema="oscuro"] .cc-dice::after { background: #262626; color: #ececea; } html[data-tema="oscuro"] .cc-dice .bt button { background: rgb(255 171 0 / .14); color: #ffcf66; border-color: rgb(255 171 0 / .25); }
+    /* En el tema oscuro la muñequita brilla para que se vea sobre el fondo */
+    html[data-tema="oscuro"] .cc-mun { filter: drop-shadow(0 0 1.2px rgb(255 255 255 / .95)) drop-shadow(0 0 5px rgb(255 214 120 / .55)) drop-shadow(0 0 12px rgb(255 190 70 / .28)); animation: muBrillaOsc 3.2s ease-in-out infinite; }
+    html[data-tema="oscuro"] .cc-mun.agarrada { filter: drop-shadow(0 0 1.4px rgb(255 255 255 / .95)) drop-shadow(0 0 8px rgb(255 214 120 / .7)) drop-shadow(0 10px 8px rgb(0 0 0 / .4)); }
+    html[data-tema="oscuro"] .cc-sombra { background: rgb(255 214 120 / .22); }
+    @keyframes muBrillaOsc { 0%, 100% { filter: drop-shadow(0 0 1.2px rgb(255 255 255 / .95)) drop-shadow(0 0 5px rgb(255 214 120 / .55)) drop-shadow(0 0 12px rgb(255 190 70 / .28)); } 50% { filter: drop-shadow(0 0 1.2px rgb(255 255 255 / .95)) drop-shadow(0 0 7px rgb(255 214 120 / .75)) drop-shadow(0 0 16px rgb(255 190 70 / .4)); } }
     .cc-copito { position: fixed; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 1px rgb(30 41 59 / .35); pointer-events: none; z-index: 46; }
     .cc-bolita { position: fixed; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #e4ecf7); box-shadow: 0 1px 2px rgb(30 41 59 / .3); pointer-events: none; z-index: 46; will-change: transform; }
     .cc-mun.camina .mu-brazo.d { animation: muBrazoPaso .44s ease-in-out infinite alternate; } .cc-mun.camina .mu-pelo-atras { animation-duration: .9s; }
@@ -8834,6 +8850,7 @@
       const c = d.cliente || {}, f = [];
       if (!String(c.nombre || "").trim()) f.push(c.persona === "juridica" ? "nombre del representante" : "nombre del cliente");
       if (!/^\d{3}-\d{7}-\d$/.test(String(c.cedula || "").trim())) f.push("cédula (000-0000000-0)");
+      if (!d.cedulaLeida && !(d.archivos || []).some(a => a.tipo === "cedula")) f.push("subir la cédula");
       if (c.persona === "juridica" && !String(c.empresa || "").trim()) f.push("razón social");
       if (c.persona === "juridica" && !String(c.rnc || "").trim()) f.push("RNC");
       if (!c.civil) f.push("estado civil");
@@ -9177,15 +9194,14 @@
         const texto = await S.ocr(imgs.filter(Boolean));
         const r = Object.assign({}, S.analizarCedula(texto), ctCedulaExtra(texto));
         d.cedulaLeida = Object.assign({ t: new Date().toISOString() }, r);
-        const c = d.cliente, cambios = [];
-        if (r.cedula && !c.cedula) { c.cedula = r.cedula; cambios.push("cédula"); }
-        if (r.nombre && !c.nombre) { c.nombre = r.nombre.toUpperCase(); cambios.push("nombre"); }
-        if (r.nacimiento && !c.nacimiento) { c.nacimiento = r.nacimiento; cambios.push("fecha de nacimiento"); }
+        // Lo que manda es la cédula: reemplaza lo que vino del CRM (eso queda guardado para comparar)
+        const c = d.cliente, cambios = [], antes = d.crmPrevio || (d.crmPrevio = {});
+        const pon = (k, v, n) => { if (!v) return; const nv = k === "nombre" ? String(v).toUpperCase() : v; if (String(c[k] || "") === String(nv)) return; if (c[k] && antes[k] === undefined) antes[k] = c[k]; c[k] = nv; cambios.push(n); };
+        pon("cedula", r.cedula, "cédula"); pon("nombre", r.nombre, "nombre"); pon("nacimiento", r.nacimiento, "fecha de nacimiento");
         if (r.sexo) c.sexo = r.sexo;
-        if (r.civil && !c.civil) { c.civil = r.civil; cambios.push("estado civil"); }
-        if (r.direccion && !c.domicilio) { c.domicilio = r.direccion; cambios.push("dirección"); }
+        pon("civil", r.civil, "estado civil"); pon("domicilio", r.direccion, "dirección");
         ctHist(d, "Se leyó la cédula" + (cambios.length ? ": " + cambios.join(", ") : ""));
-        showToast(cambios.length ? `Cédula leída: se llenó ${cambios.join(", ")}. Revísalo.` : (r.cedula || r.nombre ? "Cédula leída. Compara lo marcado en amarillo." : "No pude leer bien la cédula: escribe los datos a mano"), cambios.length ? "success" : "info");
+        showToast(cambios.length ? `Cédula leída: se puso ${cambios.join(", ")} de la cédula. Revísalo.` : (r.cedula || r.nombre ? "Cédula leída. Compara lo marcado en amarillo." : "No pude leer bien la cédula: escribe los datos a mano"), cambios.length ? "success" : "info");
       } catch (e) { showToast("No se pudo leer la cédula: escribe los datos a mano", "error"); }
       ctGuardar(x, true); ctPintarEditor();
     }
@@ -9201,6 +9217,7 @@
       const dir = t.match(/(?:DIRECCI[OÓ]N|DOMICILIO)\s*:?\s*([^\n]{6,80})/); if (dir) r.direccion = dir[1].trim().replace(/\s+/g, " ");
       return r;
     }
+    function ctUsarCrm(k) { const x = ctActual(); if (!x || !ctPuede()) return; const P0 = x.data.crmPrevio || {}; if (P0[k] == null) return; x.data.cliente[k] = P0[k]; ctHist(x.data, `Se dejó el dato del CRM en ${k}`); ctGuardar(x); ctPintarEditor(); }
     function ctUsarCedula(k) { const x = ctActual(); if (!x) return; const r = x.data.cedulaLeida || {}; if (r[k] == null) return; x.data.cliente[k === "direccion" ? "domicilio" : k] = k === "nombre" ? String(r[k]).toUpperCase() : r[k]; ctGuardar(x); ctPintarEditor(); }
     const ctDistinto = (a, b) => a && b && crmNorm(a).replace(/[^a-z0-9]/g, "") !== crmNorm(b).replace(/[^a-z0-9]/g, "");
     async function ctPDF() {
@@ -9225,23 +9242,26 @@
     }
     function ctEditorHtml(x) {
       const d = x.data, c = d.cliente || {}, P = d.proyecto || {}, R = d.cedulaLeida || {}, fir = d.estado === "firmado", f = ctFaltan(d), jur = c.persona === "juridica";
-      const alertaN = ctDistinto(R.nombre, c.nombre), alertaC = ctDistinto(R.cedula, c.cedula);
-      const elegir = (k, v) => `<span class="ct-elegir">De la cédula: <b>${ctE(v)}</b> <button type="button" onclick="ctUsarCedula('${k}')">Usar este</button></span>`;
+      const P0 = d.crmPrevio || {};
+      // Si se leyó la cédula: amarillo cuando el CRM decía otra cosa (se puede volver a lo del CRM). Si no: amarillo cuando lo escrito no es lo de la cédula leída.
+      const alertaN = R.t ? ctDistinto(P0.nombre, c.nombre) : false, alertaC = R.t ? ctDistinto(P0.cedula, c.cedula) || ctDistinto(R.cedula, c.cedula) : false;
+      const elegir = (k, v) => P0[k] && ctDistinto(P0[k], c[k]) ? `<span class="ct-elegir">De la cédula ✓ · el CRM decía: <b>${ctE(P0[k])}</b> <button type="button" onclick="ctUsarCrm('${k}')">Usar el del CRM</button></span>`
+        : R[k === "domicilio" ? "direccion" : k] && ctDistinto(R[k === "domicilio" ? "direccion" : k], c[k]) ? `<span class="ct-elegir">De la cédula: <b>${ctE(R[k === "domicilio" ? "direccion" : k])}</b> <button type="button" onclick="ctUsarCedula('${k === "domicilio" ? "direccion" : k}')">Usar este</button></span>` : "";
       const tot = (d.pagos || []).reduce((s, p) => s + (+p.pct || 0), 0);
       const MM = ctCoincidencias(d); ctFuentesCargar();
       const fuenteHtml = MM.length ? `<div class="ct-fuentes"><p class="ct-sub">En Sometimientos <em class="ok">${MM.length}</em></p>${MM.slice(0, 2).map((r, i) => ctDatoFuenteHtml(r, i, ctPuede())).join("")}</div>` : "";
       const cliHtml = fuenteHtml + `<div class="ct-ced"><label class="cx-subir ct-subir${ctPuede() ? "" : " off"}"><input type="file" accept="image/*,.pdf" multiple ${ctPuede() ? "" : "disabled"} onchange="ctCedula(this)"><span>📷 Subir cédula (frente y reverso)</span></label>
-          <small id="ctCedEst">${R.t ? `Leída el ${ctE(cxFecha(R.t))}${R.cedula ? " · " + ctE(R.cedula) : ""}${R.nombre ? " · " + ctE(R.nombre) : ""}` : "Foto o PDF. Se lee sola y se guarda en OneDrive con el contrato."}</small>
+          <small id="ctCedEst">${R.t ? `Leída el ${ctE(cxFecha(R.t))}${R.cedula ? " · " + ctE(R.cedula) : ""}${R.nombre ? " · " + ctE(R.nombre) : ""}` : "Los datos del contrato salen de la cédula. Foto o PDF: se lee sola, reemplaza lo del CRM y se guarda en OneDrive con el contrato."}</small>
           ${(d.archivos || []).filter(a => a.tipo === "cedula").map(a => `<button type="button" class="ct-arch" onclick="odAbrir(${+a.id})">📎 ${ctE(a.nombre)}</button>`).join("")}</div>
         <div class="ct-seg" role="group" aria-label="Tipo de cliente">${[["fisica", "Persona física"], ["juridica", "Empresa (con representante)"]].map(([k, n]) => `<button type="button" class="${c.persona === k ? "on" : ""}" ${ctPuede() ? "" : "disabled"} onclick="ctSet('cliente.persona','${k}',1)">${n}</button>`).join("")}</div>
         ${jur ? `<div class="ct-g">${ctCampo("cliente.empresa", "Razón social", c.empresa, { w2: 1, mayus: 1, ph: "EMPRESA, S.R.L." })}${ctCampo("cliente.rnc", "RNC", c.rnc, { ph: "1-31-00000-0" })}${ctCampo("cliente.domicilioSocial", "Domicilio social", c.domicilioSocial, { w2: 1 })}</div><p class="ct-sub">Representante legal</p>` : ""}
-        <div class="ct-g">${ctCampo("cliente.nombre", jur ? "Nombre del representante" : "Nombre completo", c.nombre, { w2: 1, mayus: 1, alerta: alertaN, extra: alertaN ? elegir("nombre", R.nombre) : "" })}
-          ${ctCampo("cliente.cedula", "Cédula", c.cedula, { ph: "000-0000000-0", alerta: alertaC, extra: alertaC ? elegir("cedula", R.cedula) : "" })}
+        <div class="ct-g">${ctCampo("cliente.nombre", jur ? "Nombre del representante" : "Nombre completo", c.nombre, { w2: 1, mayus: 1, alerta: alertaN, extra: elegir("nombre") })}
+          ${ctCampo("cliente.cedula", "Cédula", c.cedula, { ph: "000-0000000-0", alerta: alertaC, extra: elegir("cedula") })}
           ${ctCampo("cliente.nacimiento", "Fecha de nacimiento", c.nacimiento, { tipo: "date" })}
           ${ctCampo("cliente.sexo", "Sexo", c.sexo, { sel: [["M", "Masculino"], ["F", "Femenino"]], re: 1 })}
           ${ctCampo("cliente.civil", "Estado civil", c.civil, { sel: [["", "Elegir…"]].concat(CT_CIVIL.map(v => [v, v[0].toUpperCase() + v.slice(1)])) })}
           ${ctCampo("cliente.nacionalidad", "Nacionalidad", c.nacionalidad, { ph: "dominicano" })}
-          ${ctCampo("cliente.domicilio", jur ? "Domicilio del representante" : "Domicilio", c.domicilio, { w2: 1, alerta: ctDistinto(R.direccion, c.domicilio) && !c.domicilio, extra: R.direccion && ctDistinto(R.direccion, c.domicilio) ? elegir("direccion", R.direccion) : "" })}
+          ${ctCampo("cliente.domicilio", jur ? "Domicilio del representante" : "Domicilio", c.domicilio, { w2: 1, extra: elegir("domicilio") })}
           ${ctCampo("cliente.telefono", "Teléfono", c.telefono)}${ctCampo("cliente.correo", "Correo", c.correo, { tipo: "email" })}${ctCampo("cliente.nic", "NIC", c.nic)}</div>`;
       const proyHtml = `<div class="ct-g">${ctCampo("proyecto.ubicacion", "Ubicación de la instalación", P.ubicacion, { w2: 1 })}
           ${ctCampo("proyecto.tipo", "Tipo de sistema", P.tipo, { sel: [["inyeccion", "Inyección a red"], ["hibrido", "Híbrido"], ["integracion", "Integración de almacenamiento"]], re: 1 })}
@@ -9454,7 +9474,7 @@
         const r = a.getBoundingClientRect();
         MU.x = r.left + MU.dx; MU.y = MU.modo === "suelo" ? r.bottom - 2 : r.top; MU.rot = 0; pintar();
       }
-      function pintar() { if (!MU.el) return; MU.el.style.transform = `translate(${MU.x - 19}px, ${MU.y - 57}px) rotate(${MU.rot.toFixed(1)}deg) scaleX(${MU.lado || 1})`; }
+      function pintar() { if (!MU.el) return; MU.el.style.transform = `translate(${MU.x - 19}px, ${MU.y - 57}px) rotate(${MU.rot.toFixed(1)}deg) scaleX(${MU.lado || 1})`; if (typeof ubicarGlobo === "function") ubicarGlobo(); }
       function pisada(g) { if (!g || reducido()) return; g.classList.remove("cc-pisada"); void g.offsetWidth; g.classList.add("cc-pisada"); setTimeout(() => g.classList.remove("cc-pisada"), 420); }
       // ---- arrastrar con el ratón o el dedo ----
       function agarrar(e) {
@@ -9464,7 +9484,7 @@
         MU.agarre = { px: e.clientX, py: e.clientY, ox: e.clientX - MU.x, oy: e.clientY - MU.y, t: performance.now(), mov: false, lx: e.clientX, lt: performance.now() };
         const mover = (ev) => {
           const g = MU.agarre; if (!g) return;
-          if (!g.mov && Math.hypot(ev.clientX - g.px, ev.clientY - g.py) > 5) { g.mov = true; MU.modo = "arrastre"; m.classList.add("agarrada"); m.classList.remove("tumbada"); }
+          if (!g.mov && Math.hypot(ev.clientX - g.px, ev.clientY - g.py) > 5) { g.mov = true; reaccion(["¡Wiii! 🎢", "¡Bájame! 😆", "¡Vuelo!"]); MU.modo = "arrastre"; m.classList.add("agarrada"); m.classList.remove("tumbada"); }
           if (!g.mov) return;
           const now = performance.now(), vx = (ev.clientX - g.lx) / Math.max(8, now - g.lt) * 16; g.lx = ev.clientX; g.lt = now;
           MU.vx = vx; MU.x = ev.clientX - g.ox; MU.y = ev.clientY - g.oy + 4;
@@ -9541,7 +9561,7 @@
           const g = MU.ancla; if (g) { g.classList.remove("cc-sacude"); void g.offsetWidth; g.classList.add("cc-sacude"); setTimeout(() => g.classList.remove("cc-sacude"), 360); }
           const dir = Math.random() < 0.5 ? -1 : 1;
           MU.vx = dir * (2.6 + Math.random() * 2.2); MU.vy = -7.5; MU.vr = dir * (14 + Math.random() * 8);
-          caer(true); return;
+          reaccion(["¡Ay! 😵", "¡Uy!", "¡Oye! 😤", "Me mareé…"]); caer(true); return;
         }
         m.classList.remove("salta", "saluda"); void m.offsetWidth; m.classList.add("salta", "saluda");
         setTimeout(() => m.classList.remove("salta"), 560); setTimeout(() => m.classList.remove("saluda"), 1500);
@@ -9574,7 +9594,7 @@
       function puerta(abrir) { const c = casaEl(); if (c) c.classList.toggle("abierta", abrir); }
       function entrar() {
         if (MU.modo !== "suelo" || !cercaPuerta()) return; const h = huecoR(), m = MU.el;
-        MU.modo = "entrando"; MU.ancla = null; puerta(true);
+        MU.modo = "entrando"; MU.ancla = null; puerta(true); reaccion(["Voy a descansar un ratito 🏠", "¡Toc toc! Ya llegué", "Hasta luego 👋"]);
         caminarA(h.left + h.width / 2, () => {
           m.classList.add("entra");
           setTimeout(() => { m.classList.add("dentro"); m.classList.remove("entra"); MU.modo = "casa"; ponerNieve(0); puerta(false); const c = casaEl(); if (c) c.classList.add("dentro"); guardarEstado(); }, 380);
@@ -9586,7 +9606,7 @@
         setTimeout(() => {
           MU.modo = "suelo"; MU.ancla = c; MU.dx = h.left + h.width / 2 - c.getBoundingClientRect().left; seguir();
           m.classList.remove("dentro"); m.classList.add("entra"); void m.offsetWidth; m.classList.remove("entra");
-          caminarA(h.left - 40, () => { puerta(false); MU.lado = 1; pintar(); m.classList.add("saluda"); setTimeout(() => m.classList.remove("saluda"), 1500); guardarEstado(); });
+          caminarA(h.left - 40, () => { puerta(false); MU.lado = 1; pintar(); if (!HB.cola.length) reaccion(["¡Ya volví! 😄", "¿Me llamabas?", "¡Aquí estoy!"]); m.classList.add("saluda"); setTimeout(() => m.classList.remove("saluda"), 1500); guardarEstado(); });
         }, 260);
       }
       function tocarPuerta() {
@@ -9610,7 +9630,7 @@
       function sacudir() {
         const m = MU.el; if (!m || MU.nieve < .12) return;
         m.classList.remove("sacude"); void m.offsetWidth; m.classList.add("sacude");
-        copitos(MU.x, MU.y - 54, Math.round(5 + MU.nieve * 9)); ponerNieve(0);
+        copitos(MU.x, MU.y - 54, Math.round(5 + MU.nieve * 9)); ponerNieve(0); if (Math.random() < .5) reaccion(["¡Brrr, qué frío! ❄️", "¡Fuera nieve!"]);
         setTimeout(() => m.classList.remove("sacude"), 700);
       }
       function atrapar() {
@@ -9660,12 +9680,89 @@
         const dx = Math.max(-1, Math.min(1, (e.clientX - MU.x) / 160)), dy = Math.max(-1, Math.min(1, (e.clientY - (MU.y - 40)) / 160));
         m.style.setProperty("--ox", (dx * 0.9).toFixed(2) + "px"); m.style.setProperty("--oy", (dy * 0.7).toFixed(2) + "px");
       }
-      window.FEGMuneca = { sacudir, atrapar, lanzarBola, pasear, nieve: (v) => ponerNieve(v) };
+      // ---- La muñequita habla (globito encima de la cabeza) ----
+      const HB = { el: null, cola: [], t: 0, escribiendo: 0, ultima: 0 };
+      function nombreSaludo() {
+        if (!PERFIL) return "";
+        if (PERFIL.role === "contabilidad" || (PERFIL.permisos || {}).conta && PERFIL.role !== "admin") return "Nicky";
+        return String(PERFIL.full_name || "").trim().split(/\s+/)[0] || "";
+      }
+      function globo() {
+        if (HB.el) return HB.el;
+        const g = document.createElement("div"); g.className = "cc-dice"; g.setAttribute("role", "status"); g.setAttribute("aria-live", "polite");
+        g.addEventListener("click", (e) => { if (e.target.closest("button")) return; siguiente(true); });
+        document.body.appendChild(g); HB.el = g; return g;
+      }
+      function ubicarGlobo() {
+        const g = HB.el; if (!g || !g.classList.contains("on")) return;
+        const w = g.offsetWidth || 180, h = g.offsetHeight || 40;
+        let x = MU.x - w / 2, y = MU.y - 64 - h;
+        if (MU.modo === "casa") { const hr = huecoR(); if (hr) { x = hr.left + hr.width / 2 - w / 2; y = hr.top - 14 - h; } }
+        const xc = Math.max(8, Math.min(innerWidth - w - 8, x)); y = Math.max(8, y);
+        g.style.transform = `translate(${Math.round(xc)}px, ${Math.round(y)}px)`;
+        g.style.setProperty("--cola", Math.max(14, Math.min(w - 14, (MU.modo === "casa" && huecoR() ? huecoR().left + huecoR().width / 2 : MU.x) - xc)) + "px");
+      }
+      // decir("texto", { ms, botones: [[texto, fn]], prioridad })
+      function decir(txt, op) {
+        op = op || {};
+        if (!MU.el || MU.el.style.display === "none") return;
+        if (op.prioridad) HB.cola = [];
+        HB.cola.push({ txt, op });
+        if (!HB.el || !HB.el.classList.contains("on") || op.prioridad) siguiente();
+      }
+      function siguiente(clic) {
+        clearTimeout(HB.t); clearInterval(HB.escribiendo);
+        const g = globo(), m = HB.cola.shift();
+        if (!m) { g.classList.remove("on"); return; }
+        g.innerHTML = `<span class="tx"></span>${(m.op.botones || []).length ? `<span class="bt">${m.op.botones.map((b, i) => `<button type="button" data-i="${i}">${escapeHtml(b[0])}</button>`).join("")}</span>` : ""}`;
+        (m.op.botones || []).forEach((b, i) => g.querySelector(`button[data-i="${i}"]`).addEventListener("click", (e) => { e.stopPropagation(); HB.cola = []; g.classList.remove("on"); try { b[1](); } catch (x) { } }));
+        g.classList.add("on"); ubicarGlobo(); HB.ultima = Date.now();
+        const tx = g.querySelector(".tx"), txt = m.txt; let n = 0;
+        MU.el && MU.el.classList.add("habla");
+        HB.escribiendo = setInterval(() => { n += 2; tx.textContent = txt.slice(0, n); ubicarGlobo(); if (n >= txt.length) { clearInterval(HB.escribiendo); MU.el && MU.el.classList.remove("habla"); } }, 28);
+        HB.t = setTimeout(() => siguiente(), m.op.ms || Math.max(2600, txt.length * 70) + (m.op.botones ? 9000 : 0));
+      }
+      const pendCuenta = () => { try { return (typeof pendLista === "function" ? pendLista() : []).filter(x => !x.info).length; } catch (e) { return 0; } };
+      function saludar() {
+        const h = new Date().getHours(), nom = nombreSaludo(), dia = new Date().getDay();
+        const hola = `¡Hola${nom ? " " + nom : ""}! ${h < 12 ? "Buenos días ☀️" : h < 19 ? "Buenas tardes 🌤️" : "Buenas noches 🌙"}`;
+        decir(hola, { prioridad: true, ms: 2800 });
+        const n = pendCuenta();
+        decir(n ? `Tienes ${n} pendiente${n === 1 ? "" : "s"} 📋` : "No tienes pendientes. ¡Todo al día! ✨", { ms: 3000 });
+        try {
+          const ph = (CT.lista || []).filter(x => ctGrupo(x.data) === "hacer").length; if (ph) decir(`Hay ${ph} contrato${ph === 1 ? "" : "s"} por hacer ✍️`, { ms: 2800 });
+          const at = (CX.lista || []).filter(x => { const s = cxEstado(x); return s.atrasado; }).length; if (at) decir(`${at} expediente${at === 1 ? "" : "s"} de la Ley 57-07 sin avanzar ⏱️`, { ms: 3000 });
+        } catch (e) { }
+        if (dia === 5) decir("¡Ya es viernes! 🎉", { ms: 2200 });
+        if (document.body.classList.contains("feg-navidad")) decir("¡Feliz Navidad! 🎄", { ms: 2200 });
+        decir("¿Qué vas a trabajar hoy?", { botones: [["Contratos", () => { CONTA.vista = "contratos"; contaPintar(); }], ["Expedientes", () => { CONTA.vista = "exp"; contaPintar(); }], ["Presupuestos", () => { CONTA.vista = "presu"; contaPintar(); }], [`Pendientes${n ? " (" + n + ")" : ""}`, () => { const b = document.getElementById("fegPendBtn"); if (b) b.click(); }]] });
+      }
+      const AL_AZAR = ["¡Tú puedes! 💪", "Recuerda tomar agua 💧", "¡Vas muy bien!", "Un contrato a la vez 😉", "Respira hondo… ¡y a seguir!", "Me gusta trabajar contigo 💛", "¿Un cafecito? ☕"];
+      function frase() {
+        if (!MU.el || MU.el.style.display === "none" || document.hidden || (HB.el && HB.el.classList.contains("on")) || Date.now() - HB.ultima < 240000) return;
+        if (!["suelo", "globo", "piso"].includes(MU.modo)) return;
+        const h = new Date().getHours(), L = AL_AZAR.slice();
+        if (h >= 12 && h < 14) L.push("¿Ya almorzaste? 🍽️");
+        if (h >= 17) L.push("¡Buen trabajo hoy! Ya casi terminamos 🌅");
+        if (h < 10) L.push("¡Empecemos con todo! ☀️");
+        const n = pendCuenta(); if (n) L.push(`Te quedan ${n} pendiente${n === 1 ? "" : "s"}`);
+        if (document.body.classList.contains("feg-navidad")) L.push("¡Qué frío! ❄️", "¿Hacemos un muñeco de nieve? ⛄");
+        decir(L[Math.floor(Math.random() * L.length)]);
+      }
+      setInterval(frase, 60000);
+      const reaccion = (L) => { if (Math.random() < .6) decir(L[Math.floor(Math.random() * L.length)], { prioridad: true, ms: 1800 }); };
+      window.FEGMuneca = { sacudir, atrapar, lanzarBola, pasear, nieve: (v) => ponerNieve(v), decir, saludar };
       // Solo se ve en Contabilidad
       setInterval(() => {
         const v = document.getElementById("contaView"), ver = !!v && v.style.display !== "none";
         if (ver && !MU.el) { crear(); }
-        if (MU.el) { MU.el.style.display = ver ? "" : "none"; const c = casaEl(); if (c) c.style.display = ver ? "" : "none"; if (ver) seguir(); }
+        if (MU.el) { MU.el.style.display = ver ? "" : "none"; const c = casaEl(); if (c) c.style.display = ver ? "" : "none"; if (ver) seguir(); if (!ver && HB.el) HB.el.classList.remove("on"); }
+        if (ver && MU.el && !MU.vio) {
+          MU.vio = true; const hoy = new Date().toDateString(); let ya = ""; try { ya = sessionStorage.getItem("feg_mun_saludo") || ""; } catch (e) { }
+          if (ya !== hoy) { try { sessionStorage.setItem("feg_mun_saludo", hoy); } catch (e) { }
+            setTimeout(() => { if (MU.modo === "casa") { salir(); setTimeout(saludar, 1500); } else { MU.el.classList.add("saluda"); setTimeout(() => MU.el && MU.el.classList.remove("saluda"), 1500); saludar(); } }, 1600); }
+        }
+        if (!ver) MU.vio = false;
       }, 400);
     })();
     // ---- Tooltip flotante del CRM (motivo de la pérdida, datos de las gráficas) ----
@@ -13343,7 +13440,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-munequita-nieve";
+    const APP_VER = "2026-12-15-munequita-habla";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
