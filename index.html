@@ -2024,6 +2024,24 @@
     html[data-tema="oscuro"] .cx-fila b, html[data-tema="oscuro"] .cx-etapa-cab b { color: #ececea; } html[data-tema="oscuro"] .cx-pasos-et span { background: #262626; }
     /* ===== Contabilidad · Expedientes Ley 57-07 ===== */
     body.cx-ancho main { max-width: none !important; } body.cx-ancho #contaView { max-width: none; }
+    /* Resumen de expedientes: pendientes · sometidos · finalizados (tonos suaves) */
+    .cx-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 12px; }
+    .cx-g { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic tt n" "ic d n"; align-items: center; column-gap: 10px; padding: 9px 14px; border-radius: 12px;
+      --tx: #b98a3e; --bg: #fdf9f1; background: rgb(255 255 255 / .7); border: 1px solid rgb(15 23 42 / .06); transition: transform .16s cubic-bezier(.23,1,.32,1), background-color .2s ease-out, border-color .2s ease-out; }
+    .cx-g.g-som { --tx: #6f88b3; --bg: #f5f8fc; } .cx-g.g-fin { --tx: #6e9f84; --bg: #f4f9f6; }
+    .cx-g .ic { grid-area: ic; width: 8px; height: 8px; border-radius: 50%; background: var(--tx); opacity: .75; } .cx-g .ic svg { display: none; }
+    .cx-g .tt { grid-area: tt; font-size: 12.5px; font-weight: 600; color: #475569; line-height: 1.25; }
+    .cx-g b { grid-area: n; font-family: Inter, sans-serif; font-size: 17px; font-weight: 600; line-height: 1; color: var(--tx); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cx-g small { grid-area: d; font-size: 11px; line-height: 1.35; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .cx-g em { display: none; }
+    .cx-g.atr b::after { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #e0a08f; margin-left: 4px; vertical-align: super; }
+    .cx-g.on { background: var(--bg); border-color: color-mix(in srgb, var(--tx) 30%, transparent); } .cx-g.on .tt { color: color-mix(in srgb, var(--tx) 80%, #1f2937); }
+    .cx-g:active { transform: scale(.97); } .cx-g:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .cx-g:hover { background: var(--bg); border-color: color-mix(in srgb, var(--tx) 20%, transparent); } }
+    @media (max-width: 640px) { .cx-g3 { gap: 6px; } .cx-g { padding: 7px 9px; grid-template-columns: 1fr auto; grid-template-areas: "tt n"; } .cx-g small { display: none; } .cx-g { grid-template-columns: auto 1fr auto; grid-template-areas: "ic tt n"; column-gap: 7px; } .cx-g b { font-size: 16px; } .cx-g .tt { font-size: 11.5px; } }
+    @media (prefers-reduced-motion: reduce) { .cx-g { transition: none; } .cx-g:active { transform: none; } }
+    html[data-tema="oscuro"] .cx-g { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .07); --bg: rgb(224 178 92 / .08); --tx: #d9b27a; } html[data-tema="oscuro"] .cx-g.g-som { --bg: rgb(147 176 224 / .08); --tx: #9db3d9; } html[data-tema="oscuro"] .cx-g.g-fin { --bg: rgb(140 199 165 / .08); --tx: #9cc8ae; } html[data-tema="oscuro"] .cx-g .tt { color: #c9c9c4; } html[data-tema="oscuro"] .cx-g small { color: #8a8a85; }
+    html[data-tema="oscuro"] .cx-g b { color: #ececea; } html[data-tema="oscuro"] .cx-g small { color: #a8a8a3; } html[data-tema="oscuro"] .cx-g .ic { background: color-mix(in srgb, var(--tx) 16%, #1e1e1e); } 
     .cx-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
     .cx-tile { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 13px 14px 12px; border-radius: 14px; background: #fff; border: 1px solid rgb(15 23 42 / .07); box-shadow: inset 3px 0 0 var(--c); transition: transform .15s ease-out, box-shadow .15s ease-out, border-color .15s ease-out; }
     .cx-tile b { font-family: Montserrat, Inter, sans-serif; font-size: 24px; font-weight: 800; color: #1e293b; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -7588,7 +7606,7 @@
       if (!CONTA.vista) {
         const nC = L ? contaGrupos(L).length : 0;
         const nE = (CX.lista || []).length, nSi = (CX.lista || []).filter(x => (x.data || {}).ley === "si").length;
-        box.innerHTML = `<h3 class="conta-sec-t">Panel de proyectos</h3>${cxPanelHtml()}<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada" style="margin-top:18px">
+        box.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-cascada">
           <button type="button" class="feg-opcion group" onclick="CONTA.vista='exp';CX.f.cat='';contaPintar();window.scrollTo({top:0})">
             <span class="feg-opcion-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13 2 2 4-4"/></svg></span>
             <span class="feg-opcion-titulo">Expedientes · Ley 57-07</span>
@@ -7799,7 +7817,7 @@
     // 📄 CONTABILIDAD · EXPEDIENTES LEY 57-07: registro del proyecto, documentos CNE, resolución, Hacienda y DGII
     // Cada cliente del CRM que llega a Elaboración de contrato abre su expediente (lo hace la base de datos).
     // =========================================================================
-    const CX = { lista: null, error: null, cfg: null, vista: "lista", etapa: "", sub: "", sel: null, f: { q: "", resp: "", col: "", cat: "", desde: "", hasta: "" }, abiertos: new Set(), cargado: 0 };
+    const CX = { lista: null, error: null, cfg: null, vista: "lista", etapa: "", sub: "", grupo: "", sel: null, f: { q: "", resp: "", col: "", cat: "", desde: "", hasta: "" }, abiertos: new Set(), cargado: 0 };
     const CX_DOCS_DEF = [
       { k: "form", t: "Formulario de solicitud de exención del ITBIS", d: "Formulario de Exención del ITBIS en Compras Locales, completado en computadora, impreso y firmado por el solicitante y su representante (si lo tiene). Si se deposita en Recepción, anexar una fotocopia adicional para que la CNE la selle como recibida." },
       { k: "ident", t: "Cédula / RNC del solicitante", d: "Persona física: fotocopia de la cédula de identidad y electoral. Persona jurídica: fotocopia del RNC y del Registro Mercantil vigente." },
@@ -7937,10 +7955,33 @@
       if (CX.lista === null) return `<div class="crm-st-vacio">Cargando expedientes…</div>`;
       return `<div class="cx-panel">${cxCats().map(([k, t, L, c]) => `<button type="button" class="cx-tile" style="--c:${c}" onclick="cxVerCat('${k}')"><b>${L.length}</b><span>${t}</span></button>`).join("")}</div>`;
     }
+    // Tres grupos: pendientes, sometidos y finalizados
+    const CX_GRUPOS = [
+      { k: "pend", t: "Pendientes", d: "Por decidir o reuniendo documentos", cols: ["decision", "docs", "deposito"] },
+      { k: "som", t: "Sometidos", d: "En la CNE, Hacienda o la DGII", cols: ["cne", "obs", "hacienda", "iguala"] },
+      { k: "fin", t: "Finalizados", d: "Autorizados o con facturación regular", cols: ["autorizado", "regular"] }
+    ];
+    const cxGrupoDe = (col) => (CX_GRUPOS.find(g => g.cols.includes(col)) || CX_GRUPOS[0]).k;
+    function cxPanel3(L) {
+      const ic = { pend: '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>', som: '<path d="M4 12h12"/><path d="m12 6 6 6-6 6"/><path d="M20 5v14"/>', fin: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>' };
+      return `<div class="cx-g3" role="group" aria-label="Resumen de expedientes">${CX_GRUPOS.map(g => {
+        const R = L.filter(r => g.cols.includes(r.s.col)), atr = R.filter(r => r.s.atrasado).length;
+        const det = g.cols.map(k => [k, R.filter(r => r.s.col === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${CX_COL[k].n}`).join(" · ");
+        return `<button type="button" class="cx-g g-${g.k}${CX.grupo === g.k ? " on" : ""}${atr ? " atr" : ""}" title="${g.t}: ${R.length}${atr ? ` · ${atr} sin avanzar` : ""}" aria-pressed="${CX.grupo === g.k}" onclick="cxGrupo('${g.k}')">
+          <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic[g.k]}</svg></span>
+          <span class="tt">${g.t}</span><b>${R.length}</b>
+          <small>${det || g.d}</small>${atr ? `<em title="${atr} sin avanzar">⏱ ${atr}<span> sin avanzar</span></em>` : ""}</button>`; }).join("")}</div>`;
+    }
+    function cxGrupo(k) {
+      if (CX.vista === "tabla") CX.grupo = CX.grupo === k ? "" : k;
+      else { CX.grupo = k; const g = CX_GRUPOS.find(x => x.k === k), L = cxFiltrados(); CX.etapa = (g.cols.find(c => L.some(r => r.s.col === c)) || g.cols[0]); CX.sub = ""; }
+      cxPintarLista();
+    }
     function cxVerCat(k) { CX.f = { q: "", resp: "", col: "", cat: k === "todos" ? "" : k, desde: "", hasta: "" }; CX.vista = "tabla"; CONTA.vista = "exp"; contaPintar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     // ---- Lista: columnas (como el CRM) o tabla ----
     function cxFiltrados() {
       let L = (CX.lista || []).map(x => ({ x, s: cxEstado(x) }));
+      if (CX.grupo && CX.vista === "tabla") { const g = CX_GRUPOS.find(x => x.k === CX.grupo); if (g) L = L.filter(r => g.cols.includes(r.s.col)); }
       if (CX.f.cat && CX.vista === "tabla") { const c = cxCats().find(c => c[0] === CX.f.cat); const ids = new Set((c ? c[2] : []).map(r => r.x.id)); L = L.filter(r => ids.has(r.x.id)); }
       const t = crmNorm(CX.f.q || "");
       if (t) L = L.filter(r => { const n = cxNombre(r.x); return crmNorm([n.proyecto, n.cliente, (r.x.data.cli || {}).empresa, (r.x.data.ficha || {}).doc].join(" ")).includes(t); });
@@ -7970,11 +8011,13 @@
           <span style="flex:1"></span>
           <button type="button" class="crm-btn chico" onclick="cxExcel()">⤓ Excel</button><button type="button" class="crm-btn chico" onclick="cxPdfTabla()">⤓ PDF</button>
           ${cxPuede("config") ? `<button type="button" class="crm-btn chico" onclick="cxConfig()">⚙ Requisitos</button>` : ""}</div>
-        <h3 class="conta-sec-t">Expedientes · Ley 57-07</h3>${barra}<div id="cxLista"></div>`;
+        <h3 class="conta-sec-t">Expedientes · Ley 57-07</h3><div id="cxPanel3"></div>${barra}<div id="cxLista"></div>`;
     }
     function cxPintarLista() {
       const box = document.getElementById("cxLista"); if (!box) return;
-      const L = cxFiltrados();
+      let L = cxFiltrados();
+      if (CX.vista !== "tabla") { if (!CX.grupo) CX.grupo = cxGrupoDe(CX.etapa && CX_COL[CX.etapa] ? CX.etapa : ((CX_COLS.find(([k]) => L.some(r => r.s.col === k)) || CX_COLS[0])[0])); }
+      const pn = document.getElementById("cxPanel3"); if (pn) pn.innerHTML = (CX.lista || []).length ? cxPanel3(CX.vista === "tabla" ? (() => { const g = CX.grupo; CX.grupo = ""; const T = cxFiltrados(); CX.grupo = g; return T; })() : L) : "";
       document.querySelectorAll(".cx-modos button").forEach((b, i) => b.classList.toggle("on", (i === 0) === (CX.vista !== "tabla")));
       document.body.classList.toggle("cx-lista", CX.vista !== "tabla");
       const barra = document.querySelector("#contaCuerpo .cx-barra select:nth-of-type(2)"); if (barra) barra.parentNode && (barra.hidden = CX.vista !== "tabla");
@@ -7988,8 +8031,9 @@
       }
       // Por etapas, como la lista del CRM: arriba el panel de lo que falta en esa etapa; abajo la fila de etapas
       const cnt = (k) => L.filter(r => r.s.col === k).length;
-      if (!CX.etapa || !CX_COL[CX.etapa]) CX.etapa = (CX_COLS.find(([k]) => cnt(k)) || CX_COLS[1])[0];
-      const col = CX_COL[CX.etapa], P = cxPanelEtapa(CX.etapa, L.filter(r => r.s.col === CX.etapa));
+      const G = CX_GRUPOS.find(g => g.k === CX.grupo) || CX_GRUPOS[0], COLS = CX_COLS.filter(([k]) => G.cols.includes(k));
+      if (!G.cols.includes(CX.etapa)) CX.etapa = (COLS.find(([k]) => cnt(k)) || COLS[0])[0];
+      const col = CX_COL[CX.etapa], P = [];
       if (CX.sub && !P.some(t => t.k === CX.sub)) CX.sub = "";
       const tSel = P.find(t => t.k === CX.sub);
       const filas = L.filter(r => r.s.col === CX.etapa && (!tSel || tSel.f(r))).sort((a, b) => (b.s.sem === "rojo") - (a.s.sem === "rojo") || b.s.dias - a.s.dias);
@@ -8003,7 +8047,7 @@
             <span class="av">${s.pct != null ? `<span class="cx-bar"><i style="width:${s.pct}%"></i></span><small>${s.pct}%</small>` : `<small>—</small>`}</span>
             <span class="rs"><small>Responsable</small><b>${cxE(f.responsable || "Sin asignar")}</b></span>
             <span class="dd${s.atrasado ? " tarde" : ""}">${s.atrasado ? `⏱ ${s.dias} d` : cxFecha(x.data.mod || x.actualizado)}</span></button>`; }).join("") || `<div class="crm-vacio">${tSel ? "Ningún proyecto en este grupo." : "No hay proyectos en esta etapa."}</div>`}</div>
-        <nav class="cx-etapas" id="cxEtapasNueva" aria-label="Etapas">${CX_COLS.map(([k, n, c]) => `<button type="button" class="${CX.etapa === k ? "on" : ""}" style="--c:${c}" onclick="CX.etapa='${k}';CX.sub='';cxPintarLista();window.scrollTo({top:0,behavior:'smooth'})"><span class="pt"></span>${n}<i>${cnt(k)}</i></button>`).join("")}</nav>`;
+        <nav class="cx-etapas" id="cxEtapasNueva" aria-label="Etapas">${COLS.map(([k, n, c]) => `<button type="button" class="${CX.etapa === k ? "on" : ""}" style="--c:${c}" onclick="CX.etapa='${k}';CX.sub='';cxPintarLista();window.scrollTo({top:0,behavior:'smooth'})"><span class="pt"></span>${n}<i>${cnt(k)}</i></button>`).join("")}</nav>`;
       cxFijarEtapas();
     }
     // Barra de etapas del expediente: en verde las que ya pasó, resaltada en la que está
@@ -11883,7 +11927,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-contabilidad-etapas";
+    const APP_VER = "2026-12-15-conta-tres-grupos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
