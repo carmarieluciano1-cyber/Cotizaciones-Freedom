@@ -2210,7 +2210,7 @@
     .ct-lista2 { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
     .ct-fila { grid-template-columns: auto auto minmax(0, 2fr) minmax(0, 1.1fr) 92px !important; } .ct-fila.sel { border-color: color-mix(in srgb, var(--c) 45%, transparent) !important; background: color-mix(in srgb, var(--c) 6%, #fff) !important; }
     .ct-fila .av { display: flex; align-items: center; gap: 6px; } .ct-fila .av .cx-bar { width: 48px; }
-    .ct-lado { position: sticky; top: 76px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .07); padding: 16px; max-height: calc(100vh - 96px); overflow: auto; }
+    .ct-lado { position: sticky; top: 76px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .07); padding: 16px; max-height: calc(100vh - 240px); overflow: auto; }
     .ct-lado-vacio { font-size: 12.5px; color: #8b8b93; text-align: center; padding: 30px 10px; }
     .ct-lado-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .ct-lado-cab b { display: block; font-size: 14.5px; color: #27272a; } .ct-lado-cab small { font-size: 11.5px; color: #8b8b93; }
     .ct-abrir { width: 100%; justify-content: center; margin-bottom: 4px; }
@@ -2244,6 +2244,17 @@
     .ct-ftabla td.vacio { color: #d4d4d0; } .ct-ftabla td button { display: inline-block; margin-left: 4px; font-size: 10.5px; font-weight: 700; color: #b45309; padding: 0 5px; border-radius: 6px; } @media (hover: hover) and (pointer: fine) { .ct-ftabla td button:hover { background: #fff4d6; } }
     .ct-lado .ct-ftabla table { font-size: 11px; } .ct-lado .ct-ftabla th, .ct-lado .ct-ftabla td { padding: 5px 6px; }
     html[data-tema="oscuro"] .ct-ftabla { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .ct-ftabla thead th { background: #232323; } html[data-tema="oscuro"] .ct-ftabla td span { color: #d4d4d0; } html[data-tema="oscuro"] .ct-ftabla td.ok { background: rgb(127 184 148 / .1); } html[data-tema="oscuro"] .ct-ftabla td.ced, html[data-tema="oscuro"] .ct-ftabla thead th.ced { background: rgb(255 171 0 / .07); }
+    .ct-tgrupo { margin-bottom: 8px; } .ct-tgrupo summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 7px; padding: 6px 2px; } .ct-tgrupo summary::-webkit-details-marker { display: none; }
+    .ct-tgrupo summary b { font-size: 12.5px; color: #3f3f46; } .ct-tgrupo summary i { font-style: normal; font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: rgb(15 23 42 / .06); color: #52525b; } .ct-tgrupo summary small { font-size: 11px; color: #a1a1aa; }
+    .ct-tareas { display: flex; flex-direction: column; gap: 6px; }
+    .ct-tarea { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: #fafaf9; border: 1px solid rgb(15 23 42 / .06); transition: border-color .15s ease-out, background-color .15s ease-out, transform .12s ease-out; }
+    .ct-tarea:active { transform: scale(.98); } .ct-tarea.sel { border-color: rgb(255 171 0 / .5); background: #fffcf4; }
+    @media (hover: hover) and (pointer: fine) { .ct-tarea:hover { border-color: rgb(15 23 42 / .14); background: #fff; } }
+    .ct-tarea .top { display: flex; align-items: center; gap: 5px; } .ct-tarea .top em, .ct-est-sol { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+    .ct-tarea .top em.ok { --c: #3f7a5c; } .ct-tarea .top small { margin-left: auto; font-size: 10.5px; color: #a1a1aa; }
+    .ct-tarea b { font-size: 13px; color: #27272a; } .ct-tarea .sub { font-size: 11.5px; color: #8b8b93; }
+    .ct-tarea .pie { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #71717a; margin-top: 2px; } .ct-tarea .pie .av { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 8.5px; font-weight: 700; background: #fff4d6; color: #8a5a00; }
+    html[data-tema="oscuro"] .ct-tarea { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .07); } html[data-tema="oscuro"] .ct-tarea b, html[data-tema="oscuro"] .ct-tgrupo summary b { color: #e7e7e3; }
     .ct-pick { width: min(640px, 94vw); } .ct-pick-l { display: flex; flex-direction: column; gap: 8px; max-height: 56vh; overflow: auto; margin: 10px 0; }
     .ct-pick-q { padding: 10px 12px; border-radius: 12px; border: 1px solid rgb(15 23 42 / .07); background: #fff; } .ct-pick-q .h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 7px; } .ct-pick-q .h small { font-size: 11.5px; color: #8b8b93; }
     .ct-pick-q .ops { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -7838,7 +7849,7 @@
       const v = document.getElementById("contaView"); v.style.display = ""; animarEntrada(v);
       document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
       window.scrollTo({ top: 0 }); sisMostrar("conta");
-      contaPintar(); await Promise.all([contaCargar(), cxCargar(true), ctCargar(true)]); contaPintar();
+      contaPintar(); await Promise.all([contaCargar(), cxCargar(true), ctCargar(true), ctsCargar(true)]); contaPintar();
     }
     async function contaCargar(manual) {
       if (!cloudOn() || !SESION) { CONTA.lista = []; return; }
@@ -9063,6 +9074,73 @@
       ctHist(x.data, `${(CT_CAMPOS.find(c => c[0] === campo) || [])[1]}: se usó el dato de ${s.n}`); ctGuardar(x);
       if (CONTA.vista === "contrato") ctPintarEditor(); else ctPintarLado();
     }
+    // ---- Datos de sometimiento (las tareas que llenan los vendedores), igual que en Sometimientos ----
+    const CTS = { lista: null, cargando: false, abiertos: new Set(["rev", "trab", "falta"]) };
+    const CTS_EST = { enviado: ["Enviado", "#b98a3e"], recibido: ["Recibido", "#6f88b3"], proceso: ["En proceso", "#6f88b3"], falta: ["Falta información", "#c2704f"], sometido: ["Sometido", "#6e9f84"], aprobado: ["Aprobado", "#3f7a5c"] };
+    async function ctsCargar(forzar) {
+      if ((CTS.lista && !forzar) || CTS.cargando || !cloudOn() || !SESION) { if (!cloudOn()) CTS.lista = CTS.lista || []; return; }
+      CTS.cargando = true;
+      try { CTS.lista = (await cloudFetch("solicitudes_som?select=id,creado_nombre,estado,nota,som_id,data,creado,actualizado&order=actualizado.desc") || []).filter(r => r.data && !r.data.borrador); CTS.error = null; }
+      catch (e) { CTS.lista = []; CTS.error = "sin acceso"; }
+      CTS.cargando = false; if (CONTA.vista === "contratos") ctPintarLado();
+    }
+    const ctsDir = (u) => [u.calle, u.sector, u.municipio, u.provincia].map(z => String(z || "").trim()).filter(Boolean).join(", ");
+    // El contrato que ya se hizo con estos datos (enlazado, o por el nombre / la cédula)
+    function ctsContrato(r) {
+      const c = (r.data || {}).cliente || {}, ced = String(c.cedula || "").replace(/\D/g, "");
+      return (CT.lista || []).find(x => x.data.solId === r.id) || (CT.lista || []).find(x => x.data.cliente && ((ced.length >= 9 && String(x.data.cliente.cedula || "").replace(/\D/g, "") === ced) || ctParecido(x.data.cliente.nombre || "", c.nombre || "") >= .66));
+    }
+    const ctsHace = (t) => { if (!t) return ""; const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 60 ? `hace ${Math.max(1, m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
+    function ctsTarjeta(r) {
+      const d = r.data, c = d.cliente || {}, u = d.ubicacion || {}, e = CTS_EST[r.estado] || ["Sin estado", "#a1a1aa"], k = ctsContrato(r);
+      return `<button type="button" class="ct-tarea${CT.lado === "sol:" + r.id ? " sel" : ""}" onclick="CT.lado='sol:${ctE(r.id)}';ctPintarLado()">
+        <span class="top"><em style="--c:${e[1]}">${ctE(e[0])}</em>${k ? `<em class="ok">Con contrato</em>` : ""}<small>${ctE(ctsHace(r.actualizado || d.enviado || r.creado))}</small></span>
+        <b>${ctE(String(c.nombre || "Sin nombre").trim())}</b>
+        <small class="sub">${d.nic ? "NIC " + ctE(d.nic) : "Sin NIC"}${u.municipio ? " · " + ctE(u.municipio) : ""}${c.cedula ? " · " + ctE(c.cedula) : ""}</small>
+        <span class="pie"><span class="av">${ctE(crmIni(r.creado_nombre || "?"))}</span>${ctE(r.creado_nombre || "—")}</span></button>`;
+    }
+    function ctsColumnaHtml() {
+      if (CTS.lista === null) { ctsCargar(); return `<div class="ct-lado-vacio">Cargando datos de sometimiento…</div>`; }
+      const cab = `<div class="ct-lado-cab"><div><b>Datos de sometimiento</b><small>Lo que envían los vendedores. Haz el contrato con estos datos.</small></div></div>`;
+      if (CTS.error) return cab + `<p class="ct-nota">Tu usuario no tiene acceso a los datos de Sometimientos. Pídele a un administrador el permiso de ver Sometimientos.</p>`;
+      if (!CTS.lista.length) return cab + `<p class="ct-nota">Cuando un vendedor envíe los datos de un cliente, aparecen aquí como tareas.</p>`;
+      const G = [["rev", "Por revisar", "Llegaron de los vendedores", ["enviado", "recibido"]], ["trab", "En trabajo", "Ya tienen sometimiento", ["proceso"]], ["falta", "Esperando al vendedor", "Se le pidió información", ["falta"]], ["fin", "Terminadas", "Sometidas o aprobadas", ["sometido", "aprobado"]]];
+      return cab + G.map(([gk, t, sub, est]) => { const L = CTS.lista.filter(r => est.includes(r.estado)); if (!L.length) return "";
+        return `<details class="ct-tgrupo"${CTS.abiertos.has(gk) ? " open" : ""} ontoggle="this.open?CTS.abiertos.add('${gk}'):CTS.abiertos.delete('${gk}')"><summary><b>${t}</b><i>${L.length}</i><small>${sub}</small></summary><div class="ct-tareas">${L.map(ctsTarjeta).join("")}</div></details>`; }).join("");
+    }
+    function ctsDetalleHtml(r) {
+      const d = r.data, c = d.cliente || {}, u = d.ubicacion || {}, e = CTS_EST[r.estado] || ["Sin estado", "#a1a1aa"], k = ctsContrato(r);
+      const dato = (t, v) => `<div class="ct-dato"><span>${t}</span><b>${v ? ctE(v) : `<i>—</i>`}</b></div>`;
+      return `<div class="ct-lado-cab"><button type="button" class="crm-btn chico" onclick="CT.lado='tareas';ctPintarLado()">← Datos de sometimiento</button></div>
+        <div class="ct-lado-cab"><span class="crm-av">${ctE(crmIni(c.nombre || "?"))}</span><div><b>${ctE(String(c.nombre || "Sin nombre").trim())}</b><small>Enviado por ${ctE(r.creado_nombre || "—")} · <em class="ct-est-sol" style="--c:${e[1]}">${ctE(e[0])}</em></small></div></div>
+        ${k ? `<button type="button" class="crm-btn pri ct-abrir" onclick="ctAbrir('${ctE(k.id)}')">Abrir el contrato →</button>`
+          : ctPuede() ? `<button type="button" class="crm-btn pri ct-abrir" onclick="ctsHacer('${ctE(r.id)}')">Hacer el contrato con estos datos →</button>` : ""}
+        <p class="ct-sub">Datos del cliente</p><div class="ct-datos">
+          ${dato("Nombre", String(c.nombre || "").trim())}${dato("Cédula", c.cedula)}${dato("Celular", c.celular || d.numeroCliente)}${dato("Correo", c.email)}
+          ${dato("Dirección", ctsDir(u))}${u.mapa ? `<div class="ct-dato"><span>Mapa</span><b><a class="crm-lnk" href="${ctE(u.mapa)}" target="_blank" rel="noopener">Abrir ubicación ↗</a></b></div>` : ""}
+          ${dato("NIC", d.nic)}${dato("Programa", d.programa === "neta" ? "Medición neta" : d.programa ? "Inyección cero" : "")}${r.nota ? dato("Nota", r.nota) : ""}</div>`;
+    }
+    // Hacer el contrato desde los datos de sometimiento: se busca la propuesta del cliente y se llena con estos datos
+    function ctsHacer(id) {
+      const r = (CTS.lista || []).find(z => z.id === id); if (!r || !ctPuede()) return;
+      const nom = String((r.data.cliente || {}).nombre || "").trim();
+      // si el cliente ya está en la lista (llegó del CRM), se usa esa fila para no repetirlo
+      const fila = (CT.lista || []).find(x => !x.data.cliente && ctParecido(ctNombre(x.data), nom) >= .66);
+      CT.paraSol = id; CT.para = fila ? fila.id : null;
+      ctElegir(nom);
+      const q = document.getElementById("ctPickQ"), pal = ctPal(nom); if (q && !document.querySelector("#ctPickL .ct-op")) { q.value = pal[0] || ""; ctPickPintar(); }
+    }
+    // Pone en el contrato los datos que llenó el vendedor (la cédula, cuando se lea, manda sobre todo)
+    function ctsAplicar(dd, r) {
+      const d = r.data, c = d.cliente || {}, u = d.ubicacion || {}, cli = dd.cliente, p = [];
+      const pon = (o, k, v, n) => { v = String(v || "").trim(); if (!v) return; if (String(o[k] || "").trim() === v) return; o[k] = v; p.push(n); };
+      if (cli.persona !== "juridica") pon(cli, "nombre", String(c.nombre || "").toUpperCase(), "nombre");
+      if (/^\d{3}-?\d{7}-?\d$/.test(String(c.cedula || "").trim())) pon(cli, "cedula", c.cedula, "cédula");
+      pon(cli, "telefono", c.celular || d.numeroCliente, "teléfono"); pon(cli, "correo", c.email, "correo");
+      const dir = ctsDir(u); pon(cli, "domicilio", dir, "domicilio"); pon(dd.proyecto || (dd.proyecto = {}), "ubicacion", dir, "ubicación"); pon(cli, "nic", d.nic, "NIC");
+      dd.solId = r.id; ctHist(dd, `Datos tomados de los datos de sometimiento (${r.creado_nombre || "vendedor"}): ${p.join(", ") || "sin cambios"}`);
+      return p;
+    }
     // ---- Lista de contratos: los clientes en "Elaboración de contrato" aparecen solos ----
     function ctNombre(d) { const c = d.cliente, k = d.crm || {}; if (c) return c.persona === "juridica" && c.empresa ? c.empresa : (c.nombre || k.nombre || "(sin nombre)"); return k.empresa && crmNorm(k.empresa) !== crmNorm(k.nombre || "") ? k.empresa : (k.titular || k.nombre || "(sin nombre)"); }
     const ctGrupo = (d) => d.estado === "firmado" ? "fir" : d.estado === "porhacer" || !d.cliente ? "hacer" : "proc";
@@ -9091,7 +9169,6 @@
       const n = { hacer: 0, proc: 0, fir: 0 }; L.forEach(x => n[ctGrupo(x.data)]++);
       const tile = (k, cls, t) => `<button type="button" class="cx-g ${cls}${CT.grupo === k ? " on" : ""}" aria-pressed="${CT.grupo === k}" onclick="CT.grupo=CT.grupo==='${k}'?'':'${k}';contaPintar()"><span class="ic" aria-hidden="true"></span><span class="tt">${t}</span><b>${n[k]}</b><small></small></button>`;
       return `<div class="cx-top"><button type="button" class="crm-btn chico conta-atras" onclick="CONTA.vista=null;contaPintar()">← Contabilidad</button><span style="flex:1"></span>
-          <button type="button" class="crm-btn chico" onclick="CTF.todos=!CTF.todos;ctPintarLado();if(window.matchMedia('(max-width: 1100px)').matches){const l=document.getElementById('ctLado');if(l)l.scrollIntoView({behavior:'smooth'})}">📇 Datos de clientes</button>
           ${ctPuede() ? `<button type="button" class="crm-btn chico pri ct-nuevo-btn" onclick="ctElegir()">+ Nuevo contrato</button>` : ""}</div>
         <h3 class="conta-sec-t">Contratos</h3>
         ${CT.error === "falta" ? `<div class="crm-st-vacio ct-aviso">Falta instalar los contratos en Supabase (código <b>conta_contratos.sql</b>). Mientras tanto se guardan solo en este equipo y no llegan los clientes del CRM.</div>` : ""}
@@ -9102,23 +9179,24 @@
     function ctPintarFilas() {
       const b = document.getElementById("ctFilas"); if (!b) return;
       const F = ctFiltrados().sort((a, z) => ["hacer", "proc", "fir"].indexOf(ctGrupo(a.data)) - ["hacer", "proc", "fir"].indexOf(ctGrupo(z.data)) || String(z.data.mod || "").localeCompare(String(a.data.mod || "")));
-      if (!F.some(x => x.id === CT.ver)) CT.ver = F[0] ? F[0].id : null;
+      if (!F.some(x => x.id === CT.ver)) CT.ver = null;
       b.innerHTML = !(CT.lista || []).length ? `<div class="crm-st-vacio">Todavía no hay contratos. Los clientes aparecen solos cuando llegan a <b>Elaboración de contrato</b> en el CRM, o toca <b>+ Nuevo contrato</b>.</div>`
         : F.map(x => { const d = x.data, g = ctGrupo(d), K = ctCheck(d), fl = ctFaltanDe(d);
           const est = g === "fir" ? `Firmado${d.firmado ? " · " + ctFechaCorta(d.firmado) : ""}` : g === "hacer" ? "Por hacer" : fl.length ? "En proceso · faltan datos" : "En proceso";
-          return `<button type="button" class="cx-fila ct-fila${CT.ver === x.id ? " sel" : ""}" style="--c:${g === "fir" ? "#6e9f84" : g === "hacer" ? "#b98a3e" : "#6f88b3"}" onclick="ctVer('${ctE(x.id)}')"><i class="cx-sem ${g === "fir" ? "verde" : fl.length ? "rojo" : "amarillo"}"></i><span class="crm-av sm">${ctE(crmIni(ctNombre(d)))}</span>
+          return `<button type="button" class="cx-fila ct-fila${CT.ver === x.id && CT.lado === "contrato" ? " sel" : ""}" style="--c:${g === "fir" ? "#6e9f84" : g === "hacer" ? "#b98a3e" : "#6f88b3"}" onclick="ctVer('${ctE(x.id)}')"><i class="cx-sem ${g === "fir" ? "verde" : fl.length ? "rojo" : "amarillo"}"></i><span class="crm-av sm">${ctE(crmIni(ctNombre(d)))}</span>
             <span class="tx"><b>${ctE(ctNombre(d))}</b><small>${fl.length ? `Falta: ${ctE(fl.slice(0, 3).join(", "))}${fl.length > 3 ? ` y ${fl.length - 3} más` : ""}` : ctE([d.numero, d.opcion].filter(Boolean).join(" · ") || "Datos completos")}</small></span>
             <span class="est"><small>${d.crm && d.crm.etapa && CRM_ET[d.crm.etapa] ? "CRM: " + ctE(CRM_ET[d.crm.etapa].n) : "Estado"}</small><b>${ctE(est)}</b></span>
             <span class="av"><span class="cx-bar"><i style="width:${K.pct}%"></i></span><small>${K.n}/${K.tot}</small></span></button>`; }).join("") || `<div class="crm-vacio">Ningún contrato coincide.</div>`;
       ctPintarLado();
     }
-    function ctVer(id) { CT.ver = id; CTF.todos = false; document.querySelectorAll("#ctFilas .ct-fila").forEach(b => b.classList.toggle("sel", b.getAttribute("onclick").includes(`'${id}'`))); ctPintarLado(); if (window.matchMedia("(max-width: 1100px)").matches) { const l = document.getElementById("ctLado"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+    function ctVer(id) { CT.ver = id; CTF.todos = false; CT.lado = "contrato"; document.querySelectorAll("#ctFilas .ct-fila").forEach(b => b.classList.toggle("sel", b.getAttribute("onclick").includes(`'${id}'`))); ctPintarLado(); if (window.matchMedia("(max-width: 1100px)").matches) { const l = document.getElementById("ctLado"); if (l) l.scrollIntoView({ behavior: "smooth", block: "start" }); } }
     function ctPintarLado() {
       const box = document.getElementById("ctLado"); if (!box) return;
       ctFuentesCargar();
-      if (CTF.todos) { box.innerHTML = ctTodosHtml(); return; }
+      if (!CT.lado || CT.lado === "tareas") { box.innerHTML = ctsColumnaHtml(); return; }
+      if (CT.lado.startsWith("sol:")) { const r = (CTS.lista || []).find(z => "sol:" + z.id === CT.lado); if (r) { box.innerHTML = ctsDetalleHtml(r); return; } CT.lado = "tareas"; box.innerHTML = ctsColumnaHtml(); return; }
       const x = (CT.lista || []).find(r => r.id === CT.ver);
-      if (!x) { box.innerHTML = `<div class="ct-lado-vacio">Elige un cliente para ver sus datos.</div>`; return; }
+      if (!x) { CT.lado = "tareas"; box.innerHTML = ctsColumnaHtml(); return; }
       const d = x.data, k = d.crm || {}, cd = d.crmDatos || {}, c = d.cliente, g = ctGrupo(d), fl = ctFaltanDe(d);
       const dato = (t, v) => `<div class="ct-dato"><span>${t}</span><b>${v ? ctE(v) : `<i>—</i>`}</b></div>`;
       const FF = ctFuentesDe(d).filter(z => z.k !== "ced"), FX = (f) => { const z = FF.find(z => String(z.v[f] || "").trim()); return z ? z.v[f] : ""; };
@@ -9126,7 +9204,7 @@
       const datos = c
         ? [dato(c.persona === "juridica" ? "Empresa" : "Cliente", c.persona === "juridica" ? c.empresa : c.nombre), c.persona === "juridica" ? dato("Representante", c.nombre) : "", dato("Cédula", c.cedula), c.persona === "juridica" ? dato("RNC", c.rnc) : "", dato("Estado civil", c.civil), dato("Teléfono", c.telefono), dato("Correo", c.correo), dato("Domicilio", c.domicilio || c.domicilioSocial), dato("Ubicación del proyecto", (d.proyecto || {}).ubicacion), dato("NIC", c.nic), dato("Distribuidora", (d.proyecto || {}).dist), dato("Precio", d.precio ? "US$" + ctUsd(d.precio) : ""), dato("Pagos", cu), dato("Propuesta", [d.numero, d.opcion].filter(Boolean).join(" · "))]
         : [dato("Cliente", k.nombre), k.empresa && crmNorm(k.empresa) !== crmNorm(k.nombre || "") ? dato("Empresa", k.empresa) : "", dato("Titular", cd.titular || k.titular), dato("Cédula / RNC", FX("cedula")), dato("Teléfono", FX("telefono")), dato("Correo", FX("correo")), dato("Dirección del titular", FX("direccion")), dato("Dirección del proyecto", FX("ubicacion") || [k.municipio, k.provincia].filter(Boolean).join(", ")), dato("NIC", FX("nic")), dato("Distribuidora", k.distribuidora), dato("Vendedor", k.vendedor), dato("Monto acordado", cd.monto !== undefined && cd.monto !== "" ? "US$" + ctUsd(cd.monto) : ""), dato("Forma de pago", cu), cd.notas ? dato("Notas del vendedor", cd.notas) : ""];
-      box.innerHTML = `<div class="ct-lado-cab"><span class="crm-av">${ctE(crmIni(ctNombre(d)))}</span><div><b>${ctE(ctNombre(d))}</b><small>${g === "hacer" ? "En Elaboración de contrato · por hacer" : g === "fir" ? "Contrato firmado" : "Contrato en proceso"}</small></div></div>
+      box.innerHTML = `<div class="ct-lado-cab"><button type="button" class="crm-btn chico" onclick="CT.lado='tareas';ctPintarLado()">← Datos de sometimiento</button></div><div class="ct-lado-cab"><span class="crm-av">${ctE(crmIni(ctNombre(d)))}</span><div><b>${ctE(ctNombre(d))}</b><small>${g === "hacer" ? "En Elaboración de contrato · por hacer" : g === "fir" ? "Contrato firmado" : "Contrato en proceso"}</small></div></div>
         ${fl.length ? `<div class="ct-falta"><b>Falta${fl.length > 1 ? "n" : ""} ${fl.length}</b><span>${ctE(fl.join(" · "))}</span></div>` : `<div class="ct-falta ok"><b>✓ Datos completos</b></div>`}
         ${ctPuede() || c ? `<button type="button" class="crm-btn pri ct-abrir" onclick="${c ? `ctAbrir('${ctE(x.id)}')` : `ctHacer('${ctE(x.id)}')`}">${c ? "Abrir el contrato →" : "Hacer el contrato →"}</button>` : ""}
         <p class="ct-sub">Checklist</p>${ctCheckHtml(x)}
@@ -9147,7 +9225,7 @@
     // ---- Elegir la propuesta y la opción ----
     function ctElegir(buscar) {
       if (!ctPuede()) { showToast("Tu usuario solo puede ver los contratos", "info"); return; }
-      if (buscar === undefined) CT.para = null;
+      if (buscar === undefined) { CT.para = null; CT.paraSol = null; }
       const v0 = document.getElementById("ctPick"); if (v0) v0.remove();
       const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "ctPick";
       d.innerHTML = `<div class="caja ct-pick" role="dialog" aria-modal="true" aria-labelledby="ctPickT"><h4 id="ctPickT">Nuevo contrato</h4>
@@ -9161,7 +9239,7 @@
     function ctPickPintar() {
       const box = document.getElementById("ctPickL"); if (!box) return;
       const t = crmNorm((document.getElementById("ctPickQ") || {}).value || "");
-      const Q = (typeof readQuotes === "function" ? readQuotes() : []).filter(q => (q.options || []).length && (!t || crmNorm([q.clientName, q.numero, q.projectName].join(" ")).includes(t)))
+      const Q = (typeof readQuotes === "function" ? readQuotes() : []).filter(q => (q.options || []).length && (!t || crmNorm([q.clientName, q.numero, q.projectName].join(" ")).includes(t) || ctParecido(q.clientName || "", t) >= .5))
         .sort((a, b) => String(b.updatedAt || b.fecha || "").localeCompare(String(a.updatedAt || a.fecha || ""))).slice(0, 40);
       const hecho = new Set((CT.lista || []).map(x => x.data.qid + "|" + x.data.oid));
       box.innerHTML = Q.map(q => `<div class="ct-pick-q"><div class="h"><b>${ctE(q.clientName || "(sin nombre)")}</b><small>${ctE([q.numero, q.province].filter(Boolean).join(" · "))}</small></div>
@@ -9175,7 +9253,7 @@
       if (fila) {
         const d0 = fila.data, nd = ctNuevoDe(q, o, d0);
         nd.check = d0.check || {}; nd.archivos = d0.archivos || []; nd.hist = (d0.hist || []).concat(nd.hist); nd.crm = d0.crm; nd.crmDatos = d0.crmDatos; nd.crmId = d0.crmId || nd.crmId; nd.cot = d0.cot; nd.cots = d0.cots;
-        nd.extra = d0.extra; const mm = ctCoincidencias(nd)[0]; if (mm) { const pp = ctAplicarFuente(nd, mm); if (pp.length) ctHist(nd, `Datos tomados de ${mm.origen}: ${pp.join(", ")}`); }
+        nd.extra = d0.extra; if (CT.paraSol) { const rs = (CTS.lista || []).find(z => z.id === CT.paraSol); if (rs) ctsAplicar(nd, rs); CT.paraSol = null; } const mm = ctCoincidencias(nd)[0]; if (mm) { const pp = ctAplicarFuente(nd, mm); if (pp.length) ctHist(nd, `Datos tomados de ${mm.origen}: ${pp.join(", ")}`); }
         if (nd.extra) { const e = nd.extra, c = nd.cliente; if (!c.cedula && /^\d{3}-?\d{7}-?\d$/.test(String(e.doc || ""))) c.cedula = e.doc; if (!c.telefono) c.telefono = e.telefono || ""; if (!c.correo) c.correo = e.correo || ""; if (!c.domicilio) c.domicilio = e.direccion || ""; }
         fila.data = nd; CT.para = null; const p0 = document.getElementById("ctPick"); if (p0) p0.remove();
         ctGuardar(fila, true); ctAbrir(fila.id); showToast("Contrato armado con la propuesta y los datos del CRM. Sube la cédula y revisa el acuerdo de pago.", "success"); return;
@@ -9183,6 +9261,7 @@
       const ya = (CT.lista || []).find(x => x.data.qid === qid && x.data.oid === oid && x.data.estado !== "firmado");
       if (ya && confirm(`${q.clientName || "Este cliente"} ya tiene un contrato en borrador con esta opción. ¿Abrir ese en vez de crear otro?`)) { document.getElementById("ctPick").remove(); ctAbrir(ya.id); return; }
       const x = { id: "ct" + Date.now().toString(36), data: ctNuevoDe(q, o), actualizado: new Date().toISOString() };
+      if (CT.paraSol) { const rs = (CTS.lista || []).find(z => z.id === CT.paraSol); if (rs) ctsAplicar(x.data, rs); CT.paraSol = null; }
       { const mm = ctCoincidencias(x.data)[0]; if (mm) { const pp = ctAplicarFuente(x.data, mm); if (pp.length) ctHist(x.data, `Datos tomados de ${mm.origen}: ${pp.join(", ")}`); } }
       (CT.lista || (CT.lista = [])).unshift(x);
       const p = document.getElementById("ctPick"); if (p) p.remove();
@@ -13509,7 +13588,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-datos-solos";
+    const APP_VER = "2026-12-15-tareas-sometimiento";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
