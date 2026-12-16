@@ -929,7 +929,11 @@
       const auto = !!b.f;
       const def = auto ? textoAuto(b, ctx.v) : b.text;
       const editado = Object.prototype.hasOwnProperty.call(ed, b.id);
-      return htmlBloque(b, editado ? ed[b.id] : def, auto, editado, pagId);
+      // En pesos las cifras grandes son más largas: se achica solo esa letra para que quepa en su espacio
+      const txt = editado ? ed[b.id] : def;
+      if (TASA_RD && auto && b.size >= 24 && /RD\$/.test(txt || "") && String(txt).length > 11)
+        return htmlBloque(Object.assign({}, b, { size: b.size * 11 / String(txt).length, lh: (b.lh || b.size * 1.2) * 11 / String(txt).length }), txt, auto, editado, pagId);
+      return htmlBloque(b, txt, auto, editado, pagId);
     }).join("");
   }
 
