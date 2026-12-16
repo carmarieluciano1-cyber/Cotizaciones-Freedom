@@ -314,7 +314,10 @@
   const fx = (v, d) => red(v, d).toFixed(d);
   const n2 = (v) => red(v, 2).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nt = (v) => red(v, 2).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  const usd = (v) => "US$" + n2(v);
+  // Moneda de la propuesta: dólares (normal) o pesos dominicanos con la tasa de venta de la cotización
+  let TASA_RD = 0;
+  const usd = (v) => TASA_RD ? "RD$" + n2((Number(v) || 0) * TASA_RD) : "US$" + n2(v);
+  const usdReal = (v) => "US$" + n2(v);
   const rd = (v) => "RD$" + n2(v);
   const hoyTexto = () => { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
   function cargarScript(src) {
@@ -568,6 +571,7 @@
     const r = latestCalculationResult || {};
     const datos = prop.datos || {};
     EN_ON = datos.idioma === "en";
+    TASA_RD = datos.moneda === "dop" ? (Number(r.tasaVenta) || Number((opt.params || {}).tasaVenta) || 0) : 0;
     const combo = getInverterCombo();
     const batId = $("quickBatterySelect").value;
     const bat = batId === "none" ? null : getBattery(batId);
@@ -597,7 +601,7 @@
       prodDia: `${n2((r.kwhMes || 0) / 30)} ${L("kWh/día", "kWh/day")}`,
       consumo: consumo > 0 ? `${nt(consumo)} kWh` : "",
       roiLey: `${fx(r.roiConLey, 1)} ${L("años", "years")}`,
-      costoWp: "US$" + fx(r.costoPorWp, 2),
+      costoWp: TASA_RD ? "RD$" + fx((r.costoPorWp || 0) * TASA_RD, 2) : "US$" + fx(r.costoPorWp, 2),
       inversion: usd(r.totalEjecucion),
       ahorroAnual: rd(r.ahorroAnualDop),
       ahorroMes: rd(r.ahorroMesDop),
@@ -1039,7 +1043,7 @@
     let cuerpo = `<div style="${pAt(56, 262, 500)}height:104pt;border-radius:24pt;background:#ffab00;${PM}display:flex;align-items:center;justify-content:space-between;padding:0 28pt;box-sizing:border-box">
           <div><div style="font-size:9.5pt;font-weight:600;color:#2b2b2b">${L("Inversión total llave en mano", "Total turnkey investment")}</div>
             <div style="font-size:32pt;font-weight:900;color:#2b2b2b;line-height:1.1;margin-top:2pt">${esc(v.inversion)}</div></div>
-          ${ctx.datos.sinLey ? `<div style="text-align:right;font-size:9pt;font-weight:600;color:#2b2b2b">≈ ${esc(rd(r.totalDop))}</div>` : `<div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">${L("Después de la Ley 57-07", "After Law 57-07")}</div>
+          ${ctx.datos.sinLey ? `<div style="text-align:right;font-size:9pt;font-weight:600;color:#2b2b2b">≈ ${esc(TASA_RD ? usdReal(r.totalEjecucion) : rd(r.totalDop))}</div>` : `<div style="text-align:right;border-left:1.5pt solid rgba(43,43,43,.25);padding-left:20pt"><div style="font-size:8.5pt;font-weight:600;color:#2b2b2b">${L("Después de la Ley 57-07", "After Law 57-07")}</div>
             <div style="font-size:16pt;font-weight:900;color:#2b2b2b;margin-top:2pt">${esc(v.inversionNeta)}</div>
             <div style="font-size:8pt;font-weight:400;color:#2b2b2b">${L("recuperas", "you recover")} ${esc(v.credito)} (40%)</div></div>`}</div>`;
     const sinCent = (x) => String(x).replace(/\.\d+$/, "");
@@ -2009,6 +2013,12 @@ html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#38383
     const r = document.querySelector(`input[name="idiomaProp"][value="${v}"]`); if (r) r.checked = true;
     dibujar();
   }
+  function setMoneda(v) {
+    v = v === "dop" ? "dop" : "";
+    cambiarDatos(d => { d.moneda = v; });
+    if (window.fegSetMoneda) window.fegSetMoneda(v, true);
+    dibujar();
+  }
   const htmlIdioma = (ctx) => `<div class="pp-idioma"><span>Idioma</span>
       <button type="button" class="${ctx.en ? "" : "on"}" onclick="FEGPropuesta.setIdioma('')">Español</button>
       <button type="button" class="${ctx.en ? "on" : ""}" onclick="FEGPropuesta.setIdioma('en')">English</button></div>`;
@@ -2217,7 +2227,7 @@ html[data-tema="oscuro"] .pp-mover button{background:#262626;border-color:#38383
       if (esPropia(f)) { const a = await getArchivo("ficha_" + f.id); return (a && a.paginas) || []; }
       return Array.from({ length: f.paginas || 1 }, (_, i) => `${BASE}fichas/${f.id}-${i + 1}.jpg`);
     },
-    abrir, cerrar, imprimir, refrescar, renderAjustes, setIdioma, edicionTotal, mover, posicionesOriginales,
+    abrir, cerrar, imprimir, refrescar, renderAjustes, setIdioma, setMoneda, edicionTotal, mover, posicionesOriginales,
     togglePagina, toggleFicha, toggleFoto, setDato, restaurarTodo,
     subirFactura, quitarFactura, subirFicha, subirFotos, borrarFoto, subirRender, quitarRender,
     agregarOtraFactura, setFacturaExtra, quitarOtraFactura, moverPagina, fichasDespues, ordenOriginal, moverFicha, arrastre,

@@ -1526,6 +1526,12 @@
     .feg-opc:has(input:not(:checked)) .feg-opc-txt b { color: #64748b; }
     .feg-opc:has(input:not(:checked)) .feg-opc-txt em { color: #94a3b8; text-decoration: line-through; }
     .feg-opc-idioma { cursor: default; }
+    .feg-moneda { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9px; background: #fff; border: 1px solid #e2e8f0; font-size: 11px; }
+    .feg-moneda b { font-weight: 600; color: #64748b; padding: 0 6px 0 4px; }
+    .feg-moneda label { cursor: pointer; } .feg-moneda input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .feg-moneda span { display: block; padding: 3px 9px; border-radius: 7px; font-weight: 700; color: #64748b; transition: background-color .15s ease-out, color .15s ease-out; }
+    .feg-moneda input:checked + span { background: #ffab00; color: #1f1f1f; } .feg-moneda input:focus-visible + span { outline: 2px solid #ffab00; outline-offset: 1px; }
+    html[data-tema="oscuro"] .feg-moneda { background: #1e1e1e; border-color: #333; } html[data-tema="oscuro"] .feg-moneda span { color: #a3a39e; } html[data-tema="oscuro"] .feg-moneda input:checked + span { color: #1f1f1f; }
     .feg-seg { display: inline-flex; flex-shrink: 0; padding: 2px; border-radius: 9px; background: #f1f5f9; border: 1px solid #e2e8f0; }
     .feg-seg label { position: relative; cursor: pointer; }
     .feg-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -3957,6 +3963,17 @@
                   <label><input type="radio" name="idiomaProp" value="en" onchange="scheduleAutosave()"><span>English</span></label>
                 </span>
               </div>
+              <div class="feg-opc feg-opc-idioma" style="display:none">
+                <span class="feg-opc-ico">$</span>
+                <span class="feg-opc-txt">
+                  <b>Moneda de la propuesta</b>
+                  <small id="monedaInfo">Dólares (US$)</small>
+                </span>
+                <span class="feg-seg" role="radiogroup" aria-label="Moneda de la propuesta">
+                  <label><input type="radio" name="monedaProp2" value="" checked onchange="fegSetMoneda(this.value)"><span>US$</span></label>
+                  <label><input type="radio" name="monedaProp2" value="dop" onchange="fegSetMoneda(this.value)"><span>RD$</span></label>
+                </span>
+              </div>
             </div>
 
             <!-- Alerta automática cuando > 100 paneles -->
@@ -4559,6 +4576,11 @@
                 <p id="tasaPopTexto" class="text-[11px] text-slate-500 mt-0.5">Buscando la tasa…</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+                <span class="feg-moneda" role="radiogroup" aria-label="Moneda de la propuesta" title="En qué moneda salen los precios de la propuesta y de la preliminar (se convierte con la tasa de venta)">
+                  <b>Propuesta en</b>
+                  <label><input type="radio" name="monedaProp" value="" checked onchange="fegSetMoneda(this.value)"><span>US$</span></label>
+                  <label><input type="radio" name="monedaProp" value="dop" onchange="fegSetMoneda(this.value)"><span>RD$</span></label>
+                </span>
                 <label class="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                   <input type="checkbox" id="tasaAuto" checked onchange="onTasaAutoChange()" class="rounded border-slate-300" />Usar automática
                 </label>
@@ -12121,6 +12143,7 @@
         sinLey: !document.getElementById("conLey57").checked,
         sinFin: !document.getElementById("conFinanciamiento").checked,
         idioma: (document.querySelector('input[name="idiomaProp"]:checked') || {}).value || "",
+        moneda: (document.querySelector('input[name="monedaProp2"]:checked') || {}).value || "",
         tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
       });
       let opt = currentOptionId ? prop.options.find(o => o.id === currentOptionId) : null;
@@ -12444,8 +12467,17 @@
       document.getElementById("conLey57").checked = !d.sinLey; aplicarLey57();
       document.getElementById("conFinanciamiento").checked = !d.sinFin; document.body.classList.toggle("feg-sin-fin", !!d.sinFin);
       { const r = document.querySelector(`input[name="idiomaProp"][value="${d.idioma === "en" ? "en" : ""}"]`); if (r) r.checked = true; }
+      fegSetMoneda(d.moneda === "dop" ? "dop" : "", true);
       tarifaComTmp = { tarifa: d.tarifa || "", tarEnergia: d.tarEnergia || "", tarPotencia: d.tarPotencia || "" }; pintarTarifaCom();
     }
+    // Moneda de la propuesta: los dos selectores (junto a la tasa y en "Qué incluye la propuesta") van juntos
+    window.fegSetMoneda = function (v, sinGuardar) {
+      v = v === "dop" ? "dop" : "";
+      ["monedaProp", "monedaProp2"].forEach(n => { const r = document.querySelector(`input[name="${n}"][value="${v}"]`); if (r) r.checked = true; });
+      const tv = parseFloat((document.getElementById("tasaVenta") || {}).value) || 0, inf = document.getElementById("monedaInfo");
+      if (inf) inf.textContent = v === "dop" ? `Pesos (RD$) · tasa ${tv.toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "Dólares (US$)";
+      if (!sinGuardar) { try { if (currentQuoteId) { const L = readQuotes(), q = L.find(x => x.id === currentQuoteId); if (q) { q.datos = Object.assign({}, q.datos || {}, { moneda: v }); writeQuotes(L); } } } catch (e) { } scheduleAutosave(); try { if (window.FEGPropuesta && FEGPropuesta.refrescar) FEGPropuesta.refrescar(); } catch (e) { } }
+    };
     function abrirCotizacion(id, silencioso) {
       const prop = readQuotes().find(x => x.id === id);
       if (!prop || !prop.options.length) return;
@@ -13609,7 +13641,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-15-elegir-datos-som";
+    const APP_VER = "2026-12-16-pesos-b";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
