@@ -11173,6 +11173,10 @@
     // =========================================================================
     // PENDIENTES de cada usuario (arriba a la derecha)
     // =========================================================================
+    // Quién recibe cada aviso: Contabilidad solo a contabilidad; Ingeniería solo a ingeniería / administradores
+    function pendDepto() { const p = (PERFIL && PERFIL.permisos) || {}; return String(p.depto || "").toLowerCase(); }
+    function pendEsConta() { return !!PERFIL && (PERFIL.role === "contabilidad" || pendDepto() === "contabilidad"); }
+    function pendEsIng() { return (typeof esAdminProp === "function" && esAdminProp()) || pendDepto() === "ingenieria"; }
     function pendLista() {
       const out = [], yo = (PERFIL && (PERFIL.full_name || PERFIL.email)) || "", hoy = typeof crmHoy === "function" ? crmHoy() : new Date().toISOString().slice(0, 10);
       const e = (x) => escapeHtml(String(x || ""));
@@ -11183,7 +11187,7 @@
           (o.tareas || []).forEach(t => { if (!t.hecha && t.fecha && t.fecha <= hoy && (!t.resp || t.resp === yo)) out.push({ g: "Tareas y visitas", c: t.fecha < hoy ? "#dc2626" : "#f59e0b", t: t.txt, s: `${o.nombre} · ${t.fecha < hoy ? "vencida (" + crmFecha(t.fecha) + ")" : "para hoy"}`, go: `pendCRM('${o.id}','tareas')` }); });
           (o.visitas || []).forEach(v => { if (!v.hecha && String(v.fecha || "").slice(0, 10) === hoy && (!v.resp || v.resp === yo || v.resp === o.vendedor)) out.push({ g: "Tareas y visitas", c: "#3b82f6", t: `Visita: ${v.tipo}`, s: `${o.nombre} · hoy ${new Date(v.fecha).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" })}`, go: `pendCRM('${o.id}','agenda')` }); });
         });
-        T.forEach(o => { const s = crmSlaInfo(o); if (s && !s.fin && s.h < 12) out.push({ g: "Entregas de ingeniería (48 h)", c: s.h < 0 ? "#dc2626" : "#f59e0b", t: o.nombre, s: s.txt + (o.ingSub === "act" ? " · actualización" : ""), go: `pendCRM('${o.id}','propuesta')` }); });
+        if (pendEsIng()) T.forEach(o => { const s = crmSlaInfo(o); if (s && !s.fin && s.h < 12) out.push({ g: "Entregas de ingeniería (48 h)", c: s.h < 0 ? "#dc2626" : "#f59e0b", t: o.nombre, s: s.txt + (o.ingSub === "act" ? " · actualización" : ""), go: `pendCRM('${o.id}','propuesta')` }); });
         T.filter(o => o.faltan && o.faltan.length && !o.pausado && !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada").forEach(o => out.push({ g: "Clientes con datos que faltan", c: "#a855f7", t: o.nombre, s: `Falta${o.faltan.length > 1 ? "n" : ""}: ${o.faltan.slice(0, 3).map(x => x[1]).join(", ")}${o.faltan.length > 3 ? ` y ${o.faltan.length - 3} más` : ""}`, go: `pendCRM('${o.id}','info',1)`, info: 1 }));
       }
       propsPedidas().forEach(({ q, o }) => out.push({ g: "Propuestas pedidas por vendedores", c: "#f59e0b", t: q.clientName || "(sin cliente)", s: `${o.pideProp.por} · ${o.name || "Opción"} · ${fechaCorta(o.pideProp.t)}`, go: `abrirRevision('${q.id}','${o.id}')` }));
@@ -11192,10 +11196,10 @@
       if (permiso("propuestas") === "propias") {
         readQuotes().forEach(q => {
           if (!q.crmEtapa) out.push({ g: "Cotizaciones sin etapa", c: "#6366f1", t: q.clientName || "(sin cliente)", s: "Ponle en qué etapa quedó con el cliente", go: `abrirCotizacion('${q.id}')` });
-          if ((q.options || []).some(o => opcionPendiente(o))) out.push({ g: "Esperando a ingeniería", c: "#94a3b8", t: q.clientName || "(sin cliente)", s: q.verifIng ? `En verificación por ${q.verifIng.por}` : "Pendiente de revisión", go: `abrirCotizacion('${q.id}')`, info: 1 });
+          if ((q.options || []).some(o => opcionPendiente(o))) out.push({ info: true, g: "Esperando a ingeniería", c: "#94a3b8", t: q.clientName || "(sin cliente)", s: q.verifIng ? `En verificación por ${q.verifIng.por}` : "Pendiente de revisión", go: `abrirCotizacion('${q.id}')`, info: 1 });
         });
       }
-      try { cxPendientes().forEach(x => out.push(x)); } catch (e) { }
+      try { if (pendEsConta()) cxPendientes().forEach(x => out.push(x)); } catch (e) { }
       try { fichaPendientes().forEach(q => out.push({ g: "Ficha del cliente", c: "#16a34a", t: q.crmFicha.cliente || q.clientName || "(sin cliente)", s: `Se ganó 🏆 · completa ${(q.crmFicha.campos || []).length} dato${(q.crmFicha.campos || []).length === 1 ? "" : "s"} para ingeniería`, go: `crmFichaPreguntar('${q.id}')` })); } catch (e) { }
       return pendFuente(out);
     }
@@ -11205,7 +11209,7 @@
       try { if (SESION && cloudOn() && !OD.cargando && esAdminProp()) odEstado(); } catch (e) { }
       try { compAvisar(); } catch (e) { }
       try { if (esAdminCRM() && CRM.listo) crmSincVend(); } catch (e) { }
-      try { if (SESION && cloudOn() && contaPerm() && Date.now() - (CX.intento || 0) > 300000) { CX.intento = Date.now(); cxCargar(true).then(() => pendPintar()); } } catch (e) { }
+      try { if (SESION && cloudOn() && contaPerm() && pendEsConta() && Date.now() - (CX.intento || 0) > 300000) { CX.intento = Date.now(); cxCargar(true).then(() => pendPintar()); } } catch (e) { }
       const btn = document.getElementById("fegPendBtn"); if (!btn) return;
       let L = []; try { L = SESION || !cloudOn() ? pendLista() : []; } catch (e) { console.warn("pendientes", e); }
       const n = L.filter(x => !x.info).length, i = document.getElementById("fegPendN");
@@ -13653,7 +13657,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-entregadas-lista";
+    const APP_VER = "2026-12-17-avisos-por-depto";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
