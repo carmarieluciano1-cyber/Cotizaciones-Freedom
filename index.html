@@ -2785,6 +2785,43 @@
     html:not([data-tema="oscuro"]) .cpq-hero-kp div { background: #fff8e8; box-shadow: inset 0 0 0 1px #f3e3bd; }
     html:not([data-tema="oscuro"]) .cpq-hero-kp b { color: #c77d00; } html:not([data-tema="oscuro"]) .cpq-hero-kp small { color: #8a7a55; }
     @media (prefers-reduced-motion: reduce) { .cpq-hero.anima * { animation: none !important; } }
+    /* ===== Construcción: más ordenada y con menos colores ===== */
+    .obra-tit .ic { background: var(--fz-crema); color: var(--fz-naranja-t); box-shadow: none; }
+    .obra-tit h2 { font-weight: 700; color: #1f1f1d; } .obra-tit small { color: var(--fz-gris); }
+    .obra-filtros { grid-template-columns: 1.6fr 1fr auto; }
+    .obra-ets { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; border-bottom: 1px solid var(--fz-linea); }
+    .obra-ets::-webkit-scrollbar { display: none; }
+    .obra-ets button { flex: none; position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px 11px; border: 0; background: none; font: 600 13px Inter, sans-serif; color: var(--fz-gris); cursor: pointer; transition: color 160ms ease-out; }
+    .obra-ets button i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--fz-gris); background: #efece5; border-radius: 999px; padding: 0 7px; line-height: 18px; }
+    .obra-ets button.on { color: #1f1f1d; } .obra-ets button.on i { background: var(--fz-crema); color: var(--fz-naranja-t); }
+    .obra-ets button.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--fz-naranja); }
+    @media (hover: hover) and (pointer: fine) { .obra-ets button:not(.on):hover { color: #3a3a3a; } }
+    .obra-kpi { box-shadow: none; border-color: var(--fz-linea); }
+    .obra-kpi span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 11.5px; letter-spacing: .02em; text-transform: none; color: var(--fz-gris); }
+    .obra-kpi .pt, .obra-est .pt { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; display: inline-block; }
+    .obra-kpi b { font-weight: 700; color: #1f1f1d; } .obra-kpi small { color: #a39e93; }
+    .obra-kpi.on { border-color: var(--fz-naranja); box-shadow: 0 0 0 3px rgb(255 171 0 / .15); }
+    @media (hover: hover) and (pointer: fine) { .obra-kpi:hover { border-color: #d9d3c4; } }
+    .obra-card { border-color: var(--fz-linea); box-shadow: 0 1px 2px rgb(0 0 0 / .03); gap: 8px; padding: 15px 16px 13px; }
+    .obra-card header b { font-weight: 600; font-size: 14.5px; color: #1f1f1d; } .obra-card header small { color: var(--fz-gris); }
+    .obra-chips { gap: 3px; }
+    .obra-est { display: inline-flex; align-items: center; gap: 6px; background: #f5f3ee; color: #3a3a3a; font-weight: 600; font-size: 11px; padding: 3px 9px; }
+    .obra-et2 { font-size: 11px; color: #a39e93; }
+    .obra-lin { color: #3a3a3a; align-items: center; } .obra-lin .ic { color: #a39e93; display: inline-flex; }
+    .obra-mini { color: var(--fz-naranja-t); font-weight: 600; }
+    .obra-eq { background: var(--fz-arena); color: #3a3a3a; }
+    .obra-eq li::before { content: "• "; color: #c9c3b6; }
+    .obra-card footer { border-top: 1px solid #f0ece3; }
+    .obra-fecha b { display: inline-flex; align-items: center; gap: 5px; color: #1f1f1d; font-weight: 600; } .obra-fecha b svg { color: #a39e93; }
+    .obra-dia { border-color: #f0ece3; } .obra-dia.hoy { border-color: var(--fz-naranja); box-shadow: inset 0 0 0 1px var(--fz-naranja); } .obra-dia.hoy .n { color: var(--fz-naranja-t); }
+    .obra-ev { background: color-mix(in srgb, var(--c) 16%, #fff); color: #3a3a3a; }
+    .obra-pend { background: var(--fz-arena); border-color: #ddd6c6; }
+    html[data-tema="oscuro"] .obra-tit .ic { background: rgb(255 171 0 / .12); color: #ffbd1f; box-shadow: none; }
+    html[data-tema="oscuro"] .obra-ets { border-color: #2c2c2c; } html[data-tema="oscuro"] .obra-ets button.on { color: #f1f1ee; } html[data-tema="oscuro"] .obra-ets button i { background: #2a2a2a; color: #a8a49b; } html[data-tema="oscuro"] .obra-ets button.on i { background: rgb(255 171 0 / .14); color: #ffbd1f; }
+    html[data-tema="oscuro"] .obra-est { background: #2a2a2a; color: #e5e5e2; } html[data-tema="oscuro"] .obra-lin { color: #d4d4d0; } html[data-tema="oscuro"] .obra-mini { color: #ffbd1f; }
+    html[data-tema="oscuro"] .obra-ev { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: #e5e5e2; } html[data-tema="oscuro"] .obra-card footer { border-color: #2c2c2c; }
+    html[data-tema="oscuro"] .obra-kpi b, html[data-tema="oscuro"] .obra-card header b, html[data-tema="oscuro"] .obra-tit h2, html[data-tema="oscuro"] .obra-fecha b { color: #f1f1ee; }
+    @media (max-width: 640px) { .obra-filtros { grid-template-columns: 1fr auto; } }
     /* Fila de etapas: el borde derecho se difumina (avisa que hay más) y cada etapa se acomoda sola */
     .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
     .crm-etapas .crm-et { scroll-snap-align: start; }
@@ -3619,16 +3656,17 @@
     <!-- ===================== 🔨 CONSTRUCCIÓN ===================== -->
     <div id="obraView" class="no-print" style="display:none">
       <div class="obra-top">
-        <div class="obra-tit"><span class="ic" aria-hidden="true">🔨</span><div><h2>Construcción</h2><small>Proyectos ganados: dirección del cliente, equipos y calendario de obras</small></div></div>
+        <div class="obra-tit"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg></span><div><h2>Construcción</h2><small>Dirección del cliente, equipos y calendario de obras</small></div></div>
         <div class="obra-acc"><div class="crm-seg2" role="group" aria-label="Vista"><button type="button" data-ov="lista" class="on" onclick="OBRA.vista='lista';obraPintar()">Proyectos</button><button type="button" data-ov="cal" onclick="OBRA.vista='cal';obraPintar()">Calendario</button></div>
           <button type="button" class="crm-btn" onclick="crmCargar(true)">↻ Actualizar</button></div>
       </div>
       <div class="obra-filtros">
         <input type="search" class="crm-in" id="obraBuscar" placeholder="Buscar cliente, dirección o ingeniero…" oninput="OBRA.filtro=this.value;obraPintar()" aria-label="Buscar">
         <select class="crm-in" id="obraEst" onchange="obraPintar()" aria-label="Estado de la obra"><option value="">Todas las obras</option><option value="por">Por programar</option><option value="prog">Programadas</option><option value="curso">En ejecución</option><option value="hecha">Terminadas</option></select>
-        <select class="crm-in" id="obraEt" onchange="obraPintar()" aria-label="Etapa"><option value="">Todas las etapas</option><option value="ganadas">Ganadas</option><option value="financiamiento">Financiamiento</option><option value="contrato">Elaboración de contrato</option><option value="instalacion">Instalación</option><option value="finalizada">Finalizada</option></select>
+        <select class="crm-in" id="obraEt" onchange="obraPintar()" aria-label="Etapa" hidden><option value="">Todas las etapas</option><option value="ganadas">Ganadas</option><option value="financiamiento">Financiamiento</option><option value="contrato">Elaboración de contrato</option><option value="instalacion">Instalación</option><option value="finalizada">Finalizada</option></select>
         <label class="crm-check"><input type="checkbox" onchange="OBRA.mias=this.checked;obraPintar()"> Solo las mías</label>
       </div>
+      <nav class="obra-ets" id="obraEts" role="tablist" aria-label="Etapa"></nav>
       <div class="obra-kpis" id="obraKpis"></div>
       <div id="obraCuerpo"></div>
     </div>
@@ -7487,8 +7525,9 @@
     // 🔨 CONSTRUCCIÓN: los proyectos ganados, con dirección, equipos y calendario de obras
     // =========================================================================
     const CRM_OBRA_ET = ["ganadas", "financiamiento", "contrato", "instalacion", "finalizada"];
-    const OBRA_EST = { por: ["Por programar", "#94a3b8"], prog: ["Programada", "#3b82f6"], curso: ["En ejecución", "#f59e0b"], hecha: ["Terminada", "#16a34a"] };
-    const OBRA = { vista: "lista", mes: null, filtro: "", mias: false };
+    const OBRA_EST = { por: ["Por programar", "#a39e93"], prog: ["Programada", "#5f5b53"], curso: ["En ejecución", "#ffab00"], hecha: ["Terminada", "#3f9b6b"] };
+    const OBRA_ETS = [["instalacion", "Instalación"], ["contrato", "Contrato"], ["financiamiento", "Financiamiento"], ["ganadas", "Ganadas"], ["finalizada", "Finalizadas"], ["", "Todas"]];
+    const OBRA = { vista: "lista", mes: null, filtro: "", mias: false, et: "instalacion" };
     function obraPerm() {
       if (!cloudOn() || (PERFIL && PERFIL.active !== false && PERFIL.role === "admin")) return "editar";
       const p = (PERFIL && PERFIL.permisos) || {}; return ["ver", "editar"].includes(p.construccion) ? p.construccion : "no";
@@ -7539,7 +7578,7 @@
     }
     const obraVisible = () => { const v = document.getElementById("obraView"); return v && v.style.display !== "none"; };
     function obraFiltrados() {
-      const t = crmNorm(OBRA.filtro || ""), est = (document.getElementById("obraEst") || {}).value || "", et = (document.getElementById("obraEt") || {}).value || "", yo = crmYo();
+      const t = crmNorm(OBRA.filtro || ""), est = (document.getElementById("obraEst") || {}).value || "", et = OBRA.et || "", yo = crmYo();
       return obraTodos().filter(o => {
         if (est && obraEstado(o) !== est) return false;
         if (et && o.etapa !== et) return false;
@@ -7551,10 +7590,12 @@
     function obraPintar() {
       if (!obraVisible()) return;
       const todos = obraTodos(); obraFoto(todos);
-      const L = obraFiltrados(), cuenta = (k) => todos.filter(o => obraEstado(o) === k).length;
-      const mes = crmHoy().slice(0, 7), hechasMes = todos.filter(o => obraEstado(o) === "hecha" && String((o.obra && (o.obra.finReal || o.obra.fin)) || (o.finalizada && o.finalizada.fecha) || "").slice(0, 7) === mes).length;
+      const L = obraFiltrados(), base = OBRA.et ? todos.filter(o => o.etapa === OBRA.et) : todos, cuenta = (k) => base.filter(o => obraEstado(o) === k).length;
+      const etb = document.getElementById("obraEts");
+      if (etb) etb.innerHTML = OBRA_ETS.map(([k, n]) => { const c = k ? todos.filter(o => o.etapa === k).length : todos.length; return `<button type="button" role="tab" aria-selected="${OBRA.et === k}" class="${OBRA.et === k ? "on" : ""}" onclick="OBRA.et='${k}';obraPintar()">${n}<i>${c}</i></button>`; }).join("");
+      const mes = crmHoy().slice(0, 7), hechasMes = base.filter(o => obraEstado(o) === "hecha" && String((o.obra && (o.obra.finReal || o.obra.fin)) || (o.finalizada && o.finalizada.fecha) || "").slice(0, 7) === mes).length;
       document.getElementById("obraKpis").innerHTML = [["por", "Por programar", cuenta("por"), "ganados sin fecha de inicio"], ["prog", "Programadas", cuenta("prog"), "con fecha de inicio"], ["curso", "En ejecución", cuenta("curso"), "obras abiertas"], ["hecha", "Terminadas este mes", hechasMes, "de " + cuenta("hecha") + " en total"]]
-        .map(([k, t, n, s]) => `<button type="button" class="obra-kpi${(document.getElementById("obraEst") || {}).value === k ? " on" : ""}" style="--c:${OBRA_EST[k][1]}" onclick="obraFiltrarEst('${k}')"><span>${t}</span><b>${n}</b><small>${s}</small></button>`).join("");
+        .map(([k, t, n, s]) => `<button type="button" class="obra-kpi${(document.getElementById("obraEst") || {}).value === k ? " on" : ""}" style="--c:${OBRA_EST[k][1]}" onclick="obraFiltrarEst('${k}')"><span><i class="pt"></i>${t}</span><b>${n}</b><small>${s}</small></button>`).join("");
       document.querySelectorAll("#obraView [data-ov]").forEach(b => b.classList.toggle("on", b.dataset.ov === OBRA.vista));
       const box = document.getElementById("obraCuerpo");
       box.innerHTML = OBRA.vista === "cal" ? obraHtmlCal(L) : obraHtmlLista(L, todos.length);
@@ -7567,12 +7608,12 @@
       const mapa = o.mapa || (dir ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(dir + ", República Dominicana") : "");
       return `<article class="obra-card" style="--c:${ec};--i:${Math.min(i, 12)}">
         <header><div><b>${crmE(o.nombre)}</b><small>${crmE([o.empresa && o.empresa !== o.nombre ? o.empresa : "", o.vendedor ? "Vendedor: " + o.vendedor : ""].filter(Boolean).join(" · "))}</small></div>
-          <span class="obra-chips"><em class="obra-est">${et}</em><em class="obra-et" style="--e:${E.c || "#64748b"}">${crmE(E.n || o.etapa)}</em></span></header>
-        <div class="obra-lin"><span class="ic">📍</span><span>${dir ? crmE(dir) : `<i class="nada">Sin dirección</i>`}</span>${mapa ? `<a class="obra-mini" href="${crmE(mapa)}" target="_blank" rel="noopener">Mapa ↗</a>` : ""}</div>
-        <div class="obra-lin"><span class="ic">📞</span><span>${o.telefono ? crmE(o.telefono) : `<i class="nada">Sin teléfono</i>`}</span>${tel.length >= 10 ? `<a class="obra-mini" href="https://wa.me/${tel.length === 10 ? "1" + tel : tel}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</div>
-        <div class="obra-lin"><span class="ic">⚡</span><span>${kw ? kw.toFixed(2) + " kWp" : "Sistema"}${o.tipoProyecto ? " · " + crmE(o.tipoProyecto) : ""}${o.techoTipo ? " · Techo " + crmE(o.techoTipo) : ""}</span></div>
+          <span class="obra-chips"><em class="obra-est"><i class="pt"></i>${et}</em>${OBRA.et ? "" : `<small class="obra-et2">${crmE(E.n || o.etapa)}</small>`}</span></header>
+        <div class="obra-lin"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span>${dir ? crmE(dir) : `<i class="nada">Sin dirección</i>`}</span>${mapa ? `<a class="obra-mini" href="${crmE(mapa)}" target="_blank" rel="noopener">Mapa ↗</a>` : ""}</div>
+        <div class="obra-lin"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg></span><span>${o.telefono ? crmE(o.telefono) : `<i class="nada">Sin teléfono</i>`}</span>${tel.length >= 10 ? `<a class="obra-mini" href="https://wa.me/${tel.length === 10 ? "1" + tel : tel}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ""}</div>
+        <div class="obra-lin"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span>${kw ? kw.toFixed(2) + " kWp" : "Sistema"}${o.tipoProyecto ? " · " + crmE(o.tipoProyecto) : ""}${o.techoTipo ? " · Techo " + crmE(o.techoTipo) : ""}</span></div>
         <ul class="obra-eq">${eq.length ? eq.map(x => `<li>${crmE(x)}</li>`).join("") : `<li class="nada">Sin equipos registrados</li>`}</ul>
-        <footer>${b.inicio ? `<span class="obra-fecha"><b>🗓 ${obraF(b.inicio)}</b>${b.fin ? ` → ${obraF(b.fin)}` : ""}${b.ing ? ` · ${crmE(b.ing)}` : ""}</span>` : `<span class="obra-fecha nada">Sin fecha de inicio</span>`}
+        <footer>${b.inicio ? `<span class="obra-fecha"><b><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> ${obraF(b.inicio)}</b>${b.fin ? ` → ${obraF(b.fin)}` : ""}${b.ing ? ` · ${crmE(b.ing)}` : ""}</span>` : `<span class="obra-fecha nada">Sin fecha de inicio</span>`}
           <button type="button" class="crm-btn chico${!b.inicio && obraPuedeEditar() ? " pri" : ""}" onclick="obraModal('${id}')">${!obraPuedeEditar() ? "Ver obra" : b.inicio ? "Editar obra" : "Programar inicio"}</button></footer>
       </article>`;
     }
@@ -7628,15 +7669,15 @@
       const ings = obraIngenieros(), dis = ed ? "" : " disabled";
       const d = document.createElement("div"); d.className = "crm-ficha-nueva"; d.id = "obraFicha";
       d.innerHTML = `<div class="hoja" role="dialog" aria-modal="true" aria-labelledby="obraFichaT">
-          <header><div><h4 id="obraFichaT">🔨 ${e(o.nombre)}</h4><small>${e((CRM_ET[o.etapa] || {}).n || "")} · ${OBRA_EST[obraEstado(o)][0]}${o.vendedor ? " · Vendedor: " + e(o.vendedor) : ""}</small></div>
+          <header><div><h4 id="obraFichaT">${e(o.nombre)}</h4><small>${e((CRM_ET[o.etapa] || {}).n || "")} · ${OBRA_EST[obraEstado(o)][0]}${o.vendedor ? " · Vendedor: " + e(o.vendedor) : ""}</small></div>
             <button type="button" class="crm-x" title="Cerrar" onclick="obraCerrar()">×</button></header>
           <div class="cuerpo">
-            <div class="crm-sec"><h4>📍 Cliente y ubicación</h4><div class="crm-datos">
+            <div class="crm-sec"><h4>Cliente y ubicación</h4><div class="crm-datos">
               ${dato("Cliente / encargado", o.nombre)}${dato("Teléfono", o.telefono)}${dato("Correo", o.correo)}${dato("Dirección", o.direccion)}${dato("Ciudad / municipio", o.municipio)}${dato("Provincia", o.provincia)}
               ${dato("NIC / Contrato", o.contrato)}${dato("Distribuidora", o.distribuidora)}${dato("Voltaje", o.voltaje)}${dato("Tipo de techo", o.techoTipo)}${dato("Tipo de estructura", o.baseEstructural)}</div>
               <div class="obra-links">${mapa ? `<a class="crm-btn chico" href="${e(mapa)}" target="_blank" rel="noopener">Ver en el mapa ↗</a>` : ""}${o.carpeta ? `<a class="crm-btn chico" href="${e(o.carpeta)}" target="_blank" rel="noopener">Carpeta del levantamiento ↗</a>` : ""}${o.techoObs ? `<span class="obra-obs">Techo: ${e(o.techoObs)}</span>` : ""}</div></div>
-            <div class="crm-sec"><h4>⚡ Equipos del proyecto${(+o.kwp || +o.obraKwp) ? ` · ${(+o.kwp || +o.obraKwp).toFixed(2)} kWp` : ""}</h4><ul class="obra-eq grande">${obraEquipos(o).map(x => `<li>${e(x)}</li>`).join("") || `<li class="nada">Sin equipos registrados</li>`}</ul></div>
-            <div class="crm-sec"><h4>🗓 Programación de la obra</h4><div class="crm-campos">
+            <div class="crm-sec"><h4>Equipos del proyecto${(+o.kwp || +o.obraKwp) ? ` · ${(+o.kwp || +o.obraKwp).toFixed(2)} kWp` : ""}</h4><ul class="obra-eq grande">${obraEquipos(o).map(x => `<li>${e(x)}</li>`).join("") || `<li class="nada">Sin equipos registrados</li>`}</ul></div>
+            <div class="crm-sec"><h4>Programación de la obra</h4><div class="crm-campos">
               <div class="crm-campo req${b.inicio ? "" : " falta"}"><label>Fecha de inicio</label><input class="crm-in" type="date" id="obInicio" value="${e(b.inicio || "")}"${dis}></div>
               <div class="crm-campo"><label>Fecha de terminación estimada</label><input class="crm-in" type="date" id="obFin" value="${e(b.fin || "")}"${dis}></div>
               <div class="crm-campo"><label>Ingeniero encargado</label><input class="crm-in" id="obIng" list="obIngL" value="${e(b.ing || (ed && !b.inicio ? crmYo() : ""))}" placeholder="Nombre del ingeniero"${dis}><datalist id="obIngL">${ings.map(x => `<option value="${e(x)}">`).join("")}</datalist></div>
@@ -13742,7 +13783,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-inicio-cpq-claro";
+    const APP_VER = "2026-12-17-construccion";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
