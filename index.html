@@ -2716,6 +2716,51 @@
     @media (prefers-reduced-motion:reduce){#fegSplash *{animation-duration:1ms!important;animation-delay:0s!important}}
     @media print{#fegSplash{display:none!important}}
   </style>
+
+  <style id="aparienciaFreedom">
+    /* ===== Apariencia Freedom: carbón + naranja con orden ===== */
+    :root { --fz-carbon: #1f1f1f; --fz-naranja: #ffab00; --fz-naranja-t: #a86800; --fz-crema: #fff4da; --fz-arena: #f6f4ef; --fz-linea: #e8e4da; --fz-gris: #78746b; }
+    html:not([data-tema="oscuro"]) body { background-color: var(--fz-arena); }
+    .feg-header { background: var(--fz-carbon); box-shadow: none; position: sticky; }
+    .feg-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--fz-naranja), #ff8a00 55%, rgb(255 138 0 / 0)); pointer-events: none; }
+    /* Botones de la barra con el mismo estilo */
+    .feg-tema-btn { background: transparent; box-shadow: inset 0 0 0 1px #3a3a3a; color: #cfcac0; }
+    .feg-usuario-btn { border-radius: 999px; font-family: Montserrat, Inter, sans-serif; font-weight: 700; }
+    .feg-pend-btn { background: #2a2a2a; color: #fff; box-shadow: inset 0 0 0 1px #3a3a3a; font-weight: 500; font-size: 12.5px; }
+    .feg-pend-btn svg { color: var(--fz-naranja); }
+    .feg-pend-btn i { background: var(--fz-naranja); color: #1f1f1f; font-weight: 700; }
+    @media (hover: hover) and (pointer: fine) { .feg-pend-btn:hover { background: #333; } .feg-tema-btn:hover { background: #2a2a2a; } }
+    #btnBackHome { background: transparent !important; box-shadow: inset 0 0 0 1px #3a3a3a; color: #cfcac0 !important; font-weight: 500; }
+    /* «Sincronizado»: solo un puntito (el texto sale al pasar el ratón) */
+    #cloudStatus { background: transparent !important; padding: 0 4px !important; }
+    #cloudStatus #cloudText { display: none; }
+    #cloudStatus #cloudDot { width: 8px; height: 8px; box-shadow: 0 0 0 3px rgb(255 255 255 / .06); }
+    /* Pestañas de secciones */
+    #fegSistemas .sis-ic { flex: none; }
+    #fegSistemas .sis-txt { display: none; }
+    .feg-sis button { font-weight: 700; }
+    #fegSistemas.feg-sis.en-portal button .sis-ic { width: 20px; height: 20px; }
+    body.sis-cab #fegSistemas.feg-sis { position: fixed; top: 0; left: var(--sis-x, 300px); height: var(--cab-h, 64px); z-index: 31; align-items: stretch; }
+    body.sis-cab #fegSistemas .caja { height: 100%; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    body.sis-cab #fegSistemas button { height: 100%; min-width: 0; padding: 0 14px; border-radius: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: #a8a49b; }
+    body.sis-cab #fegSistemas button.on { color: #fff; }
+    body.sis-cab #fegSistemas button.sis-martillo { color: #a8a49b; min-width: 0; } body.sis-cab #fegSistemas button.sis-martillo.on { color: #fff; }
+    body.sis-cab #fegSistemas button.sis-martillo svg { width: 16px; height: 16px; }
+    body.sis-cab #fegSistemas .sis-txt { display: inline; }
+    body.sis-cab #fegSistemas .ind { top: auto; bottom: 2px; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: var(--fz-naranja); box-shadow: none; margin-left: 0; }
+    body.sis-cab #fegSistemas button:active { transform: none; }
+    @media (hover: hover) and (pointer: fine) { body.sis-cab #fegSistemas button:not(.on):hover { color: #e8e4da; } }
+    html[data-tema="oscuro"] body.sis-cab #fegSistemas .caja, html[data-tema="oscuro"] body.sis-cab #fegSistemas .ind { background: transparent; } html[data-tema="oscuro"] body.sis-cab #fegSistemas .ind { background: var(--fz-naranja); }
+    body.sis-cab.sis-on:not(.crm-abierto) main { padding-top: 24px !important; }
+    /* Íconos de las tarjetas: fondo crema y trazo naranja, iguales en todo el Portal */
+    .feg-opcion-icono { background: var(--fz-crema); color: var(--fz-naranja-t); box-shadow: none; }
+    html[data-tema="oscuro"] .feg-opcion-icono { background: rgb(255 171 0 / .12); color: #ffbd1f; box-shadow: none; }
+    .feg-opcion { border-color: var(--fz-linea); }
+    @media (hover: hover) and (pointer: fine) { .feg-opcion:hover { border-color: #e6c98a; } }
+    /* Fila de etapas: el borde derecho se difumina (avisa que hay más) y cada etapa se acomoda sola */
+    .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+    .crm-etapas .crm-et { scroll-snap-align: start; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="fegSplash" aria-hidden="true">
@@ -3432,10 +3477,10 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="feg-sis no-print" id="fegSistemas" hidden>
       <div class="caja" role="tablist" aria-label="Sistema"><span class="ind" aria-hidden="true"></span>
-        <button type="button" role="tab" data-s="crm" onclick="sisIr('crm')">CRM <i id="sisCrmAviso" hidden></i></button>
-        <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')">CPQ</button>
-        <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg></button>
-        <button type="button" role="tab" data-s="conta" onclick="sisIr('conta')" title="CPE · Contabilidad" hidden>CPE</button>
+        <button type="button" role="tab" data-s="crm" onclick="sisIr('crm')"><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>CRM <i id="sisCrmAviso" hidden></i></button>
+        <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')"><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/></svg>CPQ</button>
+        <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span class="sis-txt">Construcción</span></button>
+        <button type="button" role="tab" data-s="conta" onclick="sisIr('conta')" title="CPE · Contabilidad" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>CPE</button>
       </div>
     </div>
 
@@ -3470,7 +3515,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 feg-portada-opciones">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 feg-portada-opciones">
         <button type="button" onclick="showHome()" class="feg-opcion group" data-modulo="propuestas">
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 8h18M3 12h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg>
@@ -3503,21 +3548,21 @@
           <span class="feg-opcion-texto">Envía los datos técnicos del cliente al equipo de sometimientos y sigue en qué va cada uno.</span>
           <span class="feg-opcion-pie"><span id="portadaSolCount">Enviar datos</span><span class="feg-aviso" id="portadaSolAviso" hidden></span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
         </button>
-        <button type="button" onclick="abrirClientes()" class="feg-opcion feg-opcion-fila group sm:col-span-2" data-modulo="clientes" hidden>
+        <button type="button" onclick="abrirClientes()" class="feg-opcion feg-opcion-fila group sm:col-span-2 lg:col-span-3" data-modulo="clientes" hidden>
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M14 9h4M14 13h4"/></svg>
           </span>
           <span><span class="feg-opcion-titulo">Datos clientes</span><span class="feg-opcion-texto">Cédula o RNC, contacto, dirección y NIC de cada cliente de sometimientos.</span></span>
           <span class="feg-opcion-flecha" aria-hidden="true">→</span>
         </button>
-        <button type="button" onclick="abrirBaseDatos()" class="feg-opcion feg-opcion-fila group sm:col-span-2" data-modulo="basedatos" hidden>
+        <button type="button" onclick="abrirBaseDatos()" class="feg-opcion feg-opcion-fila group sm:col-span-2 lg:col-span-3" data-modulo="basedatos" hidden>
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/></svg>
           </span>
           <span><span class="feg-opcion-titulo">Base de datos</span><span class="feg-opcion-texto">Datasheets, documentos de sometimiento, precios de equipos y reglas eléctricas.</span></span>
           <span class="feg-opcion-flecha" aria-hidden="true">→</span>
         </button>
-        <button type="button" onclick="abrirUsuarios()" class="feg-opcion feg-opcion-fila group sm:col-span-2" data-modulo="usuarios" hidden>
+        <button type="button" onclick="abrirUsuarios()" class="feg-opcion feg-opcion-fila group sm:col-span-2 lg:col-span-3" data-modulo="usuarios" hidden>
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>
           </span>
@@ -6140,9 +6185,9 @@
     // Cada cotización del CPQ es automáticamente un cliente del CRM.
     // =========================================================================
     const CRM_ETAPAS = [
-      ["preliminar", "Preliminar", "#8b5cf6"], ["prospecto", "Prospecto", "#6366f1"], ["revision", "Revisión", "#0ea5e9"], ["ingenieria", "Ingeniería", "#f59e0b"], ["verificacion", "Verificación", "#14b8a6"],
-      ["listas", "Listas", "#3b82f6"], ["seguimiento", "Seguimiento", "#f97316"], ["ganadas", "Ganadas", "#16a34a"], ["rechazada", "Rechazada", "#e11d48"],
-      ["financiamiento", "Financiamiento", "#a855f7"], ["contrato", "Elaboración de contrato", "#65a30d"], ["instalacion", "Instalación", "#0d9488"], ["finalizada", "Finalizada", "#15803d"]
+      ["preliminar", "Preliminar", "#b5afa5"], ["prospecto", "Prospecto", "#8f897f"], ["revision", "Revisión", "#d9a441"], ["ingenieria", "Ingeniería", "#e8920c"], ["verificacion", "Verificación", "#f0a020"],
+      ["listas", "Listas", "#ffab00"], ["seguimiento", "Seguimiento", "#c77d00"], ["ganadas", "Ganadas", "#3f9b6b"], ["rechazada", "Rechazada", "#c2554d"],
+      ["financiamiento", "Financiamiento", "#6f8596"], ["contrato", "Elaboración de contrato", "#556a7c"], ["instalacion", "Instalación", "#2f7d6b"], ["finalizada", "Finalizada", "#2a6b4b"]
     ];
     const CRM_ET = Object.fromEntries(CRM_ETAPAS.map(([k, n, c], i) => [k, { k, n, c, i }]));
     // Etapas que se juntaron con otras (los clientes que estaban ahí se ven en su etapa nueva)
@@ -7610,7 +7655,7 @@
     function sisInd() {
       const s = document.getElementById("fegSistemas"); if (!s || s.hidden) return;
       const on = s.querySelector("button.on:not([hidden])"), ind = s.querySelector(".ind"); if (!on || !ind || !on.offsetWidth) return;
-      ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft - 4}px)`;
+      ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft - ind.offsetLeft}px)`;
     }
     addEventListener("resize", () => requestAnimationFrame(sisInd));
     // Pintar de nuevo cuando llegan datos
@@ -10282,6 +10327,15 @@
         const s = document.getElementById("fegSistemas"), h = document.querySelector("header.feg-header"), top = document.querySelector("#crmView .crm-top");
         if (!s) return;
         document.documentElement.style.setProperty("--sis-top", ((h ? h.offsetHeight : 64) + 14) + "px");
+        // Pantallas anchas: las pestañas viven dentro de la barra negra, junto al título
+        const enCab = !s.hidden && !s.classList.contains("en-portal") && innerWidth >= 1100 && h;
+        document.body.classList.toggle("sis-cab", !!enCab);
+        if (enCab) {
+          const tit = document.getElementById("fegCabTit"), ref = tit && tit.offsetWidth ? tit.parentElement : h.querySelector(".feg-logo");
+          document.documentElement.style.setProperty("--sis-x", Math.round((ref ? ref.getBoundingClientRect().right : 180) + 22) + "px");
+          document.documentElement.style.setProperty("--cab-h", h.offsetHeight + "px");
+          requestAnimationFrame(sisInd);
+        }
         if (!top) return;
         top.style.paddingLeft = ""; top.style.marginTop = "";
         if (s.hidden || innerWidth <= 640 || !document.body.classList.contains("crm-abierto")) return;
@@ -13657,7 +13711,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-avisos-por-depto";
+    const APP_VER = "2026-12-17-apariencia";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
