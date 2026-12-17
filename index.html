@@ -2822,6 +2822,25 @@
     html[data-tema="oscuro"] .obra-ev { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: #e5e5e2; } html[data-tema="oscuro"] .obra-card footer { border-color: #2c2c2c; }
     html[data-tema="oscuro"] .obra-kpi b, html[data-tema="oscuro"] .obra-card header b, html[data-tema="oscuro"] .obra-tit h2, html[data-tema="oscuro"] .obra-fecha b { color: #f1f1ee; }
     @media (max-width: 640px) { .obra-filtros { grid-template-columns: 1fr auto; } }
+    /* Vendedor en cada expediente */
+    .crm-vend { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 6px 4px 10px; border-radius: 10px; background: #f6f4ef; border: 1px solid #e8e4da; font-size: 12.5px; color: #78746b; }
+    .crm-vend svg { color: #a39e93; } .crm-vend b { font-weight: 600; color: #1f1f1d; padding-right: 4px; }
+    .crm-vend select { border: 0; background: #fff; border-radius: 7px; padding: 3px 26px 3px 8px; font: 600 12.5px Inter, sans-serif; color: #1f1f1d; cursor: pointer; box-shadow: inset 0 0 0 1px #e8e4da; }
+    .crm-vend select:focus-visible { outline: 2px solid #ffab00; outline-offset: 1px; }
+    html[data-tema="oscuro"] .crm-vend { background: #232323; border-color: #2e2e2e; color: #a8a49b; } html[data-tema="oscuro"] .crm-vend b, html[data-tema="oscuro"] .crm-vend select { color: #f1f1ee; } html[data-tema="oscuro"] .crm-vend select { background: #1b1b1b; box-shadow: inset 0 0 0 1px #3a3a3a; }
+    /* Reasignar vendedores */
+    .ra-caja { width: min(600px, 100%); }
+    .ra-caja .crm-campo { display: flex; flex-direction: column; gap: 5px; } .ra-caja .crm-campo > span { font-size: 12px; font-weight: 600; color: #5f5b53; }
+    .ra-caja .crm-campo select, .ra-caja input[type=search] { width: 100%; }
+    .ra-g { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+    .ra-fl { padding-bottom: 10px; color: #a39e93; font-weight: 700; }
+    .ra-modo { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: 13px; } .ra-modo input { accent-color: #ffab00; }
+    .ra-lista { max-height: 280px; overflow: auto; border: 1px solid #e8e4da; border-radius: 12px; padding: 4px; }
+    .ra-lista label { display: flex; gap: 10px; align-items: center; padding: 7px 9px; border-radius: 8px; cursor: pointer; } .ra-lista input { accent-color: #ffab00; }
+    .ra-lista label span { display: flex; flex-direction: column; } .ra-lista b { font-size: 13px; font-weight: 600; } .ra-lista small { font-size: 11.5px; color: #78746b; }
+    @media (hover: hover) and (pointer: fine) { .ra-lista label:hover { background: #f6f4ef; } }
+    @media (max-width: 560px) { .ra-g { grid-template-columns: 1fr; } .ra-fl { display: none; } }
+    html[data-tema="oscuro"] .ra-lista { border-color: #2e2e2e; } @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] .ra-lista label:hover { background: #262626; } }
     /* Fila de etapas: el borde derecho se difumina (avisa que hay más) y cada etapa se acomoda sola */
     .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
     .crm-etapas .crm-et { scroll-snap-align: start; }
@@ -3683,6 +3702,7 @@
             <button type="button" role="menuitem" data-v="calculo" onclick="crmVista('calculo')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span><b>Cálculo solar</b><small>Facturas, levantamiento de cargas y baterías</small></span></button>
             <button type="button" role="menuitem" data-v="reportes" onclick="crmVista('reportes')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg></span><span><b>Reportes</b><small>Resúmenes y descarga a Excel</small></span></button>
             <button type="button" role="menuitem" data-v="equipo" onclick="crmVista('equipo')"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.5-1.5-4.2-4-4.8"/></svg></span><span><b>Equipo y auditoría</b><small>Departamentos y quién hizo qué</small></span></button>
+            <button type="button" role="menuitem" id="crmMenuReasig" onclick="crmMenu(false);crmReasignar()" hidden><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M21 3l-7 7"/><path d="M8 21H3v-5"/><path d="M3 21l7-7"/></svg></span><span><b>Reasignar vendedores</b><small>Pasar clientes de un vendedor a otro</small></span></button>
             <label class="crm-menu-imp" role="menuitem"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span>Importar desde Excel<small>Base de datos del sistema anterior</small></span><input type="file" accept=".xlsx,.xls" hidden onchange="crmImportarExcel(this)"></label>
           </div>
         </div>
@@ -6423,6 +6443,7 @@
         if (!o.tipo && CRM_PROY_A_TIPO[o.tipoProyecto]) o.tipo = CRM_PROY_A_TIPO[o.tipoProyecto];
         o.ley = o.ley57 ? crmSi(o.ley57) : o.ley;
         o.vendedor = o.asesor || o.vendedor; o.asesor = o.asesor || o.vendedor || "";
+        { const un = crmVendUnico(o); if (un) { o.vendedor = un; o.asesor = un; } }   // un solo nombre por vendedor
         const vieja = o.etapa;
         o.etapa = CRM_ET[o.etapa] ? CRM_ET[o.etapa].k : "prospecto";
         if (vieja === "actualizacion" && !o.ingSub) o.ingSub = "act";
@@ -6940,6 +6961,87 @@
     const crmVistaOk = (v) => { const p = crmPerm(); return p.acceso === "admin" || (p.vistas || []).includes(v); };
     const crmEtapaOk = (k) => { const p = crmPerm(); return (p.acceso === "admin" && !p.etapasUsuario) || !Array.isArray(p.etapas) || p.etapas.includes(k); };
     const crmEtapasVis = () => CRM_ETAPAS.filter(e => crmEtapaOk(e[0]));
+    // Un vendedor = un solo nombre en el CRM (su nombre de vendedor: «Bonifacio», «Tavares»…)
+    const crmNombreVend = (p) => ((p.permisos || {}).crm || {}).alias || p.full_name || p.email || "";
+    function crmVendMapa() {
+      const k = Object.keys(PERFILES || {}).join(","); if (crmVendMapa.k === k && crmVendMapa.m) return crmVendMapa.m;
+      const m = {};
+      Object.values(PERFILES || {}).forEach(p => {
+        const al = ((p.permisos || {}).crm || {}).alias; if (!al) return;
+        const pal = crmNorm(p.full_name || "").split(" ").filter(Boolean);
+        [crmNorm(al), crmNorm(p.full_name || ""), pal[pal.length - 1], crmNorm(p.email || "").split("@")[0]].filter(x => x && x.length > 2).forEach(x => { if (!m[x]) m[x] = al; });
+      });
+      crmVendMapa.k = k; crmVendMapa.m = m; return m;
+    }
+    function crmVendUnico(o) {
+      const p = o.vendedorId && PERFILES[o.vendedorId], al = p && ((p.permisos || {}).crm || {}).alias;
+      if (al) return al;
+      const n = crmNorm(o.asesor || o.vendedor || ""); return n ? crmVendMapa()[n] || "" : "";
+    }
+    // ===== Reasignar vendedores: pasar clientes de un vendedor a otro (solo administradores) =====
+    const RA = { de: "", a: "", modo: "todos", sel: null, q: "" };
+    const raClave = (o) => o.vendedor || "— Sin vendedor —";
+    function crmReasignar() {
+      if (!esAdminCRM()) { showToast("Solo los administradores pueden reasignar vendedores", "error"); return; }
+      Object.assign(RA, { de: "", a: "", modo: "todos", sel: null, q: "" });
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "crmReasig";
+      d.onclick = (e) => { if (e.target === d) d.remove(); };
+      d.innerHTML = `<div class="caja ra-caja" role="dialog" aria-modal="true" aria-labelledby="raT"></div>`;
+      document.body.appendChild(d); raPintar();
+    }
+    function raClientes() { return crmTodos().filter(o => raClave(o) === RA.de); }
+    function raElegidos() {
+      let L = raClientes();
+      if (RA.modo === "activos") L = L.filter(o => !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada");
+      if (RA.modo === "elegir") L = L.filter(o => RA.sel && RA.sel.has(o.id));
+      return L;
+    }
+    function raPintar() {
+      const box = document.querySelector("#crmReasig .caja"); if (!box) return;
+      const T = crmTodos(), cuenta = {}; T.forEach(o => { const k = raClave(o); cuenta[k] = (cuenta[k] || 0) + 1; });
+      const de = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, "es"));
+      const dest = Object.values(PERFILES || {}).filter(p => p.active !== false).sort((a, b) => crmNombreVend(a).localeCompare(crmNombreVend(b), "es"));
+      const L = RA.de ? raClientes() : [], act = L.filter(o => !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada").length;
+      if (RA.modo === "elegir" && !RA.sel) RA.sel = new Set(L.map(o => o.id));
+      const E = raElegidos(), pa = PERFILES[RA.a], mismo = pa && crmNombreVend(pa) === RA.de;
+      const q = crmNorm(RA.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + (o.provincia || "")).includes(q));
+      box.innerHTML = `<h4 id="raT" style="margin:0 0 4px">Reasignar vendedores</h4>
+        <p style="font-size:12.5px;color:#78746b;margin:0 0 14px">Pasa los clientes de un vendedor a otro. Queda anotado en la actividad de cada cliente.</p>
+        <div class="ra-g"><label class="crm-campo"><span>De (vendedor actual)</span><select class="crm-in" onchange="RA.de=this.value;RA.sel=null;raPintar()"><option value="">— Elige —</option>${de.map(k => `<option value="${crmE(k)}"${RA.de === k ? " selected" : ""}>${crmE(k)} (${cuenta[k]})</option>`).join("")}</select></label>
+          <span class="ra-fl" aria-hidden="true">→</span>
+          <label class="crm-campo"><span>A (nuevo vendedor)</span><select class="crm-in" onchange="RA.a=this.value;raPintar()"><option value="">— Elige —</option>${dest.map(p => `<option value="${p.id}"${RA.a === p.id ? " selected" : ""}>${crmE(crmNombreVend(p))}${crmNombreVend(p) !== (p.full_name || "") && p.full_name ? " · " + crmE(p.full_name) : ""}</option>`).join("")}</select></label></div>
+        ${RA.de ? `<div class="ra-modo" role="radiogroup">${[["todos", `Todos (${L.length})`], ["activos", `Solo los activos (${act})`], ["elegir", "Elegir uno por uno"]].map(([k, t]) => `<label><input type="radio" name="raModo" ${RA.modo === k ? "checked" : ""} onchange="RA.modo='${k}';raPintar()"> ${t}</label>`).join("")}</div>` : ""}
+        ${RA.de && RA.modo === "elegir" ? `<input class="crm-in" type="search" placeholder="Buscar cliente…" value="${crmE(RA.q)}" oninput="RA.q=this.value;raPintar();const i=document.querySelector('#crmReasig input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)" style="margin:8px 0">
+          <div class="ra-lista">${vis.map(o => `<label><input type="checkbox" ${RA.sel.has(o.id) ? "checked" : ""} onchange="RA.sel[this.checked?'add':'delete']('${crmE(o.id)}');raPintar()"><span><b>${crmE(o.nombre)}</b><small>${crmE([CRM_ET[o.etapa] && CRM_ET[o.etapa].n, o.provincia].filter(Boolean).join(" · "))}</small></span></label>`).join("") || `<small style="color:#a39e93">Ningún cliente coincide.</small>`}</div>` : ""}
+        ${mismo ? `<p style="font-size:12px;color:#c2410c;margin:10px 0 0">Ese es el mismo vendedor.</p>` : ""}
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button type="button" class="crm-btn" onclick="document.getElementById('crmReasig').remove()">Cancelar</button>
+          <button type="button" class="crm-btn pri" ${RA.de && RA.a && E.length && !mismo ? "" : "disabled"} onclick="raAplicar()">Reasignar ${E.length || ""} cliente${E.length === 1 ? "" : "s"}</button></div>`;
+    }
+    // En cada expediente: quién es su vendedor y (administradores) cambiarlo ahí mismo
+    function crmVendHtml(o) {
+      const ic = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`;
+      if (!esAdminCRM()) return `<div class="crm-vend">${ic}<span>Vendedor</span><b>${crmE(o.vendedor || "Sin vendedor")}</b></div>`;
+      const P = Object.values(PERFILES || {}).filter(p => p.active !== false).sort((a, b) => crmNombreVend(a).localeCompare(crmNombreVend(b), "es"));
+      const sel = (o.vendedorId && PERFILES[o.vendedorId]) ? o.vendedorId : (P.find(p => crmNombreVend(p) === o.vendedor) || {}).id || "";
+      return `<label class="crm-vend edit" title="Reasignar el vendedor de este cliente">${ic}<span>Vendedor</span>
+        <select onchange="crmReasigUno('${crmE(o.id)}', this)" aria-label="Vendedor del cliente">${sel ? "" : `<option value="" selected>${crmE(o.vendedor || "— Sin vendedor —")}</option>`}${P.map(p => `<option value="${p.id}"${p.id === sel ? " selected" : ""}>${crmE(crmNombreVend(p))}</option>`).join("")}</select></label>`;
+    }
+    function crmReasigUno(id, el) {
+      const o = crmTodos().find(x => x.id === id), p = PERFILES[el.value]; if (!o || !p) return;
+      const de = o.vendedor || "Sin vendedor", nom = crmNombreVend(p);
+      if (nom === de) return;
+      if (!confirm(`¿Pasar "${o.nombre}" de ${de} a ${nom}?`)) { crmPintarPerfil(); return; }
+      crmCambiar(id, r => { r.vendedorId = p.id; r.asesor = nom; }, { txt: `Vendedor reasignado: ${de} → ${nom}`, c: "#f59e0b" });
+      crmPintar(); showToast(`${o.nombre} ahora es de ${nom}`, "success");
+    }
+    function raAplicar() {
+      const p = PERFILES[RA.a], E = raElegidos(); if (!p || !E.length) return;
+      const nom = crmNombreVend(p), de = RA.de;
+      if (!confirm(`¿Pasar ${E.length} cliente${E.length === 1 ? "" : "s"} de ${de} a ${nom}?`)) return;
+      E.forEach(o => crmCambiar(o.id, r => { r.vendedorId = p.id; r.asesor = nom; }, { txt: `Vendedor reasignado: ${de} → ${nom}`, c: "#f59e0b" }));
+      const d = document.getElementById("crmReasig"); if (d) d.remove();
+      crmPintar(); showToast(`${E.length} cliente${E.length === 1 ? "" : "s"} pasado${E.length === 1 ? "" : "s"} a ${nom}`, "success");
+    }
     // Cliente que es de verdad de este usuario (para sus avisos), aunque vea todos los expedientes
     function crmEsPropio(o) {
       if (esAdminCRM()) return true;
@@ -6957,6 +7059,7 @@
       document.querySelectorAll("#crmMenu [data-v]").forEach(b => { b.hidden = !crmVistaOk(b.dataset.v); });
       document.querySelectorAll('#crmView .crm-acc .crm-btn.pri').forEach(b => { b.hidden = !crmPuede("crear"); });
       const imp = document.querySelector("#crmMenu .crm-menu-imp"); if (imp) imp.hidden = crmPerm().acceso !== "admin";
+      const ra = document.getElementById("crmMenuReasig"); if (ra) ra.hidden = !esAdminCRM();
       if (!crmVistaOk(CRM.vista)) CRM.vista = (CRM_VISTAS_TODAS.find(v => crmVistaOk(v[0])) || ["proyectos"])[0];
       if (CRM.filtroEt && !crmEtapaOk(CRM.filtroEt)) CRM.filtroEt = (crmEtapasVis()[0] || ["prospecto"])[0];
     }
@@ -10478,7 +10581,7 @@
     function crmSet(id, k, v, el) {
       if (id === "__nuevo") {   // formulario de cliente nuevo: todavía no se guarda
         const b = CRM.borrador; if (!b) return;
-        b[k] = v; if (k === "tipoProyecto" && CRM_PROY_A_TIPO[v]) b.tipo = CRM_PROY_A_TIPO[v]; if (k === "vendedorId") { const p = PERFILES[v]; b.asesor = p ? (p.full_name || p.email) : ""; }
+        b[k] = v; if (k === "tipoProyecto" && CRM_PROY_A_TIPO[v]) b.tipo = CRM_PROY_A_TIPO[v]; if (k === "vendedorId") { const p = PERFILES[v]; b.asesor = p ? crmNombreVend(p) : ""; }
         crmMarcar(el, v); crmNuevoProg();
         const c = el && el.closest(".crm-campo"); if (c && String(v).trim()) c.classList.remove("error");
         if (["tipo", "consumoTit", "tipoProyecto"].includes(k)) crmNuevoP2();
@@ -10486,7 +10589,7 @@
       }
       if (k === "vendedorId") {
         const p = PERFILES[v];
-        crmCambiar(id, r => { r.vendedorId = v; r.asesor = p ? (p.full_name || p.email) : ""; }, { txt: p ? `Asesor asignado: ${p.full_name || p.email}` : "Sin asesor asignado", c: "#f59e0b" });
+        crmCambiar(id, r => { r.vendedorId = v; r.asesor = p ? crmNombreVend(p) : ""; }, { txt: p ? `Asesor asignado: ${p.full_name || p.email}` : "Sin asesor asignado", c: "#f59e0b" });
         crmPintar(); showToast("Guardado", "success");
         return;
       }
@@ -10785,6 +10888,7 @@
                 ${o.ley ? `<span class="crm-tag ley">Ley 57-07</span>` : ""}
                 ${crmSi(o.urgente) ? `<span class="crm-tag urg">Urgente</span>` : ""}
               </div>
+              ${crmVendHtml(o)}
               <div class="crm-contacto">
                 ${tel ? `<a class="crm-btn chico" href="tel:${crmE(tel)}">Llamar</a><a class="crm-btn chico" href="https://wa.me/${wa.length === 10 ? "1" + wa : wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
                 ${o.correo ? `<a class="crm-btn chico" href="mailto:${crmE(o.correo)}">Correo</a>` : ""}
@@ -13798,7 +13902,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-ver-todos";
+    const APP_VER = "2026-12-17-vendedor-expediente";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
