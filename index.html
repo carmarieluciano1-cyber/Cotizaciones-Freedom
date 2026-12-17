@@ -6639,6 +6639,7 @@
     function crmResumenHtml(T) {
       let visto = ""; try { visto = localStorage.getItem("feg_crm_resumen") || ""; } catch (e) { }
       if (visto === crmHoy()) return "";
+      T = T.filter(crmEsPropio);   // el resumen del día: solo sus clientes
       const yo = crmYo(), hoy = crmHoy(), act = T.filter(o => !o.dormido && !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada");
       const tareas = T.reduce((s, o) => s + (o.tareas || []).filter(t => !t.hecha && t.fecha && t.fecha <= hoy).length, 0);
       const slaV = act.filter(o => { const s = crmSlaInfo(o); return s && !s.fin && s.h < 12; }).length;
@@ -6925,20 +6926,26 @@
     const CRM_ACCIONES = [["crear", "Crear clientes"], ["editar", "Editar la ficha y la propuesta"], ["etapa", "Cambiar de etapa"], ["presupuestos", "Ver y editar presupuestos"], ["contrato", "Llenar el contrato"], ["exportar", "Descargar a Excel"], ["borrar", "Borrar clientes"]];
     const CRM_PRESETS = {
       no: { acceso: "no" },
-      vendedor: { acceso: "vendedor", alcance: "propios", rol: "vendedor", etapas: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], vistas: ["proyectos", "clientes", "tareas", "calculo"], acciones: { crear: true, editar: true, etapa: true } },
+      vendedor: { acceso: "vendedor", alcance: "todos", rol: "vendedor", etapas: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], vistas: ["proyectos", "clientes", "tareas", "calculo"], acciones: { crear: true, editar: true, etapa: true } },
       admin: { acceso: "admin", alcance: "todos", rol: "admin", etapas: null, vistas: CRM_VISTAS_TODAS.map(v => v[0]), acciones: Object.fromEntries(CRM_ACCIONES.map(a => [a[0], true])) },
     };
     function crmPerm() {
       if (!cloudOn() || (PERFIL && PERFIL.active !== false && PERFIL.role === "admin")) return Object.assign({}, CRM_PRESETS.admin, { cpq: true });
       const c = (PERFIL && PERFIL.permisos && PERFIL.permisos.crm) || null;
       if (!c || !c.acceso || c.acceso === "no") return { acceso: "no" };
-      return Object.assign({ alcance: "propios", etapas: null, vistas: CRM_PRESETS.vendedor.vistas, acciones: {} }, c.acceso === "admin" ? CRM_PRESETS.admin : {}, c);
+      return Object.assign({ alcance: "todos", etapas: null, vistas: CRM_PRESETS.vendedor.vistas, acciones: {} }, c.acceso === "admin" ? CRM_PRESETS.admin : {}, c);
     }
     const crmAcceso = () => crmPerm().acceso !== "no";
     const crmPuede = (a) => { const p = crmPerm(); return p.acceso === "admin" || !!(p.acciones || {})[a]; };
     const crmVistaOk = (v) => { const p = crmPerm(); return p.acceso === "admin" || (p.vistas || []).includes(v); };
     const crmEtapaOk = (k) => { const p = crmPerm(); return (p.acceso === "admin" && !p.etapasUsuario) || !Array.isArray(p.etapas) || p.etapas.includes(k); };
     const crmEtapasVis = () => CRM_ETAPAS.filter(e => crmEtapaOk(e[0]));
+    // Cliente que es de verdad de este usuario (para sus avisos), aunque vea todos los expedientes
+    function crmEsPropio(o) {
+      if (esAdminCRM()) return true;
+      const p = crmPerm(), yo = SESION && SESION.user && SESION.user.id;
+      return (yo && o.vendedorId === yo) || (!!p.alias && String(o.asesor || o.vendedor || "").toLowerCase() === String(p.alias).toLowerCase());
+    }
     function crmEsMio(o) {
       const p = crmPerm(); if (p.acceso === "admin" || p.alcance === "todos") return true;
       const yo = SESION && SESION.user && SESION.user.id;
@@ -11310,7 +11317,7 @@
           (o.visitas || []).forEach(v => { if (!v.hecha && String(v.fecha || "").slice(0, 10) === hoy && (!v.resp || v.resp === yo || v.resp === o.vendedor)) out.push({ g: "Tareas y visitas", c: "#3b82f6", t: `Visita: ${v.tipo}`, s: `${o.nombre} · hoy ${new Date(v.fecha).toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" })}`, go: `pendCRM('${o.id}','agenda')` }); });
         });
         if (pendEsIng()) T.forEach(o => { const s = crmSlaInfo(o); if (s && !s.fin && s.h < 12) out.push({ g: "Entregas de ingeniería (48 h)", c: s.h < 0 ? "#dc2626" : "#f59e0b", t: o.nombre, s: s.txt + (o.ingSub === "act" ? " · actualización" : ""), go: `pendCRM('${o.id}','propuesta')` }); });
-        T.filter(o => o.faltan && o.faltan.length && !o.pausado && !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada").forEach(o => out.push({ g: "Clientes con datos que faltan", c: "#a855f7", t: o.nombre, s: `Falta${o.faltan.length > 1 ? "n" : ""}: ${o.faltan.slice(0, 3).map(x => x[1]).join(", ")}${o.faltan.length > 3 ? ` y ${o.faltan.length - 3} más` : ""}`, go: `pendCRM('${o.id}','info',1)`, info: 1 }));
+        T.filter(o => o.faltan && o.faltan.length && crmEsPropio(o) && !o.pausado && !CRM_CERRADAS.includes(o.etapa) && o.etapa !== "finalizada").forEach(o => out.push({ g: "Clientes con datos que faltan", c: "#a855f7", t: o.nombre, s: `Falta${o.faltan.length > 1 ? "n" : ""}: ${o.faltan.slice(0, 3).map(x => x[1]).join(", ")}${o.faltan.length > 3 ? ` y ${o.faltan.length - 3} más` : ""}`, go: `pendCRM('${o.id}','info',1)`, info: 1 }));
       }
       propsPedidas().forEach(({ q, o }) => out.push({ g: "Propuestas pedidas por vendedores", c: "#f59e0b", t: q.clientName || "(sin cliente)", s: `${o.pideProp.por} · ${o.name || "Opción"} · ${fechaCorta(o.pideProp.t)}`, go: `abrirRevision('${q.id}','${o.id}')` }));
       if (!esAdminProp()) readQuotes().forEach(q => (q.options || []).forEach(o => { if (o.pideProp && o.pideProp.listo && !o.pideProp.visto && propFinalVigente(o) && (!SESION || o.pideProp.porId === SESION.user.id)) out.push({ g: "Propuestas listas", c: "#16a34a", t: q.clientName || "(sin cliente)", s: `Ingeniería ya guardó la propuesta (${o.name || "Opción"})`, go: `abrirPropGuardada('${q.id}','${o.id}')` }); }));
@@ -13791,7 +13798,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-etapas-usuario";
+    const APP_VER = "2026-12-17-ver-todos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15485,7 +15492,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       { id: "role-gerente", nombre: "Supervisor Comercial / Gerente", descripcion: "Supervisión del equipo comercial, acceso a todas las etapas comerciales y métricas", es_sistema: true,
         permisos: { alcance_visibilidad: "todos", ventanas_visibles: VISTAS_STD.concat(["metas", "reportes"]), etapas_visibles: ET, campos_visibles: sin(C, "margenes"), acciones_permitidas: sin(A, "eliminar_expediente", "admin_usuarios"), portal: { propuestas: "todo", precios: "ver", sometimientos: "ver", construccion: "ver", conta: "no" } } },
       { id: "role-vendedor", nombre: "Asesor Comercial Estándar", descripcion: "Gestión de sus propios prospectos y clientes con seguimiento de pipeline", es_sistema: true,
-        permisos: { alcance_visibilidad: "asignados", ventanas_visibles: ["proyectos", "clientes", "tareas", "calculo"], etapas_visibles: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], campos_visibles: sin(C, "margenes", "pagos"),
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: ["proyectos", "clientes", "tareas", "calculo"], etapas_visibles: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], campos_visibles: sin(C, "margenes", "pagos"),
           acciones_permitidas: solo("crear_expediente", "editar_expediente", "editar_ficha_expediente", "cambiar_etapa", "subir_documentos", "descargar_documentos", "crear_cotizaciones", "visualizar_presupuestos", "descargar_presupuestos"), portal: { propuestas: "propias", precios: "no", sometimientos: "no", construccion: "no", conta: "no" } } },
       { id: "role-ingenieria", nombre: "Ingeniería & Diseño Solar", descripcion: "Elaboración técnica de propuestas, dimensionamiento y verificación", es_sistema: true,
         permisos: { alcance_visibilidad: "todos", ventanas_visibles: VISTAS_STD.slice(), etapas_visibles: ["revision", "ingenieria", "verificacion", "listas", "ganadas", "contrato", "instalacion", "finalizada"], campos_visibles: sin(C, "margenes"),
