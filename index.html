@@ -1076,6 +1076,10 @@
     .crm-ing-t i { font-style: normal; letter-spacing: 0; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 0 8px; font-size: 11px; }
     .crm-ing-col .crm-cli { grid-template-columns: 42px 1fr auto; } .crm-ing-col .crm-cli .col { display: none; }
     @media (max-width: 900px) { .crm-ing-cols { grid-template-columns: 1fr; } }
+    .crm-seg-cols .ent .crm-ing-t { color: #1d4ed8; } .crm-seg-cols .ent .crm-ing-t i { background: #dbeafe; color: #1d4ed8; }
+    .crm-seg-cols .seg .crm-ing-t { color: #c2410c; } .crm-seg-cols .seg .crm-ing-t i { background: #ffedd5; color: #c2410c; }
+    html[data-tema="oscuro"] .crm-seg-cols .ent .crm-ing-t { color: #93c5fd; } html[data-tema="oscuro"] .crm-seg-cols .ent .crm-ing-t i { background: rgb(59 130 246 / .18); color: #93c5fd; }
+    html[data-tema="oscuro"] .crm-seg-cols .seg .crm-ing-t { color: #fdba74; } html[data-tema="oscuro"] .crm-seg-cols .seg .crm-ing-t i { background: rgb(249 115 22 / .18); color: #fdba74; }
     .crm-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; margin-top: 10px; border-radius: 10px; background: #f1f5f9; }
     .crm-seg2 button { border: 0; background: transparent; border-radius: 8px; padding: 7px 6px; font-size: 11.5px; font-weight: 700; color: #64748b; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
     .crm-seg2 button.on { background: #fff; color: #92400e; box-shadow: 0 1px 3px rgb(15 23 42 / .12); }
@@ -6378,8 +6382,9 @@
       const base = crmFiltrados(todos, true);
       if (!CRM.filtroEt) CRM.filtroEt = "prospecto";
       document.getElementById("crmEmbudo").hidden = CRM.vista !== "proyectos";
-      document.getElementById("crmEmbudo").innerHTML = crmEtapasVis().map(([k, n, c]) => { const L = base.filter(o => o.etapa === k); return `<button type="button" class="crm-et${CRM.filtroEt === k ? " on" : ""}${L.length ? "" : " vacia"}" style="--c:${c}" onclick="crmEtapaFiltro('${k}')" aria-pressed="${CRM.filtroEt === k}"><span class="pt"></span>${n.split(" (")[0]}<i>${L.length}</i></button>`; }).join("");
-      document.getElementById("crmColTit").innerHTML = `<span class="pt" style="--c:${CRM_ET[CRM.filtroEt].c}"></span>${CRM_ET[CRM.filtroEt].n}`;
+      const segV = crmEtapasVis().some(e => e[0] === "seguimiento");
+      document.getElementById("crmEmbudo").innerHTML = crmEtapasVis().map(([k, n, c]) => { const L = base.filter(o => segV && k === "listas" ? o.etapa === k && !o.entregada : segV && k === "seguimiento" ? o.etapa === k || (o.etapa === "listas" && o.entregada) : o.etapa === k); if (segV && k === "seguimiento") n = "Entregadas · Seguimiento"; return `<button type="button" class="crm-et${CRM.filtroEt === k ? " on" : ""}${L.length ? "" : " vacia"}" style="--c:${c}" onclick="crmEtapaFiltro('${k}')" aria-pressed="${CRM.filtroEt === k}"><span class="pt"></span>${n.split(" (")[0]}<i>${L.length}</i></button>`; }).join("");
+      document.getElementById("crmColTit").innerHTML = `<span class="pt" style="--c:${CRM_ET[CRM.filtroEt].c}"></span>${CRM.filtroEt === "seguimiento" && segV ? "Entregadas · Seguimiento" : CRM_ET[CRM.filtroEt].n}`;
       const onB = document.querySelector("#crmEmbudo .crm-et.on"); if (onB && !crmPintar.ya) { crmPintar.ya = 1; onB.scrollIntoView({ inline: "center", block: "nearest" }); }
       crmPintarLista(todos);
       crmPintarPerfil(todos);
@@ -10060,7 +10065,11 @@
         vx[1](todos); return;
       }
       const vistaCli = CRM.vista === "clientes";
-      const L = crmFiltrados(todos, vistaCli);
+      let L = crmFiltrados(todos, vistaCli), ENT = null;
+      if (!vistaCli && crmEtapasVis().some(e => e[0] === "seguimiento")) {
+        if (CRM.filtroEt === "listas") L = L.filter(o => !o.entregada);
+        if (CRM.filtroEt === "seguimiento") { CRM.filtroEt = "listas"; try { ENT = crmFiltrados(todos, false).filter(o => o.entregada); } finally { CRM.filtroEt = "seguimiento"; } }
+      }
       document.getElementById("crmLay").hidden = vistaCli; document.getElementById("crmTabla").hidden = !vistaCli;
       document.getElementById("crmSwTxt").textContent = vistaCli ? "CLIENTES" : "PROYECTOS";
       const kan = !vistaCli && CRM.columnas;
@@ -10084,6 +10093,12 @@
         </button>`;
       };
       if (CRM.filtroEt === "rechazada") { box.innerHTML = crmMesChips() + (L.length ? L.map(fila).join("") : `<div class="crm-vacio">No hay rechazadas en este mes.</div>`); return; }
+      if (ENT) {   // Entregadas · Seguimiento: dos columnas, igual que en el modo columnas
+        const col = (t, xs, sub, cl) => `<div class="crm-ing-col ${cl}"><div class="crm-ing-t">${t}<i>${xs.length}</i></div>${xs.map(fila).join("") || `<div class="crm-vacio">${sub}</div>`}</div>`;
+        const ct2 = document.getElementById("crmColTit"), sp2 = ct2 && ct2.querySelector("small"); if (sp2) sp2.textContent = `${ENT.length + L.length} de ${todos.length}`;
+        box.innerHTML = `<div class="crm-ing-cols crm-seg-cols">${col("Entregadas", ENT, "Ninguna entregada", "ent")}${col("En seguimiento", L, "Sin clientes", "seg")}</div>`;
+        return;
+      }
       if (!L.length) { box.innerHTML = `<div class="crm-vacio">${todos.length ? "Ningún cliente coincide con los filtros." : "Todavía no hay clientes. Cada cotización nueva aparece aquí sola, o crea uno con “+ Nuevo cliente”."}</div>`; return; }
       if (CRM.filtroEt === "ingenieria") {   // Ingeniería: dos columnas
         const col = (t, xs, sub) => `<div class="crm-ing-col"><div class="crm-ing-t">${t}<i>${xs.length}</i></div>${xs.map(fila).join("") || `<div class="crm-vacio">${sub}</div>`}</div>`;
@@ -10650,7 +10665,7 @@
               <div class="crm-kpis en-cab">
           <div><span>Consumo</span><b>${o.consumo ? crmE(o.consumo) + " kWh" : "—"}</b></div>
           <div><span>Sistema</span><b>${o.kwp || o.kwh ? [o.kwp ? (+o.kwp).toFixed(2) + " kWp" : "", o.kwh ? (+o.kwh) + " kWh" : ""].filter(Boolean).join(" · ") : "—"}</b></div>
-          <div><span>${!o.opciones.length && o.monto ? "Valor" : "Opciones"}</span><b>${!o.opciones.length && o.monto ? "US$" + Math.round(o.monto).toLocaleString("en-US") : o.opciones.length || "—"}${o.revision ? ` <small style="font-size:11px;color:#c2410c">· en revisión</small>` : ""}</b></div>
+          <div><span>${esAdminCRM() && o.monto ? "Valor" : "Opciones"}</span><b>${esAdminCRM() && o.monto ? "US$" + Math.round(o.monto).toLocaleString("en-US") + (o.opciones.length > 1 ? ` <small style="font-size:11px;color:var(--muted,#8a8a85)">· ${o.opciones.length} opciones</small>` : "") : o.opciones.length || "—"}${o.revision ? ` <small style="font-size:11px;color:#c2410c">· en revisión</small>` : ""}</b></div>
           <div><span>Cliente desde</span><b>${crmFecha(o.desde) || "—"}</b></div>
         </div>
             </div>
@@ -13638,7 +13653,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-nuevo-cliente-libre";
+    const APP_VER = "2026-12-17-entregadas-lista";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15171,6 +15186,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
         onSaveOpportunity: async (id, d) => { crmCambiar(id, r => { r.calculoSolar = d.solar_calculation_data; ["cantidadPaneles", "infoPaneles", "cantidadInversores", "infoInversores", "cantidadBaterias", "infoBaterias"].forEach(k => { if (d[k] != null) r[k] = d[k]; }); }, { txt: `Cálculo solar vinculado: ${d.infoPaneles || ""}${d.infoBaterias ? " · " + d.infoBaterias : ""}` }); },
         onEditClient: abrirCliente })
     }[vista];
+    try { const adm = typeof esAdminCRM === "function" && esAdminCRM(); if (adm) localStorage.removeItem("hideFinancials"); else localStorage.setItem("hideFinancials", "true"); } catch (e) { }   // montos solo para administradores
     FEGCRMV.render(vista, box, props);
   }
   Object.entries(NUESTRAS).forEach(([k, v]) => { CRM_VISTAS[k] = [{ metas: "METAS", reportes: "REPORTES", calculo: "CÁLCULO SOLAR", live: "LIVE TV" }[k], (t) => montar(v, t)]; });
