@@ -7548,7 +7548,13 @@
       if (!sinFoto && o.obraEq && o.obraEq.length) return o.obraEq;
       return o.eqAnterior ? [o.eqAnterior] : [];
     }
-    function obraTodos() { return crmTodos().filter(o => CRM_OBRA_ET.includes(o.etapa)); }
+    // Etapas de Construcción que puede ver este usuario (las elige el administrador en su usuario)
+    function obraEtapasOk() {
+      if (!cloudOn() || (PERFIL && PERFIL.role === "admin")) return CRM_OBRA_ET.slice();
+      const L = ((PERFIL && PERFIL.permisos) || {}).obra_etapas;
+      return Array.isArray(L) && L.length ? CRM_OBRA_ET.filter(k => L.includes(k)) : CRM_OBRA_ET.slice();
+    }
+    function obraTodos() { const ok = obraEtapasOk(); return crmTodos().filter(o => ok.includes(o.etapa)); }
     // El administrador (que sí ve las cotizaciones) deja guardados los equipos para que construcción los vea
     function obraFoto(L) {
       if (!esAdminProp()) return;
@@ -7590,9 +7596,11 @@
     function obraPintar() {
       if (!obraVisible()) return;
       const todos = obraTodos(); obraFoto(todos);
+      const etOk = obraEtapasOk(); if (OBRA.et && !etOk.includes(OBRA.et)) OBRA.et = etOk.includes("instalacion") ? "instalacion" : etOk.length > 1 ? "" : etOk[0] || "";
       const L = obraFiltrados(), base = OBRA.et ? todos.filter(o => o.etapa === OBRA.et) : todos, cuenta = (k) => base.filter(o => obraEstado(o) === k).length;
       const etb = document.getElementById("obraEts");
-      if (etb) etb.innerHTML = OBRA_ETS.map(([k, n]) => { const c = k ? todos.filter(o => o.etapa === k).length : todos.length; return `<button type="button" role="tab" aria-selected="${OBRA.et === k}" class="${OBRA.et === k ? "on" : ""}" onclick="OBRA.et='${k}';obraPintar()">${n}<i>${c}</i></button>`; }).join("");
+      if (etb) etb.hidden = etOk.length < 2;
+      if (etb) etb.innerHTML = OBRA_ETS.filter(([k]) => !k || etOk.includes(k)).map(([k, n]) => { const c = k ? todos.filter(o => o.etapa === k).length : todos.length; return `<button type="button" role="tab" aria-selected="${OBRA.et === k}" class="${OBRA.et === k ? "on" : ""}" onclick="OBRA.et='${k}';obraPintar()">${n}<i>${c}</i></button>`; }).join("");
       const mes = crmHoy().slice(0, 7), hechasMes = base.filter(o => obraEstado(o) === "hecha" && String((o.obra && (o.obra.finReal || o.obra.fin)) || (o.finalizada && o.finalizada.fecha) || "").slice(0, 7) === mes).length;
       document.getElementById("obraKpis").innerHTML = [["por", "Por programar", cuenta("por"), "ganados sin fecha de inicio"], ["prog", "Programadas", cuenta("prog"), "con fecha de inicio"], ["curso", "En ejecución", cuenta("curso"), "obras abiertas"], ["hecha", "Terminadas este mes", hechasMes, "de " + cuenta("hecha") + " en total"]]
         .map(([k, t, n, s]) => `<button type="button" class="obra-kpi${(document.getElementById("obraEst") || {}).value === k ? " on" : ""}" style="--c:${OBRA_EST[k][1]}" onclick="obraFiltrarEst('${k}')"><span><i class="pt"></i>${t}</span><b>${n}</b><small>${s}</small></button>`).join("");
@@ -13783,7 +13791,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-construccion";
+    const APP_VER = "2026-12-17-construccion-etapas";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15577,6 +15585,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     } catch (e) { }
   }
 
+  const OBRA_ET_OPC = [["instalacion", "Instalación"], ["contrato", "Elaboración de contrato"], ["financiamiento", "Financiamiento"], ["ganadas", "Ganadas"], ["finalizada", "Finalizada"]];
   // ---------- Permisos: del rol al usuario ----------
   function permisosDesdeRol(rol, base, extra) {
     const p = Object.assign({}, base || {}), rp = rol ? rol.permisos : null;
@@ -15715,7 +15724,10 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
           <p class="ag-ayuda">Por defecto ve las ventanas de su rol asignado (sin <b>Metas</b> ni <b>Reportes</b> en los roles estándar). Activa <em>"Personalizar para este usuario"</em> para elegirlas una por una.</p>
           <div class="ag-vgrid" data-vistas ${override ? "" : 'aria-disabled="true"'}>${VISTAS_DEF.map(v => `<label class="ag-ck${vistas.includes(v.id) ? " on" : ""}"><input type="checkbox" data-vista="${v.id}" ${vistas.includes(v.id) ? "checked" : ""} ${override ? "" : "disabled"}><span>${h(v.label)}</span></label>`).join("")}</div></div>
         <div class="ag-caja"><div class="ag-cajat"><span>${I(IC.key, 14)} Accesos del Portal</span><small>se llenan con el rol; puedes ajustarlos</small></div>
-          <div class="ag-g2" data-portal>${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("u.p." + k, portal[k], ops, `data-portal="${k}"`)}</label>`).join("")}</div></div>
+          <div class="ag-g2" data-portal>${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("u.p." + k, portal[k], ops, `data-portal="${k}"`)}</label>`).join("")}</div>
+          <div class="ag-obraet" ${portal.construccion === "no" ? "hidden" : ""}><span class="ag-lb">🔨 Etapas que ve en Construcción</span>
+            <div class="ag-vgrid">${OBRA_ET_OPC.map(([k, n]) => { const on = !Array.isArray(pm.obra_etapas) || !pm.obra_etapas.length || pm.obra_etapas.includes(k); return `<label class="ag-ck${on ? " on" : ""}"><input type="checkbox" data-obraet="${k}" ${on ? "checked" : ""}> ${n}</label>`; }).join("")}</div>
+            <p class="ag-ayuda">Marca solo las etapas que este usuario debe ver. Todas marcadas = ve todo.</p></div></div>
         <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="userGuardar">${ed ? "Guardar Cambios" : "Crear Usuario"}</button></div>
       </form>`, 620);
     d.querySelector('[data-u="rol"]').addEventListener("change", e => {
@@ -15729,7 +15741,10 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       }
     });
     d.querySelector('[data-u="override"]').addEventListener("change", e => d.querySelectorAll("[data-vista]").forEach(c => c.disabled = !e.target.checked));
-    d.addEventListener("change", e => { if (e.target.dataset.vista) e.target.closest(".ag-ck").classList.toggle("on", e.target.checked); });
+    d.addEventListener("change", e => {
+      if (e.target.dataset.vista || e.target.dataset.obraet) e.target.closest(".ag-ck").classList.toggle("on", e.target.checked);
+      if (e.target.dataset.portal === "construccion" || e.target.dataset.u === "rol") { const s = d.querySelector('[data-portal="construccion"]'), b = d.querySelector(".ag-obraet"); if (s && b) b.hidden = s.value === "no"; }
+    });
   }
   async function userGuardar(btn) {
     const f = btn.closest("form"), err = f.querySelector(".ag-err"), v = (k) => { const e = f.querySelector(`[data-u="${k}"]`); return e ? (e.type === "checkbox" ? e.checked : e.value.trim()) : ""; };
@@ -15749,6 +15764,10 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const portal = {}; f.querySelectorAll("[data-portal]").forEach(s => { if (s.tagName === "SELECT") portal[s.dataset.portal] = s.value; });
     const antes = ed ? JSON.parse(JSON.stringify(u.p.permisos || {})) : null;
     const permisos = permisosDesdeRol(rol, ed ? u.p.permisos : {}, { portal, ventanas, crmRol: v("crmrol"), alias: v("alias") });
+    { const cks = [...f.querySelectorAll("[data-obraet]")], sel2 = cks.filter(c => c.checked).map(c => c.dataset.obraet);
+      if (permisos.construccion && permisos.construccion !== "no" && cks.length && !sel2.length) return fallo("Marca al menos una etapa de Construcción para este usuario.");
+      if (sel2.length && sel2.length < cks.length) permisos.obra_etapas = sel2; else delete permisos.obra_etapas;
+      if (permisos.crm && permisos.crm.soloObra) permisos.crm.etapas = permisos.obra_etapas ? permisos.obra_etapas.slice() : CRM_OBRA_ET.slice(); }
     permisos.depto = v("depto"); permisos.usuario = v("usuario") || email.split("@")[0];
     if (esAdmin && v("rol2")) permisos.rol2_id = v("rol2"); else delete permisos.rol2_id;
     const role = rolSistema(permisos), ini = v("iniciales").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
