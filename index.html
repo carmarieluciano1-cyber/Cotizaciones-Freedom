@@ -13643,7 +13643,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-admin-general";
+    const APP_VER = "2026-12-17-admin-ventanas";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15084,6 +15084,105 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     @media (max-width:640px){.ag-back{padding:0}.ag-shell{height:100vh;height:100dvh;border-radius:0}.ag-head{padding:14px 16px}.ag-body{padding:16px}.ag-tabs{padding:8px 12px}.ag-met{grid-template-columns:repeat(2,1fr)}.ag-diffg{grid-template-columns:1fr}.ag-filtros>*{flex:1 1 100%;max-width:none!important}select.ag-in{width:100%}}
     @media print{#agRoot{display:none!important}}
   </style>
+  <style>.crmv-carga{padding:40px;text-align:center;color:#94a3b8;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px}</style>
+  <!-- Ventanas del CRM anterior: Metas, Cálculo Solar, Reportes y Live TV -->
+  <script>
+(function () {
+  "use strict";
+  // =========================================================================
+  // Ventanas del CRM anterior: Metas, Cálculo Solar, Reportes y Live TV.
+  // Es el mismo código del CRM (en "crm-ventanas.js"), con los clientes del Portal.
+  // =========================================================================
+  const NUESTRAS = { metas: "dashboard", reportes: "reporteria", calculo: "calculo_solar", live: "live" };
+  // Etapas del Portal → etapas del CRM anterior
+  function etapaCRM(o) {
+    const e = o.etapa;
+    if (e === "preliminar" || e === "prospecto") return "prospecto";
+    if (e === "ingenieria") return o.ingSub === "act" ? "remodelacion" : "ingenieria";
+    if (e === "listas") return o.entregada ? "entregadas" : "listas";
+    if (e === "seguimiento") return o.seg === "casi" ? "casi_ganada" : "seguimiento";
+    if (e === "ganadas") return "ganada";
+    if (e === "contrato") return "elaboracion_contratos";
+    if (e === "rechazada") return "perdida";   // en el Portal "Rechazada" es el cliente perdido
+    return e;   // revision, verificacion, financiamiento, instalacion, finalizada
+  }
+  const TIPO = { "Inyección a red": "Inyección a la red", "Híbrido": "Autoconsumo + Backup", "Integración de almacenamiento": "Backup", "Aislado": "Aislado", ongrid: "Inyección a la red", hibrido: "Autoconsumo + Backup", integracion: "Backup" };
+  const subio = (o) => { const q = (o.cotizaciones || [])[0]; const a = (o.actividad || []).slice(-1)[0]; return (q && q.creadoNombre) || o.subidoPor || o.creadoPor || (a && a.quien) || o.asesor || ""; };
+  function adaptar(o) {
+    const st = etapaCRM(o), eq = (o.eq || [])[0] || {}, gano = ["ganada", "elaboracion_contratos", "instalacion", "finalizada"].includes(st);
+    const ops = (o.opciones || []).filter(op => !(op._q && op._q.crmPendiente));
+    const act = ops.find(op => op._q && op.id === op._q.activeOptionId) || ops[0] || {};
+    return {
+      id: o.id, name: o.nombre || "(sin nombre)", company: o.empresa || "", phone: o.telefono || o.celular || "", email: o.correo || "",
+      seller: o.asesor || o.vendedor || "", creadoPorNombre: subio(o), stage: st, provincia: o.provincia || "", province: o.provincia || "", sucursal: o.sucursal || "",
+      projectType: TIPO[o.tipoProyecto] || TIPO[o.tipo] || o.tipoProyecto || "", canalAdquisicion: o.canal || "", esReferido: /referid/i.test(o.canal || "") || !!o.referidor,
+      value: +o.monto || 0, monto: +o.monto || 0, numeroPropuesta: o.numero || "",
+      createdAt: o.desde || o.creado || null, created_at: o.desde || o.creado || null, fecha_creacion: o.desde || o.creado || null,
+      updatedAt: o.mod || null, stageEnteredAt: o.etapaDesde || o.desde || null, stage_entered_at: o.etapaDesde || o.desde || null,
+      fechaGanada: gano ? ((o.ganada && o.ganada.t) || o.etapaDesde || o.desde) : null,
+      fechaPerdida: st === "perdida" ? ((o.rechazo && o.rechazo.t) || o.etapaDesde) : null, lossReason: (o.rechazo && o.rechazo.motivo) || "",
+      cantidadPaneles: o.cantidadPaneles || eq.panelQty || act.panelQty || "", infoPaneles: o.infoPaneles || (eq.panelW ? eq.panelW + "W " + (eq.panelMarca || "") : ""),
+      cantidadBaterias: o.cantidadBaterias || eq.batQty || "", infoBaterias: o.infoBaterias || "",
+      seRealizoVisita: !!(o.visita || (o.visitas && o.visitas.length)), levantamientoFisicoRealizado: !!(o.visita || (o.visitas && o.visitas.length)),
+      responsable_levantamiento_fisico: o.visitaResp || "", proposalData: { presupuesto: +o.monto || 0 }, solar_calculation_data: o.calculoSolar || null, _portal: o
+    };
+  }
+  function vendedores(L) {
+    const m = new Map();
+    L.forEach(o => { const v = String(o.asesor || o.vendedor || "").trim(); if (v && v !== "Ingeniería") m.set(v.toLowerCase(), v); });
+    return [...m.values()].sort((a, b) => a.localeCompare(b, "es"));
+  }
+  window.FEG_SB = { url: NUBE.url, key: NUBE.key, token: async () => { try { await tokenVigente(); } catch (e) { } return SESION && SESION.access_token; } };
+
+  let cargando = null;
+  function cargar() {
+    if (window.FEGCRMV) return Promise.resolve(true);
+    if (cargando) return cargando;
+    cargando = new Promise(ok => {
+      const probar = (src, otro) => { const s = document.createElement("script"); s.src = src + "?v=" + Date.now().toString(36).slice(0, -4); s.onload = () => ok(!!window.FEGCRMV); s.onerror = () => { s.remove(); if (otro) probar(otro, null); else ok(false); }; document.body.appendChild(s); };
+      probar("propuesta/crm-ventanas.js", "crm-ventanas.js");
+    }).then(v => { if (!v) cargando = null; return v; });
+    return cargando;
+  }
+  const abrirCliente = (c) => { try { crmVista("proyectos"); setTimeout(() => crmAbrir(c.id), 80); } catch (e) { } };
+  function montar(vista, todos) {
+    const box = document.getElementById("crmStats");
+    if (!window.FEGCRMV) {
+      if (!box.querySelector(".crmv-carga")) box.innerHTML = `<div class="crmv-carga"><span class="feg-girando"></span> Cargando ventana…</div>`;
+      cargar().then(ok => { if (ok) { if (NUESTRAS[CRM.vista]) crmPintar(); } else box.innerHTML = `<div class="crmv-carga">No se encontró el archivo <b>crm-ventanas.js</b>. Súbelo a GitHub en la carpeta <b>propuesta</b>.</div>`; });
+      return;
+    }
+    const clients = todos.map(adaptar), reps = vendedores(todos), rol = typeof crmMiRol === "function" ? crmMiRol() : "admin";
+    const yo = (crmPerm().alias) || (PERFIL && PERFIL.full_name) || "";
+    const movil = window.matchMedia && matchMedia("(max-width: 768px)").matches;
+    const comun = { clients, salesReps: reps, vendedores: reps, isMobile: movil, showToast: (m, t) => showToast(String(m || "").replace(/^[✅❌⚠️]\s*/, ""), t === "error" ? "error" : t === "success" ? "success" : "info") };
+    const props = {
+      dashboard: Object.assign({}, comun, { loading: false, onSelectClient: abrirCliente, userRole: rol, activeSeller: rol === "vendedor" ? yo : "", allClientsList: clients, session: SESION ? { user: SESION.user } : null, onAddReminder: () => crmVista("tareas"), agendaRefreshKey: 0, userPermissions: { canViewModule: () => true, canPerform: (a) => a === "gestionar_metas" ? (rol === "admin" || rol === "gerente") : true } }),
+      reporteria: Object.assign({}, comun, { stages: FEGCRMV.STAGES, userRole: rol, activeSeller: rol === "vendedor" ? yo : "", onSelectClient: abrirCliente }),
+      live: comun,
+      calculo_solar: Object.assign({}, comun, {
+        onOpenNewClientWithData: (d) => { crmNuevo(); setTimeout(() => { const n = document.querySelector('#crmNuevo [data-k="nombre"], #crmNuevo input'); if (n && d && d.name && !n.value) { n.value = d.name; n.dispatchEvent(new Event("input", { bubbles: true })); } if (CRM.borrador) Object.assign(CRM.borrador, { notasCalculo: d.notasEquipamiento, cantidadPaneles: d.cantidadPaneles, infoPaneles: d.infoPaneles, cantidadBaterias: d.cantidadBaterias, infoBaterias: d.infoBaterias }); }, 120); },
+        onSaveOpportunity: async (id, d) => { crmCambiar(id, r => { r.calculoSolar = d.solar_calculation_data; ["cantidadPaneles", "infoPaneles", "cantidadInversores", "infoInversores", "cantidadBaterias", "infoBaterias"].forEach(k => { if (d[k] != null) r[k] = d[k]; }); }, { txt: `Cálculo solar vinculado: ${d.infoPaneles || ""}${d.infoBaterias ? " · " + d.infoBaterias : ""}` }); },
+        onEditClient: abrirCliente })
+    }[vista];
+    FEGCRMV.render(vista, box, props);
+  }
+  Object.entries(NUESTRAS).forEach(([k, v]) => { CRM_VISTAS[k] = [{ metas: "METAS", reportes: "REPORTES", calculo: "CÁLCULO SOLAR", live: "LIVE TV" }[k], (t) => montar(v, t)]; });
+  if (!CRM_VISTAS_TODAS.some(v => v[0] === "live")) CRM_VISTAS_TODAS.push(["live", "Live TV"]);
+  // Al salir de estas ventanas se apaga la que estaba (Live TV se actualiza sola)
+  const pintarAntes = crmPintar;
+  crmPintar = function () { if (window.FEGCRMV && !NUESTRAS[CRM.vista]) FEGCRMV.cerrar(); return pintarAntes.apply(this, arguments); };
+  // Live TV en el menú del CRM
+  function menuLive() {
+    const ref = document.querySelector('#crmMenu [data-v="calculo"]'); if (!ref || document.querySelector('#crmMenu [data-v="live"]')) return;
+    const b = ref.cloneNode(true); b.dataset.v = "live"; b.setAttribute("onclick", "crmVista('live')");
+    b.querySelector(".ic").innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/></svg>';
+    const t = b.querySelector("b"), s = b.querySelector("small"); if (t) t.textContent = "Live TV"; if (s) s.textContent = "Panel ejecutivo en vivo";
+    ref.after(b);
+  }
+  menuLive(); document.addEventListener("DOMContentLoaded", menuLive);
+})();
+  </script>
   <!-- Administración General (copia del panel del CRM) -->
   <script>
 (function () {
