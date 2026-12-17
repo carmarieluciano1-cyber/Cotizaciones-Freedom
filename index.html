@@ -2822,6 +2822,17 @@
     html[data-tema="oscuro"] .obra-ev { background: color-mix(in srgb, var(--c) 22%, #1e1e1e); color: #e5e5e2; } html[data-tema="oscuro"] .obra-card footer { border-color: #2c2c2c; }
     html[data-tema="oscuro"] .obra-kpi b, html[data-tema="oscuro"] .obra-card header b, html[data-tema="oscuro"] .obra-tit h2, html[data-tema="oscuro"] .obra-fecha b { color: #f1f1ee; }
     @media (max-width: 640px) { .obra-filtros { grid-template-columns: 1fr auto; } }
+    /* Perfil del cliente: los equipos primero; precio y comentarios en pequeño */
+    .crm-eq-grande .crm-dato { font-size: 13px; } .crm-eq-grande .crm-dato b { font-size: 14.5px; font-weight: 700; color: #1f1f1d; }
+    .crm-precio { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding: 7px 10px; border-radius: 10px; background: #f6f4ef; font-size: 12.5px; color: #78746b; }
+    .crm-precio > span:first-child { font-weight: 600; } .crm-precio b { font-size: 14px; color: #1f1f1d; font-variant-numeric: tabular-nums; } .crm-precio small { font-size: 11.5px; color: #a39e93; }
+    .crm-precio .der { margin-left: auto; display: inline-flex; gap: 12px; } .crm-precio .crm-link { font-size: 12px; }
+    .crm-porque-c { margin: 8px 0 0; font-size: 12px; color: #78746b; } .crm-porque-c b { font-weight: 600; color: #5f5b53; }
+    .crm-eqconf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .crm-eqconf div { padding: 10px 12px; border-radius: 12px; background: #f6f4ef; display: flex; flex-direction: column; gap: 2px; }
+    .crm-eqconf span { font-size: 11.5px; color: #78746b; } .crm-eqconf b { font-size: 13.5px; font-weight: 600; color: #1f1f1d; } .crm-eqconf b.nada { color: #c2410c; font-weight: 500; }
+    @media (max-width: 520px) { .crm-eqconf { grid-template-columns: 1fr; } }
+    html[data-tema="oscuro"] .crm-precio, html[data-tema="oscuro"] .crm-eqconf div { background: #232323; } html[data-tema="oscuro"] .crm-precio b, html[data-tema="oscuro"] .crm-eqconf b, html[data-tema="oscuro"] .crm-eq-grande .crm-dato b { color: #f1f1ee; }
     /* Vendedor en cada expediente */
     .crm-vend { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 6px 4px 10px; border-radius: 10px; background: #f6f4ef; border: 1px solid #e8e4da; font-size: 12.5px; color: #78746b; }
     .crm-vend svg { color: #a39e93; } .crm-vend b { font-weight: 600; color: #1f1f1d; padding-right: 4px; }
@@ -6818,6 +6829,36 @@
       return `<div class="crm-presu"><span><b>${crmMoneda(crmPresuTotal(p), p.moneda)}</b> <small>Equipos ${crmMoneda(crmNum(p.equipos), p.moneda)} · Instalación ${crmMoneda(crmNum(p.instalacion), p.moneda)}${crmNum(p.otros) ? " · Otros " + crmMoneda(crmNum(p.otros), p.moneda) : ""}${p.incluye ? " · " + crmE(p.incluye) : ""}</small></span>
         <button type="button" class="crm-btn chico" onclick="crmPresupuesto('${id}',${i})">✎ Presupuesto</button></div>`;
     }
+    // Precio de cada opción (solo administradores): el presupuesto guardado desde el CPQ, el de la cotización o el valor del cliente
+    function crmPresuCargar(o) {
+      CRM.presu = CRM.presu || {}; if (CRM.presu[o.id] !== undefined || !cloudOn()) return;
+      CRM.presu[o.id] = null;
+      const qs = (o.cotizaciones || []).map(q => q.id).concat(o.cots || []).filter(Boolean);
+      const f = [`crm_id.eq."${o.id}"`].concat([...new Set(qs)].map(q => `huella.like."cpq:${q}:*"`)).join(",");
+      cloudFetch(`presupuestos?select=*&or=(${encodeURIComponent(f)})&order=fecha_archivo.desc.nullslast,id.desc`).then(L => { CRM.presu[o.id] = L || []; }).catch(() => { CRM.presu[o.id] = []; })
+        .then(() => { if (CRM.sel === o.id && CRM.tab === "propuesta") { const x = crmTodos().find(y => y.id === o.id); if (x) crmPintarTab(x); } });
+    }
+    function crmPrecioOpc(o, i) {
+      if (!esAdminCRM()) return "";
+      crmPresuCargar(o);
+      const id = crmE(o.id), man = (o.presu || {})[i], L = (CRM.presu && Array.isArray(CRM.presu[o.id])) ? CRM.presu[o.id] : [];
+      const ops = o.opciones || [], op = i === 0 ? (ops.find(x => x.propGuardada) || ops[0]) : ops[i];
+      let v = 0, mon = "US$", de = "";
+      if (man) { v = crmPresuTotal(man); mon = man.moneda || "US$"; de = "presupuesto manual"; }
+      else if (i === 0 && L.length && +L[0].precio_final) { v = +L[0].precio_final; de = String(L[0].huella || "").startsWith("cpq:") ? "presupuesto guardado del CPQ" : "presupuesto del sistema anterior"; }
+      else if (op && +op.total) { v = +op.total; de = "cotización del CPQ"; }
+      else if (i === 0 && +o.monto) { v = +o.monto; de = "valor registrado"; }
+      const ver = i === 0 && L.length ? `<button type="button" class="crm-link" onclick="crmVerPresu('${id}')">Ver presupuesto${L.length > 1 ? ` (${L.length})` : ""}</button>` : "";
+      return `<div class="crm-precio${v ? "" : " vacio"}"><span>Precio</span>${v ? `<b>${crmMoneda(v, mon)}</b><small>${crmE(de)}</small>` : `<small>Sin precio todavía</small>`}<span class="der">${ver}<button type="button" class="crm-link" onclick="crmPresupuesto('${id}',${i})">${man || v ? "Cambiar precio" : "Poner precio"}</button></span></div>`;
+    }
+    function crmVerPresu(id, sel) {
+      const L = (CRM.presu || {})[id]; if (!Array.isArray(L) || !L.length) return;
+      const x = L.find(p => +p.id === +sel) || L[0];
+      let d = document.getElementById("crmVerPresu"); if (!d) { d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "crmVerPresu"; d.onclick = (e) => { if (e.target === d) d.remove(); }; document.body.appendChild(d); }
+      d.innerHTML = `<div class="caja" style="width:min(860px,100%)" role="dialog" aria-modal="true"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h4 style="margin:0">Presupuesto</h4><button type="button" class="crm-btn chico" onclick="document.getElementById('crmVerPresu').remove()">Cerrar</button></div>
+        ${L.length > 1 ? `<div class="crm-presu-sel">${L.map(p => `<button type="button" class="${p === x ? "on" : ""}" onclick="crmVerPresu('${crmE(id)}',${+p.id})"><b>${crmE(p.variante || p.tipo || "Presupuesto")}</b><small>${crmFecha(p.fecha_archivo || p.creado)}${p.precio_final ? " · " + usd(p.precio_final) : ""}</small></button>`).join("")}</div>` : ""}
+        ${contaHojaHtml(x, "crm")}</div>`;
+    }
     function crmPresupuesto(id, i) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
       const p = (o.presu || {})[i] || { moneda: "US$" };
@@ -10660,7 +10701,7 @@
     }
     function crmEqForm(o, eq, i) {
       const id = crmE(o.id);
-      const invs = (settings.inverters || []).filter(x => !o.tipo || (o.tipo === "ongrid" ? x.type === "inyeccion" : x.type !== "inyeccion")).map(x => [x.id, x.name]);
+      const invs = (settings.inverters || []).map(x => [x.id, x.name + (x.type === "inyeccion" ? " · inyección" : " · híbrido")]);   // todas las combinaciones
       const bats = (settings.batteries || []).map(b => [b.id, b.name]);
       const ce = (k, t, tipo, ops, w) => {
         const v = eq[i][k] == null ? "" : eq[i][k];
@@ -10745,9 +10786,9 @@
         return `<div class="crm-opc${gan ? " gan" : ""}"><div class="crm-opc-t"><b>Opción ${i + 1}${i === 0 ? " (propuesta base principal)" : ""}</b><span>
             ${gan ? `<span class="crm-ganada">🏆 Ganada</span>` : `<button type="button" class="crm-btn chico" onclick="crmGanada('${id}',${i})">🏆 Marcar como ganada</button>`}
             <button type="button" class="crm-btn chico" onclick="crmEditarEq(${i})">✎ Editar</button>${eq.length > 1 ? `<button type="button" class="crm-x" title="Quitar opción" onclick="crmEqQuitar('${id}',${i})">×</button>` : ""}</span></div>
-          ${crmPresuLinea(o, i)}<div class="crm-datos">${crmDato("Paneles", r.pan || "")}${crmDato("Inversores", r.inv || "")}${crmDato("Baterías", r.bat || "")}${crmDato("Estructura", r.est || "")}
+          <div class="crm-datos crm-eq-grande">${crmDato("Paneles", r.pan || "")}${crmDato("Inversores", r.inv || "")}${crmDato("Baterías", r.bat || "")}${crmDato("Estructura", r.est || "")}
             <div class="crm-dato"><span class="${crmSi(o.ley57) ? "ley" : "nada"}">⚖ ${crmSi(o.ley57) ? "Beneficio Ley 57-07 sí aplica" : o.ley57 === "No" ? "Sin Ley 57-07" : "Ley 57-07 sin definir"}</span></div></div>
-          <div class="crm-porque"><small>¿Por qué se seleccionaron estos equipos?</small><p class="${e.porque ? "" : "vacio"}">${crmE(e.porque || "Sin notas o justificación registrada.")}</p></div></div>`;
+          ${crmPrecioOpc(o, i)}${e.porque ? `<p class="crm-porque-c"><b>Por qué estos equipos:</b> ${crmE(e.porque)}</p>` : ""}</div>`;
       }).join("");
       const acts = o.actualizaciones || [];
       const actHtml = CRM.nuevaAct ? `<div class="crm-opc edit"><div class="crm-opc-t"><b>Nueva actualización</b></div>
@@ -10863,7 +10904,7 @@
       crmCambiar(id, r => { r.archivos = (r.archivos || []).filter(x => x.id !== aid); }, { txt: `Archivo borrado: ${a.nombre}`, c: "#94a3b8" });
       crmPintarPerfil();
     }
-    const CRM_TABS = [["propuesta", "Propuesta"], ["presupuesto", "Presupuesto"], ["notas", "Notas"], ["tareas", "Tareas"], ["agenda", "Agenda y visitas"], ["respuestas", "Respuestas del cliente"], ["actividad", "Actividad"], ["contrato", "Contrato"], ["info", "Información"]];
+    const CRM_TABS = [["propuesta", "Propuesta"], ["notas", "Notas"], ["tareas", "Tareas"], ["agenda", "Agenda y visitas"], ["respuestas", "Respuestas del cliente"], ["actividad", "Actividad"], ["contrato", "Contrato"], ["info", "Información"]];
     function crmPintarPerfil(todos) {
       const box = document.getElementById("crmPerfil");
       const o = (Array.isArray(todos) ? todos : crmTodos()).find(x => x.id === CRM.sel);
@@ -11024,6 +11065,7 @@
       }
       if (k === "contrato" && !op.sinContrato) { const f = crmContratoFaltan(o); if (f.length) { showToast("Para pasar a Elaboración de contrato faltan los datos del contrato: " + f.slice(0, 3).join(", ") + (f.length > 3 ? "…" : ""), "error"); CRM.tab = "contrato"; crmPintarPerfil(); return; } }
       if (!op.sinPreg && CRM_ET[k].i > CRM_ET.listas.i && k !== "rechazada" && !o.comprobante && crmCompNuevo(o)) { crmPreguntasGate(id, k); crmPintarPerfil(); return; }
+      if (k === "instalacion" && !op.eqOk) { crmConfirmarEquipos(id); crmPintarPerfil(); return; }
       if (!op.listo) {
         if (k === "rechazada") { crmPedirTexto({ titulo: "¿Por qué se perdió este cliente?", sub: o.nombre, ph: "Ej.: eligió otra empresa por precio, no consiguió el financiamiento, pospuso el proyecto…", boton: "Pasar a Rechazada", peligro: true }, txt => { crmCambiar(id, r => { r.rechazo = { motivo: txt, t: new Date().toISOString(), quien: crmYo() }; }); crmEtapa(id, k, { sinFicha: true, listo: true, nota: "Motivo: " + txt }); }, () => crmPintarPerfil()); return; }
         if (k === "ganadas") { crmGanadaModal(id); return; }
@@ -11035,6 +11077,32 @@
       if (k === "listas" && crmCompNuevo(o)) crmPedirComprobante(id);
       if (CRM_GANO.has(k) && !CRM_GANO.has(o.etapa)) crmPedirFicha(id);
       crmPintar();
+    }
+    // ===== Antes de Instalación: confirmar con qué equipos se va a instalar =====
+    function crmConfirmarEquipos(id) {
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const eqs = o.eq && o.eq.length ? o.eq : [{}], i = o.ganada != null && eqs[o.ganada] ? o.ganada : 0, r = crmResumenEq(eqs[i] || {});
+      const L = [["Paneles", r.pan], ["Inversores", r.inv], ["Baterías", r.bat], ["Estructura", r.est]];
+      const vacio = !L.some(x => x[1]);
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "crmEqConf";
+      d.innerHTML = `<div class="caja" role="dialog" aria-modal="true" aria-labelledby="crmEqConfT"><h4 id="crmEqConfT" style="margin:0 0 4px">Confirma los equipos antes de Instalación</h4>
+        <p style="font-size:12.5px;color:#78746b;margin:0 0 14px">${crmE(o.nombre)} · Opción ${i + 1}${o.ganada === i ? " (ganada)" : ""}. Construcción va a instalar exactamente esto.</p>
+        <div class="crm-eqconf">${L.map(([t, v]) => `<div><span>${t}</span><b class="${v ? "" : "nada"}">${crmE(v || "Sin definir")}</b></div>`).join("")}</div>
+        ${o.eqAnterior ? `<p style="font-size:12px;color:#78746b;margin:10px 0 0">Sistema anterior: ${crmE(o.eqAnterior)}</p>` : ""}
+        ${vacio ? `<p style="font-size:12.5px;color:#c2410c;margin:10px 0 0">Este cliente no tiene equipos registrados. Agrégalos antes de pasarlo a Instalación.</p>` : ""}
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <button type="button" class="crm-btn" onclick="document.getElementById('crmEqConf').remove()">Cancelar</button>
+          <button type="button" class="crm-btn" onclick="document.getElementById('crmEqConf').remove();CRM.tab='propuesta';CRM.editEq=${i};crmPintarPerfil();showToast('Cambia los equipos y vuelve a pasarlo a Instalación','info')">Cambiar equipos</button>
+          <button type="button" class="crm-btn pri" ${vacio ? "disabled" : ""} onclick="crmEquiposOk('${crmE(id)}')">Sí, son correctos</button></div></div>`;
+      d.onclick = (e) => { if (e.target === d) d.remove(); };
+      document.body.appendChild(d);
+    }
+    function crmEquiposOk(id) {
+      const d = document.getElementById("crmEqConf"); if (d) d.remove();
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const eqs = o.eq && o.eq.length ? o.eq : [{}], i = o.ganada != null && eqs[o.ganada] ? o.ganada : 0, r = crmResumenEq(eqs[i] || {});
+      crmCambiar(id, rr => { rr.eqConfirmado = { t: new Date().toISOString(), quien: crmYo(), opcion: i }; }, { txt: "Equipos confirmados para Instalación: " + [r.pan && "Paneles " + r.pan, r.inv && "Inversores " + r.inv, r.bat && "Baterías " + r.bat].filter(Boolean).join(" · "), c: "#16a34a" });
+      crmEtapa(id, "instalacion", { eqOk: true });
     }
     // ===== Comprobante fiscal: al llegar a Listas, el vendedor dice si el cliente lo quiere =====
     // Las preguntas de comprobante fiscal / Ley 57-07 (CNE) solo aplican a clientes registrados desde el 15 dic 2026
@@ -13902,7 +13970,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-vendedor-expediente";
+    const APP_VER = "2026-12-17-perfil-equipos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
