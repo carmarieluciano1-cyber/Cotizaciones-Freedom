@@ -2757,6 +2757,26 @@
     html[data-tema="oscuro"] .feg-opcion-icono { background: rgb(255 171 0 / .12); color: #ffbd1f; box-shadow: none; }
     .feg-opcion { border-color: var(--fz-linea); }
     @media (hover: hover) and (pointer: fine) { .feg-opcion:hover { border-color: #e6c98a; } }
+    /* Inicio del CPQ: tarjeta sencilla */
+    .cpq-hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24px; padding: 26px 28px; border-radius: 18px; background: #1f1f1f; color: #fff; isolation: isolate; }
+    .cpq-hero::before { content: ""; position: absolute; z-index: -1; right: -90px; top: -110px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgb(255 171 0 / .32), rgb(255 171 0 / 0) 65%); }
+    .cpq-hero::after { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 4px; border-radius: 0 4px 4px 0; background: #ffab00; }
+    .cpq-hero .tx { min-width: 0; }
+    .cpq-hero-sup { margin: 0 0 6px; font: 600 11.5px Montserrat, Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .85); }
+    .cpq-hero-sup b { color: #ffab00; font-weight: 700; } .cpq-hero-sup span { color: rgb(255 255 255 / .4); font-weight: 500; text-transform: none; letter-spacing: .04em; margin-left: 4px; }
+    .cpq-hero h2 { margin: 0; font: 700 26px/1.2 Montserrat, Inter, sans-serif; letter-spacing: -.01em; color: #fff; }
+    .cpq-hero h2 em { font-style: normal; color: #ffab00; }
+    .cpq-hero-sub { margin: 6px 0 0; font-size: 13.5px; color: #bdb8ae; }
+    .cpq-hero-kp { margin-left: auto; display: flex; gap: 10px; flex: none; }
+    .cpq-hero-kp div { min-width: 104px; padding: 10px 14px; border-radius: 12px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+    .cpq-hero-kp b { display: block; font: 700 24px/1.1 Montserrat, Inter, sans-serif; color: #ffab00; font-variant-numeric: tabular-nums; }
+    .cpq-hero-kp small { font-size: 11.5px; color: #bdb8ae; }
+    .cpq-hero.anima .tx > *, .cpq-hero.anima .cpq-hero-kp > * { animation: feg-entra 420ms cubic-bezier(.23,1,.32,1) both; }
+    .cpq-hero.anima .tx > *:nth-child(2) { animation-delay: 60ms; } .cpq-hero.anima .tx > *:nth-child(3) { animation-delay: 120ms; }
+    .cpq-hero.anima .cpq-hero-kp > *:nth-child(1) { animation-delay: 140ms; } .cpq-hero.anima .cpq-hero-kp > *:nth-child(2) { animation-delay: 190ms; }
+    @media (max-width: 700px) { .cpq-hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px 20px; } .cpq-hero h2 { font-size: 22px; } .cpq-hero-kp { margin-left: 0; width: 100%; } .cpq-hero-kp div { flex: 1; } }
+    html[data-tema="oscuro"] .cpq-hero { background: #191919; box-shadow: 0 0 0 1px #2a2a2a; }
+    @media (prefers-reduced-motion: reduce) { .cpq-hero.anima * { animation: none !important; } }
     /* Fila de etapas: el borde derecho se difumina (avisa que hay más) y cada etapa se acomoda sola */
     .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
     .crm-etapas .crm-et { scroll-snap-align: start; }
@@ -2880,7 +2900,7 @@
     }
     return cont;
   }
-  const SELECTORES = [["header .feg-logo", "logo"], [".feg-logo-portada", "logo"], ["#fegSplash .sp-logo", "logo"], [".feg-opcion", "borde"], [".feg-hero", "borde"], [".feg-bd", "borde"]];
+  const SELECTORES = [["header .feg-logo", "logo"], [".feg-logo-portada", "logo"], ["#fegSplash .sp-logo", "logo"], [".feg-opcion", "borde"], [".feg-hero", "borde"], [".cpq-hero", "borde"], [".feg-bd", "borde"]];
   function buscarSuperficies() {
     const vivos = new Set();
     SELECTORES.forEach(([q, tipo]) => document.querySelectorAll(q).forEach(el => {
@@ -3497,22 +3517,13 @@
       </div>
     </div>
     <div id="portadaView" class="max-w-3xl mx-auto space-y-5 no-print" style="display:none">
-      <div id="fegHeroPortada" class="feg-hero feg-hero-portada shadow-sm">
-        <div class="f-gigante" aria-hidden="true">
-          <svg viewBox="0 0 100 140" fill="currentColor"><path d="M22 140V48C22 19 39 4 66 4H92V34H70C58 34 52 40 52 52V140Z"/><rect x="4" y="54" width="70" height="28" rx="2"/></svg>
+      <div id="fegHeroPortada" class="cpq-hero">
+        <div class="tx">
+          <p class="cpq-hero-sup">Freedom <b>CPQ</b> <span>Configure · Price · Quote</span></p>
+          <h2>¿Qué vamos a trabajar <em>hoy</em>?</h2>
+          <p class="cpq-hero-sub" id="cpqHeroHola">Elige una sección para empezar.</p>
         </div>
-        <span class="luz" aria-hidden="true"></span><span class="luz" aria-hidden="true"></span><span class="luz" aria-hidden="true"></span><span class="luz" aria-hidden="true"></span>
-        <div class="franja" aria-hidden="true"></div>
-        <div class="tinte" aria-hidden="true"></div>
-        <div class="filo" aria-hidden="true"></div>
-        <div class="circulo" aria-hidden="true"></div>
-        <div class="barra" aria-hidden="true"></div>
-        <div class="contenido">
-          <div class="feg-logo feg-logo-portada"></div>
-          <p class="feg-titulo text-[13px] font-semibold tracking-wide text-white/90 uppercase" style="margin-top:22px">Freedom <span style="color:#ffab00">CPQ</span> <span class="feg-cpq-sep" style="color:rgba(255,255,255,.35);font-weight:500;letter-spacing:.08em;text-transform:none">&nbsp;Configure · Price · Quote</span></p>
-          <h2 class="feg-titulo text-2xl sm:text-[32px] font-black text-orange-500 leading-tight">¿Qué vamos a trabajar hoy?</h2>
-          <p class="feg-titulo mt-2 text-[13px] text-white/60 max-w-sm">Elige una sección para empezar.</p>
-        </div>
+        <div class="cpq-hero-kp" id="cpqHeroKp" aria-live="polite"></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 feg-portada-opciones">
@@ -11660,11 +11671,23 @@
       sisMostrar("cpq");
       const hero = document.getElementById("fegHeroPortada");
       if (hero) { hero.classList.remove("anima"); void hero.offsetWidth; hero.classList.add("anima"); }
+      try { cpqHeroDatos(); } catch (e) { }
       const op = document.querySelector(".feg-portada-opciones");
       if (op) { op.classList.remove("feg-cascada"); void op.offsetWidth; op.classList.add("feg-cascada"); setTimeout(() => op.classList.remove("feg-cascada"), 700); }
       actualizarPortada();
       if (window.FEGSometimiento && FEGSometimiento.avisos) FEGSometimiento.avisos();
       window.scrollTo({ top: 0 });
+    }
+    // Inicio del CPQ: saludo y dos números del mes
+    function cpqHeroDatos() {
+      const n = PERFIL && PERFIL.full_name ? PERFIL.full_name.split(" ")[0] : "";
+      const h = document.getElementById("cpqHeroHola"); if (h) h.textContent = (n ? `Hola, ${n}. ` : "") + "Elige una sección para empezar.";
+      const kp = document.getElementById("cpqHeroKp"); if (!kp) return;
+      const Q = readQuotes(), mes = new Date().toISOString().slice(0, 7);
+      const delMes = Q.filter(q => String(q.createdAt || q.updatedAt || q.fecha || "").slice(0, 7) === mes).length;
+      const adm = typeof esAdminProp === "function" && esAdminProp();
+      let rev = 0; try { rev = adm ? revisionesPendientes().length : Q.filter(q => (q.options || []).some(o => opcionPendiente(o))).length; } catch (e) { }
+      kp.innerHTML = `<div><b>${delMes}</b><small>propuesta${delMes === 1 ? "" : "s"} este mes</small></div><div><b>${rev}</b><small>${adm ? "por revisar" : "en ingeniería"}</small></div>`;
     }
     // =========================================================================
     // BASE DE DATOS DEL CPQ (portada): datasheets, documentos, precios y reglas
@@ -13711,7 +13734,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-apariencia";
+    const APP_VER = "2026-12-17-inicio-cpq";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
