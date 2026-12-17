@@ -6842,7 +6842,9 @@
     function crmEsMio(o) {
       const p = crmPerm(); if (p.acceso === "admin" || p.alcance === "todos") return true;
       const yo = SESION && SESION.user && SESION.user.id;
-      return (yo && o.vendedorId === yo) || (!!p.alias && String(o.asesor || o.vendedor || "").toLowerCase() === String(p.alias).toLowerCase());
+      const mio = (yo && o.vendedorId === yo) || (!!p.alias && String(o.asesor || o.vendedor || "").toLowerCase() === String(p.alias).toLowerCase());
+      // Alcance "Solo su departamento": la base de datos solo le entrega los clientes de su departamento
+      return mio || p.alcance === "departamento";
     }
     function crmPermAplicar() {
       document.querySelectorAll("#crmMenu [data-v]").forEach(b => { b.hidden = !crmVistaOk(b.dataset.v); });
@@ -13641,7 +13643,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-16-pesos-b";
+    const APP_VER = "2026-12-17-admin-general";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -13893,9 +13895,10 @@
       }
       document.getElementById("tasaVenta").value = tasaPopular.venta;
       document.getElementById("tasaCompra").value = tasaPopular.compra;
-      if (manualClick && editandoGuardada()) { recalculateAll(); showToast("Tasa del Popular aplicada a esta cotización", "success"); renderTasaPopular(); return; }
+      if (manualClick && editandoGuardada()) { recalculateAll(); showToast("Tasa del Popular aplicada a esta cotización", "success"); renderTasaPopular(); monedaInfoRefrescar(); return; }
       onParamChange();
       renderTasaPopular();
+      monedaInfoRefrescar();
     }
 
     async function actualizarTasaPopular(forzar) {
@@ -13921,15 +13924,22 @@
     }
 
     function onTasaAutoChange() {
-      if (document.getElementById("tasaAuto").checked && tasaPopular) aplicarTasaPopular(false);
+      if (document.getElementById("tasaAuto").checked && tasaPopular) aplicarTasaPopular(true);
       saveParams();
       renderTasaPopular();
+      monedaInfoRefrescar();
+    }
+    // El texto "Pesos (RD$) · tasa X" sigue a la tasa de venta que esté puesta (escrita o automática)
+    function monedaInfoRefrescar() {
+      const r = document.querySelector('input[name="monedaProp"]:checked');
+      if (window.fegSetMoneda) fegSetMoneda(r ? r.value : "", true);
     }
     // Si escribes una tasa a mano, se apaga el modo automático (en cotizaciones nuevas)
     function onTasaManual() {
       if (!editandoGuardada()) document.getElementById("tasaAuto").checked = false;
       onParamChange();
       renderTasaPopular();
+      monedaInfoRefrescar();
     }
 
     // =========================================================================
@@ -14872,5 +14882,1013 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
 })();
   </script>
 
+  <style id="agEstilos">
+    /* ===== Administración General (copia del panel del CRM) — siempre en oscuro, como el CRM ===== */
+    #agRoot{--a:#FF9900;--a2:#FF5E00;--b9:#1a2337;--b85:#202b42;--b8:#26334f;--b75:#334266;--tp:hsl(220,20%,95%);--ts:hsl(220,15%,70%);--tm:hsl(220,10%,55%);--gb:rgba(255,255,255,.08);--gbh:rgba(255,255,255,.16);
+      font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;color:var(--tp);-webkit-font-smoothing:antialiased}
+    #agRoot[hidden]{display:none}
+    body.ag-abierto{overflow:hidden}
+    #agRoot *{box-sizing:border-box}
+    #agRoot h2,#agRoot h3,#agRoot h4{font-family:Urbanist,'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;color:var(--tp);margin:0}
+    #agRoot svg{flex-shrink:0}
+    .ag-back{position:fixed;inset:0;z-index:9998;background:rgba(5,10,24,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px 20px;animation:agFade .18s ease-out}
+    .ag-shell{width:100%;max-width:1240px;height:92vh;display:flex;flex-direction:column;background:var(--b9);border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 25px 60px rgba(0,0,0,.6);overflow:hidden;animation:agEntra .22s cubic-bezier(.16,1,.3,1)}
+    @keyframes agFade{from{opacity:0}}@keyframes agEntra{from{opacity:0;transform:scale(.97)}}
+    .ag-head{padding:18px 24px;border-bottom:1px solid var(--gb);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:rgba(0,0,0,.25)}
+    .ag-hl{display:flex;align-items:center;gap:12px;min-width:0}.ag-hr{display:flex;align-items:center;gap:8px}
+    .ag-hico{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(234,88,12,.1));border:1px solid rgba(245,158,11,.35);display:flex;align-items:center;justify-content:center;color:var(--a)}
+    .ag-ht{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ag-ht h2{font-size:18px;font-weight:900}
+    .ag-tag{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:var(--a)}
+    .ag-head p{margin:2px 0 0;font-size:12px;color:var(--tm)}
+    .ag-x{padding:8px;background:transparent;border:none;color:var(--tm);cursor:pointer;border-radius:8px;display:inline-flex;transition:color .14s,background .14s}
+    .ag-tabs{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--gb);background:rgba(0,0,0,.15);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+    .ag-tab{padding:9px 16px;font:600 13px Urbanist,sans-serif;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--tm);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,transform .12s}
+    .ag-tab.on{font-weight:800;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:var(--a)}
+    .ag-body{flex:1;padding:24px;overflow-y:auto;overscroll-behavior:contain}
+    .ag-load{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--tm)}.ag-load .ag-gira{color:var(--a)}.ag-load p{margin:0;font-size:13px}
+    .ag-gira{display:inline-flex;animation:agGira 1s linear infinite}@keyframes agGira{to{transform:rotate(360deg)}}
+    .ag-col{display:flex;flex-direction:column;gap:16px}.ag-col.g20{gap:20px}
+    .ag-tool{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--gb)}
+    .ag-filtros{display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:flex-end}
+    .ag-h3{font-size:16px;font-weight:800}.ag-sub2{margin:2px 0 0;font-size:12px;color:var(--tm)}
+    /* botones */
+    .ag-btn{font:700 13px Urbanist,sans-serif;padding:9px 18px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;white-space:nowrap;transition:transform .14s cubic-bezier(.16,1,.3,1),box-shadow .14s,background .14s,border-color .14s}
+    .ag-btn:active:not(:disabled){transform:scale(.97)}.ag-btn:disabled{opacity:.45;cursor:not-allowed}
+    .ag-btn.pri{background:linear-gradient(135deg,#FF9900,#FF5E00);color:#110B02;font-weight:800;border-color:rgba(255,255,255,.25);box-shadow:0 4px 20px rgba(255,153,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+    .ag-btn.sec{background:linear-gradient(180deg,rgba(38,43,54,.85),rgba(28,31,39,.85));border-color:var(--gb);color:var(--tp);box-shadow:0 2px 8px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.06)}
+    .ag-btn.dan{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.4);color:#F87171}
+    .ag-btn.mini{padding:6px 12px;font-size:12px;gap:5px}.ag-btn.al{align-self:flex-end;height:38px}
+    .ag-btn.amb-o{padding:5px 12px;font-size:12px;background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.25);color:var(--a);gap:4px}
+    .ag-ib{padding:5px 8px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(180deg,rgba(38,43,54,.85),rgba(28,31,39,.85));border:1px solid var(--gb);color:var(--tp);transition:transform .12s,background .14s,border-color .14s}
+    .ag-ib:active{transform:scale(.94)}.ag-ib.amb{color:var(--a)}.ag-ib.rojo{color:#EF4444}.ag-ib.verde{color:#10B981}.ag-ib.azul{color:#60A5FA;background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2)}
+    .ag-ib.rojo.t{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.2)}.ag-ib.verde.t{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2)}
+    .ag-acc{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+    .ag-link{background:none;border:none;color:var(--a);font:800 12px Urbanist,sans-serif;cursor:pointer;padding:4px 2px}
+    .ag-mini{background:none;border:none;font-size:11px;color:var(--tm);cursor:pointer;padding:2px 8px;font-weight:700}.ag-mini.mor{color:#C084FC}.ag-mini.azul{color:#3B82F6}.ag-mini.amb{color:#FBBF24}.ag-mini.verde{color:#34D399}
+    /* entradas */
+    .ag-in{width:100%;background:rgba(18,22,31,.85);border:1px solid rgba(255,255,255,.09);border-radius:8px;padding:9px 12px;color:var(--tp);font:500 13px 'Plus Jakarta Sans',sans-serif;outline:none;min-height:38px;box-shadow:inset 0 1px 2px rgba(0,0,0,.25);transition:border-color .14s,box-shadow .14s;color-scheme:dark}
+    select.ag-in{appearance:none;-webkit-appearance:none;width:auto;min-width:150px;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23AAB2C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+    select.ag-in option{background:var(--b85);color:var(--tp)}
+    .ag-in::placeholder{color:rgba(255,255,255,.35)}
+    .ag-in:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(255,153,0,.18),0 0 16px rgba(255,153,0,.12)}
+    .ag-in[readonly]{opacity:.6}
+    .ag-bus{position:relative}.ag-bus>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tm);pointer-events:none}.ag-bus .ag-in{padding-left:34px}
+    .ag-lb{display:block;font-size:12px;font-weight:700;color:var(--ts);margin-bottom:5px}.ag-lb svg{vertical-align:-2px}
+    .ag-lb2{display:block;font-size:11px;font-weight:700;color:var(--tm);margin-bottom:4px}
+    .ag-filtros label .ag-in{width:100%}
+    /* tablas */
+    .ag-tabla-c{overflow-x:auto;border-radius:12px;border:1px solid var(--gb)}.ag-tabla-c.sin{border:none;border-radius:0}.ag-tabla-c.alto{max-height:420px;overflow-y:auto}
+    .ag-t{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:12.5px}
+    .ag-t th{padding:12px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);border-bottom:1px solid var(--gb);background:rgba(10,20,36,.3);position:sticky;top:0;z-index:1}
+    .ag-t td{padding:12px 14px;color:var(--ts);border-bottom:1px solid var(--gb);vertical-align:middle;transition:background .15s}
+    .ag-t tr:last-child td{border-bottom:none}
+    .ag-t th.r,.ag-t td.r{text-align:right}.ag-t th.c,.ag-t td.c{text-align:center}
+    .ag-t td.nom,.ag-t .nom{font-weight:700;color:var(--tp)}.ag-t td.mut,.ag-t .mut{color:var(--tm);font-size:11.5px}.ag-t .b{font-weight:800}.ag-t .bl{display:block}.ag-t .nw{white-space:nowrap}
+    .ag-t td.amb{color:var(--a)}.ag-t .azul{color:#60A5FA}.ag-t .verde{color:#10B981}.ag-t .mor{color:#A78BFA}
+    .ag-t tr.inact td{background:rgba(239,68,68,.03)}
+    .ag-t code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--ts)}
+    .ag-vacio{padding:32px!important;text-align:center;color:var(--tm)!important}
+    .ag-tu{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--tm);margin-left:4px}
+    .ag-chips{display:flex;flex-wrap:wrap;gap:5px}
+    .ag-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:800;border:1px solid var(--gb);line-height:1.3}
+    .ag-chip.azul{background:rgba(59,130,246,.1);color:#60A5FA;border-color:rgba(59,130,246,.2);font-weight:700}
+    .ag-chip.amb{background:rgba(245,158,11,.12);color:var(--a);border-color:rgba(245,158,11,.3)}.ag-chip.neu{background:rgba(255,255,255,.04);color:var(--tp)}
+    .ag-chip.verde{background:rgba(16,185,129,.12);color:#34D399;border-color:rgba(16,185,129,.3);font-size:10.5px}
+    .ag-est{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:800;border:1px solid}
+    .ag-est.on{background:rgba(16,185,129,.12);color:#10B981;border-color:rgba(16,185,129,.3)}.ag-est.off{background:rgba(239,68,68,.12);color:#EF4444;border-color:rgba(239,68,68,.3)}
+    .ag-est.chico{font-size:10px;padding:2px 8px;margin-top:4px}
+    /* tarjetas */
+    .ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
+    .ag-card{background:linear-gradient(180deg,rgba(38,51,79,.55),rgba(32,43,66,.55));border:1px solid var(--gb);border-radius:14px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;box-shadow:0 4px 20px -2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .18s}
+    .ag-card.off{opacity:.7;border-color:rgba(239,68,68,.25)}
+    .ag-card.vacio{align-items:center;padding:40px;color:var(--tm);text-align:center}.ag-card.vacio p{margin:0;font-size:14px}
+    .ag-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ag-chl{display:flex;align-items:center;gap:10px;min-width:0}
+    .ag-ch h4{font-size:15px;font-weight:800}
+    .ag-bico{width:42px;height:42px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid}
+    .ag-bico.chico{width:36px;height:36px;border-radius:9px}
+    .ag-bico.azul{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.3);color:#60A5FA}.ag-bico.amb{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:#F59E0B}.ag-bico.mor{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.3);color:#A855F7}
+    .ag-desc{margin:14px 0 0;font-size:12.5px;line-height:1.5;color:var(--tm);min-height:36px}.ag-desc.chico{margin:4px 0 0;font-size:11.5px;min-height:0}
+    .ag-sup{margin-top:14px;padding:10px 12px;border-radius:8px;background:rgba(0,0,0,.2);border:1px solid var(--gb);display:flex;align-items:center;gap:8px;color:var(--a);font-size:11.5px;min-width:0}
+    .ag-sup>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ag-sup span{color:var(--tm)}.ag-sup strong{color:var(--tp)}.ag-sup strong.mut{color:var(--tm)}
+    .ag-cf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--gb)}
+    .ag-cnt{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ts)}.ag-cnt svg{color:var(--tm)}.ag-cnt.n{font-weight:500}.ag-cnt strong{color:var(--tp)}
+    .ag-rt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .ag-sis{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--a)}
+    .ag-alc{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+    .ag-met{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+    .ag-met .m{text-align:center;padding:10px 4px;border-radius:8px;border:1px solid}.ag-met b{display:block;font-size:13px;font-weight:800}.ag-met small{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--tm);margin-top:2px}
+    .ag-met .mor{background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2)}.ag-met .mor b{color:#C084FC}
+    .ag-met .azul{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2)}.ag-met .azul b{color:#60A5FA}
+    .ag-met .amb{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2)}.ag-met .amb b{color:#FBBF24}
+    .ag-met .verde{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2)}.ag-met .verde b{color:#34D399}
+    /* paneles */
+    .ag-panel{background:linear-gradient(180deg,rgba(38,51,79,.6),rgba(32,43,66,.6));border:1px solid var(--gb);border-radius:12px;padding:16px;box-shadow:0 4px 20px -2px rgba(0,0,0,.4)}
+    .ag-panel.np{padding:0;overflow:hidden}
+    .ag-fil{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--b8)}
+    .ag-mostrando{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ts)}.ag-mostrando svg{color:var(--a)}.ag-mostrando strong{color:var(--tp)}
+    .ag-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .ag-kpi{padding:16px;border-radius:12px;background:linear-gradient(180deg,rgba(38,51,79,.6),rgba(32,43,66,.6));border:1px solid var(--gb)}
+    .ag-kpi .l{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--tm)}.ag-kpi b{display:block;font:800 24px Urbanist,sans-serif;margin-top:4px;color:var(--tp)}.ag-kpi small{display:block;font-size:10.5px;color:var(--tm);margin-top:2px}
+    .ag-kpi.azul{border-color:rgba(59,130,246,.3)}.ag-kpi.azul .l{color:#60A5FA}.ag-kpi.azul b{color:#3B82F6}
+    .ag-kpi.amb{border-color:rgba(245,158,11,.3)}.ag-kpi.amb .l{color:#FBBF24}.ag-kpi.amb b{color:#F59E0B}
+    .ag-kpi.verde{border-color:rgba(16,185,129,.3)}.ag-kpi.verde .l{color:#34D399}.ag-kpi.verde b{color:#10B981}
+    .ag-kpi.mor{border-color:rgba(168,85,247,.3)}.ag-kpi.mor .l{color:#C084FC}.ag-kpi.mor b{color:#A855F7}
+    .ag-et{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--ec) 75%,white);background:color-mix(in srgb,var(--ec) 14%,transparent);border:1px solid color-mix(in srgb,var(--ec) 30%,transparent);white-space:nowrap}
+    .ag-emp{display:block;font-size:11px;color:var(--tm);margin-top:2px}
+    /* reportes */
+    .ag-rep{display:flex;flex-direction:column;gap:14px}.ag-rep1{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+    .ag-pers{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ag-pers .l{font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;margin-right:4px}
+    .ag-per{padding:6px 12px;font:600 12px Urbanist,sans-serif;border-radius:6px;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--gb);color:var(--ts);transition:background .14s,border-color .14s,transform .12s}.ag-per:active{transform:scale(.97)}
+    .ag-per.on{font-weight:800;background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.45);color:var(--a)}
+    .ag-rep2{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding-top:14px;border-top:1px solid var(--gb)}.ag-rep2 label .ag-in{width:100%}
+    .ag-subt{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--gb);padding-bottom:10px}
+    .ag-subt button{padding:9px 16px;font:700 13px Urbanist,sans-serif;border-radius:8px;cursor:pointer;background:transparent;border:1px solid transparent;color:var(--tm);display:inline-flex;align-items:center;gap:7px;transition:background .14s,color .14s}
+    .ag-subt button.on{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:var(--a);font-weight:800}
+    .ag-card.dep{gap:14px}.ag-card.dep h4{display:flex;align-items:center;gap:7px}.ag-card.dep h4 svg{color:var(--a)}
+    .ag-dm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .ag-dm>div{text-align:center;padding:10px 6px;border-radius:8px;background:rgba(0,0,0,.18);border:1px solid var(--gb)}.ag-dm small{display:block;font-size:10px;font-weight:700;color:var(--tm)}.ag-dm b{display:block;font:900 16px Urbanist,sans-serif;margin-top:2px;color:var(--tp)}.ag-dm b.p{font-size:13px;font-weight:800;color:var(--ts);margin-top:4px}
+    .ag-dm .azul{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2)}.ag-dm .azul small,.ag-dm .azul b{color:#60A5FA}
+    .ag-dm .verde{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2)}.ag-dm .verde small,.ag-dm .verde b{color:#10B981}
+    .ag-dm .amb{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2)}.ag-dm .amb small,.ag-dm .amb b{color:#F59E0B}
+    .ag-dm .mor{background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.2)}.ag-dm .mor small,.ag-dm .mor b{color:#A78BFA}
+    .ag-eta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:var(--tm)}.ag-eta span{font-weight:700;margin-right:2px}
+    .ag-eta em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;color:color-mix(in srgb,var(--ec) 75%,white);background:color-mix(in srgb,var(--ec) 13%,transparent);border:1px solid color-mix(in srgb,var(--ec) 28%,transparent)}
+    .ag-avs{display:inline-flex;align-items:center}.ag-avs i,.ag-uav i{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:800 11px Urbanist,sans-serif;font-style:normal;color:#F59E0B;background:rgba(245,158,11,.15);border:1.5px solid rgba(245,158,11,.55);margin-left:-4px}
+    .ag-avs small{font-size:10.5px;color:var(--tm);margin-left:4px}
+    .ag-uav{display:flex;align-items:center;gap:9px}.ag-uav i{margin:0}.ag-uav b{color:var(--tp)}
+    .ag-efe{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:800;background:rgba(255,255,255,.05);color:var(--ts);border:1px solid var(--gb)}.ag-efe.ok{background:rgba(16,185,129,.12);color:#10B981;border-color:rgba(16,185,129,.25)}
+    .ag-hh{display:flex;align-items:center;gap:6px;padding:12px 16px;font-size:12px;color:var(--ts);border-bottom:1px solid var(--gb)}.ag-hh svg{color:var(--a)}
+    .ag-tr{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--tm)}.ag-tr em{font-style:normal;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--ts)}.ag-tr em.d{background:rgba(245,158,11,.12);color:var(--a)}
+    .ag-lk{color:var(--tp);font-weight:700;text-decoration:none}
+    /* seguridad */
+    .ag-sech{display:flex;align-items:center;gap:10px;margin-bottom:16px;color:var(--a)}.ag-sech h4{font-size:15px;font-weight:800}.ag-sech p{margin:2px 0 0;font-size:11.5px;color:var(--tm)}
+    .ag-sec3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .ag-sc{padding:16px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid var(--gb)}.ag-sc.ok{border-color:rgba(16,185,129,.25)}.ag-sc.warn{border-color:rgba(245,158,11,.4)}
+    .ag-sc .t{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase}
+    .ag-sc.ok .t svg{color:#10B981}.ag-sc.warn .t svg,.ag-sc.warn small{color:#F59E0B}.ag-sc .t i.az{color:#3B82F6;display:inline-flex}
+    .ag-sc b{display:block;font:800 22px Urbanist,sans-serif;margin-top:4px;color:var(--tp)}.ag-sc b.az{color:#60A5FA}.ag-sc small{display:block;font-size:11px;color:var(--tm);margin-top:4px}
+    .ag-audh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;border-bottom:1px solid var(--gb)}.ag-audh .t{display:flex;align-items:center;gap:8px;color:var(--a)}.ag-audh h4{font-size:15px;font-weight:800}.ag-audh .ag-filtros{flex:0 1 auto}
+    .ag-acb{display:inline-block;padding:3px 8px;border-radius:5px;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.02em;border:1px solid}
+    .ag-acb.verde{background:rgba(16,185,129,.12);color:#10B981;border-color:rgba(16,185,129,.25)}.ag-acb.rojo{background:rgba(239,68,68,.12);color:#EF4444;border-color:rgba(239,68,68,.25)}
+    .ag-acb.amb{background:rgba(245,158,11,.12);color:#F59E0B;border-color:rgba(245,158,11,.25)}.ag-acb.azul{background:rgba(59,130,246,.12);color:#60A5FA;border-color:rgba(59,130,246,.25)}
+    .ag-diff{padding:4px 10px;font:700 11px Urbanist,sans-serif;border-radius:6px;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid var(--gb);color:var(--tp)}
+    .ag-difft{font-size:12px;color:var(--ts);padding:0 20px 12px}.ag-difft strong{color:var(--tp)}
+    .ag-diffg{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 20px;max-height:60vh;overflow:auto}.ag-diffg .r,.ag-diffg .v{font-size:11px;font-weight:700;margin-bottom:4px}.ag-diffg .r{color:#EF4444}.ag-diffg .v{color:#10B981}
+    .ag-diffg pre{margin:0;padding:12px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid var(--gb);font:11px/1.5 ui-monospace,Menlo,monospace;color:var(--ts);white-space:pre-wrap;word-break:break-word}
+    /* modales internos */
+    .ag-sub{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:agFade .15s ease-out}
+    .ag-mod{width:100%;max-height:92vh;overflow-y:auto;background:var(--b85);border:1px solid var(--gb);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:agEntra .22s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column}
+    .ag-mh{padding:16px 20px;border-bottom:1px solid var(--gb);display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.02);position:sticky;top:0;z-index:2;backdrop-filter:blur(6px)}
+    .ag-mh h3{font-size:16px;font-weight:800}.ag-mh p{margin:1px 0 0;font-size:11.5px;color:var(--tm)}.ag-mhl{display:flex;align-items:center;gap:10px}.ag-mico{display:inline-flex}
+    .ag-form{padding:20px;display:flex;flex-direction:column;gap:14px}.ag-form.rol{padding:0;flex:1;overflow:hidden;min-height:0}
+    .ag-scroll{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+    .ag-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}.ag-g2 select.ag-in,.ag-form select.ag-in{width:100%}
+    .ag-ii{position:relative}.ag-ii>svg,.ag-ii .arroba{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--tm);font-size:14px;font-weight:700;pointer-events:none}.ag-ii .ag-in{padding-left:36px}
+    .ag-ojo{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tm);cursor:pointer;display:inline-flex;padding:4px}
+    .ag-err{padding:10px 14px;border-radius:8px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#FCA5A5;font-size:12.5px}.ag-err[hidden]{display:none}
+    .ag-ayuda{margin:6px 0 0;font-size:11.5px;color:var(--tm);line-height:1.45}.ag-ayuda b{color:var(--ts)}
+    .ag-rol2{padding:12px;border-radius:10px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.22)}.ag-rol2[hidden]{display:none}.ag-rol2 .ag-lb{color:#34D399}
+    .ag-caja{padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid var(--gb)}
+    .ag-cajat{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--tp)}.ag-cajat>span{display:inline-flex;align-items:center;gap:6px}.ag-cajat svg{color:var(--a)}.ag-cajat small{font-weight:500;color:var(--tm);font-size:11px}
+    .ag-caja .ag-g2{margin-top:10px}
+    .ag-sw{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ts);cursor:pointer}.ag-sw input,.ag-ck input,.ag-op input{accent-color:#FF9900;width:15px;height:15px;cursor:pointer}
+    .ag-vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}.ag-vgrid[aria-disabled="true"]{opacity:.55}
+    .ag-ck{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:7px;background:rgba(255,255,255,.02);border:1px solid var(--gb);font-size:12px;color:var(--tm);cursor:pointer}.ag-ck.on{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.35);color:var(--tp)}
+    .ag-mf{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px}.ag-mf.sep{margin:0;padding:14px 20px;border-top:1px solid var(--gb);background:rgba(0,0,0,.15)}
+    .ag-nota{font-size:11px;color:var(--tm)}
+    .ag-mt{display:flex;align-items:center;gap:8px}.ag-mt.amb{color:var(--a)}.ag-mt.rojo{color:#EF4444}.ag-mt h3{font-size:16px;font-weight:800}
+    .ag-txt{margin:0;font-size:13px;color:var(--ts);line-height:1.5}.ag-txt strong{color:var(--tp)}
+    .ag-conf{padding:24px;display:flex;flex-direction:column;gap:16px}
+    .ag-miem{padding:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+    .ag-mi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--gb)}
+    .ag-mi b{display:block;font-size:13px;color:var(--tp)}.ag-mi small{display:block;font-size:11px;color:var(--tm)}.ag-mi .ag-in{font-size:11.5px;min-height:32px;padding:4px 30px 4px 8px;max-width:170px;min-width:0;background-position:right 8px center}
+    .ag-rtabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:9px;background:rgba(0,0,0,.2);border:1px solid var(--gb)}
+    .ag-rtabs button{padding:7px 12px;font:700 12px Urbanist,sans-serif;border-radius:6px;cursor:pointer;background:transparent;border:1px solid transparent;color:var(--tm);display:inline-flex;align-items:center;gap:6px}.ag-rtabs i{font-style:normal}
+    .ag-rtabs .on.mor{background:rgba(168,85,247,.16);border-color:#A855F7;color:#C084FC}.ag-rtabs .on.azul{background:rgba(59,130,246,.15);border-color:#3B82F6;color:#60A5FA}
+    .ag-rtabs .on.amb{background:rgba(245,158,11,.15);border-color:#F59E0B;color:#FBBF24}.ag-rtabs .on.verde{background:rgba(16,185,129,.15);border-color:#10B981;color:#34D399}.ag-rtabs .on.nar{background:rgba(255,94,0,.14);border-color:#FF5E00;color:#FF9A5C}
+    .ag-rp{display:flex;flex-direction:column;gap:10px}.ag-rp[hidden]{display:none}
+    .ag-rph{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:11.5px;color:var(--tm)}
+    .ag-vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}.ag-eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.ag-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+    .ag-op{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid var(--gb);cursor:pointer;color:var(--tm);font-size:12.5px;transition:background .14s,border-color .14s,color .14s}
+    .ag-op input{margin-top:1px}.ag-op .t{font-weight:700}.ag-op em{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:4px;background:rgba(245,158,11,.12);color:#FBBF24;margin-left:4px}.ag-op small{display:block;font-size:11px;color:var(--tm);line-height:1.35;margin-top:2px}
+    .ag-op.on{color:var(--tp)}.ag-op.mor.on{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.35)}.ag-op.azul.on{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35)}
+    .ag-op.amb.on{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}.ag-op.verde.on{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.35)}.ag-op.verde.peli.on{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)}
+    .ag-op.azul .t{color:inherit}
+    .ag-cat{display:flex;flex-direction:column;gap:6px}.ag-catt{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#FBBF24}
+    @media (hover:hover) and (pointer:fine){
+      .ag-x:hover{color:var(--tp);background:rgba(255,255,255,.06)}.ag-tab:hover:not(.on){color:var(--tp);background:rgba(255,255,255,.04)}
+      .ag-btn.pri:hover:not(:disabled){box-shadow:0 6px 22px rgba(255,94,0,.45),inset 0 1px 0 rgba(255,255,255,.45)}.ag-btn.sec:hover:not(:disabled){border-color:var(--gbh)}
+      .ag-ib:hover{border-color:var(--gbh);background:rgba(255,255,255,.08)}.ag-card:hover{border-color:var(--gbh)}
+      .ag-t tbody tr:hover td{background:rgba(255,153,0,.025);color:var(--tp)}.ag-per:hover:not(.on){border-color:var(--gbh)}.ag-op:hover{border-color:var(--gbh)}.ag-lk:hover{color:var(--a)}
+    }
+    @media (max-width:640px){.ag-back{padding:0}.ag-shell{height:100vh;height:100dvh;border-radius:0}.ag-head{padding:14px 16px}.ag-body{padding:16px}.ag-tabs{padding:8px 12px}.ag-met{grid-template-columns:repeat(2,1fr)}.ag-diffg{grid-template-columns:1fr}.ag-filtros>*{flex:1 1 100%;max-width:none!important}select.ag-in{width:100%}}
+    @media print{#agRoot{display:none!important}}
+  </style>
+  <!-- Administración General (copia del panel del CRM) -->
+  <script>
+(function () {
+  "use strict";
+  // =========================================================================
+  // ADMINISTRACIÓN GENERAL — copia del panel del CRM anterior (Freedom Energy CRM)
+  // Usuarios · Departamentos · Roles y Permisos · Actividad de Asesores ·
+  // Actividad de Departamentos · Acceso y Auditoría. Datos: los del Portal.
+  // =========================================================================
+  const h = (s) => escapeHtml(String(s == null ? "" : s));
+  const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const I = (p, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC = {
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    trend: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+    chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+    edit: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
+    trash: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    xc: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+    plus: '<path d="M5 12h14M12 5v14"/>',
+    userCheck: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+    chevR: '<path d="m9 18 6-6-6-6"/>',
+    copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    eye: '<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20M14.12 14.12a3 3 0 1 1-4.24-4.24"/>',
+    tune: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>',
+    ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    xls: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M8 13h2M14 13h2M8 17h2M14 17h2"/>',
+    print: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+    alert: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/>',
+    key: '<path d="M2.59 18.41A2 2 0 0 0 2 19.83V22a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4.84-4.84z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'
+  };
+
+  // ---------- Definiciones (iguales al CRM, con las pantallas y etapas del Portal) ----------
+  const VISTAS_DEF = (function () {
+    const D = { proyectos: "Tablero Kanban del pipeline de oportunidades", clientes: "Listado general y búsqueda de clientes", estadisticas: "Gráficas y estadísticas comerciales del equipo", tareas: "Tareas y pendientes de cada cliente", agenda: "Agenda y calendario de citas", elaboracion: "Elaboración de contratos de los proyectos ganados", garantia: "Servicio, garantías y post-venta", metas: "Dashboard de metas comerciales y KPIs globales", reportes: "Módulo de reportería, tablas y exportación", calculo: "Calculadora fotovoltaica y levantamiento de cargas", equipo: "Administración General: usuarios, roles y auditoría" };
+    const L = (typeof CRM_VISTAS_TODAS !== "undefined" ? CRM_VISTAS_TODAS : []).map(([id, label]) => ({ id, label: id === "equipo" ? "Administración General" : label }));
+    if (!L.some(v => v.id === "agenda")) L.splice(4, 0, { id: "agenda", label: "Agenda" });
+    return L.map(v => Object.assign(v, { description: D[v.id] || "", adminOnlyByDefault: ["metas", "reportes", "equipo"].includes(v.id) }));
+  })();
+  const TODAS_VISTAS = VISTAS_DEF.map(v => v.id);
+  const VISTAS_STD = VISTAS_DEF.filter(v => !v.adminOnlyByDefault).map(v => v.id);
+  const ETAPAS = () => CRM_ETAPAS.map(([id, label, color]) => ({ id, label, color }));
+  const ET_IC = { preliminar: "📝", prospecto: "📋", revision: "🔍", ingenieria: "⚙️", verificacion: "✅", listas: "📄", seguimiento: "🚀", ganadas: "🏆", rechazada: "❌", financiamiento: "💳", contrato: "📑", instalacion: "🛠️", finalizada: "⭐" };
+  const CAMPOS_DEF = [
+    ["nombre_titular", "Nombre del cliente / Encargado", "Identidad"], ["telefono", "Teléfono de contacto", "Contacto"], ["correo", "Correo electrónico", "Contacto"],
+    ["direccion", "Dirección física y ubicación", "Ubicación"], ["levantamiento_docs", "Carpeta de levantamiento y planos", "Ubicación"],
+    ["proposito_objetivo", "Propósito y objetivo solar", "Técnico"], ["suministro_mediciones", "Suministro eléctrico y mediciones (EDE/NIC)", "Técnico"], ["techo_estructura", "Techo, calidad y base estructural", "Técnico"],
+    ["paneles", "Detalle de Paneles solares", "Equipos"], ["inversores", "Detalle de Inversores", "Equipos"], ["baterias", "Detalle de Baterías", "Equipos"], ["estructura_montaje", "Estructura de montaje seleccionada", "Equipos"],
+    ["cotizaciones", "Opciones de cotización y propuestas", "Comercial"], ["precios", "Precios de venta y valores del deal", "Financiero"], ["margenes", "Costos y márgenes de ganancia", "Financiero"],
+    ["contratos", "Contratos y firma de documentos", "Legal"], ["pagos", "Información de pagos y facturación", "Financiero"],
+    ["observaciones_notas", "Observaciones internas y notas del asesor", "Comercial"], ["historial_actualizaciones", "Historial de actualizaciones y remodelaciones", "Comercial"]
+  ].map(([id, label, categoria]) => ({ id, label, categoria }));
+  const ACCIONES_DEF = [
+    ["crear_expediente", "Crear nuevos clientes y expedientes"], ["editar_expediente", "Modificar información de expedientes"], ["editar_ficha_expediente", "Editar Captura Express y Ficha Técnica en expediente"],
+    ["editar_propuestas_opciones", "Editar propuestas, equipamiento inicial y opciones en expediente"], ["eliminar_expediente", "Eliminar expedientes (Acción destructiva)"],
+    ["cambiar_etapa", "Mover expedientes entre etapas en el Kanban"], ["asignar_expediente", "Reasignar expedientes a otros asesores"], ["subir_documentos", "Subir propuestas técnicas y archivos"],
+    ["descargar_documentos", "Descargar documentos adjuntos"], ["crear_cotizaciones", "Crear cotizaciones y alternativas de equipos"], ["consultar_reportes", "Consultar módulos de métricas y reportería"],
+    ["exportar_informacion", "Exportar datos a Excel y reportes PDF"], ["ver_otros_asesores", "Visualizar expedientes de otros colaboradores"], ["visualizar_presupuestos", "Visualizar presupuestos y costos en propuestas"],
+    ["crear_presupuestos", "Crear nuevos presupuestos en opciones"], ["modificar_presupuestos", "Modificar presupuestos existentes"], ["eliminar_presupuestos", "Eliminar presupuestos asociados a opciones"],
+    ["descargar_presupuestos", "Descargar documentos PDF de presupuestos"], ["llenar_contrato", "Llenar el contrato del cliente (CPE)"], ["admin_usuarios", "Acceso total a la Administración General de Usuarios"]
+  ].map(([id, label]) => ({ id, label }));
+  // Acciones del CRM del Portal que sí se aplican
+  const ACC_PORTAL = { crear: "crear_expediente", editar: "editar_expediente", etapa: "cambiar_etapa", presupuestos: "visualizar_presupuestos", contrato: "llenar_contrato", exportar: "exportar_informacion", borrar: "eliminar_expediente" };
+  const ROLES_BASE = { vendedor: "👤 Vendedor (Asesor Comercial)", gerente: "💼 Gerente / Supervisor", admin: "🔑 Administrador General", ingenieria: "📐 Ingeniería", finanza: "📐 Finanza", contabilidad: "📄 Contabilidad", almacen: "📦 Almacén", construccion: "🛠️ Construcción / Instalaciones", elaboracion: "📑 Elaboración de Contratos", servicio: "🔧 Servicio y Garantía" };
+  const PORTAL_OPC = {
+    propuestas: ["CPQ · Propuestas", [["todo", "Ver y editar todas"], ["propias", "Solo las suyas"], ["ver", "Ver todas, sin editar"], ["no", "Sin acceso"]]],
+    precios: ["CPQ · Costos, informe interno y precios", [["editar", "Ver y editar"], ["ver", "Solo ver"], ["no", "Sin acceso"]]],
+    sometimientos: ["Sometimientos", [["editar", "Ver y trabajar"], ["ver", "Solo ver e imprimir"], ["no", "Sin acceso"]]],
+    construccion: ["🔨 Construcción", [["editar", "Ver y programar obras"], ["ver", "Solo ver"], ["no", "Sin acceso"]]],
+    conta: ["📄 CPE · Contabilidad", [["admin", "Administrador"], ["administrativo", "Personal administrativo"], ["seguimiento", "Responsable de seguimiento"], ["consulta", "Consulta (solo ver)"], ["no", "Sin acceso"]]]
+  };
+  const DEPTO_DESC = { ventas: "Ventas, prospección de clientes y seguimiento comercial", ingenieria: "Diseño de propuestas técnicas, cálculos fotovoltaicos y levantamientos", finanzas: "Financiamiento, cobros y finanzas de los proyectos", contabilidad: "Contabilidad, contratos, expedientes Ley 57-07 y facturación", elaboracion: "Elaboración y firma de contratos de los proyectos ganados", construccion: "Ejecución en sitio, montaje estructural y cableado eléctrico", almacen: "Control de inventario, equipos solares y suministros", servicio: "Garantías, mantenimiento post-venta y resolución de averías", administracion: "Dirección general, finanzas corporativas y gobernanza del CRM" };
+  const DEPTO_ETAPAS = { ventas: ["preliminar", "prospecto", "listas", "seguimiento", "ganadas", "rechazada"], ingenieria: ["revision", "ingenieria", "verificacion", "listas"], finanzas: ["financiamiento"], contabilidad: ["contrato"], elaboracion: ["contrato"], construccion: ["instalacion", "finalizada"], almacen: ["instalacion"], servicio: ["finalizada"], administracion: null };
+  const GANO = ["ganadas", "financiamiento", "contrato", "instalacion", "finalizada"];
+  const PERIODOS = [["ALL", "Todo el Historial"], ["TODAY", "Hoy"], ["WEEK", "Esta Semana"], ["MONTH", "Este Mes"], ["QUARTER", "Trimestre"], ["YEAR", "Este Año"], ["CUSTOM", "Personalizado"]];
+
+  const todo = (L) => L.reduce((a, x) => (a[x.id] = true, a), {});
+  const ROLES_INICIALES = () => {
+    const ET = ETAPAS().map(e => e.id), C = todo(CAMPOS_DEF), A = todo(ACCIONES_DEF);
+    const sin = (o, ...k) => { const r = Object.assign({}, o); k.forEach(x => r[x] = false); return r; };
+    const solo = (...k) => ACCIONES_DEF.reduce((a, x) => (a[x.id] = k.includes(x.id), a), {});
+    return [
+      { id: "role-admin-total", nombre: "Administrador Total", descripcion: "Control y acceso irrestricto a todas las etapas, datos y configuración", es_sistema: true,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: TODAS_VISTAS.slice(), etapas_visibles: ET, campos_visibles: C, acciones_permitidas: A, portal: { propuestas: "todo", precios: "editar", sometimientos: "editar", construccion: "editar", conta: "admin" } } },
+      { id: "role-gerente", nombre: "Supervisor Comercial / Gerente", descripcion: "Supervisión del equipo comercial, acceso a todas las etapas comerciales y métricas", es_sistema: true,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: VISTAS_STD.concat(["metas", "reportes"]), etapas_visibles: ET, campos_visibles: sin(C, "margenes"), acciones_permitidas: sin(A, "eliminar_expediente", "admin_usuarios"), portal: { propuestas: "todo", precios: "ver", sometimientos: "ver", construccion: "ver", conta: "no" } } },
+      { id: "role-vendedor", nombre: "Asesor Comercial Estándar", descripcion: "Gestión de sus propios prospectos y clientes con seguimiento de pipeline", es_sistema: true,
+        permisos: { alcance_visibilidad: "asignados", ventanas_visibles: ["proyectos", "clientes", "tareas", "calculo"], etapas_visibles: ["preliminar", "prospecto", "revision", "ingenieria", "verificacion", "listas", "seguimiento", "ganadas", "rechazada"], campos_visibles: sin(C, "margenes", "pagos"),
+          acciones_permitidas: solo("crear_expediente", "editar_expediente", "editar_ficha_expediente", "cambiar_etapa", "subir_documentos", "descargar_documentos", "crear_cotizaciones", "visualizar_presupuestos", "descargar_presupuestos"), portal: { propuestas: "propias", precios: "no", sometimientos: "no", construccion: "no", conta: "no" } } },
+      { id: "role-ingenieria", nombre: "Ingeniería & Diseño Solar", descripcion: "Elaboración técnica de propuestas, dimensionamiento y verificación", es_sistema: true,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: VISTAS_STD.slice(), etapas_visibles: ["revision", "ingenieria", "verificacion", "listas", "ganadas", "contrato", "instalacion", "finalizada"], campos_visibles: sin(C, "margenes"),
+          acciones_permitidas: sin(A, "crear_expediente", "eliminar_expediente", "asignar_expediente", "eliminar_presupuestos", "llenar_contrato", "admin_usuarios"), portal: { propuestas: "todo", precios: "editar", sometimientos: "editar", construccion: "ver", conta: "no" } } },
+      { id: "role-contabilidad", nombre: "Contabilidad", descripcion: "Responsable de finanzas, facturaciones y contratos", es_sistema: false,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: ["proyectos", "clientes", "elaboracion"], etapas_visibles: ["ganadas", "financiamiento", "contrato", "instalacion", "finalizada"], campos_visibles: C,
+          acciones_permitidas: solo("editar_expediente", "descargar_documentos", "consultar_reportes", "exportar_informacion", "ver_otros_asesores", "visualizar_presupuestos", "descargar_presupuestos", "llenar_contrato"), portal: { propuestas: "ver", precios: "ver", sometimientos: "ver", construccion: "no", conta: "admin" } } },
+      { id: "role-sometimientos", nombre: "Sometimientos", descripcion: "Prepara y da seguimiento a los sometimientos ante la distribuidora", es_sistema: false,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: [], etapas_visibles: ET, campos_visibles: C, acciones_permitidas: solo("descargar_documentos", "subir_documentos"), portal: { propuestas: "no", precios: "no", sometimientos: "editar", construccion: "no", conta: "no" } } },
+      { id: "role-construccion", nombre: "Construcción", descripcion: "Responsable de los proyectos que se van a instalar", es_sistema: false,
+        permisos: { alcance_visibilidad: "todos", ventanas_visibles: ["proyectos", "clientes", "tareas", "agenda"], etapas_visibles: ET, campos_visibles: sin(C, "precios", "margenes", "pagos"), acciones_permitidas: solo("editar_expediente", "descargar_documentos", "ver_otros_asesores"), portal: { propuestas: "no", precios: "no", sometimientos: "no", construccion: "editar", conta: "no" } } }
+    ];
+  };
+
+  // ---------- Estado ----------
+  const A = { tab: "users", cargando: false, users: [], deptos: [], roles: [], logs: [], accesos: {},
+    fu: { q: "", depto: "all", rol: "all", est: "all" }, fd: "", fa: { seller: "ALL", etapa: "ALL", q: "" },
+    fr: { per: "ALL", desde: "", hasta: "", depto: "ALL", seller: "ALL", q: "", sub: "departments" }, fs: { q: "", acc: "ALL" } };
+  window.FEGAdmin = A;
+
+  const meta = () => (CRM.recs && CRM.recs.__meta) || {};
+  // Datos en sus tablas: adm_departamentos, adm_roles y adm_auditoria. Si todavía no existen, se usa la copia del CRM.
+  A.tablas = null;
+  const rolesGuardados = () => { if (A.tablas && A._roles) return A._roles; const r = meta().roles; return Array.isArray(r) && r.length ? r : ROLES_INICIALES(); };
+  function deptosLista() {
+    if (A.tablas && A._deptos) return A._deptos.map(d => Object.assign({}, d));
+    return crmDeptos().map(d => Object.assign({ descripcion: DEPTO_DESC[d.id] || "", supervisor_id: null }, d, { activo: d.activo !== false }));
+  }
+  async function leerTablas() {
+    try {
+      const [d, r, l] = await Promise.all([cloudFetch("adm_departamentos?select=*&order=orden.asc,creado.asc"), cloudFetch("adm_roles?select=*&order=creado.asc"), cloudFetch("adm_auditoria?select=*&order=creado.desc&limit=1500")]);
+      A.tablas = true; A._deptos = (d && d.length ? d : crmDeptos().map((x, i) => Object.assign({ descripcion: DEPTO_DESC[x.id] || "", supervisor_id: null, orden: i }, x))).map(x => Object.assign({}, x, { activo: x.activo !== false }));
+      A._roles = (r && r.length ? r : ROLES_INICIALES()).map(x => ({ id: x.id, nombre: x.nombre, descripcion: x.descripcion || "", es_sistema: !!x.es_sistema, permisos: x.permisos || {} }));
+      A._logs = (l || []).map(x => ({ id: "a" + x.id, created_at: x.creado, user_nombre: x.user_nombre || "Sistema", user_email: x.user_email || "", accion: x.accion, recurso_tipo: x.recurso_tipo || "admin", recurso_id: x.recurso_id || "", recurso_nombre: x.recurso_nombre || "", valores_anteriores: x.valores_anteriores, valores_nuevos: x.valores_nuevos, txt: x.detalle || "" }));
+      // El resto del Portal (CRM, editor de usuarios) usa estos mismos departamentos
+      if (CRM.recs) { const m = CRM.recs.__meta || (CRM.recs.__meta = { id: "__meta" }); m.deptos = A._deptos.map(x => ({ id: x.id, nombre: x.nombre, color: x.color || "#64748b", activo: x.activo })); }
+    } catch (e) { A.tablas = false; }
+  }
+  const upsert = (tabla, fila) => cloudFetch(`${tabla}?on_conflict=id`, { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(fila) });
+  function rolDeUsuario(p) {
+    const pm = p.permisos || {};
+    if (pm.rol_id && A.roles.some(r => r.id === pm.rol_id)) return pm.rol_id;
+    const t = tipoDePerfil(pm);
+    return { admin: "role-admin-total", vendedor: "role-vendedor", contabilidad: "role-contabilidad", sometimientos: "role-sometimientos", construccion: "role-construccion" }[t] || (p.role === "admin" ? "role-admin-total" : "");
+  }
+  function armarUsuarios(rows) {
+    const D = A.deptos;
+    return (rows || []).map(p => {
+      const pm = p.permisos || {}, rid = rolDeUsuario(p), r = A.roles.find(x => x.id === rid), d = D.find(x => x.id === pm.depto);
+      const r2 = A.roles.find(x => x.id === pm.rol2_id);
+      return { id: p.id, p, nombre: p.full_name || p.email || "(sin nombre)", username: pm.usuario || String(p.email || "").split("@")[0], email: p.email || "",
+        departamento_id: d ? d.id : "", departamento_nombre: d ? d.nombre : "Sin departamento", custom_role_id: rid, rol_label: r ? r.nombre : "Personalizado",
+        esAdmin: p.role === "admin" || !!(r && r.permisos.acciones_permitidas.admin_usuarios), secondary_role_id: r2 ? r2.id : "", secondary_role_label: r2 ? r2.nombre : "",
+        crmRol: (pm.crm && pm.crm.rol) || pm.crm_rol || (p.role === "admin" ? "admin" : "vendedor"), activo: p.active !== false, created_at: p.created_at, ultimo_acceso: A.accesos[p.id] || null };
+    }).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }
+
+  async function cargar() {
+    A.cargando = true; pintar();
+    try {
+      if (typeof crmCargar === "function" && !CRM.listo) { try { await crmCargar(); } catch (e) { } }
+      await leerTablas();
+      A.deptos = deptosLista(); A.roles = rolesGuardados();
+      let rows = [];
+      try { rows = await cloudFetch("profiles?select=id,email,full_name,role,permisos,active,iniciales,created_at&order=full_name"); } catch (e) { rows = Object.values(PERFILES || {}); }
+      try { const r = await funcionUsuarios({ accion: "accesos" }); (r.usuarios || []).forEach(u => A.accesos[u.id] = u.ultimo); } catch (e) { }
+      (rows || []).forEach(p => { PERFILES[p.id] = Object.assign({}, PERFILES[p.id] || {}, p); });
+      A.users = armarUsuarios(rows);
+      A.logs = A.tablas ? A._logs : normalizarLogs(meta().auditoria || []);
+    } catch (e) { showToast("Error cargando datos de administración: " + (e.message || e), "error"); }
+    A.cargando = false; pintar();
+  }
+
+  // ---------- Auditoría ----------
+  function normalizarLogs(L) {
+    const porNombre = {}; Object.values(PERFILES || {}).forEach(p => { if (p.full_name) porNombre[norm(p.full_name)] = p.email; });
+    return L.map((a, i) => {
+      let accion = a.accion, recurso = a.recurso, rid = a.rid || "";
+      if (!accion) {
+        const t = String(a.txt || "");
+        if (a.tipo === "usuarios") { accion = /^Creó el usuario/.test(t) ? "CREAR_USUARIO" : /contraseña/i.test(t) ? "CAMBIAR_CONTRASENA" : /elimin/i.test(t) ? "ELIMINAR_USUARIO" : "MODIFICAR_USUARIO"; recurso = "usuario"; }
+        else if (a.tipo === "deptos") { accion = /^Creó el departamento/.test(t) ? "CREAR_DEPARTAMENTO" : /desactivado/.test(t) ? "DESACTIVAR_DEPARTAMENTO" : /activado/.test(t) ? "ACTIVAR_DEPARTAMENTO" : "MODIFICAR_DEPARTAMENTO"; recurso = "departamento"; }
+        else { accion = "ACCION_ADMIN"; recurso = a.tipo || "admin"; }
+      }
+      return { id: "l" + i, created_at: a.t, user_nombre: a.quien || "Sistema", user_email: a.email || porNombre[norm(a.quien)] || "", accion, recurso_tipo: recurso || "admin", recurso_id: rid, recurso_nombre: a.nombre || "",
+        valores_anteriores: a.antes || null, valores_nuevos: a.despues || (a.antes ? null : { detalle: a.txt || "" }), txt: a.txt || "" };
+    });
+  }
+  function auditar(accion, recurso, rid, nombre, antes, despues, txt) {
+    if (A.tablas) {
+      const fila = { user_id: SESION && SESION.user && SESION.user.id, user_nombre: crmYo(), user_email: (PERFIL && PERFIL.email) || (SESION && SESION.user && SESION.user.email) || "", accion, recurso_tipo: recurso, recurso_id: rid ? String(rid) : null, recurso_nombre: nombre || null, valores_anteriores: antes || null, valores_nuevos: despues || null, detalle: txt || `${accion} ${nombre || ""}`.trim() };
+      A._logs = [{ id: "n" + Date.now(), created_at: new Date().toISOString(), user_nombre: fila.user_nombre, user_email: fila.user_email, accion, recurso_tipo: recurso, recurso_id: fila.recurso_id || "", recurso_nombre: nombre || "", valores_anteriores: fila.valores_anteriores, valores_nuevos: fila.valores_nuevos, txt: fila.detalle }].concat(A._logs || []);
+      return cloudFetch("adm_auditoria", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(fila) }).catch(e => console.warn("Auditoría", e));
+    }
+    try {
+      crmMetaGuardar(m => { m.auditoria = [{ t: new Date().toISOString(), quien: crmYo(), email: (PERFIL && PERFIL.email) || (SESION && SESION.user && SESION.user.email) || "", txt: txt || `${accion} ${nombre || ""}`.trim(), tipo: recurso === "usuario" ? "usuarios" : recurso === "departamento" ? "deptos" : "admin", accion, recurso, rid: rid || "", nombre: nombre || "", antes: antes || null, despues: despues || null }].concat(m.auditoria || []).slice(0, 600); });
+    } catch (e) { }
+  }
+
+  // ---------- Permisos: del rol al usuario ----------
+  function permisosDesdeRol(rol, base, extra) {
+    const p = Object.assign({}, base || {}), rp = rol ? rol.permisos : null;
+    extra = extra || {};
+    if (!rol) {   // Sin rol: conserva sus permisos actuales y solo aplica lo que se cambió en el formulario
+      Object.assign(p, extra.portal || {});
+      const c = Object.assign({}, p.crm || { acceso: "no" });
+      c.rol = extra.crmRol || c.rol || "vendedor"; if (extra.alias != null) c.alias = extra.alias;
+      if (Array.isArray(extra.ventanas)) { c.vistas = extra.ventanas.slice(); if (c.acceso === "no" && c.vistas.length) Object.assign(c, { acceso: "personal", alcance: c.alcance || "propios" }); p.ventanas_override = extra.ventanas.slice(); } else delete p.ventanas_override;
+      p.crm = c; p.crm_rol = c.rol; delete p.rol_id;
+      return p;
+    }
+    const portal = Object.assign({ propuestas: "no", precios: "no", sometimientos: "no", construccion: "no", conta: "no" }, rp ? rp.portal || {} : {}, extra.portal || {});
+    const ac = rp ? rp.acciones_permitidas || {} : {};
+    const adminTotal = !!ac.admin_usuarios;
+    p.propuestas = portal.propuestas; p.precios = portal.precios; p.sometimientos = portal.sometimientos; p.usuarios = adminTotal ? "si" : "no";
+    p.construccion = portal.construccion; p.conta = portal.conta;
+    const vistas = Array.isArray(extra.ventanas) ? extra.ventanas : (rp ? rp.ventanas_visibles || [] : []);
+    const et = rp ? rp.etapas_visibles || [] : [];
+    const crmRol = extra.crmRol || (adminTotal ? "admin" : "vendedor");
+    if (adminTotal) p.crm = { acceso: "admin", alcance: "todos", rol: "admin", alias: extra.alias || "" };
+    else if (vistas.length) p.crm = { acceso: "personal", alcance: rp.alcance_visibilidad === "asignados" ? "propios" : rp.alcance_visibilidad || "todos", alias: extra.alias || "", rol: crmRol,
+      etapas: et.length >= CRM_ETAPAS.length ? null : et.slice(), vistas: vistas.slice(), acciones: Object.fromEntries(Object.entries(ACC_PORTAL).map(([k, id]) => [k, !!ac[id]])) };
+    else if (portal.construccion !== "no") p.crm = { acceso: "personal", alcance: "todos", rol: "vendedor", etapas: CRM_OBRA_ET.slice(), vistas: [], acciones: { editar: true }, soloObra: true };
+    else p.crm = { acceso: "no", rol: crmRol };
+    p.crm_rol = crmRol;
+    if (rol) p.rol_id = rol.id; else delete p.rol_id;
+    if (Array.isArray(extra.ventanas)) p.ventanas_override = extra.ventanas.slice(); else delete p.ventanas_override;
+    return p;
+  }
+  function rolSistema(p) { const t = tipoDePerfil(p); return t === "personalizado" ? (p.usuarios === "si" ? "admin" : p.conta && p.conta !== "no" && p.propuestas === "ver" ? "contabilidad" : ["todo", "propias"].includes(p.propuestas) ? "cotizador" : "consulta") : PERFILES_TIPO[t].rol; }
+
+  // ---------- Pintar ----------
+  const TABS = [["users", "Usuarios", IC.users], ["departments", "Departamentos", IC.building], ["roles", "Roles y Permisos", IC.shield], ["activity", "Actividad de Asesores", IC.trend], ["reports", "Actividad de Departamentos", IC.chart], ["security", "Acceso y Auditoría", IC.lock]];
+  function abrir(tab) {
+    if (!(typeof puede !== "undefined" && puede.usuarios()) && !(typeof crmVistaOk === "function" && crmVistaOk("equipo"))) { showToast("Tu usuario no tiene acceso a la Administración General", "error"); return; }
+    if (!document.getElementById("agFuentes")) { const s = document.createElement("style"); s.id = "agFuentes"; s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@500;600;700;800;900&display=swap');"; document.head.appendChild(s); }
+    try { document.getElementById("fegUsuario").classList.remove("abierto"); } catch (e) { }
+    if (tab) A.tab = tab;
+    let el = document.getElementById("agRoot");
+    if (!el) { el = document.createElement("div"); el.id = "agRoot"; document.body.appendChild(el); el.addEventListener("click", clic); el.addEventListener("input", entrada); el.addEventListener("change", entrada); }
+    el.hidden = false; document.body.classList.add("ag-abierto");
+    cargar();
+  }
+  function cerrar() { const el = document.getElementById("agRoot"); if (el) { el.hidden = true; el.innerHTML = ""; } document.body.classList.remove("ag-abierto"); }
+  A.abrir = abrir; A.cerrar = cerrar;
+  document.addEventListener("keydown", e => { if (e.key !== "Escape") return; const el = document.getElementById("agRoot"); if (!el || el.hidden) return; const m = el.querySelector(".ag-sub"); if (m) { m.remove(); return; } cerrar(); });
+
+  function pintar() {
+    const el = document.getElementById("agRoot"); if (!el || el.hidden) return;
+    const sc = el.querySelector(".ag-body") ? el.querySelector(".ag-body").scrollTop : 0;
+    el.innerHTML = `<div class="ag-back" data-a="fondo"><div class="ag-shell" role="dialog" aria-modal="true" aria-label="Administración General">
+      <div class="ag-head"><div class="ag-hl"><div class="ag-hico">${I(IC.sliders, 22)}</div><div><div class="ag-ht"><h2>Administración General</h2><span class="ag-tag">Freedom Energy CRM</span></div>
+        <p>Gestión centralizada de usuarios, departamentos, roles granulares, actividad y seguridad</p></div></div>
+        <div class="ag-hr"><button type="button" class="ag-btn sec" data-a="refrescar" ${A.cargando ? "disabled" : ""}><span class="${A.cargando ? "ag-gira" : ""}">${I(IC.refresh, 13)}</span> Refrescar</button>
+        <button type="button" class="ag-x" data-a="cerrar" title="Cerrar panel administrativo" aria-label="Cerrar">${I(IC.x, 20)}</button></div></div>
+      <div class="ag-tabs" role="tablist">${TABS.map(([id, t, ic]) => `<button type="button" role="tab" aria-selected="${A.tab === id}" class="ag-tab${A.tab === id ? " on" : ""}" data-a="tab" data-id="${id}">${I(ic)} ${t}</button>`).join("")}</div>
+      <div class="ag-body">${A.cargando && !A.users.length ? `<div class="ag-load"><span class="ag-gira">${I(IC.refresh, 28)}</span><p>Cargando catálogo administrativo...</p></div>` : cuerpo()}</div>
+    </div></div>`;
+    const b = el.querySelector(".ag-body"); if (b) b.scrollTop = sc;
+  }
+  function cuerpo() {
+    try { return { users: tabUsers, departments: tabDeptos, roles: tabRoles, activity: tabActividad, reports: tabReportes, security: tabSeguridad }[A.tab](); }
+    catch (e) { console.error(e); return `<p class="ag-vacio">No se pudo mostrar esta pestaña: ${h(e.message)}</p>`; }
+  }
+  const sel = (f, val, ops, extra) => `<select class="ag-in" data-f="${f}" ${extra || ""}>${ops.map(([v, t]) => `<option value="${h(v)}"${String(val) === String(v) ? " selected" : ""}>${h(t)}</option>`).join("")}</select>`;
+  const buscador = (f, val, ph, st) => `<div class="ag-bus" style="${st || ""}">${I(IC.search, 14)}<input class="ag-in" data-f="${f}" value="${h(val)}" placeholder="${h(ph)}"></div>`;
+  const fechaCorta = (d) => { const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }); };
+  const fechaHora = (d, seg) => { const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleString("es-DO", { dateStyle: "short", timeStyle: seg ? "medium" : "short" }); };
+
+  // ===================== 1. USUARIOS =====================
+  function tabUsers() {
+    const f = A.fu, q = norm(f.q);
+    const L = A.users.filter(u => (!q || norm(u.nombre + " " + u.email + " " + u.username).includes(q))
+      && (f.depto === "all" || u.departamento_id === f.depto || (f.depto === "sin_depto" && !u.departamento_id))
+      && (f.rol === "all" || u.custom_role_id === f.rol || u.secondary_role_id === f.rol)
+      && (f.est === "all" || (f.est === "activo" ? u.activo : !u.activo)));
+    return `<div class="ag-col">
+      <div class="ag-tool"><div class="ag-filtros">${buscador("fu.q", f.q, "Buscar por nombre, correo o usuario...", "min-width:220px;flex:1;max-width:320px")}
+        ${sel("fu.depto", f.depto, [["all", "🏢 Todos los Deptos."]].concat(A.deptos.map(d => [d.id, d.nombre])).concat([["sin_depto", "Sin departamento"]]))}
+        ${sel("fu.rol", f.rol, [["all", "🛡️ Todos los Roles"]].concat(A.roles.map(r => [r.id, r.nombre])))}
+        ${sel("fu.est", f.est, [["all", "⚡ Todos los estados"], ["activo", "🟢 Activos"], ["inactivo", "🔴 Inactivos"]])}</div>
+        <button type="button" class="ag-btn pri" data-a="userNuevo">${I(IC.userPlus, 15)} + Crear Nuevo Usuario</button></div>
+      <div class="ag-tabla-c"><table class="ag-t"><thead><tr><th>Nombre completo</th><th>Usuario</th><th>Correo electrónico</th><th>Departamento</th><th>Rol asignado</th><th>Estado</th><th>Fecha creación</th><th>Último login</th><th class="r">Acciones</th></tr></thead><tbody>
+      ${!L.length ? `<tr><td colspan="9" class="ag-vacio">No se encontraron usuarios que coincidan con los filtros aplicados.</td></tr>` : L.map(u => `<tr class="${u.activo ? "" : "inact"}">
+        <td class="nom">${h(u.nombre)}${SESION && u.id === SESION.user.id ? ' <span class="ag-tu">Tú</span>' : ""}</td><td><code>${h(u.username || "—")}</code></td><td>${h(u.email)}</td>
+        <td><span class="ag-chip azul">${I(IC.building, 11)} ${h(u.departamento_nombre)}</span></td>
+        <td><div class="ag-chips"><span class="ag-chip ${u.esAdmin ? "amb" : "neu"}">${I(IC.shield, 11)} ${h(u.rol_label)}</span>${u.secondary_role_label ? `<span class="ag-chip verde">+ ${h(u.secondary_role_label)}</span>` : ""}</div></td>
+        <td><span class="ag-est ${u.activo ? "on" : "off"}">${I(u.activo ? IC.check : IC.xc, 11)} ${u.activo ? "Activo" : "Inactivo"}</span></td>
+        <td class="mut">${u.created_at ? fechaCorta(u.created_at) : "—"}</td><td class="mut">${u.ultimo_acceso ? fechaHora(u.ultimo_acceso) : "Reciente"}</td>
+        <td class="r"><div class="ag-acc"><button type="button" class="ag-ib" title="Modificar usuario" data-a="userEditar" data-id="${u.id}">${I(IC.edit, 13)}</button>
+          <button type="button" class="ag-ib amb" title="Restablecer contraseña" data-a="userClave" data-id="${u.id}">${I(IC.lock, 13)}</button>
+          <button type="button" class="ag-ib ${u.activo ? "rojo" : "verde"}" title="${u.activo ? "Desactivar usuario" : "Activar usuario"}" data-a="userEstado" data-id="${u.id}">${I(u.activo ? IC.xc : IC.check, 13)}</button>
+          <button type="button" class="ag-ib rojo" title="Eliminar usuario" data-a="userBorrar" data-id="${u.id}">${I(IC.trash, 13)}</button></div></td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  }
+  function modal(html, ancho) {
+    const el = document.getElementById("agRoot"); el.querySelectorAll(".ag-sub").forEach(x => x.remove());
+    const d = document.createElement("div"); d.className = "ag-sub"; d.dataset.a = "subFondo";
+    d.innerHTML = `<div class="ag-mod" style="max-width:${ancho || 560}px" role="dialog" aria-modal="true">${html}</div>`;
+    el.appendChild(d); setTimeout(() => { const i = d.querySelector("input:not([type=checkbox]):not([readonly]),select"); if (i) i.focus(); }, 40);
+    return d;
+  }
+  const cerrarSub = () => document.querySelectorAll("#agRoot .ag-sub").forEach(x => x.remove());
+  const cabMod = (ico, t, s) => `<div class="ag-mh"><div class="ag-mhl"><span class="ag-mico">${ico}</span><div><h3>${h(t)}</h3>${s ? `<p>${h(s)}</p>` : ""}</div></div><button type="button" class="ag-x" data-a="subCerrar" aria-label="Cerrar">${I(IC.x, 18)}</button></div>`;
+
+  function userForm(u) {
+    const ed = !!u, pm = ed ? u.p.permisos || {} : {}, rid = ed ? (A.roles.some(r => r.id === pm.rol_id) ? pm.rol_id : "") : "role-vendedor";
+    const rol = A.roles.find(r => r.id === rid);
+    const portal = { propuestas: pm.propuestas || "no", precios: pm.precios || "no", sometimientos: pm.sometimientos || "no", construccion: pm.construccion || "no", conta: pm.conta || "no" };
+    if (!ed && rol) Object.assign(portal, rol.permisos.portal || {});
+    const override = Array.isArray(pm.ventanas_override);
+    const crm = pm.crm || {};
+    const vistas = override ? pm.ventanas_override : (rol ? rol.permisos.ventanas_visibles : (ed ? (crm.acceso === "admin" ? TODAS_VISTAS : crm.vistas || []) : VISTAS_STD));
+    const d = modal(`${cabMod('<span style="font-size:18px">👤</span>', ed ? `Modificar Usuario: ${u.nombre}` : "Crear Nuevo Usuario")}
+      <form class="ag-form" data-uid="${ed ? u.id : ""}" onsubmit="return false">
+        <div class="ag-err" hidden></div>
+        <div class="ag-g2">
+          <label><span class="ag-lb">Nombre Completo *</span><div class="ag-ii">${I(IC.user, 15)}<input class="ag-in" data-u="nombre" value="${h(ed ? u.p.full_name || "" : "")}" placeholder="Ej: Carlos Brito" required></div></label>
+          <label><span class="ag-lb">Nombre de Usuario</span><div class="ag-ii"><span class="arroba">@</span><input class="ag-in" data-u="usuario" value="${h(ed ? u.username : "")}" placeholder="Ej: brito"></div></label>
+          <label><span class="ag-lb">Correo Electrónico *</span><div class="ag-ii">${I(IC.mail, 15)}<input class="ag-in" type="email" data-u="email" value="${h(ed ? u.email : "")}" placeholder="usuario@freedom.crm" ${ed ? "readonly title='El correo no se puede cambiar'" : ""}></div></label>
+          <label><span class="ag-lb">${ed ? "Nueva Contraseña (opcional)" : "Contraseña Inicial *"}</span><div class="ag-ii">${I(IC.lock, 15)}<input class="ag-in" type="password" data-u="clave" value="${ed ? "" : h(claveAleatoria())}" placeholder="${ed ? "Dejar vacío para no cambiarla" : "Mínimo 8 caracteres"}" autocomplete="new-password"><button type="button" class="ag-ojo" data-a="ojo" aria-label="Mostrar contraseña">${I(IC.eye, 15)}</button></div></label>
+          <label><span class="ag-lb">Departamento</span>${sel("u.depto", ed ? u.departamento_id : "", [["", "— Seleccionar Departamento —"]].concat(A.deptos.filter(x => x.activo || (ed && x.id === u.departamento_id)).map(x => [x.id, x.nombre])), 'data-u="depto"')}</label>
+          <label><span class="ag-lb">Iniciales para el número de cotización</span><input class="ag-in" data-u="iniciales" maxlength="4" style="text-transform:uppercase" value="${h(ed ? u.p.iniciales || "" : "")}" placeholder="Automáticas"></label>
+        </div>
+        <div class="ag-g2">
+          <label><span class="ag-lb">Rol Principal y Nivel de Acceso</span>${sel("u.rol", rid, [["", ed && !rid ? `— Personalizado · conserva sus permisos actuales (${u.rol_label}) —` : "— Seleccionar Rol Personalizado —"]].concat(A.roles.map(r => [r.id, r.nombre])), 'data-u="rol"')}</label>
+          <label><span class="ag-lb">Rol Base del Sistema (qué etapas puede mover)</span>${sel("u.crmrol", ed ? u.crmRol : "vendedor", Object.entries(ROLES_BASE), 'data-u="crmrol"')}</label>
+        </div>
+        <div class="ag-rol2"${rol && rol.permisos.acciones_permitidas.admin_usuarios ? "" : " hidden"}>
+          <label><span class="ag-lb">${I(IC.shield, 13)} Rol Adicional (Opcional — Administración Total)</span>${sel("u.rol2", ed ? u.secondary_role_id : "", [["", "— Ninguno (Solo Administración Total) —"]].concat(A.roles.filter(r => r.id !== rid).map(r => [r.id, r.nombre])), 'data-u="rol2"')}</label>
+          <p class="ag-ayuda">Si eliges <b>Asesor Comercial</b>, este administrador conservará su acceso total y además aparecerá en <b>"Asesor a cargo del cliente"</b> y en Actividad de Asesores.</p>
+        </div>
+        <label><span class="ag-lb">Nombre como vendedor en el CRM</span><input class="ag-in" data-u="alias" value="${h(crm.alias || "")}" placeholder="Ej.: Brito (como sale en los clientes)"></label>
+        <div class="ag-caja"><div class="ag-cajat"><span>${I(IC.grid, 14)} Ventanas del menú</span>
+          <label class="ag-sw"><input type="checkbox" data-u="override" ${override ? "checked" : ""}> Personalizar para este usuario</label></div>
+          <p class="ag-ayuda">Por defecto ve las ventanas de su rol asignado (sin <b>Metas</b> ni <b>Reportes</b> en los roles estándar). Activa <em>"Personalizar para este usuario"</em> para elegirlas una por una.</p>
+          <div class="ag-vgrid" data-vistas ${override ? "" : 'aria-disabled="true"'}>${VISTAS_DEF.map(v => `<label class="ag-ck${vistas.includes(v.id) ? " on" : ""}"><input type="checkbox" data-vista="${v.id}" ${vistas.includes(v.id) ? "checked" : ""} ${override ? "" : "disabled"}><span>${h(v.label)}</span></label>`).join("")}</div></div>
+        <div class="ag-caja"><div class="ag-cajat"><span>${I(IC.key, 14)} Accesos del Portal</span><small>se llenan con el rol; puedes ajustarlos</small></div>
+          <div class="ag-g2" data-portal>${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("u.p." + k, portal[k], ops, `data-portal="${k}"`)}</label>`).join("")}</div></div>
+        <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="userGuardar">${ed ? "Guardar Cambios" : "Crear Usuario"}</button></div>
+      </form>`, 620);
+    d.querySelector('[data-u="rol"]').addEventListener("change", e => {
+      const r = A.roles.find(x => x.id === e.target.value), f = d.querySelector("form");
+      f.querySelector(".ag-rol2").hidden = !(r && r.permisos.acciones_permitidas.admin_usuarios);
+      if (r) {
+        Object.entries(r.permisos.portal || {}).forEach(([k, v]) => { const s = f.querySelector(`[data-portal="${k}"]`); if (s) s.value = v; });
+        if (!f.querySelector('[data-u="override"]').checked) f.querySelectorAll("[data-vista]").forEach(c => { c.checked = r.permisos.ventanas_visibles.includes(c.dataset.vista); c.closest(".ag-ck").classList.toggle("on", c.checked); });
+        const n = norm(r.nombre), cr = f.querySelector('[data-u="crmrol"]');
+        cr.value = n.includes("admin") ? "admin" : n.includes("gerente") || n.includes("supervisor") ? "gerente" : n.includes("inge") ? "ingenieria" : n.includes("conta") ? "contabilidad" : n.includes("instal") || n.includes("constru") ? "construccion" : n.includes("finan") ? "finanza" : "vendedor";
+      }
+    });
+    d.querySelector('[data-u="override"]').addEventListener("change", e => d.querySelectorAll("[data-vista]").forEach(c => c.disabled = !e.target.checked));
+    d.addEventListener("change", e => { if (e.target.dataset.vista) e.target.closest(".ag-ck").classList.toggle("on", e.target.checked); });
+  }
+  async function userGuardar(btn) {
+    const f = btn.closest("form"), err = f.querySelector(".ag-err"), v = (k) => { const e = f.querySelector(`[data-u="${k}"]`); return e ? (e.type === "checkbox" ? e.checked : e.value.trim()) : ""; };
+    const fallo = (m) => { err.hidden = false; err.textContent = m; err.scrollIntoView({ block: "nearest" }); };
+    const id = f.dataset.uid, u = A.users.find(x => x.id === id), ed = !!u;
+    const nombre = v("nombre"), email = v("email").toLowerCase(), clave = v("clave");
+    if (!nombre) return fallo("El nombre completo es obligatorio.");
+    if (!email) return fallo("El correo electrónico es obligatorio.");
+    if (!ed && clave.length < 8) return fallo("La contraseña inicial debe tener al menos 8 caracteres.");
+    if (ed && clave && clave.length < 8) return fallo("La nueva contraseña debe tener al menos 8 caracteres.");
+    const rol = A.roles.find(r => r.id === v("rol")) || null;
+    const esAdmin = rol ? !!rol.permisos.acciones_permitidas.admin_usuarios : !!(ed && ((u.p.permisos || {}).usuarios === "si" || u.p.role === "admin"));
+    if (!rol && !ed) return fallo("Selecciona el rol del nuevo usuario.");
+    const ventanas = !esAdmin && v("override") ? [...f.querySelectorAll("[data-vista]")].filter(c => c.checked).map(c => c.dataset.vista) : null;
+    if (ventanas && !ventanas.length && v("override")) return fallo("Debes marcar al menos una ventana del menú para este usuario.");
+    if (ed && SESION && id === SESION.user.id && !esAdmin) return fallo("No puedes quitarte a ti mismo la Administración Total.");
+    const portal = {}; f.querySelectorAll("[data-portal]").forEach(s => { if (s.tagName === "SELECT") portal[s.dataset.portal] = s.value; });
+    const antes = ed ? JSON.parse(JSON.stringify(u.p.permisos || {})) : null;
+    const permisos = permisosDesdeRol(rol, ed ? u.p.permisos : {}, { portal, ventanas, crmRol: v("crmrol"), alias: v("alias") });
+    permisos.depto = v("depto"); permisos.usuario = v("usuario") || email.split("@")[0];
+    if (esAdmin && v("rol2")) permisos.rol2_id = v("rol2"); else delete permisos.rol2_id;
+    const role = rolSistema(permisos), ini = v("iniciales").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
+    btn.disabled = true; const txt = btn.textContent; btn.textContent = "Guardando...";
+    try {
+      let uid = id;
+      if (!ed) { const r = await funcionUsuarios({ accion: "crear", email, password: clave, nombre, permisos, rol: role }); uid = r && r.id; }
+      if (uid) await cloudFetch(`profiles?id=eq.${uid}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ full_name: nombre, permisos, role, iniciales: ini }) });
+      if (ed && clave) await funcionUsuarios({ accion: "clave", id: uid, password: clave });
+      auditar(ed ? "MODIFICAR_USUARIO" : "CREAR_USUARIO", "usuario", uid, nombre, antes, { nombre, email, rol: rol ? rol.nombre : "Personalizado", departamento: permisos.depto || null, permisos }, ed ? `Usuario ${nombre}: datos y permisos actualizados` : `Creó el usuario ${nombre} (${email})`);
+      cerrarSub();
+      showToast(ed ? "✅ Usuario modificado exitosamente." : "✅ Usuario creado exitosamente con credenciales de acceso.", "success");
+      if (!ed) mostrarCredenciales(nombre, email, clave);
+      if (SESION && uid === SESION.user.id && typeof cargarPerfil === "function") { await cargarPerfil(); aplicarPermisos(); }
+      await cargar();
+    } catch (e) { fallo(String(e.message || e)); btn.disabled = false; btn.textContent = txt; }
+  }
+  function userClave(u) {
+    modal(`<form class="ag-form" onsubmit="return false" data-uid="${u.id}"><div class="ag-mt amb">${I(IC.lock, 18)}<h3>Cambiar Contraseña</h3></div>
+      <p class="ag-txt">Ingresa la nueva contraseña para <strong>${h(u.nombre)}</strong> (${h(u.email)}).</p><div class="ag-err" hidden></div>
+      <label><span class="ag-lb">Nueva Contraseña *</span><div class="ag-ii">${I(IC.lock, 15)}<input class="ag-in" type="password" data-u="clave" placeholder="Mínimo 8 caracteres" value="${h(claveAleatoria())}" autocomplete="new-password"><button type="button" class="ag-ojo" data-a="ojo" aria-label="Mostrar contraseña">${I(IC.eye, 15)}</button></div></label>
+      <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="claveGuardar">Actualizar Contraseña</button></div></form>`, 420);
+  }
+  async function claveGuardar(btn) {
+    const f = btn.closest("form"), u = A.users.find(x => x.id === f.dataset.uid), c = f.querySelector('[data-u="clave"]').value.trim(), err = f.querySelector(".ag-err");
+    if (c.length < 8) { err.hidden = false; err.textContent = "La contraseña debe tener un mínimo de 8 caracteres."; return; }
+    btn.disabled = true;
+    try { await funcionUsuarios({ accion: "clave", id: u.id, password: c }); auditar("CAMBIAR_CONTRASENA", "usuario", u.id, u.nombre, null, { contrasena: "actualizada" }, `Cambió la contraseña de ${u.nombre}`); cerrarSub(); showToast(`✅ Contraseña actualizada para ${u.nombre}.`, "success"); mostrarCredenciales(u.nombre, u.email, c); }
+    catch (e) { err.hidden = false; err.textContent = String(e.message || e); btn.disabled = false; }
+  }
+  const adminsActivos = () => A.users.filter(u => u.esAdmin && u.activo);
+  async function userEstado(u) {
+    const sig = !u.activo;
+    if (SESION && u.id === SESION.user.id) { showToast("No puedes desactivar tu propio usuario.", "error"); return; }
+    if (!sig && u.esAdmin && adminsActivos().length <= 1) { showToast("Protección activa: no se puede desactivar al último administrador.", "error"); return; }
+    try {
+      await cloudFetch(`profiles?id=eq.${u.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ active: sig }) });
+      auditar(sig ? "ACTIVAR_USUARIO" : "DESACTIVAR_USUARIO", "usuario", u.id, u.nombre, { activo: u.activo }, { activo: sig }, `Usuario ${u.nombre}: ${sig ? "activado" : "desactivado"}`);
+      showToast(`Usuario ${sig ? "activado" : "desactivado"} exitosamente.`, "success"); await cargar();
+    } catch (e) { showToast(String(e.message || e), "error"); }
+  }
+  function userBorrar(u) {
+    if (SESION && u.id === SESION.user.id) { showToast("No puedes eliminar tu propio usuario.", "error"); return; }
+    if (u.esAdmin && adminsActivos().length <= 1 && u.activo) { showToast("Protección activa: no se puede eliminar al último administrador.", "error"); return; }
+    modal(`<div class="ag-conf"><div class="ag-mt rojo">${I(IC.trash, 18)}<h3>Eliminar Usuario</h3></div>
+      <p class="ag-txt">¿Estás seguro de que deseas eliminar permanentemente a "${h(u.nombre)}" (${h(u.email)})? Se conservarán sus registros históricos de expedientes creados.</p>
+      <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn dan" data-a="borrarOk" data-id="${u.id}">Eliminar</button></div></div>`, 440);
+  }
+  async function borrarOk(btn) {
+    const u = A.users.find(x => x.id === btn.dataset.id); btn.disabled = true;
+    try { await funcionUsuarios({ accion: "eliminar", id: u.id }); auditar("ELIMINAR_USUARIO", "usuario", u.id, u.nombre, { nombre: u.nombre, email: u.email, rol: u.rol_label }, null, `Eliminó el usuario ${u.nombre}`); cerrarSub(); showToast(`Usuario ${u.nombre} eliminado del sistema.`, "success"); delete PERFILES[u.id]; await cargar(); }
+    catch (e) { showToast(String(e.message || e), "error"); btn.disabled = false; }
+  }
+
+  // ===================== 2. DEPARTAMENTOS =====================
+  function tabDeptos() {
+    const q = norm(A.fd);
+    const L = A.deptos.filter(d => { const s = A.users.find(u => u.id === d.supervisor_id); return !q || norm(d.nombre + " " + d.descripcion + " " + (s ? s.nombre + " " + s.email : "")).includes(q); });
+    const miembros = (id) => A.users.filter(u => u.departamento_id === id);
+    return `<div class="ag-col g20"><div class="ag-tool">${buscador("fd", A.fd, "Buscar por departamento o supervisor...", "flex:1 1 220px;max-width:400px")}
+      <button type="button" class="ag-btn pri" data-a="deptoNuevo">${I(IC.plus, 16)} Nuevo Departamento</button></div>
+      ${L.length ? `<div class="ag-grid">${L.map(d => { const m = miembros(d.id), s = A.users.find(u => u.id === d.supervisor_id); return `<div class="ag-card${d.activo ? "" : " off"}"><div>
+        <div class="ag-ch"><div class="ag-chl"><span class="ag-bico azul">${I(IC.building, 20)}</span><div><h4>${h(d.nombre)}</h4><span class="ag-est ${d.activo ? "on" : "off"} chico">${d.activo ? "Activo" : "Inactivo"}</span></div></div>
+          <div class="ag-acc"><button type="button" class="ag-ib" title="Editar departamento" data-a="deptoEditar" data-id="${h(d.id)}">${I(IC.edit, 13)}</button><button type="button" class="ag-ib ${d.activo ? "rojo t" : "verde t"}" title="${d.activo ? "Desactivar departamento" : "Activar departamento"}" data-a="deptoEstado" data-id="${h(d.id)}">${I(d.activo ? IC.xc : IC.check, 13)}</button></div></div>
+        <p class="ag-desc">${h(d.descripcion || "Sin descripción asignada para este departamento.")}</p>
+        <div class="ag-sup">${I(IC.userCheck, 14)}<div><span>Supervisor: </span><strong class="${s ? "" : "mut"}">${s ? h(s.nombre) : "No asignado"}</strong></div></div></div>
+        <div class="ag-cf"><span class="ag-cnt">${I(IC.users, 14)} ${m.length} ${m.length === 1 ? "colaborador" : "colaboradores"}</span><button type="button" class="ag-btn amb-o" data-a="deptoMiembros" data-id="${h(d.id)}">Ver miembros ${I(IC.chevR, 12)}</button></div></div>`; }).join("")}</div>`
+        : `<div class="ag-card vacio">${I(IC.building, 36)}<p>No se encontraron departamentos que coincidan con la búsqueda.</p></div>`}</div>`;
+  }
+  function deptoForm(d) {
+    modal(`${cabMod(`<span class="ag-bico azul chico">${I(IC.building, 18)}</span>`, d ? "Modificar Departamento" : "Nuevo Departamento", d ? "Actualiza la información y el supervisor del área" : "Crea un área operativa y asígnale un supervisor")}
+      <form class="ag-form" onsubmit="return false" data-did="${d ? h(d.id) : ""}"><div class="ag-err" hidden></div>
+        <label><span class="ag-lb">Nombre del Departamento *</span><input class="ag-in" data-d="nombre" value="${h(d ? d.nombre : "")}" placeholder="Ej: Ingeniería, Comercial..."></label>
+        <label><span class="ag-lb">Descripción / Funciones</span><textarea class="ag-in" data-d="descripcion" rows="3" placeholder="Breve descripción de las responsabilidades del departamento...">${h(d ? d.descripcion : "")}</textarea></label>
+        <label><span class="ag-lb">Supervisor a Cargo</span>${sel("d.sup", d ? d.supervisor_id || "" : "", [["", "— Sin supervisor asignado —"]].concat(A.users.filter(u => u.activo).map(u => [u.id, `${u.nombre} (${u.email})`])), 'data-d="supervisor"')}</label>
+        <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="deptoGuardar">${d ? "Guardar Cambios" : "Crear Departamento"}</button></div></form>`, 480);
+  }
+  function deptoGuardar(btn) {
+    const f = btn.closest("form"), id = f.dataset.did, g = (k) => f.querySelector(`[data-d="${k}"]`).value.trim();
+    if (!g("nombre")) { const e = f.querySelector(".ag-err"); e.hidden = false; e.textContent = "El nombre del departamento es obligatorio."; return; }
+    const antes = id ? Object.assign({}, A.deptos.find(x => x.id === id)) : null, nuevoId = id || "d" + Date.now();
+    const fila = { id: nuevoId, nombre: g("nombre"), descripcion: g("descripcion"), supervisor_id: g("supervisor") || null };
+    if (!id) Object.assign(fila, { color: "#64748b", activo: true, orden: A.deptos.length });
+    guardarDepto(fila);
+    auditar(id ? "MODIFICAR_DEPARTAMENTO" : "CREAR_DEPARTAMENTO", "departamento", nuevoId, g("nombre"), antes ? { nombre: antes.nombre, descripcion: antes.descripcion, supervisor_id: antes.supervisor_id } : null, { nombre: g("nombre"), descripcion: g("descripcion"), supervisor_id: g("supervisor") || null }, id ? `Departamento ${g("nombre")} actualizado` : `Creó el departamento "${g("nombre")}"`);
+    cerrarSub(); showToast(`Departamento "${g("nombre")}" guardado correctamente.`, "success"); refrescarLocal();
+  }
+  function deptoEstado(id) {
+    const d = A.deptos.find(x => x.id === id), sig = !d.activo;
+    guardarDepto({ id, activo: sig });
+    auditar(sig ? "ACTIVAR_DEPARTAMENTO" : "DESACTIVAR_DEPARTAMENTO", "departamento", id, d.nombre, { activo: d.activo }, { activo: sig }, `Departamento ${d.nombre}: ${sig ? "activado" : "desactivado"}`);
+    refrescarLocal();
+  }
+  // Guarda en la tabla (si existe) y deja la copia del CRM al día
+  function guardarDepto(cambio) {
+    const L = deptosLista(), d = L.find(x => x.id === cambio.id);
+    if (d) Object.assign(d, cambio); else L.push(Object.assign({ color: "#64748b", activo: true, descripcion: "" }, cambio));
+    if (A.tablas) { A._deptos = L; const t = new Date().toISOString(); upsert("adm_departamentos", L.map((x, i) => ({ id: x.id, nombre: x.nombre, descripcion: x.descripcion || "", supervisor_id: x.supervisor_id || null, color: x.color || "#64748b", activo: x.activo !== false, orden: x.orden != null ? x.orden : i, actualizado: t }))).catch(e => showToast("No se pudo guardar el departamento: " + e.message, "error")); }
+    crmMetaGuardar(m => { m.deptos = L.map(x => A.tablas ? { id: x.id, nombre: x.nombre, color: x.color || "#64748b", activo: x.activo !== false } : x); });
+  }
+  function deptoMiembros(id) {
+    const d = A.deptos.find(x => x.id === id), m = A.users.filter(u => u.departamento_id === id);
+    modal(`<div class="ag-mh"><div><h3>Miembros de ${h(d.nombre)}</h3><p>${m.length} colaboradores asignados a este departamento</p></div><button type="button" class="ag-x" data-a="subCerrar" aria-label="Cerrar">${I(IC.xc, 18)}</button></div>
+      <div class="ag-miem">${m.length ? m.map(u => `<div class="ag-mi"><div><b>${h(u.nombre)}</b><small>${h(u.email)} · ${h(u.rol_label || "Sin rol")}</small></div>
+        ${sel("reasignar", u.departamento_id, A.deptos.map(x => [x.id, x.nombre]), `data-reasignar="${u.id}"`)}</div>`).join("") : `<div class="ag-vacio">No hay colaboradores asignados actualmente a este departamento.</div>`}</div>`, 520);
+  }
+  async function reasignar(uid, dep) {
+    const u = A.users.find(x => x.id === uid); const pm = Object.assign({}, u.p.permisos || {}, { depto: dep });
+    try {
+      await cloudFetch(`profiles?id=eq.${uid}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ permisos: pm }) });
+      auditar("REASIGNAR_DEPARTAMENTO_USUARIO", "usuario", uid, u.nombre, { departamento_id: u.departamento_id || null }, { nuevo_departamento_id: dep }, `Usuario ${u.nombre}: depto → ${dep}`);
+      cerrarSub(); showToast("Colaborador reasignado de departamento.", "success"); await cargar();
+    } catch (e) { showToast(String(e.message || e), "error"); }
+  }
+  function refrescarLocal() { A.deptos = deptosLista(); A.roles = rolesGuardados(); A.users = armarUsuarios(A.users.map(u => u.p)); A.logs = A.tablas ? A._logs : normalizarLogs(meta().auditoria || []); pintar(); }
+
+  // ===================== 3. ROLES Y PERMISOS =====================
+  const cuentaRol = () => { const m = {}; A.roles.forEach(r => m[r.id] = 0); A.users.forEach(u => { if (m[u.custom_role_id] !== undefined) m[u.custom_role_id]++; }); return m; };
+  const alcanceInfo = (s) => s === "departamento" ? ["Solo su departamento", "#F59E0B", IC.building] : s === "asignados" ? ["Solo sus oportunidades", "#10B981", IC.userCheck] : ["Todos los expedientes", "#3B82F6", IC.globe];
+  function tabRoles() {
+    const n = cuentaRol(), NE = ETAPAS().length;
+    return `<div class="ag-col g20"><div class="ag-tool"><div><h3 class="ag-h3">Roles y Perfiles de Acceso</h3><p class="ag-sub2">Configura matrices de permisos granulares por etapas, campos confidenciales y privilegios</p></div>
+      <button type="button" class="ag-btn pri" data-a="rolNuevo">${I(IC.plus, 16)} Nuevo Rol Personalizado</button></div>
+      <div class="ag-grid">${A.roles.map(r => { const p = r.permisos || {}, c = n[r.id] || 0, [al, co, ic] = alcanceInfo(p.alcance_visibilidad);
+        const vent = p.acciones_permitidas && p.acciones_permitidas.admin_usuarios ? TODAS_VISTAS.length : (p.ventanas_visibles || []).length;
+        return `<div class="ag-card"><div><div class="ag-ch"><div class="ag-chl"><span class="ag-bico ${r.es_sistema ? "amb" : "mor"}">${I(IC.shield, 20)}</span><div>
+          <div class="ag-rt"><h4>${h(r.nombre)}</h4>${r.es_sistema ? `<span class="ag-sis" title="Rol canónico del sistema">${I(IC.lock, 9)} Sistema</span>` : ""}</div><p class="ag-desc chico">${h(r.descripcion || "Sin descripción")}</p></div></div>
+          <div class="ag-acc"><button type="button" class="ag-ib" title="Duplicar rol" data-a="rolCopiar" data-id="${h(r.id)}">${I(IC.copy, 13)}</button><button type="button" class="ag-ib azul" title="Editar permisos" data-a="rolEditar" data-id="${h(r.id)}">${I(IC.edit, 13)}</button>${r.es_sistema ? "" : `<button type="button" class="ag-ib rojo t" title="Eliminar rol" data-a="rolBorrar" data-id="${h(r.id)}">${I(IC.trash, 13)}</button>`}</div></div>
+          <div style="margin-top:14px"><span class="ag-alc" style="--c:${co}">${I(ic, 11)} ${al}</span></div>
+          <div class="ag-met"><div class="m mor"><b>${vent}/${VISTAS_DEF.length}</b><small>${I(IC.grid, 10)} Ventanas</small></div><div class="m azul"><b>${(p.etapas_visibles || []).length}/${NE}</b><small>${I(IC.layers, 10)} Etapas</small></div>
+            <div class="m amb"><b>${Object.values(p.campos_visibles || {}).filter(Boolean).length}/${CAMPOS_DEF.length}</b><small>${I(IC.eye, 10)} Campos</small></div><div class="m verde"><b>${Object.values(p.acciones_permitidas || {}).filter(Boolean).length}/${ACCIONES_DEF.length}</b><small>${I(IC.tune, 10)} Acciones</small></div></div></div>
+          <div class="ag-cf"><span class="ag-cnt n">${I(IC.users, 13)} Asignado a <strong>${c}</strong> ${c === 1 ? "usuario" : "usuarios"}</span><button type="button" class="ag-link" data-a="rolEditar" data-id="${h(r.id)}">Configurar matriz →</button></div></div>`; }).join("")}</div></div>`;
+  }
+  function rolForm(r, copia) {
+    const ed = !!r && !copia, p = r ? JSON.parse(JSON.stringify(r.permisos)) : { alcance_visibilidad: "todos", ventanas_visibles: VISTAS_STD.slice(), etapas_visibles: ETAPAS().map(e => e.id), campos_visibles: todo(CAMPOS_DEF), acciones_permitidas: {}, portal: { propuestas: "no", precios: "no", sometimientos: "no", construccion: "no", conta: "no" } };
+    const nom = r ? (copia ? r.nombre + " (Copia)" : r.nombre) : "";
+    const sis = ed && r.es_sistema;
+    const cats = [...new Set(CAMPOS_DEF.map(c => c.categoria))];
+    const d = modal(`${cabMod(`<span class="ag-bico amb chico">${I(IC.shield, 18)}</span>`, ed ? `Editar Rol: ${r.nombre}` : "Nuevo Rol y Permisos", "Define alcance, etapas visibles, visualización de datos y acciones permitidas")}
+      <form class="ag-form rol" onsubmit="return false" data-rid="${ed ? h(r.id) : ""}" data-sis="${r && r.es_sistema && !copia ? 1 : 0}"><div class="ag-scroll"><div class="ag-err" hidden></div>
+        <div class="ag-g2"><label><span class="ag-lb">Nombre del Rol *</span><input class="ag-in" data-r="nombre" value="${h(nom)}" placeholder="Ej: Ingeniero Junior, Asesor Externo..." ${sis ? "readonly" : ""}></label>
+          <label><span class="ag-lb">Alcance de Visibilidad *</span>${sel("r.alc", p.alcance_visibilidad, [["todos", "Todos los expedientes del CRM"], ["departamento", "Solo expedientes de su departamento"], ["asignados", "Solo oportunidades asignadas al usuario"]], 'data-r="alcance"')}</label></div>
+        <label><span class="ag-lb">Descripción de responsabilidades</span><input class="ag-in" data-r="descripcion" value="${h(r ? r.descripcion : "")}" placeholder="Breve propósito de este perfil en la organización..."></label>
+        <div class="ag-rtabs"><button type="button" class="on mor" data-a="rtab" data-id="ventanas">${I(IC.grid, 13)} <span>Ventanas (<i data-n="ventanas"></i>/${VISTAS_DEF.length})</span></button>
+          <button type="button" class="azul" data-a="rtab" data-id="etapas">${I(IC.layers, 13)} <span>A. Etapas (<i data-n="etapas"></i>/${ETAPAS().length})</span></button>
+          <button type="button" class="amb" data-a="rtab" data-id="campos">${I(IC.eye, 13)} <span>B. Campos (<i data-n="campos"></i>/${CAMPOS_DEF.length})</span></button>
+          <button type="button" class="verde" data-a="rtab" data-id="acciones">${I(IC.tune, 13)} <span>C. Acciones (<i data-n="acciones"></i>/${ACCIONES_DEF.length})</span></button>
+          <button type="button" class="nar" data-a="rtab" data-id="portal">${I(IC.key, 13)} D. Portal</button></div>
+        <div class="ag-rp" data-p="ventanas"><div class="ag-rph"><span>Elige a qué ventanas del menú del CRM tendrá acceso este rol:</span><div><button type="button" class="ag-mini mor" data-a="rTodas" data-g="ventanas" data-v="todas">Todas</button><button type="button" class="ag-mini" data-a="rTodas" data-g="ventanas" data-v="std">Solo estándar (sin Metas ni Reportes)</button></div></div>
+          <div class="ag-vg">${VISTAS_DEF.map(v => `<label class="ag-op mor"><input type="checkbox" data-g="ventanas" value="${v.id}" ${(p.ventanas_visibles || []).includes(v.id) ? "checked" : ""}><div><span class="t">${h(v.label)}${v.adminOnlyByDefault ? ' <em>Solo Admin por defecto</em>' : ""}</span><small>${h(v.description)}</small></div></label>`).join("")}</div></div>
+        <div class="ag-rp" data-p="etapas" hidden><div class="ag-rph"><span>Marca las etapas del pipeline a las que este rol tendrá acceso visual:</span><div><button type="button" class="ag-mini azul" data-a="rTodas" data-g="etapas" data-v="1">Seleccionar todas</button><button type="button" class="ag-mini" data-a="rTodas" data-g="etapas" data-v="0">Ninguna</button></div></div>
+          <div class="ag-eg">${ETAPAS().map(e => `<label class="ag-op azul"><input type="checkbox" data-g="etapas" value="${e.id}" ${(p.etapas_visibles || []).includes(e.id) ? "checked" : ""}><span class="t" style="--ec:${e.color}">${ET_IC[e.id] || "•"} ${h(e.label)}</span></label>`).join("")}</div></div>
+        <div class="ag-rp" data-p="campos" hidden><div class="ag-rph"><span>Campos visibles y datos confidenciales del expediente:</span><div><button type="button" class="ag-mini amb" data-a="rTodas" data-g="campos" data-v="1">Seleccionar todos</button><button type="button" class="ag-mini" data-a="rTodas" data-g="campos" data-v="0">Ninguno</button></div></div>
+          ${cats.map(c => `<div class="ag-cat"><div class="ag-catt">${h(c)}</div><div class="ag-cg">${CAMPOS_DEF.filter(x => x.categoria === c).map(x => `<label class="ag-op amb"><input type="checkbox" data-g="campos" value="${x.id}" ${(p.campos_visibles || {})[x.id] ? "checked" : ""}><span>${h(x.label)}</span></label>`).join("")}</div></div>`).join("")}</div>
+        <div class="ag-rp" data-p="acciones" hidden><div class="ag-rph"><span>Acciones y privilegios operativos autorizados:</span><div><button type="button" class="ag-mini verde" data-a="rTodas" data-g="acciones" data-v="1">Seleccionar todas</button><button type="button" class="ag-mini" data-a="rTodas" data-g="acciones" data-v="0">Ninguna</button></div></div>
+          <div class="ag-vg">${ACCIONES_DEF.map(x => `<label class="ag-op verde${x.id === "eliminar_expediente" || x.id === "admin_usuarios" ? " peli" : ""}"><input type="checkbox" data-g="acciones" value="${x.id}" ${(p.acciones_permitidas || {})[x.id] ? "checked" : ""}><span>${h(x.label)}</span></label>`).join("")}</div></div>
+        <div class="ag-rp" data-p="portal" hidden><div class="ag-rph"><span>Accesos del Portal Freedom que reciben los usuarios con este rol:</span></div>
+          <div class="ag-g2">${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("r.p." + k, (p.portal || {})[k] || "no", ops, `data-rp="${k}"`)}</label>`).join("")}</div></div>
+      </div><div class="ag-mf sep"><span class="ag-nota">${sis ? "Los roles del sistema tienen protección de estructura base." : "Rol personalizado editable."}</span><span style="flex:1"></span><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="rolGuardar">${ed ? "Guardar Cambios" : "Crear Rol"}</button></div></form>`, 780);
+    const contar = () => { const f = d.querySelector("form"); ["ventanas", "etapas", "campos", "acciones"].forEach(g => { f.querySelector(`[data-n="${g}"]`).textContent = f.querySelectorAll(`input[data-g="${g}"]:checked`).length; }); f.querySelectorAll(".ag-op").forEach(l => l.classList.toggle("on", l.querySelector("input").checked)); };
+    d.addEventListener("change", contar); d._contar = contar; contar();
+  }
+  async function rolGuardar(btn) {
+    const f = btn.closest("form"), err = f.querySelector(".ag-err"), id = f.dataset.rid;
+    const nombre = f.querySelector('[data-r="nombre"]').value.trim();
+    if (!nombre) { err.hidden = false; err.textContent = "El nombre del rol es obligatorio."; return; }
+    const g = (k) => [...f.querySelectorAll(`input[data-g="${k}"]:checked`)].map(c => c.value);
+    const antes = id ? JSON.parse(JSON.stringify(A.roles.find(r => r.id === id))) : null;
+    const portal = {}; f.querySelectorAll("[data-rp]").forEach(s => portal[s.dataset.rp] = s.value);
+    const permisos = { alcance_visibilidad: f.querySelector('[data-r="alcance"]').value, ventanas_visibles: g("ventanas"), etapas_visibles: g("etapas"),
+      campos_visibles: Object.fromEntries(CAMPOS_DEF.map(c => [c.id, g("campos").includes(c.id)])), acciones_permitidas: Object.fromEntries(ACCIONES_DEF.map(a => [a.id, g("acciones").includes(a.id)])), portal };
+    if (antes && antes.id === "role-admin-total") permisos.acciones_permitidas.admin_usuarios = true;
+    const rol = Object.assign({}, antes || {}, { id: id || "role-" + Date.now().toString(36), nombre, descripcion: f.querySelector('[data-r="descripcion"]').value.trim(), es_sistema: antes ? !!antes.es_sistema : false, permisos });
+    btn.disabled = true; btn.textContent = "Guardando...";
+    try {
+      if (A.tablas) { const L = rolesGuardados().slice(); const i = L.findIndex(x => x.id === rol.id); if (i >= 0) L[i] = rol; else L.push(rol); const t = new Date().toISOString(); await upsert("adm_roles", L.map(x => ({ id: x.id, nombre: x.nombre, descripcion: x.descripcion || "", es_sistema: !!x.es_sistema, permisos: x.permisos, actualizado: t }))); A._roles = L; }
+      else crmMetaGuardar(m => { const L = rolesGuardados().map(x => Object.assign({}, x)); const i = L.findIndex(x => x.id === rol.id); if (i >= 0) L[i] = rol; else L.push(rol); m.roles = L; });
+    } catch (e) { const er = f.querySelector(".ag-err"); er.hidden = false; er.textContent = "No se pudo guardar el rol: " + (e.message || e); btn.disabled = false; btn.textContent = id ? "Guardar Cambios" : "Crear Rol"; return; }
+    auditar(id ? "MODIFICAR_ROL" : "CREAR_ROL", "rol", rol.id, nombre, antes ? antes.permisos : null, permisos, id ? `Modificó el rol ${nombre}` : `Creó el rol ${nombre}`);
+    A.roles = rolesGuardados();
+    // Los usuarios con este rol reciben los permisos nuevos
+    const afectados = A.users.filter(u => u.custom_role_id === rol.id && (u.p.permisos || {}).rol_id === rol.id);
+    let fallos = 0;
+    for (const u of afectados) {
+      const pm = u.p.permisos || {};
+      const nuevo = permisosDesdeRol(rol, pm, { ventanas: Array.isArray(pm.ventanas_override) ? pm.ventanas_override : null, crmRol: (pm.crm && pm.crm.rol) || pm.crm_rol, alias: (pm.crm || {}).alias || "" });
+      try { await cloudFetch(`profiles?id=eq.${u.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ permisos: nuevo, role: rolSistema(nuevo) }) }); } catch (e) { fallos++; }
+    }
+    cerrarSub(); showToast(`Rol "${nombre}" guardado exitosamente.${afectados.length ? ` Se aplicó a ${afectados.length - fallos} usuario(s).` : ""}`, fallos ? "error" : "success");
+    if (afectados.some(u => SESION && u.id === SESION.user.id) && typeof cargarPerfil === "function") { await cargarPerfil(); aplicarPermisos(); }
+    await cargar();
+  }
+  function rolBorrar(r) {
+    const c = cuentaRol()[r.id] || 0;
+    if (c > 0) { showToast(`No se puede eliminar un rol asignado a ${c} usuario(s). Reasígnalos primero.`, "error"); return; }
+    modal(`<div class="ag-conf"><div class="ag-mt rojo">${I(IC.trash, 18)}<h3>Eliminar Rol</h3></div><p class="ag-txt">¿Eliminar el rol <strong>${h(r.nombre)}</strong>? Esta acción no se puede deshacer.</p>
+      <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn dan" data-a="rolBorrarOk" data-id="${h(r.id)}">Eliminar Rol</button></div></div>`, 420);
+  }
+  async function rolBorrarOk(id) {
+    const r = A.roles.find(x => x.id === id);
+    if (A.tablas) { try { await cloudFetch(`adm_roles?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } }); A._roles = rolesGuardados().filter(x => x.id !== id); } catch (e) { showToast("No se pudo eliminar el rol: " + e.message, "error"); return; } }
+    else crmMetaGuardar(m => { m.roles = rolesGuardados().filter(x => x.id !== id); });
+    auditar("ELIMINAR_ROL", "rol", id, r.nombre, r.permisos, null, `Eliminó el rol ${r.nombre}`);
+    cerrarSub(); showToast("Rol eliminado correctamente.", "success"); refrescarLocal();
+  }
+
+  // ===================== 4. ACTIVIDAD DE ASESORES =====================
+  function clientes() { try { return crmTodos().filter(o => !o.borrado); } catch (e) { return []; } }
+  const subidoPor = (o) => { const q = (o.cotizaciones || [])[0]; const a = (o.actividad || []).slice(-1)[0]; return (q && q.creadoNombre) || o.creadoPor || (a && a.quien) || o.asesor || "—"; };
+  const telDe = (o) => o.telefono || o.celular || o.tel || "—";
+  function vendedores(L) {
+    const s = new Map();
+    A.users.filter(u => u.activo && (u.custom_role_id === "role-vendedor" || u.secondary_role_id === "role-vendedor" || u.crmRol === "vendedor" && !u.esAdmin)).forEach(u => s.set(norm((u.p.permisos.crm || {}).alias || u.nombre), (u.p.permisos.crm || {}).alias || u.nombre));
+    L.forEach(o => { if (o.asesor && !s.has(norm(o.asesor))) s.set(norm(o.asesor), o.asesor); });
+    return [...s.values()].sort((a, b) => a.localeCompare(b, "es"));
+  }
+  function tabActividad() {
+    const T = clientes(), f = A.fa, sn = f.seller !== "ALL" ? norm(f.seller) : null, q = norm(f.q);
+    const L = T.filter(o => (!sn || norm(o.asesor) === sn || norm(subidoPor(o)) === sn) && (f.etapa === "ALL" || o.etapa === f.etapa)
+      && (!q || norm([o.nombre, o.empresa, telDe(o), o.asesor, subidoPor(o)].join(" ")).includes(q))).sort((a, b) => String(b.desde || "").localeCompare(String(a.desde || "")));
+    const base = sn ? T.filter(o => norm(o.asesor) === sn || norm(subidoPor(o)) === sn) : T;
+    const won = base.filter(o => GANO.includes(o.etapa)).length, lost = base.filter(o => o.etapa === "rechazada").length;
+    const k = { total: base.length, active: base.length - won - lost, pending: base.filter(o => ["revision", "ingenieria", "verificacion"].includes(o.etapa)).length, won, conv: base.length ? Math.round(won / base.length * 100) : 0 };
+    return `<div class="ag-col g20"><div class="ag-panel ag-fil"><div class="ag-filtros">
+        <label style="min-width:200px"><span class="ag-lb2">Asesor Comercial</span>${sel("fa.seller", f.seller, [["ALL", "-- Todos los Asesores --"]].concat(vendedores(T).map(s => [s, s])))}</label>
+        <label style="min-width:180px"><span class="ag-lb2">Etapa del Pipeline</span>${sel("fa.etapa", f.etapa, [["ALL", "-- Todas las Etapas --"]].concat(ETAPAS().map(e => [e.id, e.label])))}</label>
+        <label style="min-width:220px;flex:1"><span class="ag-lb2">Buscar Proyecto o Cliente</span>${buscador("fa.q", f.q, "Nombre, empresa, teléfono...")}</label></div>
+        <span class="ag-mostrando">${I(IC.users, 14)} Mostrando <strong>${L.length}</strong> expedientes</span></div>
+      <div class="ag-kpis">
+        <div class="ag-kpi"><span class="l">Expedientes Totales</span><b>${k.total}</b><small>${sn ? `Gestionados por ${h(f.seller)}` : "Total histórico del CRM"}</small></div>
+        <div class="ag-kpi azul"><span class="l">En Proceso Activo</span><b>${k.active}</b><small>Negociaciones abiertas</small></div>
+        <div class="ag-kpi amb"><span class="l">En Revisión / Técnica</span><b>${k.pending}</b><small>Ingeniería &amp; Verificación</small></div>
+        <div class="ag-kpi verde"><span class="l">Cierres Ganados</span><b>${k.won}</b><small>Proyectos contratados</small></div>
+        <div class="ag-kpi mor"><span class="l">Tasa de Conversión</span><b>${k.conv}%</b><small>Efectividad de cierre</small></div></div>
+      <div class="ag-panel np"><div class="ag-tabla-c sin"><table class="ag-t"><thead><tr><th>Proyecto / Cliente</th><th>Asesor asignado</th><th>Subido por</th><th>Etapa actual</th><th>Contacto</th><th>Registro</th><th class="c">Acciones</th></tr></thead><tbody>
+        ${L.length ? L.map(o => { const e = CRM_ET[o.etapa] || { n: o.etapa, c: "#94A3B8" }; return `<tr><td><div class="nom">${h(o.nombre)}</div>${o.empresa ? `<small class="ag-emp">🏢 ${h(o.empresa)}</small>` : ""}</td>
+          <td class="amb b">${h(o.asesor || "—")}</td><td>${h(subidoPor(o))}</td><td><span class="ag-et" style="--ec:${e.c}">${ET_IC[o.etapa] || ""} ${h(e.n)}</span></td><td>${h(telDe(o))}</td>
+          <td class="mut">${o.desde ? fechaCorta(o.desde) : "—"}</td><td class="c"><button type="button" class="ag-btn sec mini" data-a="abrirCli" data-id="${h(o.id)}">${I(IC.ext, 13)} Abrir Expediente</button></td></tr>`; }).join("")
+          : `<tr><td colspan="7" class="ag-vacio">No hay expedientes que coincidan con los filtros seleccionados.</td></tr>`}</tbody></table></div></div></div>`;
+  }
+
+  // ===================== 5. ACTIVIDAD DE DEPARTAMENTOS =====================
+  function rango() {
+    const f = A.fr, n = new Date(); let s = null, e = null;
+    if (f.per === "TODAY") { s = new Date(n.getFullYear(), n.getMonth(), n.getDate()); e = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 23, 59, 59); }
+    else if (f.per === "WEEK") { s = new Date(n - 7 * 864e5); e = n; } else if (f.per === "MONTH") { s = new Date(n.getFullYear(), n.getMonth(), 1); e = n; }
+    else if (f.per === "QUARTER") { s = new Date(n.getFullYear(), n.getMonth() - 3, 1); e = n; } else if (f.per === "YEAR") { s = new Date(n.getFullYear(), 0, 1); e = n; }
+    else if (f.per === "CUSTOM") { if (f.desde) s = new Date(f.desde + "T00:00:00"); if (f.hasta) e = new Date(f.hasta + "T23:59:59"); }
+    return (d) => { if (!d || (!s && !e)) return true; const x = new Date(d); if (isNaN(x)) return true; return !(s && x < s) && !(e && x > e); };
+  }
+  function datosReporte() {
+    const T = clientes(), en = rango(), D = A.deptos, U = A.users;
+    const userPorNombre = (n) => U.find(u => norm(u.nombre) === norm(n) || norm((u.p.permisos.crm || {}).alias) === norm(n));
+    const deptoDe = (u) => D.find(d => d.id === (u && u.departamento_id));
+    const trans = [];
+    T.forEach(o => (o.actividad || []).forEach((a, i) => {
+      const m = /^Etapa:\s*(.+?)\s*→\s*(.+?)(?:\s*·\s*(.*))?$/.exec(String(a.txt || "")); if (!m || !en(a.t)) return;
+      const u = userPorNombre(a.quien), d = deptoDe(u);
+      trans.push({ id: o.id + ":" + i, clientId: o.id, clientName: o.nombre, fromStage: m[1], toStage: m[2], comment: (m[3] || "").replace(/^Nota:\s*/, ""), actor: a.quien || "Sistema", department: d ? d.nombre : "Sin departamento", departmentId: d ? d.id : "", createdAt: a.t });
+    }));
+    trans.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const f = A.fr, q = norm(f.q);
+    const transF = trans.filter(t => (f.depto === "ALL" || t.departmentId === f.depto) && (f.seller === "ALL" || norm(t.actor) === norm(f.seller)) && (!q || norm([t.clientName, t.fromStage, t.toStage, t.actor, t.department].join(" ")).includes(q)));
+    const depStats = D.filter(d => f.depto === "ALL" || d.id === f.depto).map(d => {
+      const et = DEPTO_ETAPAS[d.id] === null ? ETAPAS().map(e => e.id) : (d.etapas_asignadas || DEPTO_ETAPAS[d.id] || []);
+      const du = U.filter(u => u.departamento_id === d.id), nombres = new Set(du.flatMap(u => [norm(u.nombre), norm((u.p.permisos.crm || {}).alias)]).filter(Boolean));
+      const dc = T.filter(o => en(o.desde) && (nombres.has(norm(o.asesor)) || et.includes(o.etapa)));
+      let dias = 0, n = 0; dc.forEach(o => { const ini = o.etapaDesde || o.desde; if (ini) { const fin = o.etapa === "finalizada" && o.finalizada && o.finalizada.t ? new Date(o.finalizada.t) : new Date(); dias += Math.max(0.1, (fin - new Date(ini)) / 864e5); n++; } });
+      return { id: d.id, nombre: d.nombre, descripcion: d.descripcion, activo: d.activo, users: du, assignedStages: et, totalRecibidos: dc.length,
+        enProceso: dc.filter(o => !GANO.includes(o.etapa) && o.etapa !== "rechazada").length, completados: dc.filter(o => GANO.includes(o.etapa)).length,
+        pendientes: dc.filter(o => ["revision", "ingenieria", "verificacion"].includes(o.etapa)).length, trasladados: trans.filter(t => t.departmentId === d.id || nombres.has(norm(t.actor))).length, avgDwellDays: n ? (dias / n).toFixed(1) : "—" };
+    });
+    const lista = new Map(); U.forEach(u => lista.set(norm(u.nombre), { name: u.nombre, alias: (u.p.permisos.crm || {}).alias || "", deptId: u.departamento_id, role: u.rol_label }));
+    T.forEach(o => { if (o.asesor && ![...lista.values()].some(x => norm(x.name) === norm(o.asesor) || norm(x.alias) === norm(o.asesor))) lista.set(norm(o.asesor), { name: o.asesor, alias: "", deptId: "ventas", role: "Asesor Comercial" }); });
+    const userStats = [...lista.values()].filter(x => (f.depto === "ALL" || x.deptId === f.depto) && (f.seller === "ALL" || norm(x.name) === norm(f.seller))).map(x => {
+      const es = (n) => norm(n) && (norm(n) === norm(x.name) || (x.alias && norm(n) === norm(x.alias)));
+      const asig = T.filter(o => es(o.asesor)), reg = T.filter(o => en(o.desde) && (es(o.asesor) || es(subidoPor(o))));
+      const won = asig.filter(o => GANO.includes(o.etapa)).length, d = D.find(dd => dd.id === x.deptId);
+      return { name: x.name, departmentName: d ? d.nombre : "Sin departamento", role: x.role, registeredCount: reg.length, managedCount: asig.length, inProcessCount: asig.filter(o => !GANO.includes(o.etapa) && o.etapa !== "rechazada").length, wonCount: won, transitionCount: trans.filter(t => es(t.actor)).length, conversionRate: asig.length ? Math.round(won / asig.length * 100) : 0 };
+    }).sort((a, b) => b.managedCount - a.managedCount);
+    return { trans, transF, depStats, userStats, colabs: [...lista.values()].sort((a, b) => a.name.localeCompare(b.name, "es")) };
+  }
+  function tabReportes() {
+    const f = A.fr, R = datosReporte();
+    const ini = (n) => String(n || "?").trim().charAt(0).toUpperCase();
+    return `<div class="ag-col g20"><div class="ag-panel ag-rep"><div class="ag-rep1"><div class="ag-pers"><span class="l">Período:</span>${PERIODOS.map(([id, t]) => `<button type="button" class="ag-per${f.per === id ? " on" : ""}" data-a="per" data-id="${id}">${t}</button>`).join("")}</div>
+        <div class="ag-acc"><button type="button" class="ag-btn pri" data-a="repExcel">${I(IC.xls, 15)} Exportar a Excel</button><button type="button" class="ag-btn sec" data-a="repPrint">${I(IC.print, 15)} Imprimir / PDF</button></div></div>
+      <div class="ag-rep2">${f.per === "CUSTOM" ? `<label><span class="ag-lb2">Fecha Desde</span><input type="date" class="ag-in" data-f="fr.desde" value="${h(f.desde)}"></label><label><span class="ag-lb2">Fecha Hasta</span><input type="date" class="ag-in" data-f="fr.hasta" value="${h(f.hasta)}"></label>` : ""}
+        <label style="min-width:180px"><span class="ag-lb2">Departamento</span>${sel("fr.depto", f.depto, [["ALL", "-- Todos los Departamentos --"]].concat(A.deptos.map(d => [d.id, d.nombre])))}</label>
+        <label style="min-width:180px"><span class="ag-lb2">Colaborador / Asesor</span>${sel("fr.seller", f.seller, [["ALL", "-- Todos los Colaboradores --"]].concat(R.colabs.map(u => [u.name, `${u.name} (${u.role})`])))}</label>
+        <label style="flex:1;min-width:200px"><span class="ag-lb2">Buscar en Historial</span>${buscador("fr.q", f.q, "Cliente, etapa o colaborador...")}</label>
+        <button type="button" class="ag-btn sec mini al" data-a="refrescar">${I(IC.refresh, 13)} Actualizar</button></div></div>
+      <div class="ag-subt"><button type="button" class="${f.sub === "departments" ? "on" : ""}" data-a="sub" data-id="departments">${I(IC.building, 15)} Actividad por Departamento (${R.depStats.length})</button>
+        <button type="button" class="${f.sub === "users" ? "on" : ""}" data-a="sub" data-id="users">${I(IC.users, 15)} Desempeño de Usuarios (${R.userStats.length})</button>
+        <button type="button" class="${f.sub === "history" ? "on" : ""}" data-a="sub" data-id="history">${I(IC.history, 15)} Historial de Movimientos (${R.transF.length})</button></div>
+      ${f.sub === "departments" ? `<div class="ag-grid">${R.depStats.map(d => `<div class="ag-card dep"><div class="ag-ch"><div><h4>${I(IC.building, 16)} ${h(d.nombre)}</h4><p class="ag-desc chico">${h(d.descripcion || "Departamento operativo")}</p></div><span class="ag-est ${d.activo ? "on" : "off"} chico">${d.activo ? "Activo" : "Inactivo"}</span></div>
+          <div class="ag-dm"><div><small>Recibidos</small><b>${d.totalRecibidos}</b></div><div class="azul"><small>En Proceso</small><b>${d.enProceso}</b></div><div class="verde"><small>Completados</small><b>${d.completados}</b></div>
+            <div class="amb"><small>Pendientes</small><b>${d.pendientes}</b></div><div class="mor"><small>Movimientos</small><b>${d.trasladados}</b></div><div><small>Permanencia</small><b class="p">${d.avgDwellDays} d</b></div></div>
+          <div class="ag-eta"><span>Etapas Asignadas (${d.assignedStages.length}):</span>${d.assignedStages.map(s => `<em style="--ec:${(CRM_ET[s] || {}).c || "#94A3B8"}">${h((CRM_ET[s] || {}).n || s)}</em>`).join("")}</div>
+          <div class="ag-cf"><span class="ag-cnt n">Colaboradores asignados: <strong>${d.users.length}</strong></span><span class="ag-avs">${d.users.slice(0, 3).map(u => `<i title="${h(u.nombre)} (${h(u.rol_label)})">${h(ini(u.nombre))}</i>`).join("")}${d.users.length > 3 ? `<small>+${d.users.length - 3}</small>` : ""}</span></div></div>`).join("")}</div>` : ""}
+      ${f.sub === "users" ? `<div class="ag-panel np"><div class="ag-tabla-c sin"><table class="ag-t"><thead><tr><th>Colaborador</th><th>Departamento</th><th>Rol asignado</th><th class="c">Registrados</th><th class="c">Gestionados</th><th class="c">En proceso</th><th class="c">Ganados</th><th class="c">Movimientos</th><th class="c">Efectividad</th></tr></thead><tbody>
+          ${R.userStats.length ? R.userStats.map(u => `<tr><td><div class="ag-uav"><i>${h(ini(u.name))}</i><b>${h(u.name)}</b></div></td><td>${h(u.departmentName)}</td><td class="mut">${h(u.role)}</td><td class="c">${u.registeredCount}</td><td class="c b">${u.managedCount}</td><td class="c azul">${u.inProcessCount}</td><td class="c verde b">${u.wonCount}</td><td class="c mor">${u.transitionCount}</td><td class="c"><span class="ag-efe${u.conversionRate >= 25 ? " ok" : ""}">${u.conversionRate}%</span></td></tr>`).join("") : `<tr><td colspan="9" class="ag-vacio">No hay colaboradores con actividad en el período seleccionado.</td></tr>`}</tbody></table></div></div>` : ""}
+      ${f.sub === "history" ? `<div class="ag-panel np"><div class="ag-hh">${I(IC.activity, 15)} Mostrando <strong>${R.transF.length}</strong> movimientos</div><div class="ag-tabla-c sin"><table class="ag-t"><thead><tr><th>Fecha y hora</th><th>Expediente</th><th>Transición de etapa</th><th>Departamento</th><th>Responsable</th><th>Observaciones</th></tr></thead><tbody>
+          ${R.transF.length ? R.transF.slice(0, 300).map(t => `<tr><td class="mut nw">${fechaHora(t.createdAt)}</td><td><a href="#" class="ag-lk" data-a="abrirCli" data-id="${h(t.clientId)}">${h(t.clientName)}</a></td><td><span class="ag-tr"><em>${h(t.fromStage)}</em> → <em class="d">${h(t.toStage)}</em></span></td><td>${h(t.department)}</td><td class="b">${h(t.actor)}</td><td class="mut">${t.comment ? h(t.comment) : "—"}</td></tr>`).join("") : `<tr><td colspan="6" class="ag-vacio">No se registraron movimientos de etapa con los filtros aplicados.</td></tr>`}</tbody></table></div></div>` : ""}</div>`;
+  }
+  async function repExcel(btn) {
+    const R = datosReporte(); btn.disabled = true;
+    try {
+      const X = await dcCargarXlsx(), wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(R.depStats.map(d => ({ "Departamento": d.nombre, "Usuarios Asignados": d.users.length, "Etapas Cubiertas": d.assignedStages.map(s => (CRM_ET[s] || {}).n || s).join(", "), "Expedientes Recibidos": d.totalRecibidos, "En Proceso": d.enProceso, "Pendientes": d.pendientes, "Trasladados / Movimientos": d.trasladados, "Completados / Ganados": d.completados, "Permanencia Promedio": `${d.avgDwellDays} días` }))), "Actividad Departamentos");
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(R.userStats.map(u => ({ "Colaborador": u.name, "Departamento": u.departmentName, "Rol": u.role, "Clientes Registrados": u.registeredCount, "Expedientes Gestionados": u.managedCount, "En Proceso": u.inProcessCount, "Ganados": u.wonCount, "Movimientos de Etapa": u.transitionCount, "Tasa de Éxito (%)": `${u.conversionRate}%` }))), "Actividad Usuarios");
+      X.utils.book_append_sheet(wb, X.utils.json_to_sheet(R.transF.map(t => ({ "Fecha y Hora": new Date(t.createdAt).toLocaleString("es-DO"), "Expediente": t.clientName, "Etapa Origen": t.fromStage, "Etapa Destino": t.toStage, "Departamento": t.department, "Responsable / Actor": t.actor, "Observaciones": t.comment || "—" }))), "Historial Transiciones");
+      X.writeFile(wb, `Freedom_CRM_Actividad_Departamentos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast("Reporte de actividad exportado exitosamente a Excel.", "success");
+    } catch (e) { showToast("Error al generar Excel: " + (e.message || e), "error"); }
+    btn.disabled = false;
+  }
+  function repPrint() {
+    const R = datosReporte(), f = A.fr, w = window.open("", "_blank");
+    if (!w) { showToast("Permite las ventanas emergentes para imprimir el reporte", "error"); return; }
+    const th = (L) => `<tr>${L.map(x => `<th>${x}</th>`).join("")}</tr>`;
+    w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte de Actividad · Freedom Energy Group</title><style>
+      body{font-family:Arial,Helvetica,sans-serif;color:#0F172A;margin:28px;font-size:11px}h1{font-size:18px;margin:0;color:#0F172A;display:flex;align-items:center;gap:6px}h1 span{color:#F59E0B}
+      .cab{display:flex;justify-content:space-between;border-bottom:2px solid #F59E0B;padding-bottom:10px;margin-bottom:12px}.cab div{text-align:right;color:#475569}
+      .fil{display:flex;gap:24px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:8px 12px;margin-bottom:16px}h2{font-size:13px;margin:18px 0 6px;color:#1E293B}
+      table{width:100%;border-collapse:collapse;margin-bottom:8px}th{background:#F1F5F9;text-align:left;padding:7px 9px;font-size:10px;text-transform:uppercase;color:#475569}td{padding:7px 9px;border-bottom:1px solid #E2E8F0}.c{text-align:center}
+      @page{size:letter landscape;margin:12mm}</style></head><body>
+      <div class="cab"><h1><span>⚡</span> FREEDOM ENERGY GROUP</h1><div><div><strong>Fecha de emisión:</strong> ${new Date().toLocaleString("es-DO")}</div><div><strong>Sistema:</strong> Portal Freedom · Administración General</div></div></div>
+      <h2 style="margin-top:0">Reporte de Actividad de Departamentos y Usuarios</h2>
+      <div class="fil"><div><strong>Período:</strong> ${(PERIODOS.find(p => p[0] === f.per) || [0, f.per])[1]}</div><div><strong>Departamento:</strong> ${f.depto === "ALL" ? "Todos los Departamentos" : h((A.deptos.find(d => d.id === f.depto) || {}).nombre || f.depto)}</div><div><strong>Colaborador:</strong> ${f.seller === "ALL" ? "Todos los Colaboradores" : h(f.seller)}</div></div>
+      <h2>Resumen por Departamento</h2><table>${th(["Departamento", "Usuarios", "Recibidos", "En Proceso", "Pendientes", "Completados", "Movimientos", "Permanencia"])}${R.depStats.map(d => `<tr><td><b>${h(d.nombre)}</b></td><td class="c">${d.users.length}</td><td class="c"><b>${d.totalRecibidos}</b></td><td class="c" style="color:#2563EB">${d.enProceso}</td><td class="c" style="color:#D97706">${d.pendientes}</td><td class="c" style="color:#16A34A"><b>${d.completados}</b></td><td class="c">${d.trasladados}</td><td class="c">${d.avgDwellDays} d</td></tr>`).join("")}</table>
+      <h2>Desempeño de Usuarios</h2><table>${th(["Colaborador", "Departamento", "Registrados", "Gestionados", "Ganados", "Movimientos", "Efectividad"])}${R.userStats.map(u => `<tr><td><b>${h(u.name)}</b></td><td>${h(u.departmentName)}</td><td class="c">${u.registeredCount}</td><td class="c">${u.managedCount}</td><td class="c">${u.wonCount}</td><td class="c">${u.transitionCount}</td><td class="c">${u.conversionRate}%</td></tr>`).join("")}</table>
+      <h2>Historial de Movimientos (${R.transF.length})</h2><table>${th(["Fecha y Hora", "Expediente", "Origen", "Destino", "Departamento", "Responsable"])}${R.transF.slice(0, 200).map(t => `<tr><td>${new Date(t.createdAt).toLocaleString("es-DO")}</td><td>${h(t.clientName)}</td><td>${h(t.fromStage)}</td><td>${h(t.toStage)}</td><td>${h(t.department)}</td><td>${h(t.actor)}</td></tr>`).join("")}</table>
+      <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
+    w.document.close();
+  }
+
+  // ===================== 6. ACCESO Y AUDITORÍA =====================
+  function tabSeguridad() {
+    const U = A.users, act = U.filter(u => u.activo).length, ina = U.length - act, adm = adminsActivos().length, f = A.fs, q = norm(f.q);
+    const acciones = [...new Set(A.logs.map(l => l.accion).filter(Boolean))].sort();
+    const L = A.logs.filter(l => (f.acc === "ALL" || l.accion === f.acc) && (!q || norm([l.user_nombre, l.user_email, l.accion, l.recurso_tipo, l.recurso_nombre, l.txt].join(" ")).includes(q)));
+    const col = (a) => /CREAR|CREATE/.test(a) ? "verde" : /ELIMINAR|DELETE/.test(a) ? "rojo" : /DESACTIVAR|TOGGLE/.test(a) ? "amb" : "azul";
+    return `<div class="ag-col g20"><div class="ag-panel"><div class="ag-sech">${I(IC.alert, 20)}<div><h4>Políticas de Seguridad y Estado del Sistema</h4><p>Monitoreo de integridad de cuentas, invalidación de sesiones y gobernanza de administradores</p></div></div>
+        <div class="ag-sec3"><div class="ag-sc ${adm <= 1 ? "warn" : "ok"}"><div class="t"><span>Administradores Activos</span>${I(IC.lock, 15)}</div><b>${adm} ${adm === 1 ? "admin" : "admins"}</b><small>${adm <= 1 ? "⚠️ Protección activa: El sistema prohíbe eliminar o desactivar este usuario" : "✓ Cuórum seguro de gobernanza"}</small></div>
+          <div class="ag-sc"><div class="t"><span>Revocación de Sesión</span><i class="az">${I(IC.key, 15)}</i></div><b class="az">Activa (Supabase Auth)</b><small>Al desactivar un usuario, pierde el acceso a todo el Portal de inmediato.</small></div>
+          <div class="ag-sc"><div class="t"><span>Estado de Cuentas</span>${I(IC.users, 15)}</div><b>${act} / ${U.length}</b><small>${ina} ${ina === 1 ? "cuenta suspendida" : "cuentas suspendidas"}</small></div></div></div>
+      <div class="ag-panel np"><div class="ag-audh"><div class="t">${I(IC.history, 18)}<h4>Registro de Auditoría Inmutable (\`audit_logs\`)</h4></div>
+          <div class="ag-filtros">${buscador("fs.q", f.q, "Buscar por usuario o acción...", "min-width:200px")}${sel("fs.acc", f.acc, [["ALL", "-- Todas las Acciones --"]].concat(acciones.map(a => [a, a])))}
+          <button type="button" class="ag-btn sec mini" data-a="refrescar">${I(IC.refresh, 13)} Refrescar</button></div></div>
+        <div class="ag-tabla-c sin alto"><table class="ag-t"><thead><tr><th>Fecha y hora</th><th>Usuario / Responsable</th><th>Acción</th><th>Recurso</th><th class="c">Detalles</th></tr></thead><tbody>
+          ${L.length ? L.map(l => `<tr><td class="mut nw">${fechaHora(l.created_at, true)}</td><td><b class="bl">${h(l.user_nombre)}</b>${l.user_email && l.user_email !== l.user_nombre ? `<small class="bl mut">${h(l.user_email)}</small>` : ""}</td>
+            <td><span class="ag-acb ${col(l.accion)}">${h(l.accion)}</span></td><td><strong>${h(l.recurso_tipo)}</strong> ${l.recurso_nombre ? h(l.recurso_nombre) : l.recurso_id ? `(${h(String(l.recurso_id).slice(0, 8))}...)` : ""}</td>
+            <td class="c">${l.valores_anteriores || l.valores_nuevos ? `<button type="button" class="ag-diff" data-a="diff" data-id="${l.id}">Ver Diff</button>` : '<span class="mut">—</span>'}</td></tr>`).join("") : `<tr><td colspan="5" class="ag-vacio">No se registraron eventos en la bitácora con los filtros aplicados.</td></tr>`}</tbody></table></div></div></div>`;
+  }
+  function verDiff(id) {
+    const l = A.logs.find(x => x.id === id); if (!l) return;
+    const js = (o) => h(JSON.stringify(o, null, 2) || "null");
+    modal(`<div class="ag-mh"><h3>Detalle del Registro de Auditoría</h3><button type="button" class="ag-x" data-a="subCerrar" aria-label="Cerrar">✕</button></div>
+      <div class="ag-difft">Acción: <strong>${h(l.accion)}</strong> | Recurso: <strong>${h(l.recurso_tipo)}</strong>${l.recurso_nombre ? ` · ${h(l.recurso_nombre)}` : ""} | ${fechaHora(l.created_at, true)}</div>
+      <div class="ag-diffg"><div><div class="r">Valores Anteriores:</div><pre>${js(l.valores_anteriores)}</pre></div><div><div class="v">Valores Nuevos:</div><pre>${js(l.valores_nuevos)}</pre></div></div>`, 760);
+  }
+
+  // ---------- Eventos ----------
+  function clic(e) {
+    const t = e.target.closest("[data-a]"); if (!t) return;
+    const a = t.dataset.a, id = t.dataset.id;
+    if (a === "fondo") { if (e.target === t) cerrar(); return; }
+    if (a === "subFondo") { if (e.target === t) cerrarSub(); return; }
+    e.preventDefault();
+    const u = () => A.users.find(x => x.id === id), r = () => A.roles.find(x => x.id === id);
+    switch (a) {
+      case "cerrar": cerrar(); break;
+      case "refrescar": cargar(); break;
+      case "tab": A.tab = id; pintar(); document.querySelector("#agRoot .ag-body").scrollTop = 0; break;
+      case "subCerrar": cerrarSub(); break;
+      case "ojo": { const i = t.previousElementSibling; i.type = i.type === "password" ? "text" : "password"; t.innerHTML = I(i.type === "password" ? IC.eye : IC.eyeOff, 15); break; }
+      case "userNuevo": if (!puede.usuarios()) { showToast("Tu usuario no puede crear usuarios", "error"); break; } userForm(null); break;
+      case "userEditar": userForm(u()); break;
+      case "userGuardar": userGuardar(t); break;
+      case "userClave": userClave(u()); break;
+      case "claveGuardar": claveGuardar(t); break;
+      case "userEstado": userEstado(u()); break;
+      case "userBorrar": userBorrar(u()); break;
+      case "borrarOk": borrarOk(t); break;
+      case "deptoNuevo": deptoForm(null); break;
+      case "deptoEditar": deptoForm(A.deptos.find(d => d.id === id)); break;
+      case "deptoGuardar": deptoGuardar(t); break;
+      case "deptoEstado": deptoEstado(id); break;
+      case "deptoMiembros": deptoMiembros(id); break;
+      case "rolNuevo": rolForm(null); break;
+      case "rolEditar": rolForm(r()); break;
+      case "rolCopiar": rolForm(r(), true); break;
+      case "rolBorrar": rolBorrar(r()); break;
+      case "rolBorrarOk": rolBorrarOk(id); break;
+      case "rolGuardar": rolGuardar(t); break;
+      case "rtab": { const f = t.closest("form"); f.querySelectorAll(".ag-rtabs button").forEach(b => b.classList.toggle("on", b === t)); f.querySelectorAll(".ag-rp").forEach(p => p.hidden = p.dataset.p !== id); break; }
+      case "rTodas": { const f = t.closest("form"), g = t.dataset.g, v = t.dataset.v; f.querySelectorAll(`input[data-g="${g}"]`).forEach(c => { c.checked = g === "ventanas" ? (v === "todas" || VISTAS_STD.includes(c.value)) : v === "1"; }); const s = t.closest(".ag-sub"); if (s && s._contar) s._contar(); break; }
+      case "per": A.fr.per = id; pintar(); break;
+      case "sub": A.fr.sub = id; pintar(); break;
+      case "repExcel": repExcel(t); break;
+      case "repPrint": repPrint(); break;
+      case "diff": verDiff(id); break;
+      case "abrirCli": cerrar(); try { if (typeof sisIr === "function") sisIr("crm"); crmVista("proyectos"); setTimeout(() => crmAbrir(id), 120); } catch (er) { } break;
+    }
+  }
+  let tmr = 0;
+  function entrada(e) {
+    const t = e.target;
+    if (t.dataset.reasignar && e.type === "change") { reasignar(t.dataset.reasignar, t.value); return; }
+    const f = t.dataset.f; if (!f || f.startsWith("u.") || f.startsWith("d.") || f.startsWith("r.") || f === "reasignar") return;
+    const [g, k] = f.includes(".") ? f.split(".") : [f, null];
+    if (k) A[g][k] = t.value; else A[g] = t.value;
+    if (t.tagName === "INPUT" && t.type !== "date") { if (e.type !== "input") return; clearTimeout(tmr); tmr = setTimeout(() => { pintar(); const n = document.querySelector(`#agRoot [data-f="${f}"]`); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 180); }
+    else if (e.type === "change") pintar();
+  }
+
+  // ---------- Conexión con el Portal ----------
+  // "Usuarios" (menú y CPQ) y "Administración General" (menú del CRM) abren este panel
+  window.abrirUsuarios = function () { abrir("users"); };
+  const vistaOrig = window.crmVista;
+  window.crmVista = function (v) { if (v === "equipo") { try { crmMenu(false); } catch (e) { } abrir("users"); return; } return vistaOrig.apply(this, arguments); };
+  function rotular() {
+    const b = document.querySelector('#crmMenu [data-v="equipo"]');
+    if (b && !b.dataset.ag) { b.dataset.ag = 1; const t = b.querySelector("b"), s = b.querySelector("small"); if (t) t.textContent = "Administración General"; if (s) s.textContent = "Usuarios, departamentos, roles y auditoría"; }
+  }
+  rotular(); document.addEventListener("DOMContentLoaded", rotular);
+})();
+  </script>
 </body>
 </html>
