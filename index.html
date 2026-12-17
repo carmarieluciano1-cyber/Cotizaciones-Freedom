@@ -2776,6 +2776,14 @@
     .cpq-hero.anima .cpq-hero-kp > *:nth-child(1) { animation-delay: 140ms; } .cpq-hero.anima .cpq-hero-kp > *:nth-child(2) { animation-delay: 190ms; }
     @media (max-width: 700px) { .cpq-hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 22px 20px; } .cpq-hero h2 { font-size: 22px; } .cpq-hero-kp { margin-left: 0; width: 100%; } .cpq-hero-kp div { flex: 1; } }
     html[data-tema="oscuro"] .cpq-hero { background: #191919; box-shadow: 0 0 0 1px #2a2a2a; }
+    /* Modo claro: la tarjeta en tonos claros */
+    html:not([data-tema="oscuro"]) .cpq-hero { background: linear-gradient(135deg, #ffffff 55%, #fff6e2); color: #1f1f1d; box-shadow: inset 0 0 0 1px #ece6d6, 0 1px 2px rgb(0 0 0 / .04); }
+    html:not([data-tema="oscuro"]) .cpq-hero::before { background: radial-gradient(circle, rgb(255 171 0 / .22), rgb(255 171 0 / 0) 65%); }
+    html:not([data-tema="oscuro"]) .cpq-hero-sup { color: #3a3a3a; } html:not([data-tema="oscuro"]) .cpq-hero-sup b { color: #d98a00; } html:not([data-tema="oscuro"]) .cpq-hero-sup span { color: #a39e93; }
+    html:not([data-tema="oscuro"]) .cpq-hero h2 { color: #1f1f1d; } html:not([data-tema="oscuro"]) .cpq-hero h2 em { color: #e59400; }
+    html:not([data-tema="oscuro"]) .cpq-hero-sub { color: #78746b; }
+    html:not([data-tema="oscuro"]) .cpq-hero-kp div { background: #fff8e8; box-shadow: inset 0 0 0 1px #f3e3bd; }
+    html:not([data-tema="oscuro"]) .cpq-hero-kp b { color: #c77d00; } html:not([data-tema="oscuro"]) .cpq-hero-kp small { color: #8a7a55; }
     @media (prefers-reduced-motion: reduce) { .cpq-hero.anima * { animation: none !important; } }
     /* Fila de etapas: el borde derecho se difumina (avisa que hay más) y cada etapa se acomoda sola */
     .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
@@ -13734,7 +13742,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-inicio-cpq";
+    const APP_VER = "2026-12-17-inicio-cpq-claro";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
