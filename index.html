@@ -6433,7 +6433,7 @@
         o.vencidas = (o.tareas || []).filter(t => !t.hecha && t.fecha && t.fecha < crmHoy()).length;
         o.faltan = crmFaltan(o, (CRM_ET[o.etapa] || {}).i > CRM_I_VERIF && !CRM_CERRADAS.includes(o.etapa));
       });
-      const pm = crmPerm(), vis = pm.acceso === "admin" ? out : out.filter(o => crmEtapaOk(o.etapa) && crmEsMio(o));
+      const pm = crmPerm(), vis = pm.acceso === "admin" ? (pm.etapasUsuario && Array.isArray(pm.etapas) ? out.filter(o => pm.etapas.includes(o.etapa)) : out) : out.filter(o => crmEtapaOk(o.etapa) && crmEsMio(o));
       return vis.sort((a, b) => (b.mod || b.desde || "").localeCompare(a.mod || a.desde || ""));
     }
 
@@ -6937,7 +6937,7 @@
     const crmAcceso = () => crmPerm().acceso !== "no";
     const crmPuede = (a) => { const p = crmPerm(); return p.acceso === "admin" || !!(p.acciones || {})[a]; };
     const crmVistaOk = (v) => { const p = crmPerm(); return p.acceso === "admin" || (p.vistas || []).includes(v); };
-    const crmEtapaOk = (k) => { const p = crmPerm(); return p.acceso === "admin" || !Array.isArray(p.etapas) || p.etapas.includes(k); };
+    const crmEtapaOk = (k) => { const p = crmPerm(); return (p.acceso === "admin" && !p.etapasUsuario) || !Array.isArray(p.etapas) || p.etapas.includes(k); };
     const crmEtapasVis = () => CRM_ETAPAS.filter(e => crmEtapaOk(e[0]));
     function crmEsMio(o) {
       const p = crmPerm(); if (p.acceso === "admin" || p.alcance === "todos") return true;
@@ -7552,7 +7552,7 @@
     function obraEtapasOk() {
       if (!cloudOn() || (PERFIL && PERFIL.role === "admin")) return CRM_OBRA_ET.slice();
       const L = ((PERFIL && PERFIL.permisos) || {}).obra_etapas;
-      return Array.isArray(L) && L.length ? CRM_OBRA_ET.filter(k => L.includes(k)) : CRM_OBRA_ET.slice();
+      return Array.isArray(L) ? CRM_OBRA_ET.filter(k => L.includes(k)) : CRM_OBRA_ET.slice();
     }
     function obraTodos() { const ok = obraEtapasOk(); return crmTodos().filter(o => ok.includes(o.etapa)); }
     // El administrador (que sí ve las cotizaciones) deja guardados los equipos para que construcción los vea
@@ -13791,7 +13791,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-construccion-etapas";
+    const APP_VER = "2026-12-17-etapas-usuario";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15698,6 +15698,8 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     if (!ed && rol) Object.assign(portal, rol.permisos.portal || {});
     const override = Array.isArray(pm.ventanas_override);
     const crm = pm.crm || {};
+    const etOver = Array.isArray(pm.etapas_override), TODAS_ET = ETAPAS().map(e => e.id);
+    const etLista = etOver ? pm.etapas_override : (rol ? rol.permisos.etapas_visibles || TODAS_ET : (Array.isArray(crm.etapas) && crm.etapas.length ? crm.etapas : TODAS_ET));
     const vistas = override ? pm.ventanas_override : (rol ? rol.permisos.ventanas_visibles : (ed ? (crm.acceso === "admin" ? TODAS_VISTAS : crm.vistas || []) : VISTAS_STD));
     const d = modal(`${cabMod('<span style="font-size:18px">👤</span>', ed ? `Modificar Usuario: ${u.nombre}` : "Crear Nuevo Usuario")}
       <form class="ag-form" data-uid="${ed ? u.id : ""}" onsubmit="return false">
@@ -15723,11 +15725,12 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
           <label class="ag-sw"><input type="checkbox" data-u="override" ${override ? "checked" : ""}> Personalizar para este usuario</label></div>
           <p class="ag-ayuda">Por defecto ve las ventanas de su rol asignado (sin <b>Metas</b> ni <b>Reportes</b> en los roles estándar). Activa <em>"Personalizar para este usuario"</em> para elegirlas una por una.</p>
           <div class="ag-vgrid" data-vistas ${override ? "" : 'aria-disabled="true"'}>${VISTAS_DEF.map(v => `<label class="ag-ck${vistas.includes(v.id) ? " on" : ""}"><input type="checkbox" data-vista="${v.id}" ${vistas.includes(v.id) ? "checked" : ""} ${override ? "" : "disabled"}><span>${h(v.label)}</span></label>`).join("")}</div></div>
+        <div class="ag-caja ag-etu"><div class="ag-cajat"><span>${I(IC.layers || IC.grid, 14)} Etapas que puede ver</span>
+          <label class="ag-sw"><input type="checkbox" data-u="etover" ${etOver ? "checked" : ""}> Personalizar para este usuario</label></div>
+          <p class="ag-ayuda">Vale para todo el Portal: el CRM (Proyectos, Clientes, Reportes…) y Construcción. Por defecto ve las etapas de su rol. Activa <em>"Personalizar para este usuario"</em> para elegirlas una por una.</p>
+          <div class="ag-vgrid" data-etapas ${etOver ? "" : 'aria-disabled="true"'}>${ETAPAS().map(e => `<label class="ag-ck${etLista.includes(e.id) ? " on" : ""}"><input type="checkbox" data-etu="${e.id}" ${etLista.includes(e.id) ? "checked" : ""} ${etOver ? "" : "disabled"}><i style="width:8px;height:8px;border-radius:50%;background:${e.color};flex:none"></i> ${h(e.label)}</label>`).join("")}</div></div>
         <div class="ag-caja"><div class="ag-cajat"><span>${I(IC.key, 14)} Accesos del Portal</span><small>se llenan con el rol; puedes ajustarlos</small></div>
-          <div class="ag-g2" data-portal>${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("u.p." + k, portal[k], ops, `data-portal="${k}"`)}</label>`).join("")}</div>
-          <div class="ag-obraet" ${portal.construccion === "no" ? "hidden" : ""}><span class="ag-lb">🔨 Etapas que ve en Construcción</span>
-            <div class="ag-vgrid">${OBRA_ET_OPC.map(([k, n]) => { const on = !Array.isArray(pm.obra_etapas) || !pm.obra_etapas.length || pm.obra_etapas.includes(k); return `<label class="ag-ck${on ? " on" : ""}"><input type="checkbox" data-obraet="${k}" ${on ? "checked" : ""}> ${n}</label>`; }).join("")}</div>
-            <p class="ag-ayuda">Marca solo las etapas que este usuario debe ver. Todas marcadas = ve todo.</p></div></div>
+          <div class="ag-g2" data-portal>${Object.entries(PORTAL_OPC).map(([k, [t, ops]]) => `<label><span class="ag-lb">${t}</span>${sel("u.p." + k, portal[k], ops, `data-portal="${k}"`)}</label>`).join("")}</div></div>
         <div class="ag-mf"><button type="button" class="ag-btn sec" data-a="subCerrar">Cancelar</button><button type="button" class="ag-btn pri" data-a="userGuardar">${ed ? "Guardar Cambios" : "Crear Usuario"}</button></div>
       </form>`, 620);
     d.querySelector('[data-u="rol"]').addEventListener("change", e => {
@@ -15742,8 +15745,9 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     });
     d.querySelector('[data-u="override"]').addEventListener("change", e => d.querySelectorAll("[data-vista]").forEach(c => c.disabled = !e.target.checked));
     d.addEventListener("change", e => {
-      if (e.target.dataset.vista || e.target.dataset.obraet) e.target.closest(".ag-ck").classList.toggle("on", e.target.checked);
-      if (e.target.dataset.portal === "construccion" || e.target.dataset.u === "rol") { const s = d.querySelector('[data-portal="construccion"]'), b = d.querySelector(".ag-obraet"); if (s && b) b.hidden = s.value === "no"; }
+      if (e.target.dataset.vista || e.target.dataset.etu) e.target.closest(".ag-ck").classList.toggle("on", e.target.checked);
+      if (e.target.dataset.u === "etover") { const g = d.querySelector("[data-etapas]"); g.setAttribute("aria-disabled", !e.target.checked); g.querySelectorAll("[data-etu]").forEach(c => c.disabled = !e.target.checked); }
+      if (e.target.dataset.u === "rol" && !d.querySelector('[data-u="etover"]').checked) { const r = A.roles.find(x => x.id === e.target.value); if (r) d.querySelectorAll("[data-etu]").forEach(c => { c.checked = (r.permisos.etapas_visibles || []).includes(c.dataset.etu); c.closest(".ag-ck").classList.toggle("on", c.checked); }); }
     });
   }
   async function userGuardar(btn) {
@@ -15764,10 +15768,18 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     const portal = {}; f.querySelectorAll("[data-portal]").forEach(s => { if (s.tagName === "SELECT") portal[s.dataset.portal] = s.value; });
     const antes = ed ? JSON.parse(JSON.stringify(u.p.permisos || {})) : null;
     const permisos = permisosDesdeRol(rol, ed ? u.p.permisos : {}, { portal, ventanas, crmRol: v("crmrol"), alias: v("alias") });
-    { const cks = [...f.querySelectorAll("[data-obraet]")], sel2 = cks.filter(c => c.checked).map(c => c.dataset.obraet);
-      if (permisos.construccion && permisos.construccion !== "no" && cks.length && !sel2.length) return fallo("Marca al menos una etapa de Construcción para este usuario.");
-      if (sel2.length && sel2.length < cks.length) permisos.obra_etapas = sel2; else delete permisos.obra_etapas;
-      if (permisos.crm && permisos.crm.soloObra) permisos.crm.etapas = permisos.obra_etapas ? permisos.obra_etapas.slice() : CRM_OBRA_ET.slice(); }
+    // Etapas personalizadas del usuario: valen para el CRM y para Construcción
+    if (!esAdmin && v("etover")) {
+      const et = [...f.querySelectorAll("[data-etu]")].filter(c => c.checked).map(c => c.dataset.etu);
+      if (!et.length) return fallo("Marca al menos una etapa para este usuario.");
+      permisos.etapas_override = et;
+      if (permisos.crm && permisos.crm.acceso !== "no") { permisos.crm.etapas = permisos.crm.soloObra ? CRM_OBRA_ET.filter(k => et.includes(k)) : (et.length >= CRM_ETAPAS.length ? null : et.slice()); if (permisos.crm.etapas) permisos.crm.etapasUsuario = true; else delete permisos.crm.etapasUsuario; }
+      const ob = CRM_OBRA_ET.filter(k => et.includes(k));
+      if (ob.length < CRM_OBRA_ET.length) permisos.obra_etapas = ob; else delete permisos.obra_etapas;
+    } else {
+      if (permisos.etapas_override && permisos.crm && permisos.crm.etapasUsuario) { delete permisos.crm.etapasUsuario; if (permisos.crm.acceso === "admin") permisos.crm.etapas = null; }
+      delete permisos.etapas_override; delete permisos.obra_etapas;
+    }
     permisos.depto = v("depto"); permisos.usuario = v("usuario") || email.split("@")[0];
     if (esAdmin && v("rol2")) permisos.rol2_id = v("rol2"); else delete permisos.rol2_id;
     const role = rolSistema(permisos), ini = v("iniciales").toUpperCase().replace(/[^A-Z0-9]/g, "") || null;
