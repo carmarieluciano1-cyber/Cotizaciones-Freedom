@@ -6304,7 +6304,7 @@
         if (r.cot) { const q = qs.find(x => x.id === r.cot); if (q) lista.push(q); else if (!r.manual) return; }   // la cotización se borró
         (r.cots || []).forEach(id => { const q = qs.find(x => x.id === id); if (q && !lista.includes(q)) lista.push(q); });
         qs.forEach(q => { if (q.crmId === r.id && !lista.includes(q)) lista.push(q); });
-        if (lista.length) desdeCot(o, lista); else { o.cotizaciones = []; o.opciones = []; o.monto = +r.montoManual || 0; o.kwp = 0; o.desde = o.desde || r.creado; }
+        if (lista.length) desdeCot(o, lista); else { o.cotizaciones = []; o.opciones = []; o.monto = +r.montoManual || 0; o.kwp = +r.kwpManual || 0; o.kwh = +r.kwhManual || 0; o.desde = o.desde || r.creado; }
         out.push(o);
       });
       if (conAuto) qs.forEach(q => {   // solo para la mudanza: las cotizaciones ya no entran solas al CRM
@@ -10649,8 +10649,8 @@
               </div>
               <div class="crm-kpis en-cab">
           <div><span>Consumo</span><b>${o.consumo ? crmE(o.consumo) + " kWh" : "—"}</b></div>
-          <div><span>Sistema</span><b>${o.kwp ? (+o.kwp).toFixed(2) + " kWp" : "—"}</b></div>
-          <div><span>Opciones</span><b>${o.opciones.length || "—"}${o.revision ? ` <small style="font-size:11px;color:#c2410c">· en revisión</small>` : ""}</b></div>
+          <div><span>Sistema</span><b>${o.kwp || o.kwh ? [o.kwp ? (+o.kwp).toFixed(2) + " kWp" : "", o.kwh ? (+o.kwh) + " kWh" : ""].filter(Boolean).join(" · ") : "—"}</b></div>
+          <div><span>${!o.opciones.length && o.monto ? "Valor" : "Opciones"}</span><b>${!o.opciones.length && o.monto ? "US$" + Math.round(o.monto).toLocaleString("en-US") : o.opciones.length || "—"}${o.revision ? ` <small style="font-size:11px;color:#c2410c">· en revisión</small>` : ""}</b></div>
           <div><span>Cliente desde</span><b>${crmFecha(o.desde) || "—"}</b></div>
         </div>
             </div>
@@ -11150,7 +11150,7 @@
       CRM.volverDeCot = true;
       await crmLlenarCPQ(o);
       showEditor(); window.scrollTo({ top: 0 });
-      guardarCotizacion(false);
+      CRM.cotizandoPara = id; try { guardarCotizacion(false); } finally { delete CRM.cotizandoPara; }
       const list = readQuotes(), q = list.find(x => x.id === currentQuoteId);
       if (q) { q.crmId = id; writeQuotes(list); updateQuoteHeader(); }
       showToast("Cotización creada con los datos del CRM", "success");
@@ -12141,6 +12141,8 @@
         moneda: (document.querySelector('input[name="monedaProp2"]:checked') || {}).value || "",
         tarifa: tarifaComTmp.tarifa || "", tarEnergia: tarifaComTmp.tarEnergia || "", tarPotencia: tarifaComTmp.tarPotencia || ""
       });
+      // Un cliente = un expediente: si ya existe (aunque sea de otro vendedor), esta cotización se une a él
+      if (typeof crmUnirAExistente === "function") try { crmUnirAExistente(prop); } catch (e) { }
       let opt = currentOptionId ? prop.options.find(o => o.id === currentOptionId) : null;
       if (!opt) {
         opt = { id: "o_" + Date.now() + Math.floor(Math.random() * 1000), name: `Opción ${prop.options.length + 1}` };
@@ -13636,7 +13638,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-solo-ventanas-crm";
+    const APP_VER = "2026-12-17-nuevo-cliente-libre";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15122,8 +15124,11 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       updatedAt: o.mod || null, stageEnteredAt: o.etapaDesde || o.desde || null, stage_entered_at: o.etapaDesde || o.desde || null,
       fechaGanada: gano ? ((o.ganada && o.ganada.t) || o.etapaDesde || o.desde) : null,
       fechaPerdida: st === "perdida" ? ((o.rechazo && o.rechazo.t) || o.etapaDesde) : null, lossReason: (o.rechazo && o.rechazo.motivo) || "",
-      cantidadPaneles: o.cantidadPaneles || eq.panelQty || act.panelQty || "", infoPaneles: o.infoPaneles || (eq.panelW ? eq.panelW + "W " + (eq.panelMarca || "") : ""),
-      cantidadBaterias: o.cantidadBaterias || eq.batQty || "", infoBaterias: o.infoBaterias || "",
+      // Capacidad: equipos del expediente, o los kWp / kWh que traía el CRM anterior
+      cantidadPaneles: o.cantidadPaneles || eq.panelQty || act.panelQty || (+o.kwpManual ? 1 : ""), infoPaneles: o.infoPaneles || (eq.panelW ? eq.panelW + "W " + (eq.panelMarca || "") : ""),
+      potenciaPanelW: !(o.cantidadPaneles || eq.panelQty || act.panelQty) && +o.kwpManual ? +o.kwpManual * 1000 : undefined,
+      cantidadBaterias: o.cantidadBaterias || eq.batQty || (+o.kwhManual ? 1 : ""), infoBaterias: o.infoBaterias || "",
+      capacidadBateriaKwh: !(o.cantidadBaterias || eq.batQty) && +o.kwhManual ? +o.kwhManual : undefined,
       seRealizoVisita: !!(o.visita || (o.visitas && o.visitas.length)), levantamientoFisicoRealizado: !!(o.visita || (o.visitas && o.visitas.length)),
       responsable_levantamiento_fisico: o.visitaResp || "", proposalData: { presupuesto: +o.monto || 0 }, solar_calculation_data: o.calculoSolar || null, _portal: o
     };
@@ -15191,6 +15196,36 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     ref.after(b);
   }
   menuLive(); document.addEventListener("DOMContentLoaded", menuLive);
+})();
+(function () {
+  "use strict";
+  // =========================================================================
+  // Un cliente = un expediente. Si alguien cotiza a un cliente que ya existe
+  // (aunque sea de otro vendedor), la cotización se une a ese expediente como actualización.
+  // =========================================================================
+  const normCli = (s) => crmNorm(s).replace(/[^a-z0-9]+/g, " ").replace(/^(res|residencia|sr|sra|familia|fam) /, "").replace(/\s+/g, " ").trim();
+  const nicOk = (n) => { n = String(n || "").replace(/\D/g, ""); return n.length >= 5 && !/^(\d)\1*$/.test(n) ? n : ""; };
+  function lista() {
+    try { if (!CRM.recs || !Object.keys(CRM.recs).length) CRM.recs = crmLeerLocal(); return crmTodos().filter(o => !o.borrado && !String(o.id).startsWith("__")); } catch (e) { return []; }
+  }
+  function buscar(nombre, nic, excluir) {
+    const n = normCli(nombre), c = nicOk(nic); if (!c && n.length < 5) return null;
+    const L = lista().filter(o => o.id !== excluir);
+    return (c && L.find(o => nicOk(o.contrato) === c)) || (n.length >= 5 && L.find(o => normCli(o.nombre) === n)) || null;
+  }
+  window.crmBuscarExistente = buscar;
+  window.crmUnirAExistente = function (prop) {
+    if (!prop || prop.crmId || !cloudOn()) return;
+    // Cotización hecha desde un expediente del CRM (por ejemplo, un proyecto nuevo del mismo cliente): va a ese expediente
+    if (CRM.cotizandoPara) { prop.crmId = CRM.cotizandoPara; return; }
+    const nic = (prop.datos || {}).contrato || "", clave = normCli(prop.clientName) + "|" + nicOk(nic);
+    if (prop._crmRev === clave) return; prop._crmRev = clave;
+    const o = buscar(prop.clientName, nic); if (!o) return;
+    prop.crmId = o.id;
+    const yo = SESION && SESION.user && SESION.user.id;
+    if (o.vendedorId && o.vendedorId !== yo && !prop.vendedorId) { prop.vendedorId = o.vendedorId; prop.vendedorNombre = ((PERFILES || {})[o.vendedorId] || {}).full_name || o.asesor || ""; }
+    setTimeout(() => showToast(`${o.nombre} ya tiene expediente${o.asesor ? " (" + o.asesor + ")" : ""} en ${(CRM_ET[o.etapa] || {}).n || o.etapa}. Esta cotización se guarda como actualización de ese cliente, no como uno nuevo.`, "info"), 50);
+  };
 })();
   </script>
   <!-- Administración General (copia del panel del CRM) -->
