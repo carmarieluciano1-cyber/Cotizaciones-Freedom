@@ -6792,7 +6792,7 @@
       if (!crmPuede("exportar")) { showToast("Tu usuario no puede descargar a Excel", "error"); return; }
       const B = crmFiltroBase(crmTodos());
       const cab = detalle ? ["Cliente", "Empresa", "Etapa", "Dormido", "Vendedor", "Provincia", "Tipo de proyecto", "Canal", "Teléfono", "NIC", "Días en la etapa", "Motivo de pérdida", "Entrega ingeniería (48 h)", "Valor (presupuesto)", "Moneda"] : [CRM.repTit, "Clientes", "En proceso", "Ganados", "Perdidos", "Dormidos", "% cierre"];
-      const filas = detalle ? B.map(o => { const s = crmSlaInfo(o); return [o.nombre, o.empresa || "", CRM_ET[o.etapa].n, o.dormido ? "Sí" : "", o.vendedor || "", o.provincia || "", o.tipoProyecto || CRM_TIPO[o.tipo] || "", o.canal || "", o.telefono || "", o.contrato || "", crmDias(o.etapaDesde), (o.rechazo && o.rechazo.motivo) || "", s ? s.txt : "", (crmValor(o) || {}).total || "", (crmValor(o) || {}).moneda || ""]; }) : (CRM.repFilas || []);
+      const filas = detalle ? B.map(o => { const s = crmSlaInfo(o); return [o.nombre, o.empresa || "", CRM_ET[o.etapa].n, o.dormido ? "Sí" : "", o.vendedor || "", o.provincia || "", o.tipoProyecto || CRM_TIPO[o.tipo] || "", o.canal || "", o.telefono || "", o.contrato || "", crmDias(o.etapaDesde), (o.rechazo && o.rechazo.motivo) || "", s ? s.txt : "", esAdminCRM() ? (crmValor(o) || {}).total || "" : "", esAdminCRM() ? (crmValor(o) || {}).moneda || "" : ""]; }) : (CRM.repFilas || []);
       const nombre = `Reporte CRM ${detalle ? "clientes" : CRM.repTit} ${crmHoy()}`;
       try { const X = await dcCargarXlsx(); const ws = X.utils.aoa_to_sheet([cab].concat(filas)); ws["!cols"] = cab.map((h, i) => ({ wch: Math.min(44, Math.max(h.length, ...filas.map(f => String(f[i] ?? "").length)) + 2) })); const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, "Reporte"); X.writeFile(wb, nombre + ".xlsx"); }
       catch (e) { const csv = "﻿" + [cab].concat(filas).map(f => f.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n"); descargarArchivo(new Blob([csv], { type: "text/csv;charset=utf-8" }), nombre + ".csv"); }
@@ -6823,7 +6823,7 @@
       return i === undefined ? null : { i: Number(i), total: crmPresuTotal(P[i]), moneda: P[i].moneda || "US$" };
     }
     function crmPresuLinea(o, i) {
-      if (!crmPuede("presupuestos")) return "";
+      if (!esAdminCRM()) return "";
       const p = (o.presu || {})[i], id = crmE(o.id);
       if (!p) return `<div class="crm-presu vacio"><span>Sin presupuesto</span><button type="button" class="crm-btn chico" onclick="crmPresupuesto('${id}',${i})">💲 Agregar presupuesto</button></div>`;
       return `<div class="crm-presu"><span><b>${crmMoneda(crmPresuTotal(p), p.moneda)}</b> <small>Equipos ${crmMoneda(crmNum(p.equipos), p.moneda)} · Instalación ${crmMoneda(crmNum(p.instalacion), p.moneda)}${crmNum(p.otros) ? " · Otros " + crmMoneda(crmNum(p.otros), p.moneda) : ""}${p.incluye ? " · " + crmE(p.incluye) : ""}</small></span>
@@ -6838,6 +6838,8 @@
       cloudFetch(`presupuestos?select=*&or=(${encodeURIComponent(f)})&order=fecha_archivo.desc.nullslast,id.desc`).then(L => { CRM.presu[o.id] = L || []; }).catch(() => { CRM.presu[o.id] = []; })
         .then(() => { if (CRM.sel === o.id && CRM.tab === "propuesta") { const x = crmTodos().find(y => y.id === o.id); if (x) crmPintarTab(x); } });
     }
+    // Quien no es administrador no ve montos, ni siquiera dentro de la actividad o las notas
+    function crmSinPrecio(t) { return esAdminCRM() ? t : String(t || "").replace(/(US|RD)?\$\s?[\d][\d.,]*(\s?(k|mil))?/gi, (m, mon) => (mon ? mon.toUpperCase() : "") + "$ ***"); }
     function crmPrecioOpc(o, i) {
       if (!esAdminCRM()) return "";
       crmPresuCargar(o);
@@ -6852,6 +6854,7 @@
       return `<div class="crm-precio${v ? "" : " vacio"}"><span>Precio</span>${v ? `<b>${crmMoneda(v, mon)}</b><small>${crmE(de)}</small>` : `<small>Sin precio todavía</small>`}<span class="der">${ver}<button type="button" class="crm-link" onclick="crmPresupuesto('${id}',${i})">${man || v ? "Cambiar precio" : "Poner precio"}</button></span></div>`;
     }
     function crmVerPresu(id, sel) {
+      if (!esAdminCRM()) return;
       const L = (CRM.presu || {})[id]; if (!Array.isArray(L) || !L.length) return;
       const x = L.find(p => +p.id === +sel) || L[0];
       let d = document.getElementById("crmVerPresu"); if (!d) { d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "crmVerPresu"; d.onclick = (e) => { if (e.target === d) d.remove(); }; document.body.appendChild(d); }
@@ -6860,6 +6863,7 @@
         ${contaHojaHtml(x, "crm")}</div>`;
     }
     function crmPresupuesto(id, i) {
+      if (!esAdminCRM()) return;
       const o = crmTodos().find(x => x.id === id); if (!o) return;
       const p = (o.presu || {})[i] || { moneda: "US$" };
       const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "crmPresuM";
@@ -7068,6 +7072,7 @@
         <select onchange="crmReasigUno('${crmE(o.id)}', this)" aria-label="Vendedor del cliente">${sel ? "" : `<option value="" selected>${crmE(o.vendedor || "— Sin vendedor —")}</option>`}${P.map(p => `<option value="${p.id}"${p.id === sel ? " selected" : ""}>${crmE(crmNombreVend(p))}</option>`).join("")}</select></label>`;
     }
     function crmReasigUno(id, el) {
+      if (!esAdminCRM()) return;
       const o = crmTodos().find(x => x.id === id), p = PERFILES[el.value]; if (!o || !p) return;
       const de = o.vendedor || "Sin vendedor", nom = crmNombreVend(p);
       if (nom === de) return;
@@ -7076,6 +7081,7 @@
       crmPintar(); showToast(`${o.nombre} ahora es de ${nom}`, "success");
     }
     function raAplicar() {
+      if (!esAdminCRM()) return;
       const p = PERFILES[RA.a], E = raElegidos(); if (!p || !E.length) return;
       const nom = crmNombreVend(p), de = RA.de;
       if (!confirm(`¿Pasar ${E.length} cliente${E.length === 1 ? "" : "s"} de ${de} a ${nom}?`)) return;
@@ -10629,6 +10635,7 @@
         return;
       }
       if (k === "vendedorId") {
+        if (!esAdminCRM()) { showToast("Solo los administradores pueden reasignar el vendedor", "error"); crmPintarPerfil(); return; }
         const p = PERFILES[v];
         crmCambiar(id, r => { r.vendedorId = v; r.asesor = p ? crmNombreVend(p) : ""; }, { txt: p ? `Asesor asignado: ${p.full_name || p.email}` : "Sin asesor asignado", c: "#f59e0b" });
         crmPintar(); showToast("Guardado", "success");
@@ -10652,7 +10659,8 @@
           crmCampo(o, "clasificacion", "Clasificación comercial", "select", ["Residencial", "Comercial", "Industrial", "Otros"]) +
           crmCampo(o, "canal", "Canal de adquisición", "select", ["Referido", "Captado por el asesor", "Página web", "Alianza comercial"]) +
           crmCampo(o, "referidor", "Nombre del referidor (si es referido)") +
-          crmCampo(o, "vendedorId", "Asesor asignado (vendedor)", "select", vendedoresLista().map(p => [p.id, p.full_name || p.email])) +
+          (esAdminCRM() ? crmCampo(o, "vendedorId", "Asesor asignado (vendedor)", "select", Object.values(PERFILES || {}).filter(p => p.active !== false).sort((a, b) => crmNombreVend(a).localeCompare(crmNombreVend(b), "es")).map(p => [p.id, crmNombreVend(p)]))
+            : `<div class="crm-campo"><label>Asesor asignado (vendedor)</label><div class="fijo">${crmE(o.vendedor || o.asesor || "—")}</div></div>`) +
           `<div class="crm-campo"><label>Subido por</label><div class="fijo">${crmE(subido) || "—"}</div></div>` +
           `<div class="crm-campo"><label>Fecha y hora de registro</label><div class="fijo">${crmE(crmFecha(o.creado || o.desde || new Date().toISOString(), 1))}</div></div>`) +
         `<div class="crm-bloque"><div class="crm-bloque-t"><span class="n">2</span>Ficha técnica (levantamiento solar)</div>` +
@@ -11022,7 +11030,7 @@
         c.innerHTML = CRM.editInfo ? `<div class="crm-exp-cab"><div><b>Editando el expediente</b><small>Se guarda solo al pasar al siguiente campo.</small></div><button type="button" class="crm-btn chico pri" onclick="crmEditarInfo(false)">✓ Listo</button></div>` + crmHtmlInfo(o) : crmHtmlInfoVer(o);
       } else if (tab === "notas") {
         c.innerHTML = `<div class="crm-form"><textarea class="crm-in w4" id="crmNotaTx" placeholder="Llamada realizada, visita coordinada, comentario del cliente…"></textarea><div class="w4" style="text-align:right"><button type="button" class="crm-btn pri" onclick="crmAgregar('${id}','notas')">Agregar nota</button></div></div>
-          <div class="crm-items">${(o.notas || []).map(x => `<div class="crm-it"><div class="c"><p>${crmE(x.txt)}</p><small>${crmE(x.quien)} · ${crmFecha(x.t, 1)}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmQuitar('${id}','notas','${x.id}')">×</button></div>`).join("") || `<div class="crm-vacio">Sin notas todavía.</div>`}</div>`;
+          <div class="crm-items">${(o.notas || []).map(x => `<div class="crm-it"><div class="c"><p>${crmE(crmSinPrecio(x.txt))}</p><small>${crmE(x.quien)} · ${crmFecha(x.t, 1)}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmQuitar('${id}','notas','${x.id}')">×</button></div>`).join("") || `<div class="crm-vacio">Sin notas todavía.</div>`}</div>`;
       } else if (tab === "propuesta") {
         c.innerHTML = crmHtmlPropResumen(o);
       } else if (tab === "tareas") {
@@ -11043,12 +11051,12 @@
           <div class="crm-items">${L.map(x => { const pas = new Date(x.fecha) < new Date(); return `<div class="crm-it${x.hecha ? " hecha" : ""}"><button type="button" class="chk" title="Marcar realizada" onclick="crmVisita('${id}','${x.id}')">${x.hecha ? "✓" : ""}</button><div class="c"><p><b>${crmE(x.tipo)}</b> · ${crmE(x.modalidad)}${x.obj ? "<br>" + crmE(x.obj) : ""}</p><small>${crmFecha(x.fecha, 1)} · ${crmE(x.resp)}${!x.hecha && pas ? " · <b>Pendiente de marcar</b>" : ""}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmQuitar('${id}','visitas','${x.id}')">×</button></div>`; }).join("") || `<div class="crm-vacio">Sin visitas agendadas.</div>`}</div>`;
       } else if (tab === "respuestas") {
         c.innerHTML = `<div class="crm-form"><textarea class="crm-in w4" id="crmResTx" placeholder="Lo que dijo el cliente: ajustes que pide, acuerdos de precio, dudas, fecha en que decide…"></textarea><div class="w4" style="text-align:right"><button type="button" class="crm-btn pri" onclick="crmAgregar('${id}','respuestas')">Guardar respuesta</button></div></div>
-          <div class="crm-items">${(o.respuestas || []).map(x => `<div class="crm-it"><div class="c"><p>${crmE(x.txt)}</p><small>${crmE(x.quien)} · ${crmFecha(x.t, 1)}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmQuitar('${id}','respuestas','${x.id}')">×</button></div>`).join("") || `<div class="crm-vacio">Sin respuestas registradas.</div>`}</div>`;
+          <div class="crm-items">${(o.respuestas || []).map(x => `<div class="crm-it"><div class="c"><p>${crmE(crmSinPrecio(x.txt))}</p><small>${crmE(x.quien)} · ${crmFecha(x.t, 1)}</small></div><button type="button" class="crm-x" title="Borrar" onclick="crmQuitar('${id}','respuestas','${x.id}')">×</button></div>`).join("") || `<div class="crm-vacio">Sin respuestas registradas.</div>`}</div>`;
       } else {
         const ev = (o.actividad || []).slice();
         o.cotizaciones.forEach(q => ev.push({ t: q.createdAt, quien: q.creadoNombre || q.vendedorNombre || "", txt: `Cotización creada${q.numero ? " " + q.numero : ""}`, c: "#94a3b8" }));
         ev.sort((a, b) => String(b.t).localeCompare(String(a.t)));
-        c.innerHTML = ev.length ? `<div class="crm-linea">${ev.map(x => `<div class="crm-ev" style="--c:${x.c || "#ffab00"}"><p>${crmE(x.txt)}</p><small>${x.quien ? crmE(x.quien) + " · " : ""}${crmFecha(x.t, 1)}</small></div>`).join("")}</div>` : `<div class="crm-vacio">Sin actividad todavía.</div>`;
+        c.innerHTML = ev.length ? `<div class="crm-linea">${ev.map(x => `<div class="crm-ev" style="--c:${x.c || "#ffab00"}"><p>${crmE(crmSinPrecio(x.txt))}</p><small>${x.quien ? crmE(x.quien) + " · " : ""}${crmFecha(x.t, 1)}</small></div>`).join("")}</div>` : `<div class="crm-vacio">Sin actividad todavía.</div>`;
       }
     }
     // ---- Acciones ----
@@ -13970,7 +13978,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-perfil-equipos";
+    const APP_VER = "2026-12-17-reasignar-admin";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -15444,6 +15452,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
   const TIPO = { "Inyección a red": "Inyección a la red", "Híbrido": "Autoconsumo + Backup", "Integración de almacenamiento": "Backup", "Aislado": "Aislado", ongrid: "Inyección a la red", hibrido: "Autoconsumo + Backup", integracion: "Backup" };
   const subio = (o) => { const q = (o.cotizaciones || [])[0]; const a = (o.actividad || []).slice(-1)[0]; return (q && q.creadoNombre) || o.subidoPor || o.creadoPor || (a && a.quien) || o.asesor || ""; };
   function adaptar(o) {
+    const VER$ = typeof esAdminCRM === "function" && esAdminCRM();   // los precios solo para administradores
     const st = etapaCRM(o), eq = (o.eq || [])[0] || {}, gano = ["ganada", "elaboracion_contratos", "instalacion", "finalizada"].includes(st);
     const ops = (o.opciones || []).filter(op => !(op._q && op._q.crmPendiente));
     const act = ops.find(op => op._q && op.id === op._q.activeOptionId) || ops[0] || {};
@@ -15451,7 +15460,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       id: o.id, name: o.nombre || "(sin nombre)", company: o.empresa || "", phone: o.telefono || o.celular || "", email: o.correo || "",
       seller: o.asesor || o.vendedor || "", creadoPorNombre: subio(o), stage: st, provincia: o.provincia || "", province: o.provincia || "", sucursal: o.sucursal || "",
       projectType: TIPO[o.tipoProyecto] || TIPO[o.tipo] || o.tipoProyecto || "", canalAdquisicion: o.canal || "", esReferido: /referid/i.test(o.canal || "") || !!o.referidor,
-      value: +o.monto || 0, monto: +o.monto || 0, numeroPropuesta: o.numero || "",
+      value: VER$ ? +o.monto || 0 : 0, monto: VER$ ? +o.monto || 0 : 0, numeroPropuesta: o.numero || "",
       createdAt: o.desde || o.creado || null, created_at: o.desde || o.creado || null, fecha_creacion: o.desde || o.creado || null,
       updatedAt: o.mod || null, stageEnteredAt: o.etapaDesde || o.desde || null, stage_entered_at: o.etapaDesde || o.desde || null,
       fechaGanada: gano ? ((o.ganada && o.ganada.t) || o.etapaDesde || o.desde) : null,
@@ -15462,7 +15471,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       cantidadBaterias: o.cantidadBaterias || eq.batQty || (+o.kwhManual ? 1 : ""), infoBaterias: o.infoBaterias || "",
       capacidadBateriaKwh: !(o.cantidadBaterias || eq.batQty) && +o.kwhManual ? +o.kwhManual : undefined,
       seRealizoVisita: !!(o.visita || (o.visitas && o.visitas.length)), levantamientoFisicoRealizado: !!(o.visita || (o.visitas && o.visitas.length)),
-      responsable_levantamiento_fisico: o.visitaResp || "", proposalData: { presupuesto: +o.monto || 0 }, solar_calculation_data: o.calculoSolar || null, _portal: o
+      responsable_levantamiento_fisico: o.visitaResp || "", proposalData: { presupuesto: VER$ ? +o.monto || 0 : 0 }, solar_calculation_data: o.calculoSolar || null, _portal: o
     };
   }
   function vendedores(L) {
