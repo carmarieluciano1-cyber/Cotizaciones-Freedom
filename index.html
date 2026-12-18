@@ -10477,6 +10477,36 @@
       crmPintar(); CRM.kAnim = null;
       if (CRM.kAbre.has(k)) { const sec = document.querySelector(`#crmKanban .crm-kcol[data-k="${k}"]`); if (sec) setTimeout(() => sec.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }), 60); }
     }
+    // Columnas: con el ratón cerca del borde derecho/izquierdo se mueven hacia ese lado; cerca del borde de abajo de una columna, baja
+    (function () {
+      let raf = 0, vx = 0, vy = 0, lista = null, kan = null;
+      const fino = matchMedia("(hover: hover) and (pointer: fine)");
+      const parar = () => { vx = vy = 0; if (kan) kan.style.scrollSnapType = ""; };
+      function paso() {
+        if (!vx && !vy) { raf = 0; if (kan) kan.style.scrollSnapType = ""; return; }
+        if (vx && kan) { kan.style.scrollSnapType = "none"; kan.scrollLeft += vx; }
+        if (vy && lista) lista.scrollTop += vy;
+        raf = requestAnimationFrame(paso);
+      }
+      function mover(e) {
+        kan = document.getElementById("crmKanban");
+        if (!fino.matches || !kan || kan.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return parar();
+        const r = kan.getBoundingClientRect();
+        if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left - 4 || e.clientX > r.right + 4) return parar();
+        const Z = 90, dl = e.clientX - r.left, dr = r.right - e.clientX, max = kan.scrollWidth - kan.clientWidth;
+        vx = dr < Z && kan.scrollLeft < max - 1 ? Math.ceil((Z - dr) / Z * 16) : dl < Z && kan.scrollLeft > 0 ? -Math.ceil((Z - dl) / Z * 16) : 0;
+        lista = e.target && e.target.closest ? e.target.closest("#crmKanban .crm-kcards") : null; vy = 0;
+        if (lista && lista.scrollHeight > lista.clientHeight) {
+          const lr = lista.getBoundingClientRect(), db = lr.bottom - e.clientY, dt = e.clientY - lr.top;
+          vy = db < 70 && lista.scrollTop < lista.scrollHeight - lista.clientHeight - 1 ? Math.ceil((70 - db) / 70 * 10) : dt < 40 && lista.scrollTop > 0 ? -Math.ceil((40 - dt) / 40 * 10) : 0;
+        }
+        if ((vx || vy) && !raf) raf = requestAnimationFrame(paso);
+      }
+      document.addEventListener("mousemove", mover, { passive: true });
+      document.addEventListener("dragover", mover);
+      document.addEventListener("mouseleave", parar);
+      addEventListener("blur", parar);
+    })();
     function crmVerColumnas() {
       CRM.columnas = !CRM.columnas;
       try { localStorage.setItem("feg_crm_columnas", CRM.columnas ? "1" : ""); } catch (e) { }
@@ -11055,7 +11085,7 @@
       } else {
         const ev = (o.actividad || []).slice();
         o.cotizaciones.forEach(q => ev.push({ t: q.createdAt, quien: q.creadoNombre || q.vendedorNombre || "", txt: `Cotización creada${q.numero ? " " + q.numero : ""}`, c: "#94a3b8" }));
-        ev.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+        ev.sort((a, b) => String(a.t).localeCompare(String(b.t)));   // de lo más viejo (arriba) a lo más nuevo (abajo)
         c.innerHTML = ev.length ? `<div class="crm-linea">${ev.map(x => `<div class="crm-ev" style="--c:${x.c || "#ffab00"}"><p>${crmE(crmSinPrecio(x.txt))}</p><small>${x.quien ? crmE(x.quien) + " · " : ""}${crmFecha(x.t, 1)}</small></div>`).join("")}</div>` : `<div class="crm-vacio">Sin actividad todavía.</div>`;
       }
     }
@@ -11378,7 +11408,7 @@
       if (!k) { crmCambiar(id, r => { r.seg = null; }, { txt: "Seguimiento: se quitó la marca", c: "#94a3b8" }); crmPintar(); return; }
       const o = crmTodos().find(x => x.id === id);
       crmPedirTexto({ titulo: `${CRM_SEG[k][0]}: ¿por qué?`, sub: o && o.nombre, ph: k === "respuesta" ? "Lo que respondió el cliente…" : k === "casi" ? "Ej.: aprobó el precio, solo falta la firma…" : "Ej.: está comparando con otra empresa, no contesta…", valor: o && o.seg && o.seg.tipo === k ? o.seg.nota : "", boton: "Guardar" },
-        txt => { crmCambiar(id, r => { r.seg = { tipo: k, nota: txt, t: new Date().toISOString(), quien: crmYo() }; }, { txt: `Seguimiento: ${CRM_SEG[k][0]} · ${txt}`, c: CRM_SEG[k][1] }); crmPintar(); });
+        txt => { const t = new Date().toISOString(); crmCambiar(id, r => { r.seg = { tipo: k, nota: txt, t, quien: crmYo() }; if (String(txt || "").trim()) (r.respuestas || (r.respuestas = [])).unshift({ id: crmId(), t, quien: crmYo(), txt: `${CRM_SEG[k][0]}: ${String(txt).trim()}`, seg: k }); }, { txt: `Seguimiento: ${CRM_SEG[k][0]} · ${txt}`, c: CRM_SEG[k][1] }); crmPintar(); });
     }
     function crmPausar(id) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -13978,7 +14008,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-reasignar-admin";
+    const APP_VER = "2026-12-17-columnas-borde";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
