@@ -2854,6 +2854,14 @@
     .rm-sec h4 { margin: 0 0 2px; font: 600 13.5px Montserrat, Inter, sans-serif; color: #1f1f1d; }
     .rm-sec .crm-campo { display: flex; flex-direction: column; gap: 4px; } .rm-sec .crm-campo > span { font-size: 11.5px; font-weight: 600; color: #5f5b53; } .rm-sec .crm-in { width: 100%; }
     .rm-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rm-g2 .fijo { padding: 9px 10px; border-radius: 10px; background: var(--fz-arena); font-weight: 700; color: #1f1f1d; }
+    .rm-act { width: 100%; justify-content: center; gap: 8px; display: inline-flex; align-items: center; } .rm-act svg.gira { animation: rmGira 900ms linear infinite; } @keyframes rmGira { to { transform: rotate(360deg); } }
+    .rm-otra summary { cursor: pointer; font-size: 12px; color: var(--fz-gris); list-style: none; } .rm-otra summary::-webkit-details-marker { display: none; } .rm-otra summary::before { content: "▸ "; } .rm-otra[open] summary::before { content: "▾ "; }
+    .rm-grupo { margin-top: 14px; } .rm-grupo h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 14px Montserrat, sans-serif; color: #1f1f1d; } .rm-grupo h3 i { font-style: normal; font-weight: 500; font-size: 12px; color: var(--fz-gris); }
+    .rm-grupo h3 .lg { font: 800 9.5px Montserrat, sans-serif; letter-spacing: .02em; padding: 4px 6px; border-radius: 7px; background: #eaf2fe; color: #1d5fc2; } .rm-grupo h3 .lg.lux { background: #fff1e6; color: #c2410c; }
+    .rm-sinc { margin-left: auto; font: 600 11.5px Inter, sans-serif; color: #c2410c; background: none; border: 0; cursor: pointer; padding: 4px 6px; border-radius: 8px; } @media (hover: hover) and (pointer: fine) { .rm-sinc:hover { background: #fff1e6; } }
+    .rm-otros summary { cursor: pointer; list-style: none; } .rm-otros summary::-webkit-details-marker { display: none; } .rm-otros summary h3::before { content: "▸"; color: var(--fz-gris); } .rm-otros[open] summary h3::before { content: "▾"; }
+    html[data-tema="oscuro"] .rm-grupo h3 { color: #f1f1ee; }
+    @media (prefers-reduced-motion: reduce) { .rm-act svg.gira { animation-duration: 2s; } }
     .rm-subir { justify-content: center; cursor: pointer; } .rm-fuentes { margin-bottom: 2px; } .rm-fuentes .rm-subir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; padding-left: 8px; padding-right: 8px; text-align: center; }
     .rm-graf { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; } .rm-graf .crm-campo span { font-size: 12px; font-weight: 600; } @media (max-width: 560px) { .rm-graf-barras span:nth-child(even) small { display: none; } } .rm-graf-img { display: block; width: 100%; height: auto; margin: 10px 0 8px; border-radius: 8px; border: 1px solid var(--fz-linea); }
     .rm-graf-barras { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding: 6px 4px 16px; border-radius: 10px; background: #faf8f3; position: relative; }
@@ -7136,17 +7144,50 @@
       const box = document.getElementById("rmCuerpo"); if (!box) return;
       if (RM.sel) { box.innerHTML = rmEditorHtml(); rmVista(); return; }
       const L = rmClientes(), q = crmNorm(RM.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + rmNombre(o) + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q));
-      const listos = L.filter(o => { const r = rmDe(o.id, RM.mes); return r && !(r.data && r.data.auto && !r.data.revisado); }).length;
+      const conPl = DY.est && !DY.est.error && ["deye", "lux"].some(pf => (DY.plantas[pf] || []).length);
+      const LL = conPl ? rmGrupos().G.flatMap(g => g.filas.map(f => f.o)) : L;
+      const listos = LL.filter(o => { const r = rmDe(o.id, RM.mes); return r && !(r.data && r.data.auto && !r.data.revisado) && !FEGReporte.sinDatos(r.data); }).length;
       box.innerHTML = `${RM.err ? `<div class="rm-aviso">No se pudo leer la tabla de reportes (${crmE(RM.err.slice(0, 120))}). Revisa que se haya corrido el código SQL de reportes en Supabase.</div>` : ""}
         ${dyBarra()}
         <div class="rm-barra"><label class="rm-mes"><span>Mes del reporte</span><input type="month" class="crm-in" value="${RM.mes}" onchange="RM.mes=this.value;rmPintar()"></label>
           <input type="search" class="crm-in rm-buscar" placeholder="Buscar cliente…" value="${crmE(RM.q)}" oninput="RM.q=this.value;rmPintar();const i=document.querySelector('.rm-buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
-          <div class="rm-cuenta"><b>${listos}</b> de ${L.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
-        <div class="rm-lista">${vis.map((o, i) => { const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
-          const borr = r && r.data && r.data.auto && !r.data.revisado, sd = r && FEGReporte.sinDatos(r.data);
-          return `<button type="button" class="rm-fila${sd ? " sd" : borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(rmNombre(o)))}</span>
-            <span class="tx"><b>${crmE(rmNombre(o))}<span class="rm-ren" role="button" tabindex="0" title="Cambiar el nombre" aria-label="Cambiar el nombre" onclick="event.stopPropagation();rmRenombrar('${crmE(o.id)}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();rmRenombrar('${crmE(o.id)}')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
-            <span class="rm-est">${sd ? "Faltan datos" : borr ? "Por revisar" : r ? "✓ Listo" : DY.vinc[o.id] ? PF_LG[DY.vinc[o.id]].charAt(0) + PF_LG[DY.vinc[o.id]].slice(1).toLowerCase() : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+          <div class="rm-cuenta"><b>${listos}</b> de ${LL.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
+        ${rmListaHtml(L, vis, q)}`;
+    }
+    // Una fila de cliente en la lista de reportes
+    function rmFila(o, i, planta, pf) {
+      const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
+      const borr = r && r.data && r.data.auto && !r.data.revisado, sd = r && FEGReporte.sinDatos(r.data);
+      const sub = [planta && crmNorm(planta) !== crmNorm(rmNombre(o)) ? "Planta: " + planta : "", [o.municipio, o.provincia].filter(Boolean).join(", "), ult ? "último: " + FEGReporte.mesCorto(ult.mes) : ""].filter(Boolean).join(" · ") || "—";
+      return `<button type="button" class="rm-fila${sd ? " sd" : borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(rmNombre(o)))}</span>
+            <span class="tx"><b>${crmE(rmNombre(o))}<span class="rm-ren" role="button" tabindex="0" title="Cambiar el nombre" aria-label="Cambiar el nombre" onclick="event.stopPropagation();rmRenombrar('${crmE(o.id)}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();rmRenombrar('${crmE(o.id)}')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></b><small>${crmE(sub)}</small></span>
+            <span class="rm-est">${sd ? "Faltan datos" : borr ? "Por revisar" : r ? "✓ Listo" : "Pendiente"}</span></button>`;
+    }
+    // Clientes divididos por plataforma: cada cliente con su planta (uno por planta, sin repetidos)
+    function rmGrupos() {
+      const todos = crmTodos(), vistos = new Set(), G = [];
+      ["deye", "lux"].forEach(pf => {
+        const filas = [];
+        (DY.plantas[pf] || []).filter(p => p.crm_id).forEach(p => { if (vistos.has(p.crm_id)) return; const o = todos.find(x => x.id === p.crm_id); if (!o) return; vistos.add(p.crm_id); filas.push({ o, planta: p.nombre }); });
+        const sinCli = (DY.plantas[pf] || []).filter(p => !p.crm_id).length;
+        if (filas.length || sinCli) G.push({ pf, filas: filas.sort((a, b) => rmNombre(a.o).localeCompare(rmNombre(b.o), "es")), sinCli });
+      });
+      const conRep = new Set((RM.lista || []).map(r => r.crm_id));
+      const otros = todos.filter(o => !vistos.has(o.id) && conRep.has(o.id)).sort((a, b) => rmNombre(a).localeCompare(rmNombre(b), "es"));
+      return { G, otros };
+    }
+    function rmListaHtml(L, vis, q) {
+      const hay = DY.est && !DY.est.error && ["deye", "lux"].some(pf => (DY.plantas[pf] || []).length);
+      if (!hay) {
+        if (DY.est === null && cloudOn()) return `<div class="crm-vacio">Cargando las plantas…</div>`;
+        return `<div class="rm-lista">${vis.map((o, i) => rmFila(o, i)).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+      }
+      const ok = (o, planta) => !q || crmNorm(rmNombre(o) + " " + o.nombre + " " + (planta || "") + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q);
+      const { G, otros } = rmGrupos(); let i = 0;
+      const sec = G.map(g => { const F = g.filas.filter(f => ok(f.o, f.planta)); return `<section class="rm-grupo"><h3><span class="lg ${g.pf}">${PF_LG[g.pf]}</span>${PF_NOM[g.pf]} <i>${g.filas.length} planta${g.filas.length === 1 ? "" : "s"}</i>${g.sinCli ? `<button type="button" class="rm-sinc" onclick="dyPlantas(false,'${g.pf}')">${g.sinCli} sin cliente · emparejar</button>` : ""}</h3>
+          <div class="rm-lista">${F.map(f => rmFila(f.o, i++, f.planta, g.pf)).join("") || `<div class="crm-vacio">Ningún cliente coincide.</div>`}</div></section>`; }).join("");
+      const O = otros.filter(o => ok(o));
+      return sec + (O.length ? `<details class="rm-grupo rm-otros"${q ? " open" : ""}><summary><h3>Otros clientes con reportes <i>${O.length} · sin planta</i></h3></summary><div class="rm-lista">${O.map(o => rmFila(o, i++)).join("")}</div></details>` : "");
     }
     // Nombre con el que sale el cliente en sus reportes (el del último reporte; si no tiene, el del CRM)
     // "1, 2, 5–9" a partir de la lista de días que faltan
@@ -7192,6 +7233,9 @@
         sistema: (prev && prev.data.sistema) || [kwp ? f(kwp) + " kWp" : "", kwh ? f(kwh) + " kWh" : ""].filter(Boolean).join(" / "),
         mes: RM.mes, dias: [], tot: { prod: 0, cons: 0, imp: 0, exp: 0 }, tarifa: (prev && prev.data.tarifa) || 14.04, ahorro: 0, alertas: [], estado: { tipo: "normal" } };
       RM.d.mes = RM.mes; rmPintar(); window.scrollTo({ top: 0 });
+      // si el cliente tiene planta y el mes no tiene datos todavía, se traen solos
+      const vacio = !r || (!(+(r.data.tot || {}).prod) && !(+(r.data.tot || {}).cons) && !(r.data.dias || []).some(x => +x.prod || +x.cons));
+      if (DY.vinc[id] && vacio) rmActualizar(true);
     }
     const RM_ALERTAS = [["W016", "Sin Conexión a la Red"], ["W018", "Frecuencia AC fuera de rango"], ["W017", "Voltaje AC fuera de rango"], ["F013", "Falla de aislamiento"], ["W031", "Batería con bajo voltaje"]];
     function rmEditorHtml() {
@@ -7203,12 +7247,14 @@
           <section class="rm-sec"><h4>Cliente</h4>${campo("Cliente", "cliente", d.cliente)}${campo("Ubicación", "ubicacion", d.ubicacion)}
             <div class="rm-g2">${campo("Sistema", "sistema", d.sistema, "", 'placeholder="14 kWp / 16 kWh"')}<label class="crm-campo"><span>Mes</span><input class="crm-in" type="month" value="${d.mes}" onchange="rmSet('mes',this.value)"></label></div></section>
           <section class="rm-sec"><h4>Datos de la plataforma</h4>
-            <div class="rm-g2 rm-fuentes"><label class="crm-btn rm-subir">⤒ Excel de Deye Cloud<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
+            ${DY.vinc[RM.sel] ? `<button type="button" class="crm-btn pri rm-act" id="rmActBtn" onclick="rmActualizar()"${RM.trayendo ? " disabled" : ""}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="${RM.trayendo ? "gira" : ""}"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>${RM.trayendo ? "Trayendo los datos…" : "Actualizar datos de planta"}</button>
+            <p class="rm-nota">Trae de ${PF_NOM[DY.vinc[RM.sel]]} la producción, el consumo y la red de cada día de ${crmE(FEGReporte.mesTxt(d.mes).toLowerCase())}. Las alertas y el estado que escribiste no se tocan.</p>
+            <details class="rm-otra"><summary>¿La plataforma no tiene los datos? Súbelos a mano</summary><div class="rm-g2 rm-fuentes" style="margin-top:8px">` : `<div class="rm-g2 rm-fuentes">`}<label class="crm-btn rm-subir">⤒ Excel de Deye Cloud<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
               <label class="crm-btn rm-subir">▥ Captura de gráfica Lux<input type="file" accept="image/*" hidden onchange="rmGrafArchivo(this)"></label></div>
-            <p class="rm-nota">También puedes copiar la captura y pegarla aquí con <b>Ctrl+V</b>.</p>
+            <p class="rm-nota">La captura también se puede pegar aquí con <b>Ctrl+V</b>.</p>${DY.vinc[RM.sel] ? `</details>` : ""}
             ${d.incompleto ? `<div class="rm-aviso sd" style="margin:0 0 8px"><b>Faltan datos de ${d.incompleto.faltan.length} día${d.incompleto.faltan.length === 1 ? "" : "s"}</b> en la plataforma (${crmE(rmDiasTxt(d.incompleto.faltan))}). ${d.incompleto.ignorar ? "Aun así, el cliente verá el reporte completo." : "El cliente verá el aviso <b>«Reporte no disponible»</b> en lugar de los números."}
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox"${d.incompleto.ignorar ? " checked" : ""} onchange="RM.d.incompleto.ignorar=this.checked;RM.guardado=false;rmPintar()"> Publicar el reporte de todos modos (ya completé los datos)</label></div>` : ""}
-            ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Este reporte lo trajo ${crmE((d.fuente || "Deye Cloud").replace(/ \(.*$/, ""))} solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
+            ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Estos datos los trajo ${crmE((d.fuente || "Deye Cloud").replace(/ \(.*$/, ""))} solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
             <p class="rm-nota" id="rmLeido">${d.dias && d.dias.length ? `Gráfica con ${d.dias.filter(x => x.prod != null || x.cons != null).length} días${d.fuente ? " · " + crmE(d.fuente) : ""}.` : "La gráfica se arma con el Excel. Los totales se llenan solos y los puedes corregir."}</p>
             <div class="rm-g2">${campo("Consumo general (kWh)", "tot.cons", t.cons, "number")}${campo("Producción mensual (kWh)", "tot.prod", t.prod, "number")}
               ${campo("Consumo de EDES (kWh)", "tot.imp", t.imp, "number")}${campo("Exportado a EDES (kWh)", "tot.exp", t.exp, "number")}
@@ -7258,6 +7304,29 @@
       } catch (e) { showToast(String(e.message || e), "error"); }
     }
 
+
+    // Trae los datos del mes de la planta del cliente (Deye o Lux) y los pone en el reporte que se está editando
+    async function rmActualizar(solo) {
+      const id = RM.sel, d = RM.d, pf = DY.vinc[id]; if (!id || !d || !pf || RM.trayendo) return;
+      RM.trayendo = true; rmPintar();
+      try {
+        const r = await dyLlamar("importar", { mes: d.mes, crm_ids: [id], sobrescribir: true });
+        const x = (r.res || [])[0] || {};
+        if (x.estado === "error") throw new Error(x.error || "No se pudo leer la planta");
+        if (x.estado === "sin_datos") { showToast(`${PF_NOM[pf]} no tiene datos de ${FEGReporte.mesTxt(d.mes).toLowerCase()} para esta planta`, "info"); return; }
+        await rmTraer();
+        const n = rmDe(id, d.mes);
+        if (RM.sel === id && RM.d === d && n) {
+          Object.assign(d, { dias: n.data.dias, tot: n.data.tot, fuente: n.data.fuente, auto: true, revisado: false, importado: n.data.importado });
+          if (n.data.incompleto) d.incompleto = Object.assign({}, n.data.incompleto, { ignorar: false }); else delete d.incompleto;
+          if (!d.cliente) d.cliente = n.data.cliente; if (!d.ubicacion) d.ubicacion = n.data.ubicacion; if (!d.sistema) d.sistema = n.data.sistema;
+          RM.guardado = false;
+        }
+        const fl = n && n.data.incompleto ? n.data.incompleto.faltan.length : 0;
+        showToast(fl ? `Datos traídos · a ${PF_NOM[pf]} le faltan ${fl} día${fl > 1 ? "s" : ""}` : `Datos de ${PF_NOM[pf]} al día: ${FEGReporte.n1((n && n.data.tot || {}).prod)} kWh producidos`, fl ? "info" : "success");
+      } catch (e) { showToast(`${solo ? "No se pudieron traer los datos" : "No se pudo actualizar"}: ${String(e.message || e).slice(0, 140)}`, "error"); }
+      finally { RM.trayendo = false; if (RM.sel === id) rmPintar(); }
+    }
     // ---- Leer la captura de la gráfica "Energético" de Lux Power ----
     async function rmGrafArchivo(inp) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) rmGrafLeer(f); }
     document.addEventListener("paste", (ev) => {
@@ -14481,7 +14550,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-pdf-conta";
+    const APP_VER = "2026-12-23-plantas";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
