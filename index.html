@@ -251,6 +251,7 @@
     /* Cambio de pantalla o pestaña: entra con un fundido corto */
     @keyframes feg-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     .feg-entra { animation: feg-entra 240ms var(--ease-out) both; }
+    .feg-pdf-quieto, .feg-pdf-quieto * { animation: none !important; transition: none !important; }
     /* Lista de cotizaciones: aparece en cascada */
     .feg-cascada > * { animation: feg-entra 260ms var(--ease-out) both; }
     .feg-cascada > *:nth-child(2) { animation-delay: 30ms; } .feg-cascada > *:nth-child(3) { animation-delay: 60ms; }
@@ -2853,7 +2854,14 @@
     .rm-sec h4 { margin: 0 0 2px; font: 600 13.5px Montserrat, Inter, sans-serif; color: #1f1f1d; }
     .rm-sec .crm-campo { display: flex; flex-direction: column; gap: 4px; } .rm-sec .crm-campo > span { font-size: 11.5px; font-weight: 600; color: #5f5b53; } .rm-sec .crm-in { width: 100%; }
     .rm-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rm-g2 .fijo { padding: 9px 10px; border-radius: 10px; background: var(--fz-arena); font-weight: 700; color: #1f1f1d; }
-    .rm-subir { justify-content: center; cursor: pointer; } .rm-nota { margin: 0; font-size: 12px; color: var(--fz-gris); }
+    .rm-subir { justify-content: center; cursor: pointer; } .rm-fuentes { margin-bottom: 2px; } .rm-fuentes .rm-subir { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; padding-left: 8px; padding-right: 8px; text-align: center; }
+    .rm-graf { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; } .rm-graf .crm-campo span { font-size: 12px; font-weight: 600; } @media (max-width: 560px) { .rm-graf-barras span:nth-child(even) small { display: none; } } .rm-graf-img { display: block; width: 100%; height: auto; margin: 10px 0 8px; border-radius: 8px; border: 1px solid var(--fz-linea); }
+    .rm-graf-barras { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding: 6px 4px 16px; border-radius: 10px; background: #faf8f3; position: relative; }
+    .rm-graf-barras span { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 1px; position: relative; } .rm-graf-barras i { width: 38%; background: #72ad4e; border-radius: 2px 2px 0 0; animation: rmBar 260ms cubic-bezier(.23,1,.32,1) both; transform-origin: bottom; } .rm-graf-barras i.c { background: #fca367; }
+    .rm-graf-barras small { position: absolute; bottom: -14px; font-size: 8.5px; color: #a39e93; } @keyframes rmBar { from { transform: scaleY(.4); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .rm-graf-barras i { animation: none; } }
+    .rm-graf-pie { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: end; margin-top: 14px; } @media (max-width: 560px) { .rm-graf-pie { grid-template-columns: 1fr; } }
+    html[data-tema="oscuro"] .rm-graf-barras { background: #242424; } .rm-nota { margin: 0; font-size: 12px; color: var(--fz-gris); }
     .rm-al { display: grid; grid-template-columns: 86px 1fr 1.2fr 24px; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--fz-linea); }
     .rm-al input:nth-child(2) { grid-column: 1 / -1; order: 5; }
     .rm-botones { display: flex; gap: 8px; flex-wrap: wrap; } .rm-botones .crm-btn { flex: 1; justify-content: center; }
@@ -5719,12 +5727,15 @@
       const caja = document.createElement("div");
       caja.setAttribute("aria-hidden", "true");
       caja.style.cssText = "position:fixed;left:-30000px;top:0;pointer-events:none;z-index:-1;contain:layout style";
+      caja.className = "feg-pdf-quieto";
       const c = el.cloneNode(true);
       c.removeAttribute("id");
+      // la copia no debe repetir la animación de entrada (empieza invisible y el PDF salía en blanco)
+      [c, ...c.querySelectorAll(".feg-entra, .feg-cascada")].forEach(n => n.classList.remove("feg-entra", "feg-cascada"));
       // los dibujos (canvas) no se copian solos
       const co = el.querySelectorAll("canvas"), cc = c.querySelectorAll("canvas");
       cc.forEach((k, i) => { try { k.width = co[i].width; k.height = co[i].height; k.getContext("2d").drawImage(co[i], 0, 0); } catch (e) { } });
-      const r = el.getBoundingClientRect(), w0 = el.offsetWidth || r.width;
+      const r = el.getBoundingClientRect(), w0 = el.offsetWidth || r.width || (op.modo === "hoja" ? 1100 : 800);
       c.style.transform = "none"; c.style.boxShadow = "none"; c.style.margin = "0";
       c.style.width = (op.anchoVentana && op.modo === "hoja" ? Math.max(w0, Math.min(op.anchoVentana, 1100)) : w0) + "px";
       if (op.modo !== "hoja" && el.offsetHeight) c.style.height = el.offsetHeight + "px";
@@ -5796,7 +5807,7 @@
           const el = els[i];
           if (usarHTI) {
             try { canvas = await dibujarHTI(el, op, escala, fontCSS); } catch (e) { console.warn("html-to-image", e); canvas = null; }
-            if (canvas && canvas.width > 10) { agregar(canvas); continue; }
+            if (canvas && canvas.width > 10 && canvas.height > 10) { agregar(canvas); continue; }
           }
           const ancestros = new Set(); for (let e = el; e; e = e.parentElement) ancestros.add(e);
           el.setAttribute("data-pdf-obj", "1");
@@ -5807,6 +5818,8 @@
               ignoreElements: (n) => n.nodeType === 1 && n.id && PDF_IGNORAR.includes(n.id) && !ancestros.has(n),
               onclone: (d) => {
                 d.documentElement.removeAttribute("data-tema");   // el PDF siempre sale en colores claros
+                d.querySelectorAll(".feg-entra, .feg-cascada").forEach(n => n.classList.remove("feg-entra", "feg-cascada"));
+                d.body.classList.add("feg-pdf-quieto");
                 d.body.classList.remove("feg-navidad");
                 const c = d.querySelector("[data-pdf-obj]");
                 if (c) { c.style.transform = "none"; c.style.boxShadow = "none"; if (op.preparar) op.preparar(c, d); }
@@ -5816,6 +5829,7 @@
           agregar(canvas);
         }
         function agregar(canvas) {
+          if (!canvas || !(canvas.width > 10) || !(canvas.height > 10)) throw new Error("La hoja salió vacía");
           const pxW = canvas.width / escala, pxH = canvas.height / escala;
           let pw, ph, x = 0, y = 0, w, h;
           if (op.modo === "hoja") {
@@ -7189,7 +7203,9 @@
           <section class="rm-sec"><h4>Cliente</h4>${campo("Cliente", "cliente", d.cliente)}${campo("Ubicación", "ubicacion", d.ubicacion)}
             <div class="rm-g2">${campo("Sistema", "sistema", d.sistema, "", 'placeholder="14 kWp / 16 kWh"')}<label class="crm-campo"><span>Mes</span><input class="crm-in" type="month" value="${d.mes}" onchange="rmSet('mes',this.value)"></label></div></section>
           <section class="rm-sec"><h4>Datos de la plataforma</h4>
-            <label class="crm-btn rm-subir">⤒ Subir Excel de Deye Cloud o Lux Power<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
+            <div class="rm-g2 rm-fuentes"><label class="crm-btn rm-subir">⤒ Excel de Deye Cloud<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
+              <label class="crm-btn rm-subir">▥ Captura de gráfica Lux<input type="file" accept="image/*" hidden onchange="rmGrafArchivo(this)"></label></div>
+            <p class="rm-nota">También puedes copiar la captura y pegarla aquí con <b>Ctrl+V</b>.</p>
             ${d.incompleto ? `<div class="rm-aviso sd" style="margin:0 0 8px"><b>Faltan datos de ${d.incompleto.faltan.length} día${d.incompleto.faltan.length === 1 ? "" : "s"}</b> en la plataforma (${crmE(rmDiasTxt(d.incompleto.faltan))}). ${d.incompleto.ignorar ? "Aun así, el cliente verá el reporte completo." : "El cliente verá el aviso <b>«Reporte no disponible»</b> en lugar de los números."}
               <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox"${d.incompleto.ignorar ? " checked" : ""} onchange="RM.d.incompleto.ignorar=this.checked;RM.guardado=false;rmPintar()"> Publicar el reporte de todos modos (ya completé los datos)</label></div>` : ""}
             ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Este reporte lo trajo ${crmE((d.fuente || "Deye Cloud").replace(/ \(.*$/, ""))} solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
@@ -7240,6 +7256,50 @@
         RM.guardado = false; rmPintar();
         showToast(`Excel leído: ${r.dias.length} días · producción ${FEGReporte.n1(r.tot.prod)} kWh`, "success");
       } catch (e) { showToast(String(e.message || e), "error"); }
+    }
+
+    // ---- Leer la captura de la gráfica "Energético" de Lux Power ----
+    async function rmGrafArchivo(inp) { const f = inp.files && inp.files[0]; inp.value = ""; if (f) rmGrafLeer(f); }
+    document.addEventListener("paste", (ev) => {
+      if (!RM.sel || !RM.d || document.getElementById("rmView")?.style.display === "none") return;
+      const it = [...((ev.clipboardData || {}).items || [])].find(x => x.type.startsWith("image/"));
+      if (it) { ev.preventDefault(); rmGrafLeer(it.getAsFile()); }
+    });
+    async function rmGrafLeer(f) {
+      try {
+        const url = URL.createObjectURL(f), im = new Image(); im.src = url; await im.decode();
+        const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const [y, m] = String(RM.d.mes).split("-").map(Number), nd = new Date(y, m, 0).getDate();
+        const L = FEGReporte.leerGrafica(x.getImageData(0, 0, c.width, c.height), nd);
+        if (L.barras < 3) throw new Error("Casi no encontré barras en la imagen. Usa la captura de la gráfica «Energético» por mes.");
+        // cuánto vale cada línea del fondo: si ya escribiste el total del mes, se elige el que más se acerca; si no, 5
+        const tp = +(RM.d.tot || {}).prod || 0, sp = L.dias.reduce((a, z) => a + (z.prod || 0), 0);
+        let paso = 5; if (tp > 0 && sp > 0) paso = [1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200].reduce((b, k) => Math.abs(sp * k - tp) < Math.abs(sp * b - tp) ? k : b, 5);
+        RM.graf = { L, paso, url }; rmGrafModal();
+      } catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    function rmGrafModal() {
+      const G = RM.graf, D = FEGReporte.graficaKwh(G.L, G.paso), s = (k) => FEGReporte.n1(D.reduce((a, z) => a + (z[k] || 0), 0));
+      const mx = Math.max(1, ...D.map(z => Math.max(z.prod || 0, z.cons || 0))), fl = FEGReporte.diasFaltan(D, RM.d.mes);
+      let box = document.getElementById("rmGraf");
+      if (!box) { box = document.createElement("div"); box.id = "rmGraf"; box.className = "crm-nuevo"; box.onclick = (ev) => { if (ev.target === box) rmGrafCerrar(); }; document.body.appendChild(box); }
+      box.innerHTML = `<div class="caja rm-graf" role="dialog" aria-modal="true"><h4 style="margin:0 0 4px">Datos leídos de la gráfica</h4>
+        <p class="rm-nota">Compara las barras con tu captura. Los totales del mes los sigues poniendo tú.</p>
+        <img src="${G.url}" alt="Captura de la gráfica" class="rm-graf-img">
+        <div class="rm-graf-barras">${D.map(z => `<span title="Día ${z.d}: producción ${z.prod ?? "—"} · consumo ${z.cons ?? "—"} kWh"><i style="height:${(z.prod || 0) / mx * 100}%"></i><i class="c" style="height:${(z.cons || 0) / mx * 100}%"></i><small>${z.d}</small></span>`).join("")}</div>
+        <div class="rm-graf-pie"><label class="crm-campo"><span>Cada línea gris del fondo vale (kWh)</span><input class="crm-in" type="number" step="any" min="0" value="${G.paso}" onchange="RM.graf.paso=+this.value||5;rmGrafModal()"></label>
+          <p class="rm-nota">Mira los números del lado izquierdo de la gráfica (0, 5, 10…): la diferencia entre uno y otro.<br>Suma de las barras: producción <b>${s("prod")} kWh</b> · consumo <b>${s("cons")} kWh</b>${fl.length ? ` · <b style="color:#b45309">faltan ${fl.length} día${fl.length > 1 ? "s" : ""}</b>` : ""}.</p></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="crm-btn" onclick="rmGrafCerrar()">Cancelar</button><button type="button" class="crm-btn pri" onclick="rmGrafUsar()">Usar estos datos</button></div></div>`;
+    }
+    function rmGrafCerrar() { document.getElementById("rmGraf")?.remove(); if (RM.graf) URL.revokeObjectURL(RM.graf.url); RM.graf = null; }
+    function rmGrafUsar() {
+      const D = FEGReporte.graficaKwh(RM.graf.L, RM.graf.paso), t = RM.d.tot || (RM.d.tot = {}), s = (k) => Math.round(D.reduce((a, z) => a + (z[k] || 0), 0) * 10) / 10;
+      RM.d.dias = D; RM.d.fuente = "Lux Power (gráfica)";
+      if (!(+t.prod)) t.prod = s("prod"); if (!(+t.cons)) t.cons = s("cons");
+      const fl = FEGReporte.diasFaltan(D, RM.d.mes); if (fl.length) RM.d.incompleto = { faltan: fl, ignorar: false }; else delete RM.d.incompleto;
+      rmGrafCerrar(); RM.guardado = false; rmPintar();
+      showToast(fl.length ? `Gráfica cargada · faltan ${fl.length} días` : "Gráfica cargada. Revisa los totales del mes", fl.length ? "info" : "success");
     }
     async function rmGuardar() {
       const d = RM.d; if (!/^\d{4}-\d{2}$/.test(d.mes || "")) { showToast("Elige el mes del reporte", "error"); return; }
@@ -14421,7 +14481,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-faltan-datos";
+    const APP_VER = "2026-12-23-pdf-conta";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;

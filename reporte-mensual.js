@@ -46,6 +46,61 @@
   const CHECK = { normal: '<path d="M7 12.5l3.2 3.2L17 9"/>', obs: '<path d="M12 7v6M12 16.5v.5"/>', falla: '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>' };
 
 
+
+  // Lee una captura de la gráfica "Energético" de Lux Power (barras por día) y devuelve los kWh de cada día.
+  // img: ImageData. nd: días del mes. Devuelve las barras en "líneas del fondo" (cada línea = paso kWh).
+  function leerGrafica(img, nd) {
+    const W = img.width, H = img.height, px = img.data;
+    const SER = { prod: [114, 173, 78], cons: [252, 163, 103], exp: [243, 103, 105], imp: [152, 106, 40] };
+    const es = (i, c) => { const dr = px[i] - c[0], dg = px[i + 1] - c[1], db = px[i + 2] - c[2]; return dr * dr + dg * dg + db * db < 2200; };
+    // 1) por columna, el tramo vertical más largo de cada color
+    const cols = {}; const fondos = [];
+    for (const k in SER) {
+      cols[k] = [];
+      for (let x = 0; x < W; x++) {
+        let mejor = null, ini = -1;
+        for (let y = 0; y <= H; y++) {
+          const si = y < H && es((y * W + x) * 4, SER[k]);
+          if (si && ini < 0) ini = y;
+          if (!si && ini >= 0) { if (!mejor || y - ini > mejor[1] - mejor[0]) mejor = [ini, y - 1]; ini = -1; }
+        }
+        if (mejor && mejor[1] - mejor[0] >= 1) { cols[k].push({ x, top: mejor[0], bot: mejor[1] }); fondos.push(mejor[1]); }
+      }
+    }
+    if (!fondos.length) throw new Error("No encontré las barras de la gráfica. Usa la captura de la gráfica «Energético» de Lux Power.");
+    // 2) la línea de abajo (donde terminan las barras)
+    const cuenta = {}; fondos.forEach(b => cuenta[b] = (cuenta[b] || 0) + 1);
+    const base = +Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0][0];
+    // 3) las líneas grises del fondo: dan la escala y el ancho de la gráfica
+    const gris = (i) => { const r = px[i], g = px[i + 1], b = px[i + 2]; return r > 205 && r < 245 && Math.abs(r - g) < 8 && Math.abs(r - b) < 8; };
+    const filas = [];
+    for (let y = 0; y < base - 2; y++) { let n = 0, a = -1, z = -1; for (let x = 0; x < W; x++) if (gris((y * W + x) * 4)) { n++; if (a < 0) a = x; z = x; } if (n > W * .4) filas.push({ y, a, z }); }
+    const lineas = []; filas.forEach(f => { const u = lineas[lineas.length - 1]; if (u && f.y - u.y2 <= 1) { u.y2 = f.y; } else lineas.push({ y1: f.y, y2: f.y, a: f.a, z: f.z }); });
+    // solo las líneas de la gráfica: las que empiezan y terminan en el mismo sitio que la mayoría
+    if (lineas.length > 2) { const k = {}; lineas.forEach(l => { const c = Math.round(l.a / 4) + ":" + Math.round(l.z / 4); k[c] = (k[c] || 0) + 1; }); const top = Object.entries(k).sort((x, y) => y[1] - x[1])[0][0]; for (let i = lineas.length - 1; i >= 0; i--) if (Math.round(lineas[i].a / 4) + ":" + Math.round(lineas[i].z / 4) !== top) lineas.splice(i, 1); }
+    const ys = lineas.map(l => (l.y1 + l.y2) / 2);
+    const dif = []; for (let i = 1; i < ys.length; i++) dif.push(ys[i] - ys[i - 1]); dif.sort((a, b) => a - b);
+    let esp = dif.length ? dif[dif.length >> 1] : 0;
+    if (ys.length) { const n = Math.round((base + 1 - ys[0]) / (esp || 1)); if (n > 0) esp = (base + 1 - ys[0]) / n; }
+    if (!esp) throw new Error("No encontré las líneas del fondo de la gráfica. Toma la captura completa, con los números del lado izquierdo.");
+    let izq = lineas.length ? Math.min(...lineas.map(l => l.a)) : 0, der = lineas.length ? Math.max(...lineas.map(l => l.z)) : W - 1;
+    // 4) barras: columnas seguidas que llegan a la línea de abajo
+    const dias = Array.from({ length: nd }, (_, i) => ({ d: i + 1, prod: null, cons: null, imp: null, exp: null }));
+    const ancho = (der - izq + 1) / nd; let barras = 0;
+    for (const k in SER) {
+      const C = cols[k].filter(c => Math.abs(c.bot - base) <= 2); const grupos = [];
+      C.forEach(c => { const g = grupos[grupos.length - 1]; if (g && c.x - g[g.length - 1].x <= 1) g.push(c); else grupos.push([c]); });
+      grupos.forEach(g => {
+        const tops = g.map(c => c.top).sort((a, b) => a - b), top = tops[tops.length >> 1];
+        const cx = (g[0].x + g[g.length - 1].x) / 2, dia = Math.floor((cx - izq) / ancho);
+        if (dia < 0 || dia >= nd) return;
+        dias[dia][k] = Math.round((base + 1 - top) / esp * 1000) / 1000; barras++;   // en líneas del fondo
+      });
+    }
+    return { dias, barras, lineas: ys.length };
+  }
+  // Pasa las barras (medidas en líneas del fondo) a kWh
+  function graficaKwh(L, paso) { return L.dias.map(x => { const o = { d: x.d }; ["prod", "cons", "imp", "exp"].forEach(k => o[k] = x[k] == null ? null : Math.round(x[k] * paso * 10) / 10); return o; }); }
   // Días del mes sin registro en la plataforma (ni producción ni consumo)
   function diasFaltan(dias, mes) {
     const [y, m] = String(mes || "").split("-").map(Number); if (!m) return [];
@@ -145,5 +200,5 @@ ${sinDatos(r) ? `<div class="rmh-card rmh-sd"><span class="rmh-sdi"><svg viewBox
     out.columnas = Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, i >= 0 ? A[hi][i] : null]));
     return out;
   }
-  window.FEGReporte = { hoja, diasFaltan, sinDatos, SD_TIT, sdTexto, SD_SUB, estilos, leerExcel, mesTxt, mesCorto, rd, n1, LOGO, LOGO_B, curva, MESES, MES3 };
+  window.FEGReporte = { hoja, leerGrafica, graficaKwh, diasFaltan, sinDatos, SD_TIT, sdTexto, SD_SUB, estilos, leerExcel, mesTxt, mesCorto, rd, n1, LOGO, LOGO_B, curva, MESES, MES3 };
 })();
