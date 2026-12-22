@@ -2923,6 +2923,36 @@
     .crm-etapas { scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
     .crm-etapas .crm-et { scroll-snap-align: start; }
   </style>
+<style id="neuSis">
+    /* Pestañas CRM · CPQ · Construcción · CPE · RMM con estilo neumorphism (relieve suave; la activa queda hundida) */
+    #fegSistemas:not(.en-portal) .ind { display: none !important; }
+    #fegSistemas:not(.en-portal) .caja { gap: 8px; padding: 8px; border-radius: 18px; background: #efece6; box-shadow: inset 2px 2px 5px rgb(170 160 140 / .28), inset -2px -2px 5px rgb(255 255 255 / .9); }
+    #fegSistemas:not(.en-portal) button { border-radius: 12px; background: #efece6; color: #7a7468; box-shadow: 4px 4px 10px rgb(170 160 140 / .38), -4px -4px 10px rgb(255 255 255 / .95);
+      transition: box-shadow 200ms cubic-bezier(.23,1,.32,1), color 160ms ease-out, transform 140ms cubic-bezier(.23,1,.32,1); }
+    #fegSistemas:not(.en-portal) button.on { color: #c47a00; box-shadow: inset 3px 3px 7px rgb(170 160 140 / .42), inset -3px -3px 7px rgb(255 255 255 / .95); }
+    #fegSistemas:not(.en-portal) button:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { #fegSistemas:not(.en-portal) button:not(.on):hover { color: #2b2b2b; box-shadow: 6px 6px 14px rgb(170 160 140 / .42), -5px -5px 12px #fff; } }
+    #fegSistemas:not(.en-portal) button.sis-martillo { color: #7a7468; } #fegSistemas:not(.en-portal) button.sis-martillo.on { color: #c47a00; }
+    html[data-tema="oscuro"] #fegSistemas:not(.en-portal) .caja { background: #202020; box-shadow: inset 2px 2px 6px rgb(0 0 0 / .55), inset -2px -2px 6px rgb(255 255 255 / .04); }
+    html[data-tema="oscuro"] #fegSistemas:not(.en-portal) button { background: #202020; color: #9d988e; box-shadow: 4px 4px 10px rgb(0 0 0 / .6), -3px -3px 8px rgb(255 255 255 / .05); }
+    html[data-tema="oscuro"] #fegSistemas:not(.en-portal) button.on, html[data-tema="oscuro"] #fegSistemas:not(.en-portal) button.sis-martillo.on { color: #ffab00; box-shadow: inset 3px 3px 7px rgb(0 0 0 / .65), inset -3px -3px 7px rgb(255 255 255 / .05); }
+    @media (hover: hover) and (pointer: fine) { html[data-tema="oscuro"] #fegSistemas:not(.en-portal) button:not(.on):hover { color: #f2f2f0; } }
+    /* En la barra oscura de arriba: relieve sobre el carbón */
+    body.sis-cab #fegSistemas:not(.en-portal) .caja { height: auto; align-self: center; padding: 6px; gap: 6px; border-radius: 16px; background: #1f1f1f; box-shadow: inset 2px 2px 5px rgb(0 0 0 / .6), inset -2px -2px 5px rgb(255 255 255 / .04); }
+    body.sis-cab #fegSistemas:not(.en-portal) button { height: 36px; padding: 0 14px; border-radius: 11px; background: #1f1f1f; color: #a8a49b; box-shadow: 3px 3px 7px rgb(0 0 0 / .65), -2px -2px 6px rgb(255 255 255 / .06); }
+    body.sis-cab #fegSistemas:not(.en-portal) button.on, body.sis-cab #fegSistemas:not(.en-portal) button.sis-martillo.on { color: #ffab00; box-shadow: inset 3px 3px 6px rgb(0 0 0 / .7), inset -2px -2px 5px rgb(255 255 255 / .06); }
+    body.sis-cab #fegSistemas:not(.en-portal) button.sis-martillo { color: #a8a49b; }
+    body.sis-cab #fegSistemas:not(.en-portal) button:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { body.sis-cab #fegSistemas:not(.en-portal) button:not(.on):hover { color: #f2efe8; box-shadow: 4px 4px 9px rgb(0 0 0 / .7), -3px -3px 7px rgb(255 255 255 / .08); } }
+    html[data-tema="oscuro"] body.sis-cab #fegSistemas:not(.en-portal) .caja, html[data-tema="oscuro"] body.sis-cab #fegSistemas:not(.en-portal) button { background: #1f1f1f; }
+    /* Pestañas de arriba solo con texto, sin íconos */
+    #fegSistemas.feg-sis:not(.en-portal) button svg { display: none !important; }
+    #fegSistemas:not(.en-portal) button.sis-martillo .sis-txt { display: inline; }
+    @media (max-width: 640px) { #fegSistemas.feg-sis:not(.en-portal) { margin-left: 8px; margin-right: 8px; } #fegSistemas:not(.en-portal) .caja { gap: 5px; padding: 5px; box-sizing: border-box; max-width: 100%; }
+      #fegSistemas.feg-sis:not(.en-portal) button { flex: 1 1 0; min-width: 0; padding: 9px 3px; font-size: 11px; letter-spacing: .01em; }
+      #fegSistemas.feg-sis:not(.en-portal) button.sis-martillo { flex: 1.6 1 0; } }
+    @media (prefers-reduced-motion: reduce) { #fegSistemas:not(.en-portal) button { transition: none; } #fegSistemas:not(.en-portal) button:active { transform: none; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="fegSplash" aria-hidden="true">
@@ -3643,7 +3673,7 @@
         <button type="button" role="tab" data-s="cpq" class="on" onclick="sisIr('cpq')"><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"/></svg>CPQ</button>
         <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span class="sis-txt">Construcción</span></button>
         <button type="button" role="tab" data-s="conta" onclick="sisIr('conta')" title="CPE · Contabilidad" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>CPE</button>
-        <button type="button" role="tab" data-s="rmm" onclick="sisIr('rmm')" title="RMM · Reportes mensuales" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span>RMM</span></button>
+        <button type="button" role="tab" data-s="rmm" onclick="sisIr('rmm')" title="RMM · Reportes mensuales" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>RMM</button>
       </div>
     </div>
 
@@ -14593,7 +14623,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-crm-opciones";
+    const APP_VER = "2026-12-23-neumorph2";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
