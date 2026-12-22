@@ -2863,6 +2863,11 @@
     @media (max-width: 520px) { .rm-g2 { grid-template-columns: 1fr; } }
     html[data-tema="oscuro"] .rm-fila, html[data-tema="oscuro"] .rm-sec { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .rm-fila b, html[data-tema="oscuro"] .rm-sec h4, html[data-tema="oscuro"] .rm-tit h2, html[data-tema="oscuro"] .rm-cuenta b { color: #f1f1ee; }
     html[data-tema="oscuro"] .rm-prev { background: #151515; } html[data-tema="oscuro"] .rm-g2 .fijo { background: #262626; color: #f1f1ee; } html[data-tema="oscuro"] .rm-est { background: #2a2a2a; color: #a8a49b; }
+    .rm-ren { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; margin-left: 4px; border-radius: 7px; color: #a39e93; opacity: 0; transition: opacity 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out; }
+    .rm-ren:focus-visible { opacity: 1; outline: 2px solid #ffab00; } .rm-ren:active { transform: scale(.92); }
+    @media (hover: hover) and (pointer: fine) { .rm-fila:hover .rm-ren { opacity: 1; } .rm-ren:hover { background: #f2efe8; color: #c2410c; } }
+    @media (hover: none) { .rm-ren { opacity: .8; } }
+    .rm-fila .tx b { display: flex; align-items: center; min-width: 0; }
     /* Conexión con Deye Cloud */
     .rm-deye { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--fz-linea); background: #fff; margin-bottom: 12px; }
     .rm-deye .lg { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #e8f1fb; color: #1d5fa8; font: 800 11px Montserrat, sans-serif; letter-spacing: .02em; flex: none; }
@@ -7116,7 +7121,7 @@
     function rmPintar() {
       const box = document.getElementById("rmCuerpo"); if (!box) return;
       if (RM.sel) { box.innerHTML = rmEditorHtml(); rmVista(); return; }
-      const L = rmClientes(), q = crmNorm(RM.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q));
+      const L = rmClientes(), q = crmNorm(RM.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + rmNombre(o) + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q));
       const listos = L.filter(o => { const r = rmDe(o.id, RM.mes); return r && !(r.data && r.data.auto && !r.data.revisado); }).length;
       box.innerHTML = `${RM.err ? `<div class="rm-aviso">No se pudo leer la tabla de reportes (${crmE(RM.err.slice(0, 120))}). Revisa que se haya corrido el código SQL de reportes en Supabase.</div>` : ""}
         ${dyBarra()}
@@ -7125,9 +7130,40 @@
           <div class="rm-cuenta"><b>${listos}</b> de ${L.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
         <div class="rm-lista">${vis.map((o, i) => { const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
           const borr = r && r.data && r.data.auto && !r.data.revisado;
-          return `<button type="button" class="rm-fila${borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(o.nombre))}</span>
-            <span class="tx"><b>${crmE(o.nombre)}</b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
+          return `<button type="button" class="rm-fila${borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(rmNombre(o)))}</span>
+            <span class="tx"><b>${crmE(rmNombre(o))}<span class="rm-ren" role="button" tabindex="0" title="Cambiar el nombre" aria-label="Cambiar el nombre" onclick="event.stopPropagation();rmRenombrar('${crmE(o.id)}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();rmRenombrar('${crmE(o.id)}')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
             <span class="rm-est">${borr ? "Por revisar" : r ? "✓ Listo" : DY.vinc[o.id] ? PF_LG[DY.vinc[o.id]].charAt(0) + PF_LG[DY.vinc[o.id]].slice(1).toLowerCase() : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+    }
+    // Nombre con el que sale el cliente en sus reportes (el del último reporte; si no tiene, el del CRM)
+    function rmNombre(o) { const r = (RM.lista || []).find(x => x.crm_id === o.id && x.data && x.data.cliente); return (r && r.data.cliente) || o.nombre; }
+    function rmRenombrar(id) {
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const actual = rmNombre(o), n = (RM.lista || []).filter(x => x.crm_id === id).length;
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "rmRen"; d.onclick = (ev) => { if (ev.target === d) d.remove(); };
+      d.innerHTML = `<div class="caja" role="dialog" aria-modal="true"><h4 style="margin:0 0 4px">Cambiar el nombre del cliente</h4>
+        <p class="rm-nota" style="margin-bottom:10px">Es el nombre que ve el cliente en su reporte${n ? ` (se cambia en ${n > 1 ? `sus ${n} reportes` : "su reporte"} y en los que vengan)` : ""}.</p>
+        <input class="crm-in" id="rmRenIn" value="${crmE(actual)}" style="width:100%" maxlength="80">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px;color:#5f5b53"><input type="checkbox" id="rmRenCrm"> Cambiarlo también en el CRM <small style="color:#a39e93">(ahora: ${crmE(o.nombre)})</small></label>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="crm-btn" onclick="document.getElementById('rmRen').remove()">Cancelar</button><button type="button" class="crm-btn pri" id="rmRenBtn" onclick="rmRenombrarGuardar('${crmE(id)}')">Guardar nombre</button></div></div>`;
+      document.body.appendChild(d);
+      const i = document.getElementById("rmRenIn"); i.focus(); i.select(); i.onkeydown = (e) => { if (e.key === "Enter") rmRenombrarGuardar(id); if (e.key === "Escape") d.remove(); };
+    }
+    async function rmRenombrarGuardar(id) {
+      const nuevo = (document.getElementById("rmRenIn").value || "").replace(/\s+/g, " ").trim(), crm = document.getElementById("rmRenCrm").checked;
+      if (!nuevo) { showToast("Escribe el nombre", "error"); return; }
+      const b = document.getElementById("rmRenBtn"); b.disabled = true; b.textContent = "Guardando…";
+      try {
+        const L = (RM.lista || []).filter(x => x.crm_id === id);
+        for (const r of L) {
+          const data = Object.assign({}, r.data, { cliente: nuevo });
+          await cloudFetch("reportes_mensuales?on_conflict=crm_id,mes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json" }, body: JSON.stringify({ crm_id: id, mes: r.mes, data, actualizado: new Date().toISOString() }) });
+          r.data = data;
+        }
+        if (RM.sel === id && RM.d) RM.d.cliente = nuevo;
+        if (crm) { try { crmCambiar(id, (o) => { o.nombre = nuevo; }, { txt: `Nombre cambiado a «${nuevo}»`, c: "#f28c00" }); } catch (e) { } }
+        document.getElementById("rmRen")?.remove(); rmPintar();
+        showToast(L.length ? `Nombre cambiado en ${L.length} reporte${L.length > 1 ? "s" : ""}` : "Nombre guardado", "success");
+      } catch (e) { b.disabled = false; b.textContent = "Guardar nombre"; showToast("No se pudo cambiar: " + String(e.message || e).slice(0, 120), "error"); }
     }
     function rmEditar(id) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -14380,7 +14416,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-deye-lux";
+    const APP_VER = "2026-12-23-lux-nombres";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
