@@ -45,6 +45,17 @@
     falla: ["#d4380d", "#fff1ec", "REQUIERE ATENCION", "El proyecto presenta una falla. Nuestro equipo técnico se pondrá en contacto para resolverla."] };
   const CHECK = { normal: '<path d="M7 12.5l3.2 3.2L17 9"/>', obs: '<path d="M12 7v6M12 16.5v.5"/>', falla: '<path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>' };
 
+
+  // Días del mes sin registro en la plataforma (ni producción ni consumo)
+  function diasFaltan(dias, mes) {
+    const [y, m] = String(mes || "").split("-").map(Number); if (!m) return [];
+    const nd = new Date(y, m, 0).getDate(), D = new Map((dias || []).map(x => [+x.d, x]));
+    const L = []; for (let i = 1; i <= nd; i++) { const x = D.get(i); if (!x || (!(+x.prod) && !(+x.cons))) L.push(i); } return L;
+  }
+  const sinDatos = (r) => !!(r && r.incompleto && !r.incompleto.ignorar);
+  const SD_TIT = "Reporte no disponible";
+  const sdTexto = (r) => { const [y, m] = String(r.mes || "").split("-").map(Number); return `Durante ${m ? MESES[m - 1] + " de " + y : "este mes"} la plataforma de monitoreo no registró los datos de todos los días del mes, por lo que no fue posible realizar un reporte confiable de su sistema.`; };
+  const SD_SUB = "Nuestro equipo técnico ya está revisando la conexión del monitoreo. Su sistema puede estar funcionando con normalidad: la falta de datos se debe a la comunicación con la plataforma. Si tiene alguna pregunta, contáctenos.";
   function hoja(r) {
     r = r || {}; const t = r.tot || {}, es = r.estado || {}, k = EST[es.tipo] ? es.tipo : "normal", [ec, ef, et, ex] = EST[k];
     const al = (r.alertas || []).filter(a => a && (a.cod || a.desc));
@@ -52,6 +63,7 @@
       <div class="rmh-cab"><div class="rmh-cli"><p>Cliente: <b>${e(r.cliente)}</b></p><p>Ubicacion: <b>${e(r.ubicacion)}</b></p></div><img class="rmh-logo" src="${LOGO}" alt="Freedom Energy Group"></div>
       <div class="rmh-sep"></div>
       <div class="rmh-tit"><div class="rmh-sis">${e(r.sistema || "—")}</div><div class="rmh-vl"></div><div><p class="rmh-rep">REPORTE MENSUAL</p><p class="rmh-mes">${e(mesTxt(r.mes))}</p></div></div>
+${sinDatos(r) ? `<div class="rmh-card rmh-sd"><span class="rmh-sdi"><svg viewBox="0 0 24 24" fill="none" stroke="#ee8a2c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5v.5"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><b>${SD_TIT}</b><p>${e(sdTexto(r))}</p><small>${SD_SUB}</small></div>` : `
       <div class="rmh-card rmh-graf"><div class="rmh-ley"><span><i style="background:#f28c00"></i>Producción diaria ( kWh )</span><span><i style="background:#ffd479"></i>Consumo diario ( kWh )</span></div>${grafica(r)}</div>
       <div class="rmh-card rmh-bajo">
         <div class="rmh-kpis">
@@ -66,6 +78,7 @@
           <div class="rmh-est" style="--ec:${ec};--ef:${ef}"><span class="rmh-chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${CHECK[k]}</svg></span><div><b>${e(es.titulo || et)}</b><p>${e(es.texto || ex)}</p></div></div>
         </div>
       </div>
+`}
       <div class="rmh-pie"><div class="rmh-pl"></div><p class="rmh-fg">FREEDOM ENERGY GROUP</p>
         <div class="rmh-con"><span>freedomenergyrd.com</span><span><small>CONTÁCTANOS</small>809-734-1605</span><span><small>WHATSAPP</small>849-570-7411</span></div></div>
     </div>`;
@@ -89,6 +102,7 @@
 .rmh-est{margin-top:16px;display:flex;gap:16px;align-items:center;padding:18px;border-radius:6px;background:var(--ef);border:1px solid color-mix(in srgb,var(--ec) 25%,#fff)}
 .rmh-chk{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ec);display:grid;place-items:center}.rmh-chk svg{width:22px;height:22px}
 .rmh-est b{display:block;font-size:14px;font-weight:700;color:var(--ec);letter-spacing:.02em}.rmh-est p{font-size:9.5px;color:#777;margin-top:6px!important;line-height:1.5}
+.rmh-sd{margin-top:60px;padding:56px 60px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}.rmh-sdi{width:76px;height:76px;border-radius:50%;background:#fff4e8;display:grid;place-items:center}.rmh-sdi svg{width:38px;height:38px}.rmh-sd b{font-size:22px;font-weight:700;color:#3b3b3b}.rmh-sd p{font-size:14px;line-height:1.65;color:#555;max-width:520px}.rmh-sd small{font-size:11.5px;line-height:1.6;color:#8a8a8a;max-width:500px}
 .rmh-pie{margin-top:auto}.rmh-pl{height:2px;background:#ee8a2c;opacity:.55}.rmh-fg{text-align:center;font-size:9px;letter-spacing:.55em;color:#9a9a9a;margin:12px 0 14px!important}
 .rmh-con{display:flex;justify-content:center;gap:46px;align-items:center;font-size:11px;font-weight:600;color:#333}.rmh-con small{display:block;font-size:6.5px;font-weight:500;color:#999;letter-spacing:.06em}`;
   function estilos() { if (document.getElementById("rmhCSS")) return; const s = document.createElement("style"); s.id = "rmhCSS"; s.textContent = CSS; document.head.appendChild(s); }
@@ -131,5 +145,5 @@
     out.columnas = Object.fromEntries(Object.entries(cols).map(([k, i]) => [k, i >= 0 ? A[hi][i] : null]));
     return out;
   }
-  window.FEGReporte = { hoja, estilos, leerExcel, mesTxt, mesCorto, rd, n1, LOGO, LOGO_B, curva, MESES, MES3 };
+  window.FEGReporte = { hoja, diasFaltan, sinDatos, SD_TIT, sdTexto, SD_SUB, estilos, leerExcel, mesTxt, mesCorto, rd, n1, LOGO, LOGO_B, curva, MESES, MES3 };
 })();

@@ -2845,7 +2845,7 @@
     .rm-fila:active { transform: scale(.98); } @media (hover: hover) and (pointer: fine) { .rm-fila:hover { border-color: #d9d3c4; } }
     .rm-fila .crm-av { width: 38px; height: 38px; border-radius: 11px; background: var(--fz-crema); color: var(--fz-naranja-t); display: grid; place-items: center; font: 700 12px Montserrat; }
     .rm-fila .tx { min-width: 0; } .rm-fila b { display: block; font-size: 13.5px; font-weight: 600; color: #1f1f1d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rm-fila small { font-size: 11.5px; color: var(--fz-gris); }
-    .rm-est { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #f2efe8; color: #78746b; white-space: nowrap; } .rm-fila.ok .rm-est { background: #e6f4ea; color: #2a7a45; }
+    .rm-est { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #f2efe8; color: #78746b; white-space: nowrap; } .rm-fila.ok .rm-est { background: #e6f4ea; color: #2a7a45; } .rm-fila.sd .rm-est { background: #fff1e0; color: #b45309; } .rm-aviso.sd { background: #fff7ec; border-color: #f6d2a6; color: #7c4a0e; }
     .rm-ed { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 18px; align-items: start; }
     .rm-form { display: flex; flex-direction: column; gap: 12px; }
     .rm-acc { display: flex; justify-content: space-between; align-items: center; } .rm-gu { font-size: 11.5px; color: #2a7a45; font-weight: 600; } .rm-gu.no { color: #c2410c; }
@@ -7129,12 +7129,14 @@
           <input type="search" class="crm-in rm-buscar" placeholder="Buscar cliente…" value="${crmE(RM.q)}" oninput="RM.q=this.value;rmPintar();const i=document.querySelector('.rm-buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
           <div class="rm-cuenta"><b>${listos}</b> de ${L.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
         <div class="rm-lista">${vis.map((o, i) => { const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
-          const borr = r && r.data && r.data.auto && !r.data.revisado;
-          return `<button type="button" class="rm-fila${borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(rmNombre(o)))}</span>
+          const borr = r && r.data && r.data.auto && !r.data.revisado, sd = r && FEGReporte.sinDatos(r.data);
+          return `<button type="button" class="rm-fila${sd ? " sd" : borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(rmNombre(o)))}</span>
             <span class="tx"><b>${crmE(rmNombre(o))}<span class="rm-ren" role="button" tabindex="0" title="Cambiar el nombre" aria-label="Cambiar el nombre" onclick="event.stopPropagation();rmRenombrar('${crmE(o.id)}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();rmRenombrar('${crmE(o.id)}')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
-            <span class="rm-est">${borr ? "Por revisar" : r ? "✓ Listo" : DY.vinc[o.id] ? PF_LG[DY.vinc[o.id]].charAt(0) + PF_LG[DY.vinc[o.id]].slice(1).toLowerCase() : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+            <span class="rm-est">${sd ? "Faltan datos" : borr ? "Por revisar" : r ? "✓ Listo" : DY.vinc[o.id] ? PF_LG[DY.vinc[o.id]].charAt(0) + PF_LG[DY.vinc[o.id]].slice(1).toLowerCase() : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
     }
     // Nombre con el que sale el cliente en sus reportes (el del último reporte; si no tiene, el del CRM)
+    // "1, 2, 5–9" a partir de la lista de días que faltan
+    function rmDiasTxt(L) { const g = []; (L || []).forEach(x => { const u = g[g.length - 1]; if (u && x === u[1] + 1) u[1] = x; else g.push([x, x]); }); return "días " + g.map(([a, b]) => a === b ? a : `${a}–${b}`).join(", "); }
     function rmNombre(o) { const r = (RM.lista || []).find(x => x.crm_id === o.id && x.data && x.data.cliente); return (r && r.data.cliente) || o.nombre; }
     function rmRenombrar(id) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -7188,7 +7190,9 @@
             <div class="rm-g2">${campo("Sistema", "sistema", d.sistema, "", 'placeholder="14 kWp / 16 kWh"')}<label class="crm-campo"><span>Mes</span><input class="crm-in" type="month" value="${d.mes}" onchange="rmSet('mes',this.value)"></label></div></section>
           <section class="rm-sec"><h4>Datos de la plataforma</h4>
             <label class="crm-btn rm-subir">⤒ Subir Excel de Deye Cloud o Lux Power<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
-            ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Este reporte lo trajo Deye Cloud solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
+            ${d.incompleto ? `<div class="rm-aviso sd" style="margin:0 0 8px"><b>Faltan datos de ${d.incompleto.faltan.length} día${d.incompleto.faltan.length === 1 ? "" : "s"}</b> en la plataforma (${crmE(rmDiasTxt(d.incompleto.faltan))}). ${d.incompleto.ignorar ? "Aun así, el cliente verá el reporte completo." : "El cliente verá el aviso <b>«Reporte no disponible»</b> en lugar de los números."}
+              <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:500"><input type="checkbox"${d.incompleto.ignorar ? " checked" : ""} onchange="RM.d.incompleto.ignorar=this.checked;RM.guardado=false;rmPintar()"> Publicar el reporte de todos modos (ya completé los datos)</label></div>` : ""}
+            ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Este reporte lo trajo ${crmE((d.fuente || "Deye Cloud").replace(/ \(.*$/, ""))} solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
             <p class="rm-nota" id="rmLeido">${d.dias && d.dias.length ? `Gráfica con ${d.dias.filter(x => x.prod != null || x.cons != null).length} días${d.fuente ? " · " + crmE(d.fuente) : ""}.` : "La gráfica se arma con el Excel. Los totales se llenan solos y los puedes corregir."}</p>
             <div class="rm-g2">${campo("Consumo general (kWh)", "tot.cons", t.cons, "number")}${campo("Producción mensual (kWh)", "tot.prod", t.prod, "number")}
               ${campo("Consumo de EDES (kWh)", "tot.imp", t.imp, "number")}${campo("Exportado a EDES (kWh)", "tot.exp", t.exp, "number")}
@@ -7231,6 +7235,7 @@
       try {
         const X = await dcCargarXlsx(), r = FEGReporte.leerExcel(X, await f.arrayBuffer());
         RM.d.dias = r.dias; RM.d.tot = r.tot; RM.d.fuente = r.fuente;
+        { const fl = FEGReporte.diasFaltan(r.dias, r.mes || RM.d.mes); if (fl.length) RM.d.incompleto = { faltan: fl, ignorar: false }; else delete RM.d.incompleto; }
         if (r.mes && r.mes !== RM.d.mes) { showToast(`El Excel es de ${FEGReporte.mesTxt(r.mes).toLowerCase()}: cambié el mes del reporte`, "info"); RM.d.mes = RM.mes = r.mes; const g = rmDe(RM.sel, r.mes); if (g) RM.d.alertas = RM.d.alertas && RM.d.alertas.length ? RM.d.alertas : g.data.alertas || []; }
         RM.guardado = false; rmPintar();
         showToast(`Excel leído: ${r.dias.length} días · producción ${FEGReporte.n1(r.tot.prod)} kWh`, "success");
@@ -7417,7 +7422,7 @@
         const nombre = (x) => { const o = crmTodos().find(c => c.id === x.crm_id); return crmE((o && o.nombre) || x.planta); };
         dyModal(`<h4 style="margin:0 0 6px">${PF_NOM[pf]} · ${crmE(rmMesCorto(RM.mes))}</h4>
           <p class="rm-nota" style="margin-bottom:8px">${n("creado").length + n("actualizado").length} reportes traídos como borrador («Por revisar»). Ábrelos, agrega las alertas y guarda.</p>
-          <div class="dy-res">${r.res.map(x => `<div><span>${nombre(x)}</span><span style="color:${x.estado === "error" ? "#c2410c" : x.estado === "ya_existe" || x.estado === "sin_datos" ? "#78746b" : "#2a7a45"}">${x.estado === "creado" || x.estado === "actualizado" ? `✓ ${FEGReporte.n1(x.prod)} kWh producidos` : x.estado === "ya_existe" ? "Ya tenía reporte (no se tocó)" : x.estado === "sin_datos" ? "No hay datos de ese mes" : "Error: " + crmE(x.error || "")}</span></div>`).join("")}</div>
+          <div class="dy-res">${r.res.map(x => `<div><span>${nombre(x)}</span><span style="color:${x.estado === "error" ? "#c2410c" : x.estado === "incompleto" ? "#b45309" : x.estado === "ya_existe" || x.estado === "sin_datos" ? "#78746b" : "#2a7a45"}">${x.estado === "creado" || x.estado === "actualizado" ? `✓ ${FEGReporte.n1(x.prod)} kWh producidos` : x.estado === "ya_existe" ? "Ya tenía reporte (no se tocó)" : x.estado === "sin_datos" ? "No hay datos de ese mes" : x.estado === "incompleto" ? `Faltan datos de ${x.faltan} día${x.faltan === 1 ? "" : "s"}: el cliente verá «Reporte no disponible»` : "Error: " + crmE(x.error || "")}</span></div>`).join("")}</div>
           ${n("ya_existe").length ? `<p class="rm-nota" style="margin-top:8px">Los que ya tenían reporte no se cambiaron. Si quieres reemplazarlos con lo de ${PF_NOM[pf]}: <a href="#" style="color:#c2410c;font-weight:600" onclick="dyReemplazar('${pf}');return false">reemplazar ${n("ya_existe").length}</a>.</p>` : ""}
           <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="crm-btn pri" onclick="document.getElementById('dyModal').remove()">Listo</button></div>`);
         DY.ya = n("ya_existe").map(x => x.crm_id);
@@ -14416,7 +14421,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-lux-nombres";
+    const APP_VER = "2026-12-23-faltan-datos";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
