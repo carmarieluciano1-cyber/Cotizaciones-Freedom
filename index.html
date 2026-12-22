@@ -2833,6 +2833,36 @@
     .crm-eqconf span { font-size: 11.5px; color: #78746b; } .crm-eqconf b { font-size: 13.5px; font-weight: 600; color: #1f1f1d; } .crm-eqconf b.nada { color: #c2410c; font-weight: 500; }
     @media (max-width: 520px) { .crm-eqconf { grid-template-columns: 1fr; } }
     html[data-tema="oscuro"] .crm-precio, html[data-tema="oscuro"] .crm-eqconf div { background: #232323; } html[data-tema="oscuro"] .crm-precio b, html[data-tema="oscuro"] .crm-eqconf b, html[data-tema="oscuro"] .crm-eq-grande .crm-dato b { color: #f1f1ee; }
+    /* Reportes mensuales */
+    .rm-tit { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; } .rm-tit .ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: var(--fz-crema); color: var(--fz-naranja-t); }
+    .rm-tit h2 { margin: 0; font: 700 22px Montserrat, Inter, sans-serif; color: #1f1f1d; } .rm-tit small { font-size: 12.5px; color: var(--fz-gris); }
+    .rm-aviso { padding: 10px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #f3d9a4; color: #8a5a00; font-size: 12.5px; margin-bottom: 12px; }
+    .rm-barra { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
+    .rm-mes { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: #5f5b53; } .rm-buscar { flex: 1; min-width: 200px; }
+    .rm-cuenta { font-size: 12.5px; color: var(--fz-gris); padding-bottom: 9px; } .rm-cuenta b { color: #1f1f1d; }
+    .rm-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
+    .rm-fila { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--fz-linea); background: #fff; cursor: pointer; transition: border-color 160ms ease-out, transform 160ms cubic-bezier(.23,1,.32,1); animation: crmIn 240ms cubic-bezier(.23,1,.32,1) both; animation-delay: calc(var(--i) * 20ms); }
+    .rm-fila:active { transform: scale(.98); } @media (hover: hover) and (pointer: fine) { .rm-fila:hover { border-color: #d9d3c4; } }
+    .rm-fila .crm-av { width: 38px; height: 38px; border-radius: 11px; background: var(--fz-crema); color: var(--fz-naranja-t); display: grid; place-items: center; font: 700 12px Montserrat; }
+    .rm-fila .tx { min-width: 0; } .rm-fila b { display: block; font-size: 13.5px; font-weight: 600; color: #1f1f1d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rm-fila small { font-size: 11.5px; color: var(--fz-gris); }
+    .rm-est { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #f2efe8; color: #78746b; white-space: nowrap; } .rm-fila.ok .rm-est { background: #e6f4ea; color: #2a7a45; }
+    .rm-ed { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; gap: 18px; align-items: start; }
+    .rm-form { display: flex; flex-direction: column; gap: 12px; }
+    .rm-acc { display: flex; justify-content: space-between; align-items: center; } .rm-gu { font-size: 11.5px; color: #2a7a45; font-weight: 600; } .rm-gu.no { color: #c2410c; }
+    .rm-sec { background: #fff; border: 1px solid var(--fz-linea); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .rm-sec h4 { margin: 0 0 2px; font: 600 13.5px Montserrat, Inter, sans-serif; color: #1f1f1d; }
+    .rm-sec .crm-campo { display: flex; flex-direction: column; gap: 4px; } .rm-sec .crm-campo > span { font-size: 11.5px; font-weight: 600; color: #5f5b53; } .rm-sec .crm-in { width: 100%; }
+    .rm-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rm-g2 .fijo { padding: 9px 10px; border-radius: 10px; background: var(--fz-arena); font-weight: 700; color: #1f1f1d; }
+    .rm-subir { justify-content: center; cursor: pointer; } .rm-nota { margin: 0; font-size: 12px; color: var(--fz-gris); }
+    .rm-al { display: grid; grid-template-columns: 86px 1fr 1.2fr 24px; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--fz-linea); }
+    .rm-al input:nth-child(2) { grid-column: 1 / -1; order: 5; }
+    .rm-botones { display: flex; gap: 8px; flex-wrap: wrap; } .rm-botones .crm-btn { flex: 1; justify-content: center; }
+    .rm-prev { position: sticky; top: 84px; background: #ebe8e1; border-radius: 16px; padding: 14px; }
+    .rm-hoja { margin: 0 auto; overflow: hidden; border-radius: 4px; box-shadow: 0 6px 24px -10px rgb(0 0 0 / .35); background: #fff; } .rm-hoja > .rmh { transform: scale(var(--k, .6)); transform-origin: top left; }
+    @media (max-width: 960px) { .rm-ed { grid-template-columns: 1fr; } .rm-prev { position: static; } }
+    @media (max-width: 520px) { .rm-g2 { grid-template-columns: 1fr; } }
+    html[data-tema="oscuro"] .rm-fila, html[data-tema="oscuro"] .rm-sec { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .rm-fila b, html[data-tema="oscuro"] .rm-sec h4, html[data-tema="oscuro"] .rm-tit h2, html[data-tema="oscuro"] .rm-cuenta b { color: #f1f1ee; }
+    html[data-tema="oscuro"] .rm-prev { background: #151515; } html[data-tema="oscuro"] .rm-g2 .fijo { background: #262626; color: #f1f1ee; } html[data-tema="oscuro"] .rm-est { background: #2a2a2a; color: #a8a49b; }
     /* Vendedor en cada expediente */
     .crm-vend { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 6px 4px 10px; border-radius: 10px; background: #f6f4ef; border: 1px solid #e8e4da; font-size: 12.5px; color: #78746b; }
     .crm-vend svg { color: #a39e93; } .crm-vend b { font-weight: 600; color: #1f1f1d; padding-right: 4px; }
@@ -3618,6 +3648,14 @@
           <span class="feg-opcion-texto">Documentos para la distribuidora. Abre uno trabajado o genera uno nuevo.</span>
           <span class="feg-opcion-pie"><span id="portadaSomCount">0 trabajados</span><span class="feg-aviso" id="portadaSomAviso" hidden></span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
         </button>
+        <button type="button" onclick="abrirReportes()" class="feg-opcion group" data-modulo="reportes" hidden>
+          <span class="feg-opcion-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+          </span>
+          <span class="feg-opcion-titulo">Reportes mensuales</span>
+          <span class="feg-opcion-texto">El reporte de cada cliente: producción, consumo, ahorro y alertas del mes, con su enlace.</span>
+          <span class="feg-opcion-pie"><span>Excel → reporte → cliente</span><span class="feg-opcion-flecha" aria-hidden="true">→</span></span>
+        </button>
         <button type="button" onclick="abrirDimensionar()" class="feg-opcion group" data-modulo="bateria" hidden>
           <span class="feg-opcion-icono" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3M6 10v4M9.5 10v4"/></svg>
@@ -3660,6 +3698,10 @@
     </div>
 
     <!-- ===================== DATOS CLIENTES (contabilidad) ===================== -->
+    <div id="rmView" class="mx-auto no-print" style="display:none;max-width:1240px">
+      <div class="rm-tit"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><div><h2>Reportes mensuales</h2><small>Producción, consumo, ahorro y alertas de cada cliente, con su enlace para verlos</small></div></div>
+      <div id="rmCuerpo"></div>
+    </div>
     <div id="clientesView" class="mx-auto space-y-5 no-print" style="display:none;max-width:960px">
       <section class="feg-dc">
         <div class="feg-bd-cab">
@@ -5701,7 +5743,7 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
-    const PDF_IGNORAR = ["editorView", "homeView", "portadaView", "usuariosView", "bdView", "clientesView", "crmView", "fegNavidad", "fegSplash", "fegLogin", "liveBar", "toastBox", "fegPdfProg"];
+    const PDF_IGNORAR = ["rmView", "editorView", "homeView", "portadaView", "usuariosView", "bdView", "clientesView", "crmView", "fegNavidad", "fegSplash", "fegLogin", "liveBar", "toastBox", "fegPdfProg"];
     // elementos: nodos a convertir (uno por página). modo "pagina" = tamaño real de la página; "hoja" = se acomoda dentro de una hoja carta
     async function fegPDF(op) {
       const els = (op.elementos || []).filter(Boolean);
@@ -6044,7 +6086,7 @@
       b.classList.toggle("feg-solo-lectura", puede.verPropuestas() && !puede.crearPropuestas());
       document.querySelectorAll(".feg-portada-opciones [data-modulo]").forEach(el => {
         const m = el.dataset.modulo;
-        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "basedatos" ? puede.algo() : m === "clientes" ? puede.verSometimientos() : m === "crm" ? crmTabOk() : puede.usuarios());
+        el.hidden = !(m === "propuestas" ? puede.verPropuestas() : m === "sometimientos" ? puede.verSometimientos() : m === "solicitudes" ? puede.pedirSometimientos() : m === "bateria" ? puede.verPropuestas() : m === "reportes" ? (cloudOn() && typeof esAdminCRM === "function" && esAdminCRM()) : m === "basedatos" ? puede.algo() : m === "clientes" ? puede.verSometimientos() : m === "crm" ? crmTabOk() : puede.usuarios());
       });
       setTimeout(() => { if (window.FEGSometimiento && FEGSometimiento.avisos) FEGSometimiento.avisos(); }, 300);
       const u = document.getElementById("fegUsuario");
@@ -6187,7 +6229,7 @@
       setTimeout(() => { sw.style.transition = ""; sw.style.transformOrigin = ""; }, 650);
     }
     function ocultarVistas() {
-      ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView", "rmView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       sisMostrar(null); document.body.classList.remove("cx-ancho", "cx-lista", "ct-ancho");
       document.getElementById("liveBar").style.display = "none";
     }
@@ -7023,6 +7065,161 @@
       if (al) return al;
       const n = crmNorm(o.asesor || o.vendedor || ""); return n ? crmVendMapa()[n] || "" : "";
     }
+    // =========================================================================
+    // REPORTES MENSUALES de los clientes (producción, consumo, ahorro y alertas)
+    // =========================================================================
+    const RM = { lista: null, mes: "", sel: null, d: null, q: "", err: null, guardado: true };
+    function rmMesAnterior() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+    function rmCargarJS() {
+      if (window.FEGReporte) return Promise.resolve(true);
+      return new Promise(ok => { const p = (src, otro) => { const s = document.createElement("script"); s.src = src + "?v=" + encodeURIComponent(APP_VER); s.onload = () => ok(!!window.FEGReporte); s.onerror = () => { s.remove(); if (otro) p(otro); else ok(false); }; document.head.appendChild(s); }; p("propuesta/reporte-mensual.js", "reporte-mensual.js"); });
+    }
+    async function abrirReportes() {
+      if (!esAdminCRM()) { showToast("Solo los administradores pueden hacer los reportes mensuales", "info"); return; }
+      flushSave(); ocultarVistas();
+      const v = document.getElementById("rmView"); v.style.display = ""; animarEntrada(v);
+      document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
+      window.scrollTo({ top: 0 });
+      RM.mes = RM.mes || rmMesAnterior(); RM.sel = null;
+      document.getElementById("rmCuerpo").innerHTML = `<div class="crm-vacio">Cargando…</div>`;
+      if (!(await rmCargarJS())) { document.getElementById("rmCuerpo").innerHTML = `<div class="crm-vacio">Falta subir el archivo <b>reporte-mensual.js</b> a la carpeta propuesta.</div>`; return; }
+      FEGReporte.estilos();
+      try { if (cloudOn() && SESION && !Object.keys(CRM.recs || {}).length) await crmCargar(false, true); } catch (e) { }
+      await rmTraer(); rmPintar();
+    }
+    async function rmTraer() {
+      try { RM.lista = await cloudFetch("reportes_mensuales?select=id,crm_id,mes,data,actualizado&order=mes.desc") || []; RM.err = null; }
+      catch (e) { RM.lista = []; RM.err = String(e.message || e); }
+    }
+    const rmDe = (id, mes) => (RM.lista || []).find(r => r.crm_id === id && r.mes === mes);
+    function rmClientes() {
+      const conRep = new Set((RM.lista || []).map(r => r.crm_id));
+      return crmTodos().filter(o => ["instalacion", "finalizada"].includes(o.etapa) || conRep.has(o.id)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    }
+    function rmPintar() {
+      const box = document.getElementById("rmCuerpo"); if (!box) return;
+      if (RM.sel) { box.innerHTML = rmEditorHtml(); rmVista(); return; }
+      const L = rmClientes(), q = crmNorm(RM.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q));
+      const listos = L.filter(o => rmDe(o.id, RM.mes)).length;
+      box.innerHTML = `${RM.err ? `<div class="rm-aviso">No se pudo leer la tabla de reportes (${crmE(RM.err.slice(0, 120))}). Revisa que se haya corrido el código SQL de reportes en Supabase.</div>` : ""}
+        <div class="rm-barra"><label class="rm-mes"><span>Mes del reporte</span><input type="month" class="crm-in" value="${RM.mes}" onchange="RM.mes=this.value;rmPintar()"></label>
+          <input type="search" class="crm-in rm-buscar" placeholder="Buscar cliente…" value="${crmE(RM.q)}" oninput="RM.q=this.value;rmPintar();const i=document.querySelector('.rm-buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+          <div class="rm-cuenta"><b>${listos}</b> de ${L.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
+        <div class="rm-lista">${vis.map((o, i) => { const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
+          return `<button type="button" class="rm-fila${r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(o.nombre))}</span>
+            <span class="tx"><b>${crmE(o.nombre)}</b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
+            <span class="rm-est">${r ? "✓ Listo" : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+    }
+    function rmEditar(id) {
+      const o = crmTodos().find(x => x.id === id); if (!o) return;
+      const r = rmDe(id, RM.mes), prev = (RM.lista || []).filter(x => x.crm_id === id && x.mes < RM.mes)[0];
+      const f = (v) => String(+(+v).toFixed(2));
+      const kwp = +o.kwp || +o.obraKwp || 0, kwh = +o.kwh || 0;
+      RM.sel = id; RM.guardado = !!r;
+      RM.d = r ? JSON.parse(JSON.stringify(r.data)) : {
+        cliente: (prev && prev.data.cliente) || o.nombre, ubicacion: (prev && prev.data.ubicacion) || [o.municipio || o.direccion, o.provincia].filter(Boolean).join(", "),
+        sistema: (prev && prev.data.sistema) || [kwp ? f(kwp) + " kWp" : "", kwh ? f(kwh) + " kWh" : ""].filter(Boolean).join(" / "),
+        mes: RM.mes, dias: [], tot: { prod: 0, cons: 0, imp: 0, exp: 0 }, tarifa: (prev && prev.data.tarifa) || 14.04, ahorro: 0, alertas: [], estado: { tipo: "normal" } };
+      RM.d.mes = RM.mes; rmPintar(); window.scrollTo({ top: 0 });
+    }
+    const RM_ALERTAS = [["W016", "Sin Conexión a la Red"], ["W018", "Frecuencia AC fuera de rango"], ["W017", "Voltaje AC fuera de rango"], ["F013", "Falla de aislamiento"], ["W031", "Batería con bajo voltaje"]];
+    function rmEditorHtml() {
+      const d = RM.d, t = d.tot || {}, es = d.estado || {};
+      const campo = (lab, k, v, tipo, extra) => `<label class="crm-campo"><span>${lab}</span><input class="crm-in" ${tipo ? `type="${tipo}" inputmode="decimal" step="0.1"` : ""} value="${crmE(v ?? "")}" oninput="rmSet('${k}',this.value)" ${extra || ""}></label>`;
+      return `<div class="rm-ed">
+        <div class="rm-form">
+          <div class="rm-acc"><button type="button" class="crm-btn chico" onclick="rmVolver()">← Clientes</button><span class="rm-gu" id="rmGu">${RM.guardado ? "Guardado" : "Sin guardar"}</span></div>
+          <section class="rm-sec"><h4>Cliente</h4>${campo("Cliente", "cliente", d.cliente)}${campo("Ubicación", "ubicacion", d.ubicacion)}
+            <div class="rm-g2">${campo("Sistema", "sistema", d.sistema, "", 'placeholder="14 kWp / 16 kWh"')}<label class="crm-campo"><span>Mes</span><input class="crm-in" type="month" value="${d.mes}" onchange="rmSet('mes',this.value)"></label></div></section>
+          <section class="rm-sec"><h4>Datos de la plataforma</h4>
+            <label class="crm-btn rm-subir">⤒ Subir Excel de Deye Cloud o Lux Power<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
+            <p class="rm-nota" id="rmLeido">${d.dias && d.dias.length ? `Gráfica con ${d.dias.length} días${d.fuente ? " · " + crmE(d.fuente) : ""}.` : "La gráfica se arma con el Excel. Los totales se llenan solos y los puedes corregir."}</p>
+            <div class="rm-g2">${campo("Consumo general (kWh)", "tot.cons", t.cons, "number")}${campo("Producción mensual (kWh)", "tot.prod", t.prod, "number")}
+              ${campo("Consumo de EDES (kWh)", "tot.imp", t.imp, "number")}${campo("Exportado a EDES (kWh)", "tot.exp", t.exp, "number")}
+              ${campo("Tarifa (RD$ por kWh)", "tarifa", d.tarifa, "number")}<div class="crm-campo"><span>Ahorro mensual</span><div class="fijo" id="rmAhorro">${FEGReporte.rd(d.ahorro)}</div></div></div></section>
+          <section class="rm-sec"><h4>Alertas durante el mes</h4>
+            <datalist id="rmCods">${RM_ALERTAS.map(([c, x]) => `<option value="${c}">${crmE(x)}</option>`).join("")}</datalist>
+            ${(d.alertas || []).map((a, i) => `<div class="rm-al"><input class="crm-in" list="rmCods" placeholder="Código" value="${crmE(a.cod || "")}" oninput="rmAl(${i},'cod',this.value)"><input class="crm-in" placeholder="Descripción" value="${crmE(a.desc || "")}" oninput="rmAl(${i},'desc',this.value)"><input class="crm-in" placeholder="Fecha" value="${crmE(a.fecha || "")}" oninput="rmAl(${i},'fecha',this.value)"><select class="crm-in" onchange="rmAl(${i},'estado',this.value)">${["Resuelto", "Pendiente"].map(x => `<option${(a.estado || "Resuelto") === x ? " selected" : ""}>${x}</option>`).join("")}</select><button type="button" class="crm-x" title="Quitar" onclick="rmAlQuitar(${i})">×</button></div>`).join("") || `<p class="rm-nota">Sin alertas este mes.</p>`}
+            <button type="button" class="crm-btn chico" onclick="rmAlAgregar()">+ Agregar alerta</button></section>
+          <section class="rm-sec"><h4>Estado del sistema</h4>
+            <select class="crm-in" onchange="RM.d.estado=RM.d.estado||{};RM.d.estado.tipo=this.value;RM.d.estado.texto='';RM.guardado=false;rmPintar()">${[["normal", "Operación normal"], ["obs", "Con observaciones"], ["falla", "Requiere atención"]].map(([k, x]) => `<option value="${k}"${(es.tipo || "normal") === k ? " selected" : ""}>${x}</option>`).join("")}</select>
+            <textarea class="crm-in" rows="3" style="margin-top:8px" placeholder="Texto que verá el cliente (si lo dejas vacío sale el texto de siempre)" oninput="rmSet('estado.texto',this.value)">${crmE(es.texto || "")}</textarea></section>
+          <div class="rm-botones"><button type="button" class="crm-btn pri" onclick="rmGuardar()">Guardar reporte</button><button type="button" class="crm-btn" onclick="rmPDF()">Descargar PDF</button><button type="button" class="crm-btn" onclick="rmEnlace()">Enlace del cliente</button></div>
+        </div>
+        <div class="rm-prev"><div class="rm-hoja" id="rmHoja"></div></div></div>`;
+    }
+    function rmVista() {
+      const h = document.getElementById("rmHoja"); if (!h) return;
+      const d = RM.d; d.ahorro = Math.round((+(d.tot || {}).prod || 0) * (+d.tarifa || 0) * 100) / 100;
+      h.innerHTML = FEGReporte.hoja(d);
+      const a = document.getElementById("rmAhorro"); if (a) a.textContent = FEGReporte.rd(d.ahorro);
+      const g = document.getElementById("rmGu"); if (g) { g.textContent = RM.guardado ? "Guardado" : "Sin guardar"; g.classList.toggle("no", !RM.guardado); }
+      const w = h.parentElement.clientWidth - 28; h.style.setProperty("--k", Math.min(1, w / 794)); h.style.width = (794 * Math.min(1, w / 794)) + "px"; h.style.height = (1123 * Math.min(1, w / 794)) + "px";
+    }
+    function rmSet(k, v) {
+      const p = k.split("."), num = /^tot\.|^tarifa$/.test(k);
+      let o = RM.d; for (let i = 0; i < p.length - 1; i++) o = o[p[i]] || (o[p[i]] = {});
+      o[p[p.length - 1]] = num ? (v === "" ? 0 : +v) : v;
+      if (k === "mes") RM.mes = v;
+      RM.guardado = false; rmVista();
+    }
+    function rmAl(i, k, v) {
+      const a = RM.d.alertas[i]; a[k] = v;
+      if (k === "cod" && !a.desc) { const c = RM_ALERTAS.find(x => x[0] === v.trim().toUpperCase()); if (c) { a.desc = c[1]; const el = document.querySelectorAll(".rm-al")[i]; if (el) el.children[1].value = c[1]; } }
+      RM.guardado = false; rmVista();
+    }
+    function rmAlAgregar() { (RM.d.alertas || (RM.d.alertas = [])).push({ cod: "", desc: "", fecha: "Multi.", estado: "Resuelto" }); RM.guardado = false; rmPintar(); }
+    function rmAlQuitar(i) { RM.d.alertas.splice(i, 1); RM.guardado = false; rmPintar(); }
+    async function rmExcel(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+      try {
+        const X = await dcCargarXlsx(), r = FEGReporte.leerExcel(X, await f.arrayBuffer());
+        RM.d.dias = r.dias; RM.d.tot = r.tot; RM.d.fuente = r.fuente;
+        if (r.mes && r.mes !== RM.d.mes) { showToast(`El Excel es de ${FEGReporte.mesTxt(r.mes).toLowerCase()}: cambié el mes del reporte`, "info"); RM.d.mes = RM.mes = r.mes; const g = rmDe(RM.sel, r.mes); if (g) RM.d.alertas = RM.d.alertas && RM.d.alertas.length ? RM.d.alertas : g.data.alertas || []; }
+        RM.guardado = false; rmPintar();
+        showToast(`Excel leído: ${r.dias.length} días · producción ${FEGReporte.n1(r.tot.prod)} kWh`, "success");
+      } catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    async function rmGuardar() {
+      const d = RM.d; if (!/^\d{4}-\d{2}$/.test(d.mes || "")) { showToast("Elige el mes del reporte", "error"); return; }
+      rmVista();
+      try {
+        await cloudFetch("reportes_mensuales?on_conflict=crm_id,mes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json" }, body: JSON.stringify({ crm_id: RM.sel, mes: d.mes, data: d, actualizado: new Date().toISOString() }) });
+        RM.guardado = true; await rmTraer(); rmVista();
+        try { crmCambiar(RM.sel, () => { }, { txt: `Reporte mensual de ${FEGReporte.mesTxt(d.mes).toLowerCase()} guardado`, c: "#f28c00" }); } catch (e) { }
+        showToast("Reporte guardado", "success");
+      } catch (e) { showToast("No se pudo guardar: " + String(e.message || e).slice(0, 140), "error"); }
+    }
+    async function rmPDF() {
+      rmVista();
+      const c = document.createElement("div"); c.style.cssText = "position:fixed;left:-12000px;top:0;width:794px;background:#fff"; c.innerHTML = FEGReporte.hoja(RM.d); document.body.appendChild(c);
+      try { await fegPDF({ elementos: [c.firstElementChild], nombre: `Reporte mensual ${RM.d.cliente} ${FEGReporte.mesTxt(RM.d.mes)}`, ancho: 595.5, alto: 842.25 }); }
+      finally { c.remove(); }
+    }
+    async function rmEnlace() {
+      const o = crmTodos().find(x => x.id === RM.sel) || {};
+      if (!RM.guardado) await rmGuardar();
+      let tok = "", cod = "";
+      try {
+        const r = await cloudFetch(`reportes_enlaces?crm_id=eq.${encodeURIComponent(RM.sel)}&select=token,codigo,activo`);
+        tok = r && r[0] && r[0].token; cod = r && r[0] && r[0].codigo;
+        if (!tok) { const n = await cloudFetch("reportes_enlaces", { method: "POST", headers: { Prefer: "return=representation", "Content-Type": "application/json" }, body: JSON.stringify({ crm_id: RM.sel }) }); tok = n && n[0] && n[0].token; cod = n && n[0] && n[0].codigo; }
+      } catch (e) { showToast("No se pudo crear el enlace: " + String(e.message || e).slice(0, 120), "error"); return; }
+      if (!tok) return;
+      const url = location.origin + location.pathname.replace(/[^/]*$/, "") + "reporte.html?c=" + tok;
+      try { await navigator.clipboard.writeText(url); } catch (e) { }
+      const tel = String(o.telefono || "").replace(/\D/g, ""), msj = `Hola ${String(RM.d.cliente || "").split(" ")[0]}, aquí puedes ver el monitoreo y el reporte mensual de tu sistema solar: ${url}${cod ? `\n\nTu ID de cliente es ${cod} (también puedes entrar con él en ${url.split("?")[0]})` : ""}`;
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "rmEnl"; d.onclick = (ev) => { if (ev.target === d) d.remove(); };
+      d.innerHTML = `<div class="caja" role="dialog" aria-modal="true"><h4 style="margin:0 0 4px">Enlace del cliente</h4><p style="font-size:12.5px;color:#78746b;margin:0 0 12px">${crmE(RM.d.cliente)} ve aquí todos sus reportes, mes por mes. El enlace ya está copiado.</p>
+        ${cod ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#fff4da;margin-bottom:10px"><span style="font-size:12px;color:#8a5a00">ID de cliente (para entrar sin el enlace)</span><b style="font:700 16px Montserrat,sans-serif;letter-spacing:.06em;color:#1f1f1d">${crmE(cod)}</b></div>` : ""}
+        <input class="crm-in" readonly value="${crmE(url)}" onclick="this.select()" style="width:100%">
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px"><a class="crm-btn" href="${crmE(url)}" target="_blank" rel="noopener">Abrir</a>
+          <a class="crm-btn pri" href="https://wa.me/${tel.length === 10 ? "1" + tel : tel}?text=${encodeURIComponent(msj)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+          <button type="button" class="crm-btn" onclick="document.getElementById('rmEnl').remove()">Cerrar</button></div></div>`;
+      document.body.appendChild(d);
+    }
+    function rmVolver() { if (!RM.guardado && !confirm("Hay cambios sin guardar. ¿Salir de todas formas?")) return; RM.sel = null; RM.d = null; rmPintar(); }
+    addEventListener("resize", () => { if (RM.sel) rmVista(); });
     // ===== Reasignar vendedores: pasar clientes de un vendedor a otro (solo administradores) =====
     const RA = { de: "", a: "", modo: "todos", sel: null, q: "" };
     const raClave = (o) => o.vendedor || "— Sin vendedor —";
@@ -14008,7 +14205,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-17-columnas-borde";
+    const APP_VER = "2026-12-22-reportes-mensuales";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
