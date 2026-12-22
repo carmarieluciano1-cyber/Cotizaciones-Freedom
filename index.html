@@ -2863,6 +2863,21 @@
     @media (max-width: 520px) { .rm-g2 { grid-template-columns: 1fr; } }
     html[data-tema="oscuro"] .rm-fila, html[data-tema="oscuro"] .rm-sec { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .rm-fila b, html[data-tema="oscuro"] .rm-sec h4, html[data-tema="oscuro"] .rm-tit h2, html[data-tema="oscuro"] .rm-cuenta b { color: #f1f1ee; }
     html[data-tema="oscuro"] .rm-prev { background: #151515; } html[data-tema="oscuro"] .rm-g2 .fijo { background: #262626; color: #f1f1ee; } html[data-tema="oscuro"] .rm-est { background: #2a2a2a; color: #a8a49b; }
+    /* Conexión con Deye Cloud */
+    .rm-deye { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--fz-linea); background: #fff; margin-bottom: 12px; }
+    .rm-deye .lg { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #e8f1fb; color: #1d5fa8; font: 800 11px Montserrat, sans-serif; letter-spacing: .02em; flex: none; }
+    .rm-deye .tx { flex: 1; min-width: 200px; font-size: 12.5px; color: var(--fz-gris); } .rm-deye .tx b { display: block; font-size: 13.5px; color: #1f1f1d; font-weight: 600; }
+    .rm-deye .bt { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rm-fila.auto .rm-est { background: #e8f1fb; color: #1d5fa8; }
+    .dy-pasos { margin: 0 0 12px; padding-left: 18px; font-size: 12.5px; color: #5f5b53; line-height: 1.55; } .dy-pasos a { color: #c2410c; font-weight: 600; }
+    .dy-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .dy-form .crm-campo { display: flex; flex-direction: column; gap: 4px; } .dy-form .crm-campo > span { font-size: 11.5px; font-weight: 600; color: #5f5b53; } .dy-form .ancho { grid-column: 1 / -1; }
+    .dy-seg { font-size: 11.5px; color: #2a7a45; background: #eef8f1; border-radius: 10px; padding: 8px 10px; margin-top: 10px; }
+    .dy-pl { display: grid; grid-template-columns: 1fr minmax(180px, 260px); gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--fz-linea); }
+    .dy-pl b { font-size: 13px; color: #1f1f1d; font-weight: 600; display: block; } .dy-pl small { font-size: 11.5px; color: var(--fz-gris); } .dy-pl .sug { color: #1d5fa8; }
+    .dy-res { max-height: 320px; overflow: auto; font-size: 12.5px; } .dy-res div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--fz-linea); }
+    .crm-nuevo .caja.ancha { width: min(760px, 100%); }
+    @media (max-width: 560px) { .dy-form, .dy-pl { grid-template-columns: 1fr; } }
+    html[data-tema="oscuro"] .rm-deye { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .rm-deye .tx b, html[data-tema="oscuro"] .dy-pl b { color: #f1f1ee; }
     /* Vendedor en cada expediente */
     .crm-vend { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 6px 4px 10px; border-radius: 10px; background: #f6f4ef; border: 1px solid #e8e4da; font-size: 12.5px; color: #78746b; }
     .crm-vend svg { color: #a39e93; } .crm-vend b { font-weight: 600; color: #1f1f1d; padding-right: 4px; }
@@ -7086,6 +7101,7 @@
       FEGReporte.estilos();
       try { if (cloudOn() && SESION && !Object.keys(CRM.recs || {}).length) await crmCargar(false, true); } catch (e) { }
       await rmTraer(); rmPintar();
+      dyEstado().then(rmPintar);
     }
     async function rmTraer() {
       try { RM.lista = await cloudFetch("reportes_mensuales?select=id,crm_id,mes,data,actualizado&order=mes.desc") || []; RM.err = null; }
@@ -7100,15 +7116,17 @@
       const box = document.getElementById("rmCuerpo"); if (!box) return;
       if (RM.sel) { box.innerHTML = rmEditorHtml(); rmVista(); return; }
       const L = rmClientes(), q = crmNorm(RM.q), vis = L.filter(o => !q || crmNorm(o.nombre + " " + (o.provincia || "") + " " + (o.municipio || "")).includes(q));
-      const listos = L.filter(o => rmDe(o.id, RM.mes)).length;
+      const listos = L.filter(o => { const r = rmDe(o.id, RM.mes); return r && !(r.data && r.data.auto && !r.data.revisado); }).length;
       box.innerHTML = `${RM.err ? `<div class="rm-aviso">No se pudo leer la tabla de reportes (${crmE(RM.err.slice(0, 120))}). Revisa que se haya corrido el código SQL de reportes en Supabase.</div>` : ""}
+        ${dyBarra()}
         <div class="rm-barra"><label class="rm-mes"><span>Mes del reporte</span><input type="month" class="crm-in" value="${RM.mes}" onchange="RM.mes=this.value;rmPintar()"></label>
           <input type="search" class="crm-in rm-buscar" placeholder="Buscar cliente…" value="${crmE(RM.q)}" oninput="RM.q=this.value;rmPintar();const i=document.querySelector('.rm-buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
           <div class="rm-cuenta"><b>${listos}</b> de ${L.length} listos · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase())}</div></div>
         <div class="rm-lista">${vis.map((o, i) => { const r = rmDe(o.id, RM.mes), ult = (RM.lista || []).find(x => x.crm_id === o.id);
-          return `<button type="button" class="rm-fila${r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(o.nombre))}</span>
+          const borr = r && r.data && r.data.auto && !r.data.revisado;
+          return `<button type="button" class="rm-fila${borr ? " auto" : r ? " ok" : ""}" style="--i:${Math.min(i, 14)}" onclick="rmEditar('${crmE(o.id)}')"><span class="crm-av">${crmE(crmIni(o.nombre))}</span>
             <span class="tx"><b>${crmE(o.nombre)}</b><small>${crmE([o.municipio, o.provincia].filter(Boolean).join(", ") || "—")}${ult ? " · último: " + crmE(FEGReporte.mesCorto(ult.mes)) : ""}</small></span>
-            <span class="rm-est">${r ? "✓ Listo" : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
+            <span class="rm-est">${borr ? "Por revisar" : r ? "✓ Listo" : DY.vinc[o.id] ? "Deye" : "Pendiente"}</span></button>`; }).join("") || `<div class="crm-vacio">${L.length ? "Ningún cliente coincide." : "No hay clientes en Instalación ni Finalizados."}</div>`}</div>`;
     }
     function rmEditar(id) {
       const o = crmTodos().find(x => x.id === id); if (!o) return;
@@ -7133,7 +7151,8 @@
             <div class="rm-g2">${campo("Sistema", "sistema", d.sistema, "", 'placeholder="14 kWp / 16 kWh"')}<label class="crm-campo"><span>Mes</span><input class="crm-in" type="month" value="${d.mes}" onchange="rmSet('mes',this.value)"></label></div></section>
           <section class="rm-sec"><h4>Datos de la plataforma</h4>
             <label class="crm-btn rm-subir">⤒ Subir Excel de Deye Cloud o Lux Power<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="rmExcel(this)"></label>
-            <p class="rm-nota" id="rmLeido">${d.dias && d.dias.length ? `Gráfica con ${d.dias.length} días${d.fuente ? " · " + crmE(d.fuente) : ""}.` : "La gráfica se arma con el Excel. Los totales se llenan solos y los puedes corregir."}</p>
+            ${d.auto && !d.revisado ? `<div class="rm-aviso" style="margin:0">Este reporte lo trajo Deye Cloud solo. Revisa los números, agrega las alertas y dale a <b>Guardar reporte</b> para marcarlo como listo.</div>` : ""}
+            <p class="rm-nota" id="rmLeido">${d.dias && d.dias.length ? `Gráfica con ${d.dias.filter(x => x.prod != null || x.cons != null).length} días${d.fuente ? " · " + crmE(d.fuente) : ""}.` : "La gráfica se arma con el Excel. Los totales se llenan solos y los puedes corregir."}</p>
             <div class="rm-g2">${campo("Consumo general (kWh)", "tot.cons", t.cons, "number")}${campo("Producción mensual (kWh)", "tot.prod", t.prod, "number")}
               ${campo("Consumo de EDES (kWh)", "tot.imp", t.imp, "number")}${campo("Exportado a EDES (kWh)", "tot.exp", t.exp, "number")}
               ${campo("Tarifa (RD$ por kWh)", "tarifa", d.tarifa, "number")}<div class="crm-campo"><span>Ahorro mensual</span><div class="fijo" id="rmAhorro">${FEGReporte.rd(d.ahorro)}</div></div></div></section>
@@ -7182,6 +7201,7 @@
     }
     async function rmGuardar() {
       const d = RM.d; if (!/^\d{4}-\d{2}$/.test(d.mes || "")) { showToast("Elige el mes del reporte", "error"); return; }
+      if (d.auto) d.revisado = true;
       rmVista();
       try {
         await cloudFetch("reportes_mensuales?on_conflict=crm_id,mes", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json" }, body: JSON.stringify({ crm_id: RM.sel, mes: d.mes, data: d, actualizado: new Date().toISOString() }) });
@@ -7220,6 +7240,139 @@
     }
     function rmVolver() { if (!RM.guardado && !confirm("Hay cambios sin guardar. ¿Salir de todas formas?")) return; RM.sel = null; RM.d = null; rmPintar(); }
     addEventListener("resize", () => { if (RM.sel) rmVista(); });
+
+    // ===== Deye Cloud: trae solo los datos de cada planta (la función "monitoreo" de Supabase guarda las claves; la página nunca las vuelve a ver) =====
+    const DY = { est: null, plantas: null, vinc: {}, ocupado: false };
+    async function dyLlamar(accion, body) {
+      await tokenVigente();
+      const r = await fetch(NUBE.url.replace(/\/$/, "") + "/functions/v1/monitoreo", { method: "POST", headers: cloudHeaders(), body: JSON.stringify(Object.assign({ accion }, body || {})) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.error) throw new Error(d.error || ("Error " + r.status));
+      return d;
+    }
+    async function dyEstado() {
+      if (!cloudOn() || !SESION) return;
+      try { DY.est = (await dyLlamar("estado")).deye; if (DY.est.conectado && DY.est.plantas) await dyLista(); }
+      catch (e) { DY.est = { error: String(e.message || e) }; }
+    }
+    async function dyLista() {
+      try { DY.plantas = (await dyLlamar("lista")).plantas || []; } catch (e) { DY.plantas = DY.plantas || []; }
+      DY.vinc = {}; (DY.plantas || []).forEach(p => { if (p.crm_id) DY.vinc[p.crm_id] = p; });
+    }
+    function dyBarra() {
+      const e = DY.est;
+      if (!e) return "";
+      if (e.error) return `<div class="rm-deye"><span class="lg">DEYE</span><div class="tx"><b>Deye Cloud</b>${/Failed to fetch|404|no encontr/i.test(e.error) ? "Falta activar la conexión en Supabase." : crmE(e.error.slice(0, 140))}</div></div>`;
+      if (!e.conectado) return `<div class="rm-deye"><span class="lg">DEYE</span><div class="tx"><b>Traer los datos de Deye Cloud solos</b>Conecta tu cuenta de instalador una vez y cada mes los reportes de los clientes de Deye se arman solos.</div><div class="bt"><button type="button" class="crm-btn pri" onclick="dyConectar()">Conectar Deye Cloud</button></div></div>`;
+      const sin = (e.plantas || 0) - (e.vinculadas || 0);
+      return `<div class="rm-deye"><span class="lg">DEYE</span><div class="tx"><b>Deye Cloud conectado · ${crmE(e.cuenta || "")}</b>${e.vinculadas || 0} de ${e.plantas || 0} plantas emparejadas con su cliente${sin > 0 ? ` · <a href="#" onclick="dyPlantas();return false" style="color:#c2410c;font-weight:600">${sin} sin emparejar</a>` : ""}${e.ultima ? ` · última vez: ${crmE(FEGReporte.mesCorto(e.ultima.mes))}` : ""}. El día 1 de cada mes trae el mes anterior solo.</div>
+        <div class="bt"><button type="button" class="crm-btn" onclick="dyPlantas()">Plantas</button><button type="button" class="crm-btn pri" ${DY.ocupado ? "disabled" : ""} onclick="dyImportar()">${DY.ocupado ? "Trayendo…" : "Traer " + crmE(FEGReporte.mesTxt(RM.mes).toLowerCase().replace(" - ", " "))}</button></div></div>`;
+    }
+    function dyModal(html, ancha) {
+      document.getElementById("dyModal")?.remove();
+      const d = document.createElement("div"); d.className = "crm-nuevo"; d.id = "dyModal"; d.onclick = (ev) => { if (ev.target === d) d.remove(); };
+      d.innerHTML = `<div class="caja${ancha ? " ancha" : ""}" role="dialog" aria-modal="true">${html}</div>`;
+      document.body.appendChild(d); return d;
+    }
+    function dyConectar() {
+      dyModal(`<h4 style="margin:0 0 6px">Conectar Deye Cloud</h4>
+        <ol class="dy-pasos"><li>Entra a <a href="https://developer.deyecloud.com/app" target="_blank" rel="noopener">developer.deyecloud.com</a> con tu cuenta de Deye.</li><li>Dale a <b>Create App</b> (cualquier nombre, por ejemplo «Portal Freedom»).</li><li>Copia aquí el <b>App ID</b> y el <b>App Secret</b> que te da.</li></ol>
+        <div class="dy-form">
+          <label class="crm-campo"><span>App ID</span><input class="crm-in" id="dyAppId" autocomplete="off"></label>
+          <label class="crm-campo"><span>App Secret</span><input class="crm-in" id="dyAppSecret" type="password" autocomplete="off"></label>
+          <label class="crm-campo"><span>Correo de Deye Cloud</span><input class="crm-in" id="dyLogin" type="email" autocomplete="off"></label>
+          <label class="crm-campo"><span>Contraseña de Deye Cloud</span><input class="crm-in" id="dyClave" type="password" autocomplete="new-password"></label>
+          <label class="crm-campo"><span>Servidor</span><select class="crm-in" id="dyRegion"><option value="us">Américas (us1)</option><option value="eu">Europa (eu1)</option></select></label>
+          <label class="crm-campo"><span>Company ID <small style="font-weight:400">(si Deye lo pide)</small></span><input class="crm-in" id="dyCompany" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <div class="dy-seg">🔒 Las claves van directo a Supabase y la página no las vuelve a mostrar. La contraseña no se guarda tal cual: solo la huella cifrada que pide Deye.</div>
+        <p class="rm-nota" id="dyMsg" style="margin-top:8px"></p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cancelar</button><button type="button" class="crm-btn pri" id="dyBtn" onclick="dyGuardar()">Conectar y probar</button></div>`);
+      setTimeout(() => document.getElementById("dyAppId")?.focus(), 50);
+    }
+    async function dyGuardar() {
+      const v = (id) => (document.getElementById(id) || {}).value || "";
+      const b = document.getElementById("dyBtn"), m = document.getElementById("dyMsg");
+      if (!v("dyAppId").trim() || !v("dyAppSecret").trim() || !v("dyLogin").trim() || !v("dyClave")) { m.textContent = "Llena App ID, App Secret, correo y contraseña."; m.style.color = "#c2410c"; return; }
+      b.disabled = true; b.textContent = "Probando con Deye…"; m.textContent = ""; 
+      try {
+        const r = await dyLlamar("deye_conectar", { appId: v("dyAppId"), appSecret: v("dyAppSecret"), login: v("dyLogin"), clave: v("dyClave"), region: v("dyRegion"), companyId: v("dyCompany") });
+        ["dyAppSecret", "dyClave"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+        document.getElementById("dyModal")?.remove();
+        showToast(`Deye Cloud conectado: ${r.plantas} plantas`, "success");
+        await dyEstado(); rmPintar(); if (r.plantas) dyPlantas(true);
+        else showToast("Deye no mostró plantas. Si tu cuenta es de empresa, pon el Company ID.", "info");
+      } catch (e) {
+        b.disabled = false; b.textContent = "Conectar y probar";
+        m.style.color = "#c2410c"; m.textContent = /appSecret|appId|app id|sign|secret/i.test(e.message) ? "Deye no reconoció el App ID o el App Secret. Revísalos." : /password|account|user|login|credential/i.test(e.message) ? "Deye no aceptó el correo o la contraseña." : e.message;
+      }
+    }
+    // Sugerencia de cliente para cada planta, por parecido de nombre
+    function dySugerir(nombre) {
+      const pal = (t) => crmNorm(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter(w => w.length > 2 && !["residencia", "res", "casa", "planta", "solar", "sistema", "the", "del", "los", "las"].includes(w));
+      const a = pal(nombre); if (!a.length) return null;
+      let mejor = null, pm = 0;
+      rmClientes().forEach(o => {
+        const b = pal([o.nombre, o.titular, o.empresa].filter(Boolean).join(" "));
+        const comun = a.filter(w => b.some(x => x === w || (w.length > 4 && x.startsWith(w.slice(0, 5))))).length;
+        const p = comun / Math.max(2, Math.min(a.length, 3));
+        if (p > pm) { pm = p; mejor = o; }
+      });
+      return pm >= .6 ? mejor : null;
+    }
+    async function dyPlantas(refrescar) {
+      const box = dyModal(`<h4 style="margin:0 0 6px">Plantas de Deye Cloud</h4><p class="rm-nota">Cargando…</p>`, true);
+      try { if (refrescar !== false) { DY.plantas = (await dyLlamar("deye_plantas")).plantas || []; } else await dyLista(); }
+      catch (e) { box.querySelector(".caja").innerHTML = `<h4 style="margin:0 0 6px">Plantas de Deye Cloud</h4><p class="rm-nota" style="color:#c2410c">${crmE(e.message)}</p>`; return; }
+      DY.vinc = {}; DY.plantas.forEach(p => { if (p.crm_id) DY.vinc[p.crm_id] = p; });
+      const cli = rmClientes(), opts = (sel) => `<option value="">— Sin emparejar —</option>` + cli.map(o => `<option value="${crmE(o.id)}"${o.id === sel ? " selected" : ""}>${crmE(o.nombre)}</option>`).join("");
+      const sug = {}; DY.plantas.forEach(p => { if (!p.crm_id) { const o = dySugerir(p.nombre); if (o && !DY.vinc[o.id]) sug[p.planta_id] = o; } });
+      const nsug = Object.keys(sug).length;
+      box.querySelector(".caja").innerHTML = `<h4 style="margin:0 0 4px">Plantas de Deye Cloud</h4><p class="rm-nota" style="margin-bottom:8px">Elige el cliente del Portal de cada planta. Se guarda al elegirlo.</p>
+        ${nsug ? `<div class="rm-aviso" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Encontré ${nsug} planta${nsug > 1 ? "s" : ""} con nombre parecido a un cliente.<button type="button" class="crm-btn chico pri" onclick="dyUsarSug()">Emparejar sugeridas</button></div>` : ""}
+        <div>${DY.plantas.map(p => `<div class="dy-pl"><div><b>${crmE(p.nombre)}</b><small>${[p.datos && p.datos.kwp ? p.datos.kwp + " kWp" : "", p.datos && p.datos.direccion].filter(Boolean).map(crmE).join(" · ")}${sug[p.planta_id] ? ` · <span class="sug">¿${crmE(sug[p.planta_id].nombre)}?</span>` : ""}</small></div>
+          <select class="crm-in" onchange="dyVincular('${crmE(p.planta_id)}',this.value)">${opts(p.crm_id)}</select></div>`).join("") || `<p class="rm-nota">Deye no mostró plantas en esta cuenta.</p>`}</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" class="crm-btn chico" onclick="dyDesconectar()">Desconectar Deye</button><span style="flex:1"></span><button type="button" class="crm-btn pri" onclick="document.getElementById('dyModal').remove();dyEstado().then(rmPintar)">Listo</button></div>`;
+      DY.sug = sug;
+    }
+    async function dyVincular(planta, crm, callado) {
+      if (crm && DY.plantas.some(p => p.crm_id === crm && p.planta_id !== planta) && !callado && !confirm("Ese cliente ya tiene otra planta emparejada. ¿Emparejar también esta?")) { dyPlantas(false); return; }
+      try { await dyLlamar("vincular", { planta_id: planta, crm_id: crm || null }); const p = DY.plantas.find(x => x.planta_id === planta); if (p) p.crm_id = crm || null; if (!callado) showToast(crm ? "Planta emparejada" : "Planta sin emparejar", "success"); }
+      catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    async function dyUsarSug() {
+      const s = DY.sug || {}; for (const k of Object.keys(s)) await dyVincular(k, s[k].id, true);
+      showToast(`${Object.keys(s).length} plantas emparejadas. Revisa que estén bien.`, "success"); dyPlantas(false);
+    }
+    async function dyDesconectar() {
+      if (!confirm("¿Desconectar Deye Cloud? Se borran las claves guardadas (los reportes y los emparejamientos se quedan).")) return;
+      try { await dyLlamar("deye_desconectar"); document.getElementById("dyModal")?.remove(); DY.est = null; await dyEstado(); rmPintar(); showToast("Deye Cloud desconectado", "success"); }
+      catch (e) { showToast(String(e.message || e), "error"); }
+    }
+    async function dyImportar() {
+      if (!DY.est || !DY.est.vinculadas) { showToast("Primero empareja las plantas con sus clientes", "info"); dyPlantas(); return; }
+      DY.ocupado = true; rmPintar();
+      try {
+        const r = await dyLlamar("importar", { mes: RM.mes });
+        await rmTraer();
+        const n = (k) => r.res.filter(x => x.estado === k);
+        const nombre = (x) => { const o = crmTodos().find(c => c.id === x.crm_id); return crmE((o && o.nombre) || x.planta); };
+        dyModal(`<h4 style="margin:0 0 6px">Deye Cloud · ${crmE(FEGReporte.mesTxt(RM.mes).toLowerCase().replace(" - ", " "))}</h4>
+          <p class="rm-nota" style="margin-bottom:8px">${n("creado").length + n("actualizado").length} reportes traídos como borrador («Por revisar»). Ábrelos, agrega las alertas y guarda.</p>
+          <div class="dy-res">${r.res.map(x => `<div><span>${nombre(x)}</span><span style="color:${x.estado === "error" ? "#c2410c" : x.estado === "ya_existe" || x.estado === "sin_datos" ? "#78746b" : "#2a7a45"}">${x.estado === "creado" || x.estado === "actualizado" ? `✓ ${FEGReporte.n1(x.prod)} kWh producidos` : x.estado === "ya_existe" ? "Ya tenía reporte (no se tocó)" : x.estado === "sin_datos" ? "Deye no tiene datos de ese mes" : "Error: " + crmE(x.error || "")}</span></div>`).join("")}</div>
+          ${n("ya_existe").length ? `<p class="rm-nota" style="margin-top:8px">Los que ya tenían reporte no se cambiaron. Si quieres reemplazarlos con lo de Deye: <a href="#" style="color:#c2410c;font-weight:600" onclick="dyReemplazar();return false">reemplazar ${n("ya_existe").length}</a>.</p>` : ""}
+          <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="crm-btn pri" onclick="document.getElementById('dyModal').remove()">Listo</button></div>`);
+        DY.ya = n("ya_existe").map(x => x.crm_id);
+      } catch (e) { showToast("Deye: " + String(e.message || e).slice(0, 160), "error"); }
+      DY.ocupado = false; await dyEstado(); rmPintar();
+    }
+    async function dyReemplazar() {
+      if (!confirm(`¿Reemplazar ${DY.ya.length} reportes de ${FEGReporte.mesTxt(RM.mes).toLowerCase()} con los datos de Deye? Se conservan las alertas, la tarifa y el estado.`)) return;
+      document.getElementById("dyModal")?.remove(); DY.ocupado = true; rmPintar();
+      try { const r = await dyLlamar("importar", { mes: RM.mes, crm_ids: DY.ya, sobrescribir: true }); showToast(`${r.res.filter(x => x.estado === "actualizado").length} reportes reemplazados`, "success"); await rmTraer(); }
+      catch (e) { showToast(String(e.message || e), "error"); }
+      DY.ocupado = false; rmPintar();
+    }
     // ===== Reasignar vendedores: pasar clientes de un vendedor a otro (solo administradores) =====
     const RA = { de: "", a: "", modo: "todos", sel: null, q: "" };
     const raClave = (o) => o.vendedor || "— Sin vendedor —";
@@ -14205,7 +14358,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-22-reportes-mensuales";
+    const APP_VER = "2026-12-23-deye-cloud";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
