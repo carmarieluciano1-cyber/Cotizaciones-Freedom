@@ -1067,6 +1067,13 @@
     .sop-sec .crm-campo span { font-size: 12px; font-weight: 600; } .sop-sec .crm-campo { margin-bottom: 8px; } .sop-desc small { display: block; font-size: 11px; color: var(--fz-gris); margin-bottom: 4px; }
     .sop-acc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; } .sop-inact { color: #b45309 !important; border-color: rgb(180 83 9 / .3) !important; }
     html[data-tema="oscuro"] .sop-sec h5 { color: #ffbd1f; } html[data-tema="oscuro"] .sop-sec { border-color: #2c2c2c; }
+    .sop-tabs { display: flex; gap: 4px; margin: 14px 0 2px; padding: 4px; border-radius: 12px; background: #f1efe9; }
+    .sop-tabs button { flex: 1; border: 0; cursor: pointer; padding: 9px 12px; border-radius: 9px; background: none; font: 600 13px Inter, sans-serif; color: #78746b; transition: background-color 160ms ease-out, color 160ms ease-out, transform 140ms ease-out; }
+    .sop-tabs button.on { background: #fff; color: #1f1f1d; box-shadow: 0 1px 3px rgb(15 23 42 / .12), inset 0 -2px 0 #ffab00; } .sop-tabs button:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .sop-tabs button:not(.on):hover { color: #1f1f1d; } }
+    .sop-pane { animation: crmIn 200ms cubic-bezier(.23,1,.32,1) both; } .sop-pane > .sop-sec:first-child { border-top: 0; margin-top: 8px; padding-top: 6px; }
+    html[data-tema="oscuro"] .sop-tabs { background: #1c1c1c; } html[data-tema="oscuro"] .sop-tabs button.on { background: #2e2e2e; color: #f2f2f0; }
+    @media (prefers-reduced-motion: reduce) { .sop-pane { animation: none; } }
     .sop-ext { font-style: normal; font-size: 10.5px; font-weight: 700; color: #7c3aed; background: #f5f3ff; padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
     .sop-planta .sop-pl-c b { display: block; font-size: 13.5px; } .sop-planta .sop-pl-c small { color: var(--fz-gris); font-size: 12px; }
     .sop-eq { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 12.5px; } .sop-eq th { text-align: left; font-weight: 600; font-size: 11px; color: var(--fz-gris); padding: 6px 8px; background: #f6f4ef; }
@@ -7258,7 +7265,7 @@
           <button type="button" class="crm-btn chico" onclick="sopCargar().then(omPintar)">Actualizar</button>${omEdita() ? `<button type="button" class="crm-btn chico pri" onclick="sopNuevo()">+ Nuevo ticket</button>` : ""}</div>
         <p class="rm-nota" style="margin:0 0 10px">Los clientes abren su ticket desde su página de reportes (con su enlace o su ID FEG), en la pestaña <b>Soporte técnico</b>.</p>
         <div class="sop-lista">${V.map((t, i) => { const [en, ec] = SOP_EST[t.estado] || SOP_EST.nuevo;
-          return `<button type="button" class="sop-fila${t.estado === "nuevo" ? " nuevo" : ""}" style="--i:${Math.min(i, 14)};--c:${ec}" onclick="sopAbrir(${t.id})"><span class="num">${crmE(t.numero)}</span>
+          return `<button type="button" class="sop-fila${t.estado === "nuevo" ? " nuevo" : ""}" style="--i:${Math.min(i, 14)};--c:${ec}" onclick="SOP.pest='cli';sopAbrir(${t.id})"><span class="num">${crmE(t.numero)}</span>
             <span class="tx"><b>${crmE(sopCliente(t))}</b><small>${crmE([t.solicitud, t.motivo || t.tipo].filter(Boolean).join(" · "))} · ${crmE(crmFecha(t.creado, true))}${t.cierre_motivo === "inactividad" ? " · cerrado por inactividad" : ""}</small><em>${crmE(String(t.descripcion || "").slice(0, 140))}</em></span>
             <span class="est" style="--c:${ec}">${en}</span></button>`; }).join("") || `<div class="crm-vacio">${SOP.lista.length ? "No hay tickets aquí." : "Todavía no hay tickets de soporte."}</div>`}</div>`;
     }
@@ -7281,6 +7288,8 @@
       const area = (id2, lab, v, ph) => `<label class="crm-campo"><span>${lab}</span><textarea class="crm-in" id="${id2}" rows="2" placeholder="${crmE(ph || "")}"${dis}>${crmE(v || "")}</textarea></label>`;
       const cerrado = !sopAbierto(t), tel = [t.contacto, o.telefono].filter(Boolean)[0] || "";
       dyModal(`<div class="sop-det"><div class="sop-det-c"><div><h4 style="margin:0">${crmE(t.numero)} · ${crmE(sopCliente(t))}</h4><small>${crmE(t.tipo || "")} · abierto ${crmE(crmFecha(t.creado, true))}</small></div><span class="est" style="--c:${ec}">${en}${t.cierre_motivo === "inactividad" ? " · sin respuesta" : ""}</span></div>
+        <div class="sop-tabs" role="tablist"><button type="button" role="tab" data-p="cli" class="${SOP.pest === "sol" ? "" : "on"}" onclick="sopPest('cli')">Cliente</button><button type="button" role="tab" data-p="sol" class="${SOP.pest === "sol" ? "on" : ""}" onclick="sopPest('sol')">Solicitud</button></div>
+        <div class="sop-pane" data-p="cli"${SOP.pest === "sol" ? " hidden" : ""}>
         <section class="sop-sec"><h5>Cliente</h5><div class="sop-datos">
           <span><small>Nombre</small>${crmE(t.contacto_nombre || o.nombre || sopCliente(t))}${t.crm_id ? "" : ` <em class="sop-ext">externo</em>`}</span>
           ${tel ? `<span><small>Contacto</small><a href="tel:${crmE(String(tel).replace(/[^\d+]/g, ""))}">${crmE(tel)}</a>${String(tel).replace(/\D/g, "").length >= 10 ? ` · <a href="https://wa.me/${(d => d.length === 10 ? "1" + d : d)(String(tel).replace(/\D/g, ""))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</span>` : ""}
@@ -7289,26 +7298,28 @@
           ${(t.ubicacion || o.direccion || o.municipio || o.provincia) ? `<span><small>Ubicación</small>${crmE(t.ubicacion || [o.direccion, o.municipio, o.provincia].filter(Boolean).join(", "))}${o.mapa ? ` · <a href="${crmE(o.mapa)}" target="_blank" rel="noopener">Mapa</a>` : ""}</span>` : ""}
           ${t.crm_id ? `<span><small>Expediente</small><a href="#" onclick="document.getElementById('dyModal').remove();sisIr('crm');setTimeout(()=>crmAbrir('${crmE(t.crm_id)}'),400);return false">Abrir en el CRM</a></span>` : ""}</div></section>
         ${t.crm_id ? `<section class="sop-sec"><h5>Planta</h5><div id="sopPlanta" class="sop-planta"><span class="rm-nota">Buscando la planta y sus equipos en la plataforma…</span></div></section>` : ""}
-        <section class="sop-sec"><h5>Solicitud</h5>
-          <div class="rm-g2"><label class="crm-campo"><span>1. Fecha de inicio</span><input class="crm-in" value="${crmE(crmFecha(t.creado, true))}" disabled></label>
-            <label class="crm-campo"><span>2. Solicitud del cliente</span><select class="crm-in" id="sopSol"${dis}><option value="">—</option>${SOP_SOLIC.concat(t.solicitud && !SOP_SOLIC.includes(t.solicitud) ? [t.solicitud] : []).map(x => `<option${x === t.solicitud ? " selected" : ""}>${crmE(x)}</option>`).join("")}</select></label></div>
-          ${inp("sopMot", "3. Motivo (qué falla o por qué escribió)", t.motivo || t.tipo, "", "Ej.: el inversor marca error F13")}
-          <p class="sop-desc"><small>Lo que escribió el cliente${t.desde ? ` · desde el ${crmE(crmFecha(t.desde))}` : ""}</small>${crmE(t.descripcion)}</p></section>
-        <section class="sop-sec"><h5>4. Equipos (marca y modelo)</h5><div class="rm-g2">
+        <section class="sop-sec"><h5>Equipos (marca y modelo)</h5><div class="rm-g2">
           ${inp("sopEqInv", "Inversor", eq.inversor, "", "Marca y modelo")}${inp("sopEqBat", "Batería", eq.bateria, "", "Marca y modelo")}
           ${inp("sopEqPan", "Paneles", eq.paneles, "", "Cantidad, marca y potencia")}${inp("sopEqDon", "Dongle / datalogger", eq.dongle, "", "Marca, modelo o número de serie")}</div>
           <p class="rm-nota" style="margin:2px 0 0" id="sopEqNota">${t.crm_id ? "Se llenan con la planta (Deye o Lux) y la ficha del CRM; corrígelos si en el sitio hay otros equipos." : ""}</p></section>
-        <section class="sop-sec"><h5>Diagnóstico y cierre</h5>
-          ${area("sopCausa", "5. Causa de la avería", t.causa, "Qué se determinó que causó el problema")}
-          ${area("sopSolu", "6. Solución aplicada", t.solucion, "Cómo se resolvió")}
-          <div class="rm-g2"><label class="crm-campo"><span>7. Fecha de cierre</span><input class="crm-in" type="date" id="sopCierre" value="${crmE(t.cierre || "")}"${dis}></label>
-            <label class="crm-campo"><span>Estado</span><select class="crm-in" id="sopEst"${dis} onchange="document.getElementById('sopVisW').hidden=this.value!=='visita';const c=document.getElementById('sopCierre');if(['resuelto','cerrado'].includes(this.value)&&!c.value)c.value=new Date().toISOString().slice(0,10)">${Object.entries(SOP_EST).map(([k, [n]]) => `<option value="${k}"${t.estado === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+        </div>
+        <div class="sop-pane" data-p="sol"${SOP.pest === "sol" ? "" : " hidden"}>
+        <section class="sop-sec"><h5>Solicitud del cliente</h5>
+          <div class="rm-g2"><label class="crm-campo"><span>Fecha de inicio</span><input class="crm-in" value="${crmE(crmFecha(t.creado, true))}" disabled></label>
+            <label class="crm-campo"><span>Solicitud del cliente</span><select class="crm-in" id="sopSol"${dis}><option value="">—</option>${SOP_SOLIC.concat(t.solicitud && !SOP_SOLIC.includes(t.solicitud) ? [t.solicitud] : []).map(x => `<option${x === t.solicitud ? " selected" : ""}>${crmE(x)}</option>`).join("")}</select></label></div>
+          ${inp("sopMot", "Motivo (qué falla o por qué escribió)", t.motivo || t.tipo, "", "Ej.: el inversor marca error F13")}
+          <p class="sop-desc"><small>Lo que escribió el cliente${t.desde ? ` · desde el ${crmE(crmFecha(t.desde))}` : ""}</small>${crmE(t.descripcion)}</p></section>
+        <section class="sop-sec"><h5>Estado</h5><div class="rm-g2"><label class="crm-campo"><span>Estado</span><select class="crm-in" id="sopEst"${dis} onchange="document.getElementById('sopVisW').hidden=this.value!=='visita';document.getElementById('sopDiag').hidden=!['resuelto','cerrado'].includes(this.value);const c=document.getElementById('sopCierre');if(['resuelto','cerrado'].includes(this.value)&&!c.value)c.value=new Date().toISOString().slice(0,10)">${Object.entries(SOP_EST).map(([k, [n]]) => `<option value="${k}"${t.estado === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
             <label class="crm-campo" id="sopVisW"${t.estado === "visita" ? "" : " hidden"}><span>Fecha de la visita</span><input class="crm-in" type="date" id="sopVis" value="${crmE(t.visita || "")}"${dis}></label></div></section>
+        <section class="sop-sec" id="sopDiag"${["resuelto", "cerrado"].includes(t.estado) ? "" : " hidden"}><h5>Diagnóstico y cierre</h5>
+          ${area("sopCausa", "Causa de la avería", t.causa, "Qué se determinó que causó el problema")}
+          ${area("sopSolu", "Solución aplicada", t.solucion, "Cómo se resolvió")}
+          <div class="rm-g2"><label class="crm-campo"><span>Fecha de cierre</span><input class="crm-in" type="date" id="sopCierre" value="${crmE(t.cierre || "")}"${dis}></label></div></section>
         <section class="sop-sec"><h5>Seguimiento</h5><div class="sop-hist">${M.map(m => `<div class="${m.publico ? "" : "int"}"><small>${crmE(m.quien || "")} · ${crmE(crmFecha(m.t, true))}${m.estado ? ` · ${crmE((SOP_EST[m.estado] || [m.estado])[0])}` : ""}${m.publico ? "" : " · nota interna"}</small>${crmE(m.txt || "")}</div>`).join("")}</div>
         ${ed ? `<label class="crm-campo"><span>Mensaje</span><textarea class="crm-in" id="sopMsg" rows="2" placeholder="Lo que verá el cliente en su página (ej.: un técnico pasará el jueves en la mañana)"></textarea></label>
-          <label class="sop-int"><input type="checkbox" id="sopInt"> Nota interna (el cliente no la ve)</label></section>
+          <label class="sop-int"><input type="checkbox" id="sopInt"> Nota interna (el cliente no la ve)</label></section></div>
           <div class="sop-acc">${cerrado ? "" : `<button type="button" class="crm-btn sop-inact" onclick="sopInactivo(${t.id})" title="El cliente no respondió">Cerrar por inactividad del cliente</button>`}<button type="button" class="crm-btn sop-borrar" onclick="sopBorrar(${t.id})" title="Eliminar este ticket">Eliminar</button><span style="flex:1"></span><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cerrar</button><button type="button" class="crm-btn pri" id="sopBtn" onclick="sopGuardar(${t.id})">Guardar</button></div>`
-          : `</section><div class="sop-acc"><span style="flex:1"></span><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cerrar</button></div>`}</div>`, true);
+          : `</section></div><div class="sop-acc"><span style="flex:1"></span><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cerrar</button></div>`}</div>`, true);
       if (t.crm_id) sopPlanta(t);
     }
     // Planta del cliente (Deye o Lux): equipos con modelo, serie y estado; llena los equipos del ticket que estén vacíos
@@ -7385,6 +7396,12 @@
         showToast(`Ticket ${t.numero} eliminado`, "success"); omPintar();
       } catch (e) { showToast("No se pudo eliminar: " + String(e.message || e).slice(0, 140), "error"); }
     }
+    function sopPest(k) {
+      SOP.pest = k;
+      document.querySelectorAll("#dyModal .sop-tabs button").forEach(b => { const on = b.dataset.p === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+      document.querySelectorAll("#dyModal .sop-pane").forEach(p => p.hidden = p.dataset.p !== k);
+      const c = document.querySelector("#dyModal .caja"); if (c) c.scrollTop = 0;
+    }
     async function sopPatch(t, cambios, nuevo, actTxt) {
       const now = new Date().toISOString(), mensajes = nuevo ? (t.mensajes || []).concat([Object.assign({ t: now, quien: (PERFIL && (PERFIL.full_name || PERFIL.email)) || "Freedom" }, nuevo)]) : (t.mensajes || []);
       const body = Object.assign({}, cambios, { mensajes, actualizado: now });
@@ -7400,7 +7417,7 @@
       if (est === "visita" && !vis) { showToast("Pon la fecha de la visita", "error"); return; }
       const equipos = { inversor: tx("sopEqInv"), bateria: tx("sopEqBat"), paneles: tx("sopEqPan"), dongle: tx("sopEqDon") };
       const cambios = { estado: est, visita: vis, solicitud: v("sopSol") || null, motivo: tx("sopMot") || null, equipos, causa: tx("sopCausa") || null, solucion: tx("sopSolu") || null, cierre, cierre_motivo: sopAbierto({ estado: est }) ? null : (t.cierre_motivo || null) };
-      if (est === "resuelto" && !cambios.solucion) { showToast("Escribe la solución aplicada antes de marcarlo como resuelto", "error"); document.getElementById("sopSolu").focus(); return; }
+      if (est === "resuelto" && !cambios.solucion) { sopPest("sol"); showToast("Escribe la solución aplicada antes de marcarlo como resuelto", "error"); document.getElementById("sopSolu").focus(); return; }
       let nuevo = null;
       if (est !== t.estado || msg || (vis && vis !== t.visita)) {
         nuevo = { txt: msg, publico: !interna };
@@ -14945,7 +14962,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-24-om3";
+    const APP_VER = "2026-12-24-om4";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
