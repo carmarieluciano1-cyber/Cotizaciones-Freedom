@@ -201,6 +201,7 @@
   .tk-pl { display: grid; grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 10.5px; color: rgb(255 255 255 / .5); }
   .tk-m { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 8px; } .tk-m div { padding: 10px 12px; border-radius: 12px; background: rgb(255 138 31 / .08); border-left: 3px solid #ff8a1f; font-size: 13px; line-height: 1.5; }
   .tk-m div small { display: block; font-size: 11px; color: rgb(255 255 255 / .5); margin-bottom: 2px; }
+  .tk-sol { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgb(95 213 143 / .1); border-left: 3px solid #5fd58f; font-size: 13px; line-height: 1.5; } .tk-sol small { display: block; font-size: 11px; opacity: .6; margin-bottom: 2px; }
   .tk-vis { margin-top: 10px; font-size: 13px; color: #ffb066; font-weight: 600; }
   .fm { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 12px; margin-top: 6px; } .fm label { display: grid; gap: 6px; font: 600 12.5px Montserrat, sans-serif; color: rgb(255 255 255 / .75); }
   .fm input, .fm select, .fm textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .16); background: rgb(0 0 0 / .25); color: #fff; font: 500 14.5px Inter, Montserrat, sans-serif; outline: none; transition: border-color 160ms ease-out; }
@@ -351,11 +352,12 @@
         <button type="button" class="b-sec" id="tkNuevo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Reportar una avería</button></section>
       <section class="neu sop-lista"><h2 class="tt">Mis tickets</h2>
         ${L.length ? L.map(t => { const [en, ec] = TK_EST[t.estado] || TK_EST.nuevo, p = TK_PASO[t.estado] || 1, M = (t.mensajes || []).filter(m => m.txt && m.quien !== "Cliente");
-          return `<article class="tk"><div class="tk-c"><b>${e(t.numero)}</b><small>${e(t.tipo || "")} · ${e(fecha(t.creado, true))}</small><span class="tk-e" style="--tc:${ec}">${e(en)}</span></div>
+          return `<article class="tk"><div class="tk-c"><b>${e(t.numero)}</b><small>${e([t.solicitud, t.tipo].filter(Boolean).join(" · "))} · ${e(fecha(t.creado, true))}</small><span class="tk-e" style="--tc:${ec}">${e(en)}${t.cierre_motivo === "inactividad" ? " · sin respuesta" : ""}</span></div>
             <p class="tk-d">${e(t.descripcion)}</p>
             <div class="tk-pasos" aria-hidden="true">${[1, 2, 3, 4].map(i => `<span class="${i <= p ? "on" : ""}"></span>`).join("")}</div>
             <div class="tk-pl"><span>Recibido</span><span>En revisión</span><span>Visita</span><span>Resuelto</span></div>
             ${t.visita && t.estado === "visita" ? `<div class="tk-vis">Visita técnica: ${e(fecha(t.visita))}</div>` : ""}
+            ${t.solucion ? `<div class="tk-sol"><small>Solución aplicada${t.cierre ? " · " + e(fecha(t.cierre)) : ""}</small>${e(t.solucion)}</div>` : t.cierre && !["nuevo", "revision", "visita"].includes(t.estado) ? `<div class="tk-vis" style="color:inherit;opacity:.7">Cerrado el ${e(fecha(t.cierre))}</div>` : ""}
             ${M.length ? `<div class="tk-m">${M.map(m => `<div><small>${e(m.quien || "Freedom")} · ${e(fecha(m.t, true))}</small>${e(m.txt)}</div>`).join("")}</div>` : ""}</article>`; }).join("")
           : `<div class="vacio" style="padding:28px 10px">No tienes tickets. Si algo falla en tu sistema, repórtalo aquí.</div>`}</section>
       <p class="pie-app">¿Es urgente? Escríbenos también por <a href="https://wa.me/18495707411" target="_blank" rel="noopener">WhatsApp 849-570-7411</a></p></div>`;
@@ -367,9 +369,11 @@
     const hoy = new Date().toISOString().slice(0, 10);
     m.innerHTML = `<div class="caja chica" role="dialog" aria-modal="true" aria-label="Reportar una avería"><h3>Reportar una avería</h3>
       <form class="fm" id="tkForm" novalidate>
+        <label>¿Qué necesitas?<select id="tkSol">${["Reparación de una avería", "Mantenimiento preventivo", "Revisión de la producción", "Ayuda con la aplicación o el monitoreo", "Garantía", "Otro"].map(x => `<option>${x}</option>`).join("")}</select></label>
         <label>¿Qué está pasando?<select id="tkTipo">${["El sistema no está produciendo", "Inversor con alarma o error", "Batería", "No veo los datos en la aplicación", "Daño físico (paneles, cables, estructura)", "Otro"].map(x => `<option>${x}</option>`).join("")}</select></label>
         <label>Descríbelo<textarea id="tkDesc" maxlength="2000" placeholder="Ej.: desde ayer el inversor muestra una luz roja y la aplicación marca 0 kW"></textarea></label>
-        <div class="dos"><label>¿Desde cuándo?<input type="date" id="tkDesde" max="${hoy}"></label><label>Teléfono para contactarte<input type="tel" id="tkTel" maxlength="40" placeholder="809-000-0000" autocomplete="tel"></label></div>
+        <div class="dos"><label>Tu nombre<input type="text" id="tkNom" maxlength="80" placeholder="Nombre y apellido" autocomplete="name"></label><label>Teléfono para contactarte<input type="tel" id="tkTel" maxlength="40" placeholder="809-000-0000" autocomplete="tel"></label></div>
+        <label>¿Desde cuándo?<input type="date" id="tkDesde" max="${hoy}"></label>
         <div class="fm-err" id="tkErr" role="alert"></div>
         <div class="acc" style="margin:0;justify-content:flex-end"><button type="button" class="b-sec gris" data-a="x">Cancelar</button><button type="submit" class="b-sec" id="tkEnviar">Enviar reporte</button></div>
       </form></div>`;
@@ -384,7 +388,10 @@
       if (desc.length < 10) { err.textContent = "Cuéntanos un poco más de la avería (mínimo 10 letras)."; $("#tkDesc").focus(); return; }
       b.disabled = true; b.textContent = "Enviando…"; err.textContent = "";
       try {
-        const r = await rpc("soporte_crear", { p_token: CLAVE, p_tipo: $("#tkTipo").value, p_descripcion: desc, p_desde: $("#tkDesde").value || null, p_contacto: $("#tkTel").value.trim() });
+        const base = { p_token: CLAVE, p_tipo: $("#tkTipo").value, p_descripcion: desc, p_desde: $("#tkDesde").value || null, p_contacto: $("#tkTel").value.trim() };
+        let r;
+        try { r = await rpc("soporte_crear", Object.assign({ p_solicitud: $("#tkSol").value, p_nombre: $("#tkNom").value.trim() }, base)); }
+        catch (er1) { if (/function|schema cache|PGRST202|Could not find/i.test(er1.message)) r = await rpc("soporte_crear", Object.assign({}, base, { p_contacto: [$("#tkNom").value.trim(), $("#tkTel").value.trim()].filter(Boolean).join(" · ") })); else throw er1; }
         m.querySelector(".caja").innerHTML = `<div class="fm-ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5fd58f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
           <b>Ticket ${e(r.numero)}</b><p>Recibimos tu reporte. Nuestro equipo técnico lo revisa y te responde aquí. Guarda este número por si nos escribes.</p><button type="button" class="b-sec" data-a="x">Ver mis tickets</button></div>`;
         await cargarTickets(); VISTA = "sop"; mostrar();
