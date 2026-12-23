@@ -12532,12 +12532,35 @@
       const q = typeof getCurrentProposal === "function" ? getCurrentProposal() : null;
       const t = document.getElementById("btnCrmTerminar"), a = document.getElementById("btnCrmAgregar");
       const enCrmCot = !!(q && (q.crmId || q.crmEtapa));
-      if (t) { t.hidden = !q || !enCrmCot; if (q) t.innerHTML = q.crmEtapa && CRM_ET[q.crmEtapa] ? `<span class="pt" style="--c:${CRM_ET[q.crmEtapa].c}"></span>Etapa: ${CRM_ET[q.crmEtapa].n.split(" (")[0]}` : `<span class="pt vacio"></span>Etapa`; t.classList.toggle("hecha", !!(q && q.crmEtapa)); }
+      if (t) { t.hidden = !q || !cloudOn(); if (q) t.innerHTML = q.crmEtapa && CRM_ET[q.crmEtapa] ? `<span class="pt" style="--c:${CRM_ET[q.crmEtapa].c}"></span>Etapa: ${CRM_ET[q.crmEtapa].n.split(" (")[0]}` : `<span class="pt vacio"></span>Etapa`; t.classList.toggle("hecha", !!(q && q.crmEtapa)); }
       if (a) {
         let enCrm = false;
         if (q && crmAcceso() && !q.crmId) { const recs = Object.keys(CRM.recs).length ? CRM.recs : crmLeerLocal(); enCrm = Object.values(recs).some(r => !r.borrado && (r.cot === q.id || (r.cots || []).includes(q.id))); }
         a.hidden = !(q && cloudOn() && (puede.crearPropuestas() || esAdminCRM()) && !q.crmId && !q.crmEtapa && !enCrm);
       }
+    }
+    // Todo cliente que se cotiza en el CPQ entra solo al CRM: en Preliminar, o en la etapa que se elija con el botón «Etapa»
+    let crmAutoT = null;
+    function crmAutoProgramar(qid) { clearTimeout(crmAutoT); crmAutoT = setTimeout(() => crmAutoAgregar(qid), 5000); }
+    async function crmAutoAgregar(qid, etapa) {
+      if (!cloudOn() || !SESION || CRM.cotizandoPara) return null;
+      const L = readQuotes(), q = L.find(x => x.id === qid); if (!q || q.crmId || q.crmPendiente) return null;
+      const nom = String(q.clientName || "").trim(); if (nom.replace(/[^a-z0-9]/gi, "").length < 3) return null;
+      const recs = Object.keys(CRM.recs || {}).length ? CRM.recs : crmLeerLocal();
+      const ya = Object.values(recs).find(r => !r.borrado && (r.cot === q.id || (r.cots || []).includes(q.id)));
+      if (ya) { q.crmId = ya.id; writeQuotes(L); crmBotonesCot(); return ya.id; }
+      if (crmAutoAgregar.ocupado === qid) return null; crmAutoAgregar.ocupado = qid;
+      try {
+        const op = (q.options || []).find(x => x.id === q.activeOptionId) || (q.options || [])[0] || {};
+        const r = await cloudFetch("rpc/crm_agregar_cliente", { method: "POST", body: JSON.stringify({ p: { quote_id: q.id, nombre: nom, proyecto: op.projectName || "", contrato: (q.datos || {}).contrato || "", provincia: op.province || "", tipo: String(q.modalidad || op.modalidad || "").toLowerCase(), consumo: op.consumo || "", etapa: etapa || q.crmEtapa || "preliminar" } }) });
+        const L2 = readQuotes(), q2 = L2.find(x => x.id === qid);
+        if (q2 && r && r.id) { q2.crmId = r.id; if (!q2.crmEtapa) { q2.crmEtapa = r.etapa || etapa || "preliminar"; q2.crmEtapaT = new Date().toISOString(); q2.crmEtapaQuien = crmYo(); } q2.crmAgregadoT = new Date().toISOString(); writeQuotes(L2); }
+        crmBotonesCot();
+        if (r && r.estado === "nuevo") showToast(`${nom} quedó en el CRM · ${(CRM_ET[r.etapa] || {}).n || "Preliminar"}`, "success");
+        if (crmAcceso() && CRM.listo) crmCargar(false, true);
+        return r && r.id;
+      } catch (e) { console.warn("CRM automático", e); return null; }
+      finally { crmAutoAgregar.ocupado = null; }
     }
     function crmTerminarCot() {
       const q = getCurrentProposal(); if (!q) return;
@@ -12557,8 +12580,18 @@
       writeQuotes(list);
       const f = document.getElementById("crmFin"); if (f) f.remove();
       crmBotonesCot(); renderSavedQuotes && renderSavedQuotes();
-      if (esAdminCRM()) { CRM.recs = Object.keys(CRM.recs).length ? CRM.recs : crmLeerLocal(); crmSincVend(); }
       showToast(`Etapa: ${CRM_ET[k].n}`, "success");
+      // se guarda en el CRM: si el cliente no está, entra con esta etapa; si ya está, se mueve a esta etapa
+      (async () => {
+        try {
+          if (!cloudOn() || !SESION) return;
+          if (!q.crmId) { await crmAutoAgregar(q.id, k); return; }
+          const r = await cloudFetch("rpc/crm_etapa_desde_cpq", { method: "POST", body: JSON.stringify({ p_quote_id: q.id, p_crm_id: q.crmId, p_etapa: k }) });
+          if (r && r.estado === "no_esta") { const L = readQuotes(), x = L.find(y => y.id === q.id); if (x) { delete x.crmId; writeQuotes(L); } await crmAutoAgregar(q.id, k); return; }
+          if (r && r.estado === "avanzado") showToast(`En el CRM ya está en ${(CRM_ET[r.etapa] || {}).n || r.etapa}: no se devolvió a ${CRM_ET[k].n}`, "info");
+          if (crmAcceso() && CRM.listo) crmCargar(false, true);
+        } catch (e) { console.warn("CRM etapa", e); if (esAdminCRM()) { CRM.recs = Object.keys(CRM.recs).length ? CRM.recs : crmLeerLocal(); crmSincVend(); } }
+      })();
     }
     // Nuevo cliente: la ficha completa de Información, como un formulario
     // Obligatorios: solo lo que hace falta para formular la propuesta
@@ -13479,6 +13512,7 @@
         updateQuoteHeader();
         renderOptionsBar();
         renderComparison();
+        try { crmAutoProgramar(prop.id); } catch (e) { }
         if (manual) showToast("Propuesta guardada", "success");
         return true;
       }
@@ -14962,7 +14996,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-24-om4";
+    const APP_VER = "2026-12-24-cpq-crm";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
