@@ -1045,6 +1045,28 @@
     .crm-nv-op + .crm-nv-op { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--fz-linea, #e8e4da); }
     .crm-nv-opt { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; } .crm-nv-opt b { font-size: 12.5px; font-weight: 700; color: #a86800; letter-spacing: .02em; }
     .crm-nv-mas { margin-top: 12px; }
+    .rm-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 12px; background: #efece6; }
+    .rm-tabs button { border: 0; cursor: pointer; padding: 8px 14px; border-radius: 9px; background: none; font: 600 13px Inter, sans-serif; color: #78746b; transition: background-color 160ms ease-out, color 160ms ease-out, transform 140ms ease-out; }
+    .rm-tabs button.on { background: #fff; color: #1f1f1d; box-shadow: 0 1px 3px rgb(15 23 42 / .12); } .rm-tabs button:active { transform: scale(.97); }
+    .rm-tabs button i { font-style: normal; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 700; }
+    html[data-tema="oscuro"] .rm-tabs { background: #1c1c1c; } html[data-tema="oscuro"] .rm-tabs button.on { background: #2e2e2e; color: #f2f2f0; }
+    .sop-barra { display: flex !important; gap: 8px; flex-wrap: wrap; align-items: center; } .sop-barra .crm-seg2 { flex: none; display: inline-flex; flex-wrap: wrap; } .sop-form .crm-campo span { font-size: 12px; font-weight: 600; } .sop-barra .rm-buscar { flex: 1 1 220px; }
+    .sop-lista { display: grid; gap: 8px; }
+    .sop-fila { display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--fz-linea); background: #fff; cursor: pointer; box-shadow: inset 3px 0 0 var(--c); animation: crmIn 240ms cubic-bezier(.23,1,.32,1) both; animation-delay: calc(var(--i) * 20ms); transition: border-color 160ms ease-out, transform 140ms ease-out; }
+    .sop-fila:active { transform: scale(.99); } @media (hover: hover) and (pointer: fine) { .sop-fila:hover { border-color: #d9d3c4; } }
+    .sop-fila .num { font: 700 12.5px Montserrat, sans-serif; color: #a86800; } .sop-fila .tx { min-width: 0; } .sop-fila b { display: block; font-size: 13.5px; font-weight: 600; color: #1f1f1d; }
+    .sop-fila small { display: block; font-size: 11.5px; color: var(--fz-gris); } .sop-fila em { display: block; font-style: normal; font-size: 12.5px; color: #4b4840; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sop-fila.nuevo b::after { content: "nuevo"; margin-left: 8px; font-size: 10px; font-weight: 700; color: #fff; background: #e11d48; padding: 1px 6px; border-radius: 999px; vertical-align: 1px; }
+    .est { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); }
+    .sop-det-c { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .sop-det-c small { color: var(--fz-gris); font-size: 12px; }
+    .sop-desc { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #faf8f3; white-space: pre-wrap; font-size: 13.5px; line-height: 1.55; }
+    .sop-datos { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; } .sop-datos small { display: block; font-size: 11px; color: var(--fz-gris); } .sop-datos a { color: #c2410c; font-weight: 600; }
+    .sop-hist { display: grid; gap: 8px; margin: 14px 0; max-height: 240px; overflow: auto; } .sop-hist div { padding: 9px 12px; border-radius: 10px; background: #fff7ec; border-left: 3px solid #f59e0b; font-size: 13px; } .sop-hist div.int { background: #f3f4f6; border-left-color: #9ca3af; }
+    .sop-hist small { display: block; font-size: 11px; color: var(--fz-gris); }
+    .sop-int { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: #5f5b53; margin-top: 8px; }
+    html[data-tema="oscuro"] .sop-fila { background: #1e1e1e; border-color: #2c2c2c; } html[data-tema="oscuro"] .sop-fila b { color: #f1f1ee; } html[data-tema="oscuro"] .sop-fila em { color: #c9c5bc; }
+    html[data-tema="oscuro"] .sop-desc { background: #242424; } html[data-tema="oscuro"] .sop-hist div { background: #2a2218; } html[data-tema="oscuro"] .sop-hist div.int { background: #262626; }
+    @media (max-width: 640px) { .sop-fila { grid-template-columns: 1fr auto; } .sop-fila .num { grid-column: 1 / -1; } }
     .crm-sep { margin-left: auto; align-self: center; font: 600 11px Inter, sans-serif; color: #7c3aed; background: none; border: 1px dashed rgb(124 58 237 / .35); border-radius: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; transition: background-color 150ms ease-out, transform 140ms ease-out; }
     .crm-sep:active { transform: scale(.97); } @media (hover: hover) and (pointer: fine) { .crm-sep:hover { background: #f5f3ff; } }
     .crm-kcard > b { display: block; font-size: 13px; font-weight: 800; color: #1e293b; line-height: 1.3; }
@@ -2953,7 +2975,8 @@
     /* Pestañas de arriba solo con texto, sin íconos */
     #fegSistemas.feg-sis button svg { display: none !important; }   /* sin íconos: arriba y en el inicio del Portal */
     #fegSistemas.feg-sis.en-portal button.sis-martillo .sis-txt { display: inline; }
-    #fegSistemas.feg-sis.en-portal button.sis-martillo { min-width: 132px; color: #6b6b6b; }
+    #fegSistemas.feg-sis.en-portal button, #fegSistemas.feg-sis.en-portal button.sis-martillo { min-width: 96px; padding-left: 18px; padding-right: 18px; }
+    #fegSistemas.feg-sis.en-portal button.sis-martillo { color: #6b6b6b; }
     html[data-tema="oscuro"] #fegSistemas.feg-sis.en-portal button.sis-martillo { color: #9a9a96; }
     @media (max-width: 640px) { #fegSistemas.feg-sis.en-portal button, #fegSistemas.feg-sis.en-portal button.sis-martillo { flex: 1 1 0; min-width: 0; padding: 14px 2px; font-size: 12px; letter-spacing: .02em; } #fegSistemas.feg-sis.en-portal button.sis-martillo { flex: 1.9 1 0; } }
     #fegSistemas:not(.en-portal) button.sis-martillo .sis-txt { display: inline; }
@@ -3683,6 +3706,7 @@
         <button type="button" role="tab" data-s="obra" class="sis-martillo" onclick="sisIr('obra')" title="Construcción" aria-label="Construcción" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></svg><span class="sis-txt">Construcción</span></button>
         <button type="button" role="tab" data-s="conta" onclick="sisIr('conta')" title="CPE · Contabilidad" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>CPE</button>
         <button type="button" role="tab" data-s="rmm" onclick="sisIr('rmm')" title="RMM · Reportes mensuales" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>RMM</button>
+        <button type="button" role="tab" data-s="om" onclick="sisIr('om')" title="O&amp;M · Soporte técnico" hidden><svg class="sis-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>O&amp;M</button>
       </div>
     </div>
 
@@ -3768,8 +3792,12 @@
 
     <!-- ===================== DATOS CLIENTES (contabilidad) ===================== -->
     <div id="rmView" class="mx-auto no-print" style="display:none;max-width:1240px">
-      <div class="rm-tit"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><div><h2>RMM · Reportes mensuales</h2><small>Monitoreo de las plantas: producción, consumo, ahorro y alertas de cada cliente, con su enlace para verlos</small></div></div>
+      <div class="rm-tit"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><div><h2>RMM</h2><small>Monitoreo de las plantas y reporte mensual de cada cliente</small></div></div>
       <div id="rmCuerpo"></div>
+    </div>
+    <div id="omView" class="mx-auto no-print" style="display:none;max-width:1240px">
+      <div class="rm-tit"><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><div><h2>O&amp;M · Soporte técnico</h2><small>Operación y mantenimiento: los tickets de averías que abren los clientes desde su página</small></div></div>
+      <div id="omCuerpo"></div>
     </div>
     <div id="clientesView" class="mx-auto space-y-5 no-print" style="display:none;max-width:960px">
       <section class="feg-dc">
@@ -6123,7 +6151,7 @@
       entrarApp(false);
     }
     function entrarApp(recienEntro) {
-      if (cloudOn() && !puede.algo() && !crmAcceso() && obraPerm() === "no" && !contaPerm() && rmmPerm() === "no") { mostrarSinPermisos(); return; }
+      if (cloudOn() && !puede.algo() && !crmAcceso() && obraPerm() === "no" && !contaPerm() && rmmPerm() === "no" && omPerm() === "no") { mostrarSinPermisos(); return; }
       ocultarLogin();
       aplicarPermisos();
       abrirPortal();
@@ -6264,6 +6292,7 @@
       { k: "cpq", t: "CPQ", d: "Cotizaciones, propuestas y sometimientos de sistemas solares.", ok: () => !cloudOn() || puede.algo(), ir: () => showPortada(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M3 8h18M3 12h18M9 4v12M15 4v12M12 16v4M8 20h8"/></svg>` },
       { k: "obra", t: "Construcción", d: "Proyectos ganados, datos de la obra y calendario de instalación.", ok: () => obraPerm() !== "no", ir: () => abrirObra(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5 19.5 10M12.5 6l5.5 5.5M4 20l8.5-8.5M15 3l6 6-2.5 2.5-6-6z"/></svg>` },
       { k: "conta", t: "Contabilidad", d: "Presupuestos de cada cliente y documentos contables.", ok: () => contaPerm(), ir: () => abrirConta(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>` },
+      { k: "om", t: "O&M", d: "Soporte técnico: los tickets de averías de los clientes.", ok: () => omPerm() !== "no", ir: () => abrirOM(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>` },
       { k: "rmm", t: "RMM", d: "Monitoreo de las plantas (Deye y Lux) y reporte mensual de cada cliente.", ok: () => rmmPerm() !== "no", ir: () => abrirReportes(), ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>` },
     ];
     const portalSecciones = () => PORTAL_SEC.filter(x => { try { return x.ok(); } catch (e) { return false; } });
@@ -6305,7 +6334,7 @@
       setTimeout(() => { sw.style.transition = ""; sw.style.transformOrigin = ""; }, 650);
     }
     function ocultarVistas() {
-      ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView", "rmView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      ["portalView", "portadaView", "homeView", "editorView", "usuariosView", "bdView", "clientesView", "crmView", "obraView", "contaView", "rmView", "omView"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
       sisMostrar(null); document.body.classList.remove("cx-ancho", "cx-lista", "ct-ancho");
       document.getElementById("liveBar").style.display = "none";
     }
@@ -7172,6 +7201,91 @@
       await rmTraer(); rmPintar();
       dyEstado().then(rmPintar);
     }
+    // =========================================================================
+    // SOPORTE TÉCNICO: tickets de averías que abren los clientes desde su página de reportes
+    // =========================================================================
+    const SOP = { lista: null, filtro: "abiertos", err: null, intento: 0 };
+    const SOP_EST = { nuevo: ["Nuevo", "#2563eb"], revision: ["En revisión", "#d97706"], visita: ["Visita programada", "#7c3aed"], resuelto: ["Resuelto", "#16a34a"], cerrado: ["Cerrado", "#6b7280"] };
+    const sopAbierto = (t) => ["nuevo", "revision", "visita"].includes(t.estado);
+    async function sopCargar() {
+      if (!cloudOn() || !SESION || omPerm() === "no") return;
+      SOP.intento = Date.now();
+      try { SOP.lista = await cloudFetch("soporte_tickets?select=*&order=creado.desc&limit=500") || []; SOP.err = null; }
+      catch (e) { SOP.lista = SOP.lista || []; SOP.err = String(e.message || e); }
+      try { pendPintar(); } catch (e) { }
+    }
+    // O&M: quién puede ver (y responder) los tickets de soporte
+    function omPerm() {
+      if (!cloudOn()) return "editar";
+      if (!PERFIL || PERFIL.active === false) return "no";
+      if (PERFIL.role === "admin") return "editar";
+      const v = (PERFIL.permisos || {}).om; return ["ver", "editar"].includes(v) ? v : "no";
+    }
+    const omEdita = () => omPerm() === "editar";
+    async function abrirOM() {
+      if (omPerm() === "no") { showToast("No tienes acceso a O&M. Pídeselo a un administrador.", "info"); return; }
+      flushSave(); ocultarVistas();
+      const v = document.getElementById("omView"); v.style.display = ""; animarEntrada(v);
+      document.getElementById("btnBackHome").style.display = ""; document.getElementById("btnBackHomeTxt").textContent = "Inicio";
+      window.scrollTo({ top: 0 }); sisMostrar("om");
+      omPintar();
+      try { if (cloudOn() && SESION && !Object.keys(CRM.recs || {}).length) await crmCargar(false, true); } catch (e) { }
+      await sopCargar(); omPintar();
+    }
+    function omPintar() { const box = document.getElementById("omCuerpo"); if (box && document.getElementById("omView").style.display !== "none") box.innerHTML = sopHtml(); }
+    const sopCliente = (t) => { const o = rmCli(t.crm_id); return o ? ((typeof crmTitulo === "function" ? crmTitulo(o) : "") || rmNombre(o)) : t.crm_id; };
+    function sopHtml() {
+      if (SOP.lista === null) return `<div class="crm-vacio">Cargando los tickets…</div>`;
+      if (SOP.err && /soporte_tickets|relation/i.test(SOP.err)) return `<div class="rm-aviso">Falta crear la tabla de soporte en Supabase.</div>`;
+      const F = { abiertos: sopAbierto, nuevo: t => t.estado === "nuevo", cerrados: t => !sopAbierto(t), todos: () => true };
+      const L = SOP.lista.filter(F[SOP.filtro] || F.abiertos), q = crmNorm(SOP.q || "");
+      const V = L.filter(t => !q || crmNorm([t.numero, sopCliente(t), t.tipo, t.descripcion].join(" ")).includes(q));
+      const n = (k) => SOP.lista.filter(F[k]).length;
+      return `<div class="rm-barra sop-barra"><div class="crm-seg2">${[["abiertos", "Abiertos"], ["nuevo", "Nuevos"], ["cerrados", "Resueltos y cerrados"], ["todos", "Todos"]].map(([k, t]) => `<button type="button" class="${SOP.filtro === k ? "on" : ""}" onclick="SOP.filtro='${k}';omPintar()">${t} <i>${n(k)}</i></button>`).join("")}</div>
+          <input type="search" class="crm-in rm-buscar" placeholder="Buscar ticket o cliente…" value="${crmE(SOP.q || "")}" oninput="SOP.q=this.value;omPintar();const i=document.querySelector('.rm-buscar');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+          <button type="button" class="crm-btn chico" onclick="sopCargar().then(omPintar)">Actualizar</button></div>
+        <p class="rm-nota" style="margin:0 0 10px">Los clientes abren su ticket desde su página de reportes (con su enlace o su ID FEG), en la pestaña <b>Soporte técnico</b>.</p>
+        <div class="sop-lista">${V.map((t, i) => { const [en, ec] = SOP_EST[t.estado] || SOP_EST.nuevo;
+          return `<button type="button" class="sop-fila${t.estado === "nuevo" ? " nuevo" : ""}" style="--i:${Math.min(i, 14)};--c:${ec}" onclick="sopAbrir(${t.id})"><span class="num">${crmE(t.numero)}</span>
+            <span class="tx"><b>${crmE(sopCliente(t))}</b><small>${crmE(t.tipo || "")} · ${crmE(crmFecha(t.creado, true))}</small><em>${crmE(String(t.descripcion || "").slice(0, 140))}</em></span>
+            <span class="est" style="--c:${ec}">${en}</span></button>`; }).join("") || `<div class="crm-vacio">${SOP.lista.length ? "No hay tickets aquí." : "Todavía no hay tickets de soporte."}</div>`}</div>`;
+    }
+    function sopAbrir(id) {
+      const t = (SOP.lista || []).find(x => x.id === id); if (!t) return;
+      const ed = omEdita(), [en, ec] = SOP_EST[t.estado] || SOP_EST.nuevo, M = (t.mensajes || []).slice().reverse();
+      const d = dyModal(`<div class="sop-det"><div class="sop-det-c"><div><h4 style="margin:0">${crmE(t.numero)} · ${crmE(sopCliente(t))}</h4><small>${crmE(t.tipo || "")} · abierto ${crmE(crmFecha(t.creado, true))}</small></div><span class="est" style="--c:${ec}">${en}</span></div>
+        <p class="sop-desc">${crmE(t.descripcion)}</p>
+        <div class="sop-datos">${t.desde ? `<span><small>Desde</small>${crmE(crmFecha(t.desde))}</span>` : ""}${t.contacto ? `<span><small>Contacto</small><a href="tel:${crmE(t.contacto.replace(/[^\d+]/g, ""))}">${crmE(t.contacto)}</a></span>` : ""}${t.visita ? `<span><small>Visita</small>${crmE(crmFecha(t.visita))}</span>` : ""}
+          <span><small>Expediente</small><a href="#" onclick="document.getElementById('dyModal').remove();sisIr('crm');setTimeout(()=>crmAbrir('${crmE(t.crm_id)}'),400);return false">Abrir en el CRM</a></span></div>
+        <div class="sop-hist">${M.map(m => `<div class="${m.publico ? "" : "int"}"><small>${crmE(m.quien || "")} · ${crmE(crmFecha(m.t, true))}${m.estado ? ` · ${crmE((SOP_EST[m.estado] || [m.estado])[0])}` : ""}${m.publico ? "" : " · nota interna"}</small>${crmE(m.txt || "")}</div>`).join("")}</div>
+        ${ed ? `<div class="sop-form"><div class="rm-g2"><label class="crm-campo"><span>Estado</span><select class="crm-in" id="sopEst" onchange="document.getElementById('sopVisW').hidden=this.value!=='visita'">${Object.entries(SOP_EST).map(([k, [n]]) => `<option value="${k}"${t.estado === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+            <label class="crm-campo" id="sopVisW"${t.estado === "visita" ? "" : " hidden"}><span>Fecha de la visita</span><input class="crm-in" type="date" id="sopVis" value="${crmE(t.visita || "")}"></label></div>
+          <label class="crm-campo"><span>Mensaje</span><textarea class="crm-in" id="sopMsg" rows="3" placeholder="Lo que verá el cliente en su página (ej.: un técnico pasará el jueves en la mañana)"></textarea></label>
+          <label class="sop-int"><input type="checkbox" id="sopInt"> Nota interna (el cliente no la ve)</label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cerrar</button><button type="button" class="crm-btn pri" id="sopBtn" onclick="sopGuardar(${t.id})">Guardar</button></div></div>`
+          : `<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="crm-btn" onclick="document.getElementById('dyModal').remove()">Cerrar</button></div>`}</div>`, true);
+      return d;
+    }
+    async function sopGuardar(id) {
+      const t = (SOP.lista || []).find(x => x.id === id); if (!t) return;
+      const est = document.getElementById("sopEst").value, vis = est === "visita" ? (document.getElementById("sopVis").value || null) : t.visita, msg = document.getElementById("sopMsg").value.trim(), interna = document.getElementById("sopInt").checked;
+      if (est === t.estado && !msg && vis === t.visita) { showToast("No hay cambios que guardar", "info"); return; }
+      if (est === "visita" && !vis) { showToast("Pon la fecha de la visita", "error"); return; }
+      const b = document.getElementById("sopBtn"); b.disabled = true; b.textContent = "Guardando…";
+      const quien = (PERFIL && (PERFIL.full_name || PERFIL.email)) || "Freedom", now = new Date().toISOString();
+      const nuevo = { t: now, quien, txt: msg, publico: !interna };
+      if (est !== t.estado) nuevo.estado = est;
+      if (est === "visita" && vis && vis !== t.visita && !msg) { nuevo.txt = "Visita técnica programada para el " + crmFecha(vis); nuevo.publico = true; }
+      const mensajes = (t.mensajes || []).concat([nuevo]);
+      try {
+        await cloudFetch(`soporte_tickets?id=eq.${id}`, { method: "PATCH", headers: { Prefer: "return=minimal", "Content-Type": "application/json" }, body: JSON.stringify({ estado: est, visita: vis, mensajes, actualizado: now }) });
+        Object.assign(t, { estado: est, visita: vis, mensajes, actualizado: now }); try { pendPintar(); } catch (e) { }
+        try { crmCambiar(t.crm_id, () => { }, { txt: `Soporte ${t.numero}: ${(SOP_EST[est] || [est])[0]}${nuevo.txt ? " — " + nuevo.txt : ""}${interna ? " (nota interna)" : ""}`, c: "#e11d48" }); } catch (e) { }
+        showToast(nuevo.publico && nuevo.txt ? "Guardado. El cliente ya lo ve en su página" : "Guardado", "success");
+        omPintar(); sopAbrir(id);
+      } catch (e) { b.disabled = false; b.textContent = "Guardar"; showToast("No se pudo guardar: " + String(e.message || e).slice(0, 140), "error"); }
+    }
+    async function abrirSoporte(id) { await abrirOM(); if (id) sopAbrir(id); }
     async function rmTraer() {
       try { RM.lista = await cloudFetch("reportes_mensuales?select=id,crm_id,mes,data,actualizado&order=mes.desc") || []; RM.err = null; }
       catch (e) { RM.lista = []; RM.err = String(e.message || e); }
@@ -7933,7 +8047,7 @@
     // ---- 16. Notificaciones siempre activas: llegan a Pendientes, dicen si son del CRM o del CPQ, y suenan ----
     const PEND_DATOS_CRM = new Set(["Tareas y visitas", "Entregas de ingeniería (48 h)", "Clientes con datos que faltan"]);
     const PEND_SRC_CRM = new Set([...PEND_DATOS_CRM, "Comprobante fiscal", "Ficha del cliente"]);
-    function pendFuente(L) { L.forEach(x => { x.src = /^Contabilidad/.test(x.g) ? "Contabilidad" : PEND_SRC_CRM.has(x.g) ? "CRM" : "CPQ"; }); return L; }
+    function pendFuente(L) { L.forEach(x => { x.src = /^Contabilidad/.test(x.g) ? "Contabilidad" : x.g === "Soporte técnico" ? "O&M" : PEND_SRC_CRM.has(x.g) ? "CRM" : "CPQ"; }); return L; }
     const pendClave = (x) => [x.src, x.g, x.t, x.go].join("|");
     function pendNotificar(L) {
       const uid = (SESION && SESION.user && SESION.user.id) || "local", K = "feg_pend_vistos_" + uid;
@@ -8496,6 +8610,12 @@
       const v = ["ver", "editar"].includes(perms.rmm) ? perms.rmm : "no";
       return `<div class="feg-crm-perm"><div class="t">📈 RMM <small>monitoreo de plantas y reportes mensuales de los clientes</small></div>
         <div class="feg-perm-grid"><label class="feg-campo"><span>Acceso a RMM</span><select data-rmm>${[["no", "Sin acceso"], ["ver", "Solo ver y descargar"], ["editar", "Ver, traer datos y editar"]].map(([k, t]) => `<option value="${k}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></div>`;
+    }
+    // Permiso de O&M (soporte técnico) en el editor de usuarios
+    function omPermHtml(perms) {
+      const v = ["ver", "editar"].includes(perms.om) ? perms.om : "no";
+      return `<div class="feg-crm-perm"><div class="t">🔧 O&amp;M <small>soporte técnico: tickets de averías de los clientes</small></div>
+        <div class="feg-perm-grid"><label class="feg-campo"><span>Acceso a O&amp;M</span><select data-om>${[["no", "Sin acceso"], ["ver", "Solo ver"], ["editar", "Ver y responder tickets"]].map(([k, t]) => `<option value="${k}"${v === k ? " selected" : ""}>${t}</option>`).join("")}</select></label></div></div>`;
     }
     // Permiso de construcción en el editor de usuarios
     function obraPermHtml(perms) {
@@ -11171,9 +11291,9 @@
       portalTitulo(cual);
       const s = document.getElementById("fegSistemas"); if (!s) return;
       if (cual && s.classList.contains("en-portal")) { s.classList.remove("en-portal"); s.querySelectorAll("button").forEach(b => b.setAttribute("onclick", `sisIr('${b.dataset.s}')`)); }
-      const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo(), okConta = contaPerm(), okRmm = rmmPerm() !== "no";
-      s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) + (okConta ? 1 : 0) + (okRmm ? 1 : 0) >= 2));
-      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "rmm") b.hidden = !okRmm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); if (b.dataset.s === "conta") b.hidden = !okConta; });
+      const okCrm = crmTabOk(), okObra = obraPerm() !== "no", okCpq = !cloudOn() || puede.algo(), okConta = contaPerm(), okRmm = rmmPerm() !== "no", okOm = omPerm() !== "no";
+      s.hidden = !(cual && cloudOn() && ((okCrm ? 1 : 0) + (okObra ? 1 : 0) + (okCpq ? 1 : 0) + (okConta ? 1 : 0) + (okRmm ? 1 : 0) + (okOm ? 1 : 0) >= 2));
+      s.querySelectorAll("button").forEach(b => { const on = b.dataset.s === cual; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); if (b.dataset.s === "crm") b.hidden = !okCrm; if (b.dataset.s === "rmm") b.hidden = !okRmm; if (b.dataset.s === "om") b.hidden = !okOm; if (b.dataset.s === "obra") b.hidden = !okObra; if (b.dataset.s === "cpq") b.hidden = cloudOn() && !puede.algo(); if (b.dataset.s === "conta") b.hidden = !okConta; });
       requestAnimationFrame(sisInd);
       document.body.classList.toggle("crm-abierto", cual === "crm");
       // El interruptor CPQ | CRM vive fijo en la esquina superior izquierda, igual en CPQ y CRM y en los dos modos
@@ -11206,7 +11326,7 @@
       });
     }
     addEventListener("resize", () => { clearTimeout(sisAjustar.t); sisAjustar.t = setTimeout(sisAjustar, 80); });
-    function sisIr(cual) { if (cual === "crm") abrirCRM(); else if (cual === "obra") abrirObra(); else if (cual === "conta") abrirConta(); else if (cual === "rmm") abrirReportes(); else showPortada(); }
+    function sisIr(cual) { if (cual === "crm") abrirCRM(); else if (cual === "obra") abrirObra(); else if (cual === "conta") abrirConta(); else if (cual === "rmm") abrirReportes(); else if (cual === "om") abrirOM(); else showPortada(); }
     function crmAbrir(id) {
       if (CRM.sel !== id) { CRM.editInfo = false; CRM.editEq = null; CRM.editDatos = false; CRM.nuevaAct = false; }
       CRM.sel = id; CRM.tab = CRM.tab || "propuesta";
@@ -12188,6 +12308,7 @@
         });
       }
       try { if (pendEsConta()) cxPendientes().forEach(x => out.push(x)); } catch (e) { }
+      try { if (omPerm() !== "no" && SOP.lista) SOP.lista.filter(t => t.estado === "nuevo").forEach(t => out.push({ g: "Soporte técnico", c: "#e11d48", t: `${t.numero} · ${sopCliente(t)}`, s: `${t.tipo || "Avería"} · ${crmFecha(t.creado, true)}`, go: `abrirSoporte(${t.id})` })); } catch (e) { }
       try { fichaPendientes().forEach(q => out.push({ g: "Ficha del cliente", c: "#16a34a", t: q.crmFicha.cliente || q.clientName || "(sin cliente)", s: `Se ganó 🏆 · completa ${(q.crmFicha.campos || []).length} dato${(q.crmFicha.campos || []).length === 1 ? "" : "s"} para ingeniería`, go: `crmFichaPreguntar('${q.id}')` })); } catch (e) { }
       return pendFuente(out);
     }
@@ -12197,6 +12318,7 @@
       try { if (SESION && cloudOn() && !OD.cargando && esAdminProp()) odEstado(); } catch (e) { }
       try { compAvisar(); } catch (e) { }
       try { if (esAdminCRM() && CRM.listo) crmSincVend(); } catch (e) { }
+      try { if (SESION && cloudOn() && omPerm() !== "no" && Date.now() - (SOP.intento || 0) > 300000) sopCargar(); } catch (e) { }
       try { if (SESION && cloudOn() && contaPerm() && pendEsConta() && Date.now() - (CX.intento || 0) > 300000) { CX.intento = Date.now(); cxCargar(true).then(() => pendPintar()); } } catch (e) { }
       const btn = document.getElementById("fegPendBtn"); if (!btn) return;
       let L = []; try { L = SESION || !cloudOn() ? pendLista() : []; } catch (e) { console.warn("pendientes", e); }
@@ -12424,6 +12546,7 @@
         ${obraPermHtml(perms)}
         ${contaPermHtml(perms)}
         ${rmmPermHtml(perms)}
+        ${omPermHtml(perms)}
         <div class="text-[12px] font-semibold text-slate-600" style="margin-bottom:6px">Perfil en el CPQ</div>
         <div class="feg-perfiles">
           ${Object.entries(PERFILES_TIPO).map(([k, t]) => `<button type="button" data-tipo="${k}" class="${tipo === k ? "on" : ""}" onclick="ponerPerfil(this, '${k}')" ${yo && k !== "admin" ? "disabled style='opacity:.45'" : ""}>${t.nombre}</button>`).join("")}
@@ -12489,6 +12612,7 @@
       }
       const contaSel = ed.querySelector("[data-conta]"); if (contaSel) permisos.conta = contaSel.value;
       const rmmSel = ed.querySelector("[data-rmm]"); if (rmmSel) permisos.rmm = rmmSel.value;
+      const omSel = ed.querySelector("[data-om]"); if (omSel) permisos.om = omSel.value;
       const deptoSel = ed.querySelector("[data-depto]"); if (deptoSel) permisos.depto = deptoSel.value;
       const tipo = tipoDePerfil(permisos);
       const rol = tipo === "personalizado" ? (permisos.usuarios === "si" ? "admin" : "consulta") : PERFILES_TIPO[tipo].rol;
@@ -14663,7 +14787,7 @@
     let toastTimeout;
     // Versión de la página: si alguien tiene la página abierta desde antes de una actualización, se le avisa para recargar
     // (así todos usan las reglas nuevas: embarrado, límites de vendedores, etc.)
-    const APP_VER = "2026-12-23-opciones-crm";
+    const APP_VER = "2026-12-23-om";
     let avisoVersion = false;
     async function revisarVersion() {
       if (avisoVersion || !/^https?:/.test(location.protocol)) return;
@@ -16344,7 +16468,8 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
     sometimientos: ["Sometimientos", [["editar", "Ver y trabajar"], ["ver", "Solo ver e imprimir"], ["no", "Sin acceso"]]],
     construccion: ["🔨 Construcción", [["editar", "Ver y programar obras"], ["ver", "Solo ver"], ["no", "Sin acceso"]]],
     conta: ["📄 CPE · Contabilidad", [["admin", "Administrador"], ["administrativo", "Personal administrativo"], ["seguimiento", "Responsable de seguimiento"], ["consulta", "Consulta (solo ver)"], ["no", "Sin acceso"]]],
-    rmm: ["📈 RMM · Reportes mensuales", [["editar", "Ver, traer datos y editar"], ["ver", "Solo ver y descargar"], ["no", "Sin acceso"]]]
+    rmm: ["📈 RMM · Reportes mensuales", [["editar", "Ver, traer datos y editar"], ["ver", "Solo ver y descargar"], ["no", "Sin acceso"]]],
+    om: ["🔧 O&M · Soporte técnico", [["editar", "Ver y responder tickets"], ["ver", "Solo ver"], ["no", "Sin acceso"]]]
   };
   const DEPTO_DESC = { ventas: "Ventas, prospección de clientes y seguimiento comercial", ingenieria: "Diseño de propuestas técnicas, cálculos fotovoltaicos y levantamientos", finanzas: "Financiamiento, cobros y finanzas de los proyectos", contabilidad: "Contabilidad, contratos, expedientes Ley 57-07 y facturación", elaboracion: "Elaboración y firma de contratos de los proyectos ganados", construccion: "Ejecución en sitio, montaje estructural y cableado eléctrico", almacen: "Control de inventario, equipos solares y suministros", servicio: "Garantías, mantenimiento post-venta y resolución de averías", administracion: "Dirección general, finanzas corporativas y gobernanza del CRM" };
   const DEPTO_ETAPAS = { ventas: ["preliminar", "prospecto", "listas", "seguimiento", "ganadas", "rechazada"], ingenieria: ["revision", "ingenieria", "verificacion", "listas"], finanzas: ["financiamiento"], contabilidad: ["contrato"], elaboracion: ["contrato"], construccion: ["instalacion", "finalizada"], almacen: ["instalacion"], servicio: ["finalizada"], administracion: null };
@@ -16475,11 +16600,11 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
       p.crm = c; p.crm_rol = c.rol; delete p.rol_id;
       return p;
     }
-    const portal = Object.assign({ propuestas: "no", precios: "no", sometimientos: "no", construccion: "no", conta: "no", rmm: "no" }, rp ? rp.portal || {} : {}, extra.portal || {});
+    const portal = Object.assign({ propuestas: "no", precios: "no", sometimientos: "no", construccion: "no", conta: "no", rmm: "no", om: "no" }, rp ? rp.portal || {} : {}, extra.portal || {});
     const ac = rp ? rp.acciones_permitidas || {} : {};
     const adminTotal = !!ac.admin_usuarios;
     p.propuestas = portal.propuestas; p.precios = portal.precios; p.sometimientos = portal.sometimientos; p.usuarios = adminTotal ? "si" : "no";
-    p.construccion = portal.construccion; p.conta = portal.conta; p.rmm = portal.rmm || "no";
+    p.construccion = portal.construccion; p.conta = portal.conta; p.rmm = portal.rmm || "no"; p.om = portal.om || "no";
     const vistas = Array.isArray(extra.ventanas) ? extra.ventanas : (rp ? rp.ventanas_visibles || [] : []);
     const et = rp ? rp.etapas_visibles || [] : [];
     const crmRol = extra.crmRol || (adminTotal ? "admin" : "vendedor");
@@ -16571,7 +16696,7 @@ html[data-tema="oscuro"] #fbOverlay .fb-chip.on,html[data-tema="oscuro"] #fbOver
   function userForm(u) {
     const ed = !!u, pm = ed ? u.p.permisos || {} : {}, rid = ed ? (A.roles.some(r => r.id === pm.rol_id) ? pm.rol_id : "") : "role-vendedor";
     const rol = A.roles.find(r => r.id === rid);
-    const portal = { propuestas: pm.propuestas || "no", precios: pm.precios || "no", sometimientos: pm.sometimientos || "no", construccion: pm.construccion || "no", conta: pm.conta || "no", rmm: pm.rmm || "no" };
+    const portal = { propuestas: pm.propuestas || "no", precios: pm.precios || "no", sometimientos: pm.sometimientos || "no", construccion: pm.construccion || "no", conta: pm.conta || "no", rmm: pm.rmm || "no", om: pm.om || "no" };
     if (!ed && rol) Object.assign(portal, rol.permisos.portal || {});
     const override = Array.isArray(pm.ventanas_override);
     const crm = pm.crm || {};

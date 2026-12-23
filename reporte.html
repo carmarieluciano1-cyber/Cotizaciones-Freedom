@@ -178,6 +178,42 @@
     .modal { position: static; background: none; backdrop-filter: none; padding: 0; } .modal .caja { padding: 0; box-shadow: none; max-height: none; width: auto; } .modal .acc { display: none; }
     .hoja { border-radius: 0; height: auto !important; width: auto !important; } .hoja > .rmh { transform: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
+
+  /* ---------- Pestañas: Monitoreo | Soporte técnico ---------- */
+  .tabs { display: flex; gap: 6px; width: max-content; max-width: 100%; margin: 0 auto 14px; padding: 5px; border-radius: 16px; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .1); }
+  .tabs button { border: 0; cursor: pointer; padding: 10px 18px; border-radius: 12px; background: none; color: rgb(255 255 255 / .6); font: 700 13.5px Montserrat, sans-serif; letter-spacing: .02em; transition: background-color 180ms var(--e), color 160ms ease-out, transform 140ms var(--e); }
+  .tabs button.on { background: rgb(255 255 255 / .12); color: #fff; box-shadow: inset 0 -2px 0 #ff8a1f; }
+  .tabs button:active { transform: scale(.97); } .tabs button i { font-style: normal; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #ff6f05; color: #fff; font-size: 11px; }
+  @media (hover: hover) and (pointer: fine) { .tabs button:not(.on):hover { color: #fff; } }
+  .sop { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 14px; } .sop > *, .fm > * { grid-column: auto !important; }
+  .sop-hero { padding: 24px; display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden; animation: entra 320ms var(--e) both; }
+  .sop-hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgb(255 138 31 / .4), transparent 65%); pointer-events: none; }
+  .sop-hero small { font: 600 11.5px Montserrat, sans-serif; letter-spacing: .1em; color: rgb(255 255 255 / .5); }
+  .sop-hero h1 { margin: 6px 0 6px; font: 700 clamp(20px, 3vw, 26px) Montserrat, sans-serif; } .sop-hero p { margin: 0; color: rgb(255 255 255 / .7); line-height: 1.55; font-size: 14px; max-width: 520px; }
+  .sop-hero .b-sec { margin-left: auto; flex: none; position: relative; z-index: 1; }
+  .sop-lista { padding: 20px; animation: entra 320ms var(--e) 60ms both; } .sop-lista h2 { margin: 0 0 12px; }
+  @keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+  .tk { padding: 16px; border-radius: 16px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08); } .tk + .tk { margin-top: 10px; }
+  .tk-c { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .tk-c b { font: 700 14px Montserrat, sans-serif; } .tk-c small { color: rgb(255 255 255 / .55); font-size: 12px; }
+  .tk-e { margin-left: auto; font: 700 11.5px Montserrat, sans-serif; letter-spacing: .03em; padding: 4px 10px; border-radius: 999px; color: var(--tc); background: color-mix(in srgb, var(--tc) 16%, transparent); }
+  .tk-d { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: rgb(255 255 255 / .8); white-space: pre-wrap; }
+  .tk-pasos { display: grid; grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 4px; } .tk-pasos span { height: 5px; border-radius: 5px; background: rgb(255 255 255 / .1); } .tk-pasos span.on { background: linear-gradient(90deg, #ff9530, #ff6f05); }
+  .tk-pl { display: grid; grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 10.5px; color: rgb(255 255 255 / .5); }
+  .tk-m { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 8px; } .tk-m div { padding: 10px 12px; border-radius: 12px; background: rgb(255 138 31 / .08); border-left: 3px solid #ff8a1f; font-size: 13px; line-height: 1.5; }
+  .tk-m div small { display: block; font-size: 11px; color: rgb(255 255 255 / .5); margin-bottom: 2px; }
+  .tk-vis { margin-top: 10px; font-size: 13px; color: #ffb066; font-weight: 600; }
+  .fm { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 12px; margin-top: 6px; } .fm label { display: grid; gap: 6px; font: 600 12.5px Montserrat, sans-serif; color: rgb(255 255 255 / .75); }
+  .fm input, .fm select, .fm textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .16); background: rgb(0 0 0 / .25); color: #fff; font: 500 14.5px Inter, Montserrat, sans-serif; outline: none; transition: border-color 160ms ease-out; }
+  .fm textarea { min-height: 110px; resize: vertical; } .fm input:focus, .fm select:focus, .fm textarea:focus { border-color: #ff8a1f; } .fm select option { color: #111; }
+  .fm .dos { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row; gap: 12px; } .fm-err { color: #ff8a7a; font-size: 13px; min-height: 18px; }
+  .fm-ok { text-align: center; padding: 20px 10px; } .fm-ok b { display: block; font: 700 22px Montserrat, sans-serif; color: #ffb066; margin: 8px 0; } .fm-ok p { color: rgb(255 255 255 / .75); margin: 0 0 16px; }
+  .modal .caja.chica { width: min(560px, 100%); padding: 22px; } .modal h3 { margin: 0; font: 700 19px Montserrat, sans-serif; }
+  @media (max-width: 640px) { .sop-hero { flex-direction: column; align-items: flex-start; } .sop-hero .b-sec { margin-left: 0; } .fm .dos { grid-template-columns: 1fr; } .tabs { width: 100%; } .tabs button { flex: 1; padding: 10px 8px; font-size: 12.5px; } }
+  @media (prefers-reduced-motion: reduce) { .sop-hero, .sop-lista { animation: none; } }
+  html[data-tema="claro"] .tabs { background: rgb(255 255 255 / .7); border-color: rgb(0 0 0 / .06); } html[data-tema="claro"] .tabs button { color: #77726a; } html[data-tema="claro"] .tabs button.on { background: #fff; color: #1d1d1f; }
+  html[data-tema="claro"] .sop-hero small, html[data-tema="claro"] .tk-c small, html[data-tema="claro"] .tk-pl, html[data-tema="claro"] .tk-m div small { color: #77726a; } html[data-tema="claro"] .sop-hero p, html[data-tema="claro"] .tk-d { color: #4d4a45; }
+  html[data-tema="claro"] .tk { background: rgb(255 255 255 / .6); border-color: rgb(0 0 0 / .06); } html[data-tema="claro"] .tk-pasos span { background: rgb(0 0 0 / .08); } html[data-tema="claro"] .tk-pasos span.on { background: linear-gradient(90deg, #ff9530, #ff6f05); } html[data-tema="claro"] .tk-e { background: color-mix(in srgb, var(--tc) 14%, #fff); filter: saturate(1.3) brightness(.85); } html[data-tema="claro"] .tk-vis { color: #c25e00; }
+  html[data-tema="claro"] .fm label { color: #4d4a45; } html[data-tema="claro"] .fm input, html[data-tema="claro"] .fm select, html[data-tema="claro"] .fm textarea { background: #f6f4ef; border-color: rgb(0 0 0 / .1); color: #1d1d1f; } html[data-tema="claro"] .fm-ok p { color: #4d4a45; } html[data-tema="claro"] .fm-ok b { color: #c25e00; }
 </style>
 </head>
 <body>
@@ -221,7 +257,7 @@
   const SB = "https://ufkrlcjsixhvhjjwpcya.supabase.co", KEY = "sb_publishable_ET5HSk8-p5YajQhWI1f8rw_E5lzyrPs", LS = "feg_cliente_id";
   const $ = (s) => document.querySelector(s), e = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const ls = { get() { try { return localStorage.getItem(LS) || ""; } catch (er) { return ""; } }, set(v) { try { v ? localStorage.setItem(LS, v) : localStorage.removeItem(LS); } catch (er) { } } };
-  let F, D = null, R = [], sel = 0;
+  let F, D = null, R = [], sel = 0, CLAVE = "", VISTA = /soporte/i.test(location.hash + location.search) ? "sop" : "mon", TK = null;
   const n0 = (v) => Math.round(+v || 0).toLocaleString("en-US"), n1 = (v) => (Math.round((+v || 0) * 10) / 10).toLocaleString("en-US", { maximumFractionDigits: 1 });
   const mesLargo = (m) => { const [y, mm] = String(m).split("-").map(Number); return mm ? F.MESES[mm - 1].replace(/^./, c => c.toUpperCase()) + " " + y : ""; };
   const tot = (r) => (r && r.data && r.data.tot) || {};
@@ -284,6 +320,79 @@
     const ms = $("#mesSel"); if (ms) ms.onchange = () => { sel = +ms.value; pintar(); };
     $("#pdfBtn").onclick = () => verHoja(sel);
     if (!sd) activarTip(v, serie);
+    pestanas();
+  }
+  // ---------- Pestañas: Monitoreo | Soporte técnico ----------
+  function pestanas() {
+    const v = $("#v"), abiertos = (TK || []).filter(t => !["resuelto", "cerrado"].includes(t.estado)).length;
+    v.insertAdjacentHTML("afterbegin", `<div class="tabs" role="tablist"><button type="button" role="tab" data-t="mon" class="${VISTA === "mon" ? "on" : ""}" aria-selected="${VISTA === "mon"}">Monitoreo</button><button type="button" role="tab" data-t="sop" class="${VISTA === "sop" ? "on" : ""}" aria-selected="${VISTA === "sop"}">Soporte técnico${abiertos ? `<i>${abiertos}</i>` : ""}</button></div>`);
+    v.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (VISTA === b.dataset.t) return; VISTA = b.dataset.t; history.replaceState(null, "", location.pathname + location.search + (VISTA === "sop" ? "#soporte" : "")); mostrar(); window.scrollTo({ top: 0 }); });
+  }
+  function mostrar() {
+    if (VISTA === "sop") return soporte();
+    if (!R.length) { $("#v").innerHTML = `<div class="vacio">Todavía no hay reportes. Aquí aparecerá el de cada mes.</div>`; pestanas(); return; }
+    pintar();
+  }
+  const TK_EST = { nuevo: ["Recibido", "#60a5fa"], revision: ["En revisión", "#f5b34a"], visita: ["Visita programada", "#a78bfa"], resuelto: ["Resuelto", "#5fd58f"], cerrado: ["Cerrado", "#9ca3af"] };
+  const TK_PASO = { nuevo: 1, revision: 2, visita: 3, resuelto: 4, cerrado: 4 };
+  const fecha = (x, h) => { if (!x) return ""; const d = new Date(String(x).length === 10 ? x + "T12:00:00" : x); return d.toLocaleDateString("es-DO", { day: "numeric", month: "short", year: "numeric" }) + (h ? " · " + d.toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit" }) : ""); };
+  async function rpc(fn, args) {
+    const res = await fetch(SB + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((j && (j.message || j.hint)) || "red"); return j;
+  }
+  async function cargarTickets() { try { TK = await rpc("soporte_mis", { p_token: CLAVE }) || []; } catch (er) { TK = TK || []; } }
+  async function soporte() {
+    const v = $("#v");
+    if (TK === null) { v.innerHTML = `<div class="vacio">Cargando…</div>`; pestanas(); await cargarTickets(); if (VISTA !== "sop") return; }
+    const L = TK || [];
+    v.innerHTML = `<div class="sop">
+      <section class="vid sop-hero"><div><small>SOPORTE TÉCNICO</small><h1>¿Algo no está funcionando?</h1><p>Cuéntanos qué pasa con tu sistema. Recibes un número de ticket y aquí mismo ves en qué va y lo que te responde nuestro equipo técnico.</p></div>
+        <button type="button" class="b-sec" id="tkNuevo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Reportar una avería</button></section>
+      <section class="neu sop-lista"><h2 class="tt">Mis tickets</h2>
+        ${L.length ? L.map(t => { const [en, ec] = TK_EST[t.estado] || TK_EST.nuevo, p = TK_PASO[t.estado] || 1, M = (t.mensajes || []).filter(m => m.txt && m.quien !== "Cliente");
+          return `<article class="tk"><div class="tk-c"><b>${e(t.numero)}</b><small>${e(t.tipo || "")} · ${e(fecha(t.creado, true))}</small><span class="tk-e" style="--tc:${ec}">${e(en)}</span></div>
+            <p class="tk-d">${e(t.descripcion)}</p>
+            <div class="tk-pasos" aria-hidden="true">${[1, 2, 3, 4].map(i => `<span class="${i <= p ? "on" : ""}"></span>`).join("")}</div>
+            <div class="tk-pl"><span>Recibido</span><span>En revisión</span><span>Visita</span><span>Resuelto</span></div>
+            ${t.visita && t.estado === "visita" ? `<div class="tk-vis">Visita técnica: ${e(fecha(t.visita))}</div>` : ""}
+            ${M.length ? `<div class="tk-m">${M.map(m => `<div><small>${e(m.quien || "Freedom")} · ${e(fecha(m.t, true))}</small>${e(m.txt)}</div>`).join("")}</div>` : ""}</article>`; }).join("")
+          : `<div class="vacio" style="padding:28px 10px">No tienes tickets. Si algo falla en tu sistema, repórtalo aquí.</div>`}</section>
+      <p class="pie-app">¿Es urgente? Escríbenos también por <a href="https://wa.me/18495707411" target="_blank" rel="noopener">WhatsApp 849-570-7411</a></p></div>`;
+    pestanas();
+    $("#tkNuevo").onclick = formulario;
+  }
+  function formulario() {
+    const m = document.createElement("div"); m.className = "modal";
+    const hoy = new Date().toISOString().slice(0, 10);
+    m.innerHTML = `<div class="caja chica" role="dialog" aria-modal="true" aria-label="Reportar una avería"><h3>Reportar una avería</h3>
+      <form class="fm" id="tkForm" novalidate>
+        <label>¿Qué está pasando?<select id="tkTipo">${["El sistema no está produciendo", "Inversor con alarma o error", "Batería", "No veo los datos en la aplicación", "Daño físico (paneles, cables, estructura)", "Otro"].map(x => `<option>${x}</option>`).join("")}</select></label>
+        <label>Descríbelo<textarea id="tkDesc" maxlength="2000" placeholder="Ej.: desde ayer el inversor muestra una luz roja y la aplicación marca 0 kW"></textarea></label>
+        <div class="dos"><label>¿Desde cuándo?<input type="date" id="tkDesde" max="${hoy}"></label><label>Teléfono para contactarte<input type="tel" id="tkTel" maxlength="40" placeholder="809-000-0000" autocomplete="tel"></label></div>
+        <div class="fm-err" id="tkErr" role="alert"></div>
+        <div class="acc" style="margin:0;justify-content:flex-end"><button type="button" class="b-sec gris" data-a="x">Cancelar</button><button type="submit" class="b-sec" id="tkEnviar">Enviar reporte</button></div>
+      </form></div>`;
+    document.body.appendChild(m);
+    const cerrar = () => { m.remove(); document.removeEventListener("keydown", tecla); }, tecla = (ev) => { if (ev.key === "Escape") cerrar(); };
+    document.addEventListener("keydown", tecla);
+    m.onclick = (ev) => { if (ev.target === m || ev.target.dataset.a === "x") cerrar(); };
+    setTimeout(() => $("#tkDesc").focus(), 60);
+    $("#tkForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const desc = $("#tkDesc").value.trim(), b = $("#tkEnviar"), err = $("#tkErr");
+      if (desc.length < 10) { err.textContent = "Cuéntanos un poco más de la avería (mínimo 10 letras)."; $("#tkDesc").focus(); return; }
+      b.disabled = true; b.textContent = "Enviando…"; err.textContent = "";
+      try {
+        const r = await rpc("soporte_crear", { p_token: CLAVE, p_tipo: $("#tkTipo").value, p_descripcion: desc, p_desde: $("#tkDesde").value || null, p_contacto: $("#tkTel").value.trim() });
+        m.querySelector(".caja").innerHTML = `<div class="fm-ok"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#5fd58f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+          <b>Ticket ${e(r.numero)}</b><p>Recibimos tu reporte. Nuestro equipo técnico lo revisa y te responde aquí. Guarda este número por si nos escribes.</p><button type="button" class="b-sec" data-a="x">Ver mis tickets</button></div>`;
+        await cargarTickets(); VISTA = "sop"; mostrar();
+      } catch (er) {
+        err.textContent = /demasiados/.test(er.message) ? "Ya enviaste varios reportes hoy. Si es urgente, escríbenos por WhatsApp." : "No se pudo enviar. Revisa tu internet e intenta de nuevo.";
+        b.disabled = false; b.textContent = "Enviar reporte";
+      }
+    };
   }
   function verHoja(i) {
     const r = R[i]; if (!r) return;
@@ -305,13 +414,13 @@
     try {
       const j = await pedir(clave);
       if (!j || !j.reportes) { err.textContent = "No encontramos ese ID. Revísalo o escríbenos por WhatsApp."; ls.set(""); return false; }
-      D = j; R = j.reportes; sel = 0;
+      D = j; R = j.reportes; sel = 0; CLAVE = clave; TK = null;
       if (recordar) ls.set(clave);
       $("#idTxt").textContent = j.codigo || "";
       document.title = "Monitoreo · " + ((R[0] && R[0].data.cliente) || j.cliente || "Freedom Energy Group");
       $("#ent").hidden = true; $("#app").hidden = false; window.scrollTo(0, 0);
-      if (!R.length) { $("#v").innerHTML = `<div class="vacio">Todavía no hay reportes. Aquí aparecerá el de cada mes.</div>`; return true; }
-      pintar(); return true;
+      mostrar(); if (VISTA === "mon") cargarTickets().then(() => { if (VISTA === "mon" && !$("#app").hidden) { const t = $("#v .tabs"); if (t) t.remove(); pestanas(); } });
+      return true;
     } catch (er) { err.textContent = "No se pudo conectar. Revisa tu internet e intenta de nuevo."; return false; }
     finally { btn.disabled = false; }
   }
@@ -322,7 +431,7 @@
     const b = $("#temaB"); if (b) { b.innerHTML = t === "claro" ? LUNA : SOL; b.title = t === "claro" ? "Ver en oscuro" : "Ver en claro"; }
     const lg = $(".logoT"); if (lg && F) lg.src = t === "claro" ? F.LOGO : F.LOGO_B;
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "claro" ? "#f4f1ec" : "#0f0f10";
-    if (D && R.length && !$("#app").hidden) pintar();
+    if (D && !$("#app").hidden) mostrar();
   }
   function temaInicial() { let t = ""; try { t = localStorage.getItem(TEMA) || ""; } catch (er) { } return t || (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro"); }
   async function iniciar() {
